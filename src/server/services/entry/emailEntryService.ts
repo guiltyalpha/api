@@ -20,7 +20,7 @@ import { verifyReCaptcha } from '../recaptcha';
 import { Logger } from '../../helpers';
 const dataDogLogger = new Logger();
 
-const { FRONTEND_DOMAIN } = getConfig();
+const { FRONTEND_DOMAIN, DISABLE_CAPTCHA } = getConfig();
 
 const log = logger(__filename);
 
@@ -31,7 +31,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
     throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
   }
 
-  if (emailEntryDto.reCaptchaToken && !(await verifyReCaptcha(emailEntryDto.reCaptchaToken))) {
+  if (!DISABLE_CAPTCHA && emailEntryDto.reCaptchaToken && !(await verifyReCaptcha(emailEntryDto.reCaptchaToken))) {
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 

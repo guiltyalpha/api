@@ -18,7 +18,10 @@ import { validateReferralCode } from '../referral/referralProfile';
 import { taskProgressModel } from '../../../db/models';
 import { verifyReCaptcha } from '../recaptcha';
 import { Logger } from '../../helpers';
+import { getConfig } from '../../config';
 const dataDogLogger = new Logger();
+
+const { DISABLE_CAPTCHA } = getConfig();
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistrationDto) => {
   let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
@@ -27,7 +30,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
     throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
   }
 
-  if (phoneEntryDto.reCaptchaToken && !(await verifyReCaptcha(phoneEntryDto.reCaptchaToken))) {
+  if (!DISABLE_CAPTCHA && phoneEntryDto.reCaptchaToken && !(await verifyReCaptcha(phoneEntryDto.reCaptchaToken))) {
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 

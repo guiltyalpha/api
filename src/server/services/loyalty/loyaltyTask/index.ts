@@ -19,8 +19,11 @@ import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError'
 import { verifyReCaptcha } from '../../recaptcha';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
+import { getConfig } from '../../../config';
 
 const $log = logger(__filename);
+
+const { DISABLE_CAPTCHA } = getConfig();
 
 export const completeLoyaltyTask = async (
   investorId: number,
@@ -44,6 +47,7 @@ export const completeLoyaltyTask = async (
 
   if (
     loyaltyTask.type !== LoyaltyTaskType.SignUp &&
+    !DISABLE_CAPTCHA &&
     typeof recaptchaToken !== 'undefined' &&
     (!recaptchaToken || !(await verifyReCaptcha(recaptchaToken)))
   ) {
