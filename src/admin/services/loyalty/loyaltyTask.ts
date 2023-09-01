@@ -400,7 +400,7 @@ const processTask = async (taskProgress: TaskProgress) => {
 
     if (diffInMillis <= 3600000 && diffInMillis >= 0 && taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinTelegram) {
       const status = await isJoinTelegramLoyaltyTask(taskProgress.investorId, taskProgress.loyaltyTask);
-      if (status) {
+      if (!status) {
         taskProgress.earnedPoints = 0;
         await taskProgressModel.save([taskProgress]);
         await dataDogLogger.info({
@@ -411,7 +411,7 @@ const processTask = async (taskProgress: TaskProgress) => {
 
     if (diffInMillis <= 3600000 && diffInMillis >= 0 && taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinDiscord) {
       const status = await isJoinDiscordLoyaltyTask(taskProgress.investorId, taskProgress.loyaltyTask);
-      if (status) {
+      if (!status) {
         taskProgress.earnedPoints = 0;
         await taskProgressModel.save([taskProgress]);
         await dataDogLogger.info({ originalUrl: `cronjob-discord-points-set-to-0 taskProgress: ${taskProgress.id}` });
