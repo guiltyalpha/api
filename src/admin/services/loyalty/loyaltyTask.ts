@@ -386,7 +386,7 @@ export const checkIsCompletedOrResetTelegramAndDiscordTasks = async () => {
         setTimeout(async () => {
           await processTask(taskProgress);
           resolve();
-        }, 5000); // 1 minute in milliseconds
+        }, 1500); // 1,5 second in milliseconds
       });
     }
   }
