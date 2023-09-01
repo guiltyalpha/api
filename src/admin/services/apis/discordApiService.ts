@@ -122,9 +122,16 @@ class DiscordApiService {
     }
   }
 
-  async getMetaInfoByInviteLink(inviteId: string): Promise<DiscordInviteMetaInfo> {
+  async getMetaInfoByInviteLink(inviteId: string, investorId): Promise<DiscordInviteMetaInfo> {
     try {
-      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`);
+      const bearer = await discordTokenModel.getBearerToken(investorId);
+
+      console.log('constants.discord.getApiUrl' + `invite/${inviteId}`);
+      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`, {
+        headers: {
+          Authorization: bearer,
+        },
+      });
       return data;
     } catch (error) {
       console.log('error');
