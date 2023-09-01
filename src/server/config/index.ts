@@ -443,6 +443,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TELEGRAM_BOT_TRACKER: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  DISABLE_CAPTCHA: string;
 }
 
 export const getConfig = (): ConfigDto => {
