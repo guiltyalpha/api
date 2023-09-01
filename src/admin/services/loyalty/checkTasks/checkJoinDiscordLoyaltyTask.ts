@@ -11,7 +11,10 @@ export const isJoinDiscordLoyaltyTask = async (investorId: number, loyaltyTask: 
     return !!usersGuilds.find((aGuild) => aGuild.id === loyaltyTaskBody.serverId);
   }
 
-  const metaInfo = await discordApiService.getMetaInfoByInviteLink(extractInviteIdFromLink(loyaltyTaskBody.inviteLink));
+  const metaInfo = await discordApiService.getMetaInfoByInviteLink(
+    extractInviteIdFromLink(loyaltyTaskBody.inviteLink),
+    investorId,
+  );
 
   const isUserJoined = !!usersGuilds.find((aGuild) => aGuild.id === metaInfo.guild.id);
 
