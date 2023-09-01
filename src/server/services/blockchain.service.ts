@@ -213,9 +213,9 @@ export class BlockchainService {
     const network = constants.blockchain[chainId];
     if (!network || !network.rpcUrl)
       throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-    return provider.getTransactionReceipt(txHash);
     try {
+      const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+      return provider.getTransactionReceipt(txHash);
     } catch (error) {
       $logger.error(error, `BlockchainService => getTransactionsReceipts(${txHash}, ${chainId})`);
       throw new RateLimitError(RateLimitErrorKeys.RpcNodeLimitIsUsed, 'Rate limit is used, try again later');
