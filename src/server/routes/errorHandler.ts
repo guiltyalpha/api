@@ -19,7 +19,16 @@ const dataDogLogger = new Logger();
 const log = logger(__filename);
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
-  if (isHandledError(err)) {
+  console.log(Object.keys(err));
+  if (err.response && (err.response.status === 429 || err.response.status === 403)) {
+    dataDogLogger.error(req, {
+      err,
+      errorStack: err.stack,
+      errorKeys: Object.keys(err),
+      countErrorKeys: Object.keys(err).length,
+      typeofError: typeof err,
+    });
+  } else if (isHandledError(err)) {
     dataDogLogger.warn(req, {
       err,
       errorStack: err.stack,
