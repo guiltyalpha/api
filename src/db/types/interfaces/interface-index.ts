@@ -1,5 +1,3 @@
-import { Project } from '../../entity/Project';
-
 export interface GetProjects {
   id: number;
   previewImage: string;
@@ -28,56 +26,6 @@ export enum ProjectStatus {
   Participated = 'Participated',
 }
 
-export interface GetProjectStatus {
-  id: number;
-  status: ProjectStatus | null;
-}
-
-export interface GetProject {
-  redirectUrl?: GetProject;
-  id: number;
-  backgroundImage: string;
-  subscribeStartAt: Date | null;
-  subscribeEndAt: Date | null;
-  projectName: string;
-  media: Project['media'];
-  description: Project['description'];
-  projectStartAt: Date | null;
-  projectEndAt: Date | null;
-  participateButton: string | null;
-  bucket: string;
-  // hardcap: number | null;
-  projectCurrency: string | null;
-  tokenSymbol: string;
-  // pricePerToken: number;
-  // minAllocation: number;
-  // maxAllocation: number;
-  tokenAvatar: string;
-  isNFT: boolean;
-  projectCurrencyAddress: string | null;
-  projectAddress: Project['projectAddress'];
-  showStickyMenu: boolean;
-  chainId: number;
-  projectCurrencyIcon: string;
-  // node: string;
-  status: ProjectStatus | null;
-  sales: {
-    id: number;
-    totalSupply: number;
-    headImage: string;
-    hardCap: number | null;
-    minAllocation: number;
-    maxAllocation: number;
-    pricePerToken: number;
-    hideAllocation: boolean;
-    hideProgress: boolean;
-    precision: number;
-    fulfilledAllocation: number;
-  }[];
-  whitelist?: WhitelistForProject | null;
-  withWhitelist: boolean;
-}
-
 export enum SocialMedia {
   facebook = 'facebook',
   twitter = 'twitter',
@@ -87,23 +35,6 @@ export enum SocialMedia {
   reddit = 'reddit',
   youtube = 'youtube',
   medium = 'medium',
-}
-
-export interface SocialTask {
-  id: number;
-  socialMedia: SocialMedia;
-  taskTitle: string;
-  taskDescription: string;
-  actionTitle: string;
-  actionLink: string;
-}
-
-export interface WhitelistForProject {
-  projectId: number;
-  projectName: string;
-  projectInfo: string | null;
-  basicInfo: string | null;
-  socialTasks: SocialTask[];
 }
 
 export interface HeroSectionData {

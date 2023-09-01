@@ -123,7 +123,9 @@ export interface ITokenBaseTaskBody {
   minTokenAmount: number;
 }
 
-export type TokenTaskBody = ITokenBaseTaskBody;
+export interface TokenTaskBody extends ITokenBaseTaskBody {
+  decimals?: number;
+}
 
 export interface NFTTaskBody extends ITokenBaseTaskBody {
   standard: NFTTypes;

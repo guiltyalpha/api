@@ -1,11 +1,18 @@
 import { getRepository } from 'typeorm';
 
-import { LoyaltyProject, LoyaltyTask } from '../../../db/entity';
+import { LoyaltyProject, LoyaltyTask, TaskProgress } from '../../../db/entity';
 import { twitterApiService } from '../twitterApiService';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { WrongParameterError } from '../../errors';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { getLoyaltyProject } from './loyaltyProject';
+import { taskProgressModel } from '../../../db/models';
+import { Logger } from '../../helpers/dataDogLogger';
+import { isJoinDiscordLoyaltyTask } from './checkTasks/checkJoinDiscordLoyaltyTask';
+import { isJoinTelegramLoyaltyTask } from './checkTasks/checkJoinTelegramLoyaltyTask';
+import { error } from 'console';
+
+const dataDogLogger = new Logger();
 
 const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data: any) => {
   loyaltyTask.title = data.title || loyaltyTask.title;
@@ -14,7 +21,7 @@ const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data: any) => {
   loyaltyTask.endAt = data.endAt || loyaltyTask.endAt || null;
   loyaltyTask.type = data.type || loyaltyTask.type;
   loyaltyTask.sortOrder = data.sortOrder || loyaltyTask.sortOrder || 0;
-  loyaltyTask.required = data.required || loyaltyTask.required || false;
+  loyaltyTask.required = data.required ?? (loyaltyTask.required || false);
   loyaltyTask.body = bodyMapping(data.type || loyaltyTask.type, data);
 
   return loyaltyTask;
@@ -365,4 +372,52 @@ const getPartnerLinkTitle = async (partnerId: number) => {
   const loyaltyProject = await getRepository(LoyaltyProject).findOne(partnerId);
   if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
   return loyaltyProject.linkTitle;
+};
+
+export const checkIsCompletedOrResetTelegramAndDiscordTasks = async () => {
+  const taskProgresses: TaskProgress[] = await taskProgressModel.findAll();
+
+  for (const taskProgress of taskProgresses) {
+    if (
+      taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinDiscord ||
+      taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinTelegram
+    ) {
+      await new Promise<void>((resolve) => {
+        setTimeout(async () => {
+          await processTask(taskProgress);
+          resolve();
+        }, 1500); // 1,5 second in milliseconds
+      });
+    }
+  }
+};
+
+const processTask = async (taskProgress: TaskProgress) => {
+  try {
+    const currDate = new Date();
+    const endAtDate = new Date(taskProgress.loyaltyProject.endAt);
+    const diffInMillis = Math.abs(endAtDate.getTime() - currDate.getTime());
+
+    if (diffInMillis <= 3600000 && diffInMillis >= 0 && taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinTelegram) {
+      const status = await isJoinTelegramLoyaltyTask(taskProgress.investorId, taskProgress.loyaltyTask);
+      if (!status) {
+        taskProgress.earnedPoints = 0;
+        await taskProgressModel.save([taskProgress]);
+        await dataDogLogger.info({
+          originalUrl: `cronjob-telegram-points-set-to-0 taskProgress: ${taskProgress.id}`,
+        });
+      }
+    }
+
+    if (diffInMillis <= 3600000 && diffInMillis >= 0 && taskProgress.loyaltyTask.type == LoyaltyTaskType.JoinDiscord) {
+      const status = await isJoinDiscordLoyaltyTask(taskProgress.investorId, taskProgress.loyaltyTask);
+      if (!status) {
+        taskProgress.earnedPoints = 0;
+        await taskProgressModel.save([taskProgress]);
+        await dataDogLogger.info({ originalUrl: `cronjob-discord-points-set-to-0 taskProgress: ${taskProgress.id}` });
+      }
+    }
+  } catch (err) {
+    dataDogLogger.error({ originalUrl: `cronjob-checkIsCompletedOrResetTelegramAndDiscordTasks, ${err}` });
+  }
 };

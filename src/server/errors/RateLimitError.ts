@@ -1,11 +1,16 @@
 export const RateLimitErrorKeys = Object.freeze({
   SmsLimitIsUsed: 'SmsLimitIsUsed',
+  RpcNodeLimitIsUsed: 'RpcNodeLimitIsUsed',
 });
 
 const RateLimitErrorData = {
   SmsLimitIsUsed: {
     errorCode: 3000,
     message: 'Limit sms is used',
+  },
+  RpcNodeLimitIsUsed: {
+    errorCode: 3001,
+    message: 'Limit rpc node is used',
   },
 };
 

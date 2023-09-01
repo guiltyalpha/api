@@ -441,6 +441,16 @@ export class TaskProgressModel {
     });
   }
 
+  async findAll() {
+    const taskProgresses = await getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyProject', 'loyaltyProject')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .getMany();
+
+    return taskProgresses;
+  }
+
   findById(id: number) {
     return getRepository(TaskProgress).findOne(id);
   }

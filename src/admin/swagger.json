@@ -6,54 +6,6 @@
 		"requestBodies": {},
 		"responses": {},
 		"schemas": {
-			"SetupContractDto": {
-				"properties": {
-					"tokenTypeForSale": {
-						"type": "string",
-						"enum": [
-							"ERC20",
-							"ERC721"
-						]
-					},
-					"network": {
-						"type": "string",
-						"enum": [
-							"BSC",
-							"ETH",
-							"RINKEBY",
-							"BSC_TEST",
-							"FUJI",
-							"AVALANCHE",
-							"POLYGON",
-							"MUMBAI",
-							"HARMONY",
-							"HARMONY_TEST"
-						]
-					}
-				},
-				"required": [
-					"tokenTypeForSale",
-					"network"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"MintContractDto": {
-				"properties": {
-					"tokenAddress": {
-						"type": "string"
-					},
-					"projectAddress": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"tokenAddress",
-					"projectAddress"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
 			"LoginDto": {
 				"properties": {
 					"login": {
@@ -68,6 +20,129 @@
 				"required": [
 					"login",
 					"password"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Advertisement": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"icon": {
+						"type": "boolean"
+					},
+					"tooltip": {
+						"type": "string",
+						"nullable": true
+					},
+					"items": {
+						"items": {
+							"properties": {
+								"highlighted": {
+									"type": "boolean"
+								},
+								"url": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"text"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"items"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateAdvertisementDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"icon": {
+						"type": "boolean"
+					},
+					"tooltip": {
+						"type": "string",
+						"nullable": true
+					},
+					"items": {
+						"items": {
+							"properties": {
+								"highlighted": {
+									"type": "boolean"
+								},
+								"url": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"text"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdateAdvertisementDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"icon": {
+						"type": "boolean"
+					},
+					"tooltip": {
+						"type": "string",
+						"nullable": true
+					},
+					"items": {
+						"items": {
+							"properties": {
+								"highlighted": {
+									"type": "boolean"
+								},
+								"url": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"text"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -100,443 +175,100 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Event": {
+			"InvestorLevelsRule": {
 				"properties": {
 					"id": {
 						"type": "number",
 						"format": "double"
 					},
-					"title": {
-						"type": "string",
-						"nullable": true
+					"number": {
+						"type": "number",
+						"format": "double"
 					},
-					"shortDescription": {
-						"type": "string",
-						"nullable": true
+					"tokensFrom": {
+						"type": "number",
+						"format": "double"
 					},
-					"description": {
+					"name": {
 						"type": "string"
 					},
-					"link": {
+					"avatar": {
 						"type": "string"
-					},
-					"isBanner": {
-						"type": "boolean"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
 					}
 				},
 				"required": [
 					"id",
-					"title",
-					"shortDescription",
-					"description",
-					"link",
-					"isBanner",
-					"createdAt"
+					"number",
+					"tokensFrom",
+					"name",
+					"avatar"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"CreateEventDto": {
+			"InvestorLevelsRuleDto": {
 				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"description": {
-						"type": "string"
-					},
-					"link": {
-						"type": "string"
-					},
-					"isBanner": {
-						"type": "boolean",
-						"nullable": true
-					}
-				},
-				"required": [
-					"title",
-					"description",
-					"link"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateEventDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"description": {
-						"type": "string",
-						"nullable": true
-					},
-					"link": {
-						"type": "string",
-						"nullable": true
-					},
-					"isBanner": {
-						"type": "boolean",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Media": {
-				"properties": {
-					"discord": {
-						"type": "string",
-						"nullable": true
-					},
-					"telegram": {
-						"type": "string",
-						"nullable": true
-					},
-					"instagram": {
-						"type": "string",
-						"nullable": true
-					},
-					"twitter": {
-						"type": "string",
-						"nullable": true
-					},
-					"whitepaper": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectSite": {
-						"type": "string",
-						"nullable": true
-					},
-					"facebook": {
-						"type": "string",
-						"nullable": true
-					},
-					"reddit": {
-						"type": "string",
-						"nullable": true
-					},
-					"youtube": {
-						"type": "string",
-						"nullable": true
-					},
-					"medium": {
-						"type": "string",
-						"nullable": true
-					},
-					"github": {
-						"type": "string",
-						"nullable": true
-					},
-					"linkedin": {
-						"type": "string",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"VestingItem": {
-				"properties": {
-					"percentage": {
+					"number": {
 						"type": "number",
 						"format": "double"
 					},
-					"claimDate": {
+					"tokensFrom": {
 						"type": "number",
 						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"avatar": {
+						"type": "string"
 					}
 				},
 				"required": [
-					"percentage",
-					"claimDate"
+					"number",
+					"tokensFrom",
+					"name",
+					"avatar"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Sale": {
+			"CreateOrReplaceInvestorLevelsRuleDto": {
+				"properties": {
+					"rules": {
+						"items": {
+							"$ref": "#/components/schemas/InvestorLevelsRuleDto"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"rules"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Partner": {
 				"properties": {
 					"id": {
 						"type": "number",
 						"format": "double"
 					},
-					"tokenHolder": {
+					"title": {
 						"type": "string"
 					},
-					"totalSupply": {
-						"type": "number",
-						"format": "double"
-					},
-					"headImage": {
+					"description": {
 						"type": "string"
 					},
-					"hardCap": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
+					"image": {
+						"type": "string"
 					},
-					"vesting": {
-						"items": {
-							"$ref": "#/components/schemas/VestingItem"
-						},
-						"type": "array"
-					},
-					"minAllocation": {
-						"type": "number",
-						"format": "double"
-					},
-					"maxAllocation": {
-						"type": "number",
-						"format": "double"
-					},
-					"pricePerToken": {
-						"type": "number",
-						"format": "double"
-					},
-					"gasLimit": {
-						"type": "number",
-						"format": "double"
-					},
-					"gasPrice": {
-						"type": "number",
-						"format": "double"
-					},
-					"hideAllocation": {
-						"type": "boolean"
-					},
-					"hideProgress": {
-						"type": "boolean"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"deletedAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"deploys": {
-						"items": {
-							"$ref": "#/components/schemas/DeployHistory"
-						},
-						"type": "array"
-					},
-					"handled": {
-						"type": "boolean"
-					},
-					"generatedTokenDecimals": {
-						"type": "number",
-						"format": "double"
-					},
-					"generatedStableDecimals": {
-						"type": "number",
-						"format": "double"
-					},
-					"exchangeRate": {
-						"type": "number",
-						"format": "double"
-					},
-					"minTokenPart": {
-						"type": "number",
-						"format": "double"
-					},
-					"fulfilledAllocation": {
-						"type": "number",
-						"format": "double"
-					},
-					"project": {
-						"$ref": "#/components/schemas/Project"
-					},
-					"projectId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"tokenHolder",
-					"totalSupply",
-					"headImage",
-					"hardCap",
-					"vesting",
-					"minAllocation",
-					"maxAllocation",
-					"pricePerToken",
-					"gasLimit",
-					"gasPrice",
-					"hideAllocation",
-					"hideProgress",
-					"createdAt",
-					"updatedAt",
-					"deletedAt",
-					"deploys",
-					"handled",
-					"generatedTokenDecimals",
-					"generatedStableDecimals",
-					"exchangeRate",
-					"minTokenPart",
-					"fulfilledAllocation",
-					"project",
-					"projectId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"DeployHistory": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"transactionHash": {
+					"link": {
 						"type": "string"
 					},
 					"status": {
 						"type": "boolean"
 					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"sale": {
-						"$ref": "#/components/schemas/Sale"
-					},
-					"saleId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"transactionHash",
-					"status",
-					"createdAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Project": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"linkTitle": {
-						"type": "string"
-					},
-					"shortDescription": {
-						"type": "string"
-					},
-					"projectName": {
-						"type": "string"
-					},
-					"network": {
-						"type": "string",
-						"enum": [
-							"BSC",
-							"ETH",
-							"RINKEBY",
-							"BSC_TEST",
-							"FUJI",
-							"AVALANCHE",
-							"POLYGON",
-							"MUMBAI",
-							"HARMONY",
-							"HARMONY_TEST"
-						]
-					},
-					"tokenSymbol": {
-						"type": "string"
-					},
-					"projectType": {
-						"type": "string",
-						"enum": [
-							"IDO",
-							"INO"
-						]
-					},
-					"projectAddress": {
-						"type": "string"
-					},
-					"tokenAddress": {
-						"type": "string",
-						"nullable": true
-					},
-					"backgroundImage": {
-						"type": "string"
-					},
-					"avatar": {
-						"type": "string"
-					},
-					"previewImage": {
-						"type": "string"
-					},
-					"subscribeStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"subscribeEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"media": {
-						"anyOf": [
-							{
-								"$ref": "#/components/schemas/Media"
-							},
-							{
-								"items": {
-									"$ref": "#/components/schemas/Media"
-								},
-								"type": "array"
-							}
-						]
-					},
-					"description": {
-						"type": "string"
-					},
-					"projectCurrency": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectCurrencyAddress": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectCurrencyIcon": {
-						"type": "string"
-					},
-					"projectStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"projectEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"participateButton": {
-						"type": "string",
-						"nullable": true
-					},
-					"tokenDecimals": {
-						"type": "number",
-						"format": "double"
-					},
-					"projectCurrencyDecimals": {
+					"priorityNumber": {
 						"type": "number",
 						"format": "double"
 					},
@@ -547,141 +279,122 @@
 					"updatedAt": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"deletedAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"showStickyMenu": {
-						"type": "boolean"
-					},
-					"whitelistProjectInfo": {
-						"type": "string",
-						"nullable": true
-					},
-					"whitelistBasicInfo": {
-						"type": "string",
-						"nullable": true
-					},
-					"sales": {
-						"items": {
-							"$ref": "#/components/schemas/Sale"
-						},
-						"type": "array"
-					},
-					"socialTasks": {
-						"items": {
-							"$ref": "#/components/schemas/SocialTask"
-						},
-						"type": "array"
-					},
-					"candidate": {
-						"items": {
-							"$ref": "#/components/schemas/Candidate"
-						},
-						"type": "array"
-					},
-					"heroSection": {
-						"$ref": "#/components/schemas/HeroSection"
 					}
 				},
 				"required": [
 					"id",
-					"linkTitle",
-					"shortDescription",
-					"projectName",
-					"network",
-					"tokenSymbol",
-					"projectType",
-					"projectAddress",
-					"tokenAddress",
-					"backgroundImage",
-					"avatar",
-					"previewImage",
-					"subscribeStartAt",
-					"subscribeEndAt",
-					"media",
+					"title",
 					"description",
-					"projectCurrency",
-					"projectCurrencyAddress",
-					"projectCurrencyIcon",
-					"projectStartAt",
-					"projectEndAt",
-					"participateButton",
-					"tokenDecimals",
-					"projectCurrencyDecimals",
+					"image",
+					"link",
+					"status",
+					"priorityNumber",
 					"createdAt",
-					"updatedAt",
-					"deletedAt",
-					"showStickyMenu",
-					"whitelistProjectInfo",
-					"whitelistBasicInfo",
-					"sales",
-					"heroSection"
+					"updatedAt"
 				],
 				"type": "object",
 				"additionalProperties": false
 			},
-			"SocialMedia": {
+			"CreatePartnerDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"image": {
+						"type": "string"
+					},
+					"link": {
+						"type": "string"
+					},
+					"status": {
+						"type": "boolean",
+						"nullable": true
+					},
+					"priorityNumber": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"title",
+					"description",
+					"image",
+					"link",
+					"priorityNumber"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdatePartnerDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"image": {
+						"type": "string",
+						"nullable": true
+					},
+					"link": {
+						"type": "string",
+						"nullable": true
+					},
+					"status": {
+						"type": "boolean",
+						"nullable": true
+					},
+					"priorityNumber": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"createShortLinkDto": {
+				"properties": {
+					"shortLink": {
+						"type": "string"
+					},
+					"source": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"shortLink",
+					"source"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"updateShortLinkDto": {
+				"properties": {
+					"shortLink": {
+						"type": "string"
+					},
+					"source": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TokenType": {
 				"enum": [
-					"facebook",
-					"twitter",
-					"instagram",
-					"telegram",
-					"discord",
-					"reddit",
-					"youtube",
-					"medium"
+					"nft",
+					"aq",
+					"token",
+					"whitelist"
 				],
 				"type": "string"
-			},
-			"SocialTask": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"socialMedia": {
-						"$ref": "#/components/schemas/SocialMedia"
-					},
-					"taskTitle": {
-						"type": "string"
-					},
-					"taskDescription": {
-						"type": "string"
-					},
-					"actionTitle": {
-						"type": "string"
-					},
-					"actionLink": {
-						"type": "string"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"project": {
-						"$ref": "#/components/schemas/Project"
-					},
-					"projectId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"socialMedia",
-					"taskTitle",
-					"taskDescription",
-					"actionTitle",
-					"actionLink",
-					"createdAt",
-					"project",
-					"projectId"
-				],
-				"type": "object",
-				"additionalProperties": false
 			},
 			"GameSession": {
 				"properties": {
@@ -697,62 +410,6 @@
 				"required": [
 					"sessionId",
 					"creationTime"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Candidate": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"fullName": {
-						"type": "string"
-					},
-					"email": {
-						"type": "string"
-					},
-					"twitter": {
-						"type": "string"
-					},
-					"telegram": {
-						"type": "string"
-					},
-					"isWhitelisted": {
-						"type": "boolean"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"project": {
-						"$ref": "#/components/schemas/Project"
-					},
-					"projectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"fullName",
-					"email",
-					"twitter",
-					"telegram",
-					"isWhitelisted",
-					"investor",
-					"investorId",
-					"project",
-					"projectId",
-					"createdAt"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -783,18 +440,6 @@
 					"updatedAt": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"candidate": {
-						"items": {
-							"$ref": "#/components/schemas/Candidate"
-						},
-						"type": "array"
-					},
-					"participation": {
-						"items": {
-							"$ref": "#/components/schemas/Participation"
-						},
-						"type": "array"
 					},
 					"twitterTokens": {
 						"$ref": "#/components/schemas/TwitterToken"
@@ -867,57 +512,6 @@
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
 					"partnerProjects"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Participation": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"boughtAllocation": {
-						"type": "number",
-						"format": "double"
-					},
-					"claimedAllocation": {
-						"type": "number",
-						"format": "double"
-					},
-					"sale": {
-						"$ref": "#/components/schemas/Sale"
-					},
-					"saleId": {
-						"type": "number",
-						"format": "double"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedAt": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"boughtAllocation",
-					"claimedAllocation",
-					"sale",
-					"saleId",
-					"investor",
-					"investorId",
-					"createdAt",
-					"updatedAt"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -1663,7 +1257,8 @@
 					"0xa4b1",
 					"0xa",
 					"0x141",
-					"0x42"
+					"0x42",
+					"0x5"
 				],
 				"type": "string"
 			},
@@ -1692,7 +1287,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"ITokenBaseTaskBody": {
+			"TokenTaskBody": {
 				"properties": {
 					"chainId": {
 						"$ref": "#/components/schemas/Networks"
@@ -1706,6 +1301,10 @@
 					"minTokenAmount": {
 						"type": "number",
 						"format": "double"
+					},
+					"decimals": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -1716,9 +1315,6 @@
 				],
 				"type": "object",
 				"additionalProperties": false
-			},
-			"TokenTaskBody": {
-				"$ref": "#/components/schemas/ITokenBaseTaskBody"
 			},
 			"NFTTypes": {
 				"type": "string",
@@ -3080,1023 +2676,6 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"HeroSection": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"image": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"status": {
-						"type": "boolean"
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"project": {
-						"$ref": "#/components/schemas/Project"
-					},
-					"projectId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"image",
-					"description",
-					"status",
-					"priorityNumber",
-					"createdAt",
-					"updatedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateHeroSectionDto": {
-				"properties": {
-					"image": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double"
-					},
-					"projectId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"image",
-					"description",
-					"priorityNumber",
-					"projectId"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateHeroSectionDto": {
-				"properties": {
-					"image": {
-						"type": "string",
-						"nullable": true
-					},
-					"description": {
-						"type": "string",
-						"nullable": true
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"status": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"projectId": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"InvestorLevelsRule": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"number": {
-						"type": "number",
-						"format": "double"
-					},
-					"tokensFrom": {
-						"type": "number",
-						"format": "double"
-					},
-					"name": {
-						"type": "string"
-					},
-					"avatar": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"id",
-					"number",
-					"tokensFrom",
-					"name",
-					"avatar"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"InvestorLevelsRuleDto": {
-				"properties": {
-					"number": {
-						"type": "number",
-						"format": "double"
-					},
-					"tokensFrom": {
-						"type": "number",
-						"format": "double"
-					},
-					"name": {
-						"type": "string"
-					},
-					"avatar": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"number",
-					"tokensFrom",
-					"name",
-					"avatar"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateOrReplaceInvestorLevelsRuleDto": {
-				"properties": {
-					"rules": {
-						"items": {
-							"$ref": "#/components/schemas/InvestorLevelsRuleDto"
-						},
-						"type": "array"
-					}
-				},
-				"required": [
-					"rules"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Network": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"name": {
-						"type": "string",
-						"enum": [
-							"BSC",
-							"ETH",
-							"RINKEBY",
-							"BSC_TEST",
-							"FUJI",
-							"AVALANCHE",
-							"POLYGON",
-							"MUMBAI",
-							"HARMONY",
-							"HARMONY_TEST"
-						]
-					},
-					"chainId": {
-						"type": "number",
-						"format": "double"
-					},
-					"icon": {
-						"type": "string"
-					},
-					"rpcUrl": {
-						"type": "string"
-					},
-					"blockExplorerName": {
-						"type": "string"
-					},
-					"blockExplorerUrl": {
-						"type": "string"
-					},
-					"currencyDecimals": {
-						"type": "number",
-						"format": "double"
-					},
-					"currencyName": {
-						"type": "string"
-					},
-					"currencySymbol": {
-						"type": "string"
-					},
-					"isTestNet": {
-						"type": "boolean"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"name",
-					"chainId",
-					"icon",
-					"rpcUrl",
-					"blockExplorerName",
-					"blockExplorerUrl",
-					"currencyDecimals",
-					"currencyName",
-					"currencySymbol",
-					"isTestNet",
-					"createdAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateNetworkDto": {
-				"properties": {
-					"name": {
-						"type": "string",
-						"enum": [
-							"BSC",
-							"ETH",
-							"RINKEBY",
-							"BSC_TEST",
-							"FUJI",
-							"AVALANCHE",
-							"POLYGON",
-							"MUMBAI",
-							"HARMONY",
-							"HARMONY_TEST"
-						]
-					},
-					"chainId": {
-						"type": "number",
-						"format": "double"
-					},
-					"icon": {
-						"type": "string"
-					},
-					"rpcUrl": {
-						"type": "string"
-					},
-					"blockExplorerName": {
-						"type": "string"
-					},
-					"blockExplorerUrl": {
-						"type": "string"
-					},
-					"currencyName": {
-						"type": "string"
-					},
-					"currencySymbol": {
-						"type": "string"
-					},
-					"currencyDecimals": {
-						"type": "number",
-						"format": "double"
-					},
-					"isTestNet": {
-						"type": "boolean"
-					}
-				},
-				"required": [
-					"name",
-					"chainId",
-					"icon",
-					"rpcUrl",
-					"blockExplorerName",
-					"blockExplorerUrl",
-					"currencyName",
-					"currencySymbol",
-					"currencyDecimals",
-					"isTestNet"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateNetworkDto": {
-				"properties": {
-					"name": {
-						"type": "string",
-						"enum": [
-							"BSC",
-							"ETH",
-							"RINKEBY",
-							"BSC_TEST",
-							"FUJI",
-							"AVALANCHE",
-							"POLYGON",
-							"MUMBAI",
-							"HARMONY",
-							"HARMONY_TEST"
-						],
-						"nullable": true
-					},
-					"chainId": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"icon": {
-						"type": "string",
-						"nullable": true
-					},
-					"rpcUrl": {
-						"type": "string",
-						"nullable": true
-					},
-					"blockExplorerName": {
-						"type": "string",
-						"nullable": true
-					},
-					"blockExplorerUrl": {
-						"type": "string",
-						"nullable": true
-					},
-					"currencyName": {
-						"type": "string",
-						"nullable": true
-					},
-					"currencySymbol": {
-						"type": "string",
-						"nullable": true
-					},
-					"currencyDecimals": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"isTestNet": {
-						"type": "boolean",
-						"nullable": true
-					}
-				},
-				"required": [
-					"blockExplorerName",
-					"blockExplorerUrl",
-					"currencyName",
-					"currencySymbol",
-					"currencyDecimals",
-					"isTestNet"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"Partner": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"title": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"image": {
-						"type": "string"
-					},
-					"link": {
-						"type": "string"
-					},
-					"status": {
-						"type": "boolean"
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedAt": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"title",
-					"description",
-					"image",
-					"link",
-					"status",
-					"priorityNumber",
-					"createdAt",
-					"updatedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreatePartnerDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"image": {
-						"type": "string"
-					},
-					"link": {
-						"type": "string"
-					},
-					"status": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"title",
-					"description",
-					"image",
-					"link",
-					"priorityNumber"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdatePartnerDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"description": {
-						"type": "string",
-						"nullable": true
-					},
-					"image": {
-						"type": "string",
-						"nullable": true
-					},
-					"link": {
-						"type": "string",
-						"nullable": true
-					},
-					"status": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"ProjectType": {
-				"enum": [
-					"IDO",
-					"INO"
-				],
-				"type": "string"
-			},
-			"CreateSocialTaskDto": {
-				"properties": {
-					"socialMedia": {
-						"$ref": "#/components/schemas/SocialMedia"
-					},
-					"taskTitle": {
-						"type": "string"
-					},
-					"taskDescription": {
-						"type": "string"
-					},
-					"actionTitle": {
-						"type": "string"
-					},
-					"actionLink": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"socialMedia",
-					"taskTitle",
-					"taskDescription",
-					"actionTitle",
-					"actionLink"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateProjectDto": {
-				"properties": {
-					"projectName": {
-						"type": "string"
-					},
-					"projectType": {
-						"$ref": "#/components/schemas/ProjectType"
-					},
-					"projectAddress": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"projectCurrency": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"projectEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"projectCurrencyAddress": {
-						"type": "string"
-					},
-					"projectCurrencyIcon": {
-						"type": "string"
-					},
-					"network": {
-						"type": "string",
-						"enum": [
-							"BSC",
-							"ETH",
-							"RINKEBY",
-							"BSC_TEST",
-							"FUJI",
-							"AVALANCHE",
-							"POLYGON",
-							"MUMBAI",
-							"HARMONY",
-							"HARMONY_TEST"
-						]
-					},
-					"tokenSymbol": {
-						"type": "string"
-					},
-					"tokenAddress": {
-						"type": "string",
-						"nullable": true
-					},
-					"backgroundImage": {
-						"type": "string"
-					},
-					"avatar": {
-						"type": "string"
-					},
-					"previewImage": {
-						"type": "string"
-					},
-					"participateButton": {
-						"type": "string",
-						"nullable": true
-					},
-					"showStickyMenu": {
-						"type": "boolean"
-					},
-					"linkTitle": {
-						"type": "string"
-					},
-					"subscribeStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"subscribeEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"whitelistProjectInfo": {
-						"type": "string",
-						"nullable": true
-					},
-					"whitelistBasicInfo": {
-						"type": "string",
-						"nullable": true
-					},
-					"socialTasks": {
-						"items": {
-							"$ref": "#/components/schemas/CreateSocialTaskDto"
-						},
-						"type": "array",
-						"nullable": true
-					}
-				},
-				"required": [
-					"projectName",
-					"projectType",
-					"projectAddress",
-					"description",
-					"projectCurrencyAddress",
-					"projectCurrencyIcon",
-					"network",
-					"tokenSymbol",
-					"backgroundImage",
-					"avatar",
-					"previewImage",
-					"showStickyMenu",
-					"linkTitle"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateProjectDto": {
-				"properties": {
-					"projectName": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectType": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/ProjectType"
-							}
-						],
-						"nullable": true
-					},
-					"projectAddress": {
-						"type": "string",
-						"nullable": true
-					},
-					"description": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectCurrency": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"projectEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"projectCurrencyAddress": {
-						"type": "string",
-						"nullable": true
-					},
-					"projectCurrencyIcon": {
-						"type": "string",
-						"nullable": true
-					},
-					"network": {
-						"type": "string",
-						"enum": [
-							"BSC",
-							"ETH",
-							"RINKEBY",
-							"BSC_TEST",
-							"FUJI",
-							"AVALANCHE",
-							"POLYGON",
-							"MUMBAI",
-							"HARMONY",
-							"HARMONY_TEST"
-						],
-						"nullable": true
-					},
-					"tokenSymbol": {
-						"type": "string",
-						"nullable": true
-					},
-					"tokenAddress": {
-						"type": "string",
-						"nullable": true
-					},
-					"backgroundImage": {
-						"type": "string",
-						"nullable": true
-					},
-					"avatar": {
-						"type": "string",
-						"nullable": true
-					},
-					"previewImage": {
-						"type": "string",
-						"nullable": true
-					},
-					"participateButton": {
-						"type": "string",
-						"nullable": true
-					},
-					"showStickyMenu": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"linkTitle": {
-						"type": "string",
-						"nullable": true
-					},
-					"subscribeStartAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"subscribeEndAt": {
-						"type": "string",
-						"format": "date-time",
-						"nullable": true
-					},
-					"whitelistProjectInfo": {
-						"type": "string",
-						"nullable": true
-					},
-					"whitelistBasicInfo": {
-						"type": "string",
-						"nullable": true
-					},
-					"socialTasks": {
-						"items": {
-							"$ref": "#/components/schemas/CreateSocialTaskDto"
-						},
-						"type": "array",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreateSaleDto": {
-				"properties": {
-					"tokenHolder": {
-						"type": "string"
-					},
-					"totalSupply": {
-						"type": "number",
-						"format": "double"
-					},
-					"headImage": {
-						"type": "string"
-					},
-					"hardCap": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"vesting": {
-						"items": {
-							"$ref": "#/components/schemas/VestingItem"
-						},
-						"type": "array"
-					},
-					"minAllocation": {
-						"type": "number",
-						"format": "double"
-					},
-					"maxAllocation": {
-						"type": "number",
-						"format": "double"
-					},
-					"pricePerToken": {
-						"type": "number",
-						"format": "double"
-					},
-					"projectId": {
-						"type": "number",
-						"format": "double"
-					},
-					"gasLimit": {
-						"type": "number",
-						"format": "double"
-					},
-					"gasPrice": {
-						"type": "number",
-						"format": "double"
-					},
-					"hideAllocation": {
-						"type": "boolean"
-					},
-					"hideProgress": {
-						"type": "boolean"
-					},
-					"generatedTokenDecimals": {
-						"type": "number",
-						"format": "double"
-					},
-					"generatedStableDecimals": {
-						"type": "number",
-						"format": "double"
-					},
-					"exchangeRate": {
-						"type": "number",
-						"format": "double"
-					},
-					"minTokenPart": {
-						"type": "number",
-						"format": "double"
-					},
-					"handled": {
-						"type": "boolean"
-					}
-				},
-				"required": [
-					"tokenHolder",
-					"totalSupply",
-					"headImage",
-					"vesting",
-					"minAllocation",
-					"maxAllocation",
-					"pricePerToken",
-					"projectId",
-					"gasLimit",
-					"gasPrice",
-					"hideAllocation",
-					"hideProgress",
-					"generatedTokenDecimals",
-					"generatedStableDecimals",
-					"exchangeRate",
-					"minTokenPart",
-					"handled"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateSaleDto": {
-				"properties": {
-					"tokenHolder": {
-						"type": "string",
-						"nullable": true
-					},
-					"totalSupply": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"headImage": {
-						"type": "string",
-						"nullable": true
-					},
-					"hardCap": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"vesting": {
-						"items": {
-							"$ref": "#/components/schemas/VestingItem"
-						},
-						"type": "array",
-						"nullable": true
-					},
-					"minAllocation": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"maxAllocation": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"pricePerToken": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"projectId": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"gasLimit": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"gasPrice": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"hideAllocation": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"hideProgress": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"generatedTokenDecimals": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"generatedStableDecimals": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"exchangeRate": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"minTokenPart": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					},
-					"handled": {
-						"type": "boolean",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"createShortLinkDto": {
-				"properties": {
-					"shortLink": {
-						"type": "string"
-					},
-					"source": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"shortLink",
-					"source"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"updateShortLinkDto": {
-				"properties": {
-					"shortLink": {
-						"type": "string"
-					},
-					"source": {
-						"type": "string"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdateSocialTaskDto": {
-				"properties": {
-					"socialMedia": {
-						"allOf": [
-							{
-								"$ref": "#/components/schemas/SocialMedia"
-							}
-						],
-						"nullable": true
-					},
-					"taskTitle": {
-						"type": "string",
-						"nullable": true
-					},
-					"taskDescription": {
-						"type": "string",
-						"nullable": true
-					},
-					"actionTitle": {
-						"type": "string",
-						"nullable": true
-					},
-					"actionLink": {
-						"type": "string",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"TokenType": {
-				"enum": [
-					"nft",
-					"aq",
-					"token",
-					"whitelist"
-				],
-				"type": "string"
-			},
 			"Token": {
 				"properties": {
 					"id": {
@@ -4994,6 +3573,10 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.NFT"
+					},
+					"decimals": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -5004,7 +3587,8 @@
 					"minTokenAmount",
 					"chainId",
 					"standard",
-					"type"
+					"type",
+					"decimals"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5628,6 +4212,10 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Token"
+					},
+					"decimals": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -5635,7 +4223,8 @@
 					"points",
 					"description",
 					"minTokenAmount",
-					"type"
+					"type",
+					"decimals"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -7240,6 +5829,10 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.NFT"
+					},
+					"decimals": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -7250,7 +5843,8 @@
 					"minTokenAmount",
 					"chainId",
 					"standard",
-					"type"
+					"type",
+					"decimals"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -7617,6 +6211,10 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Token"
+					},
+					"decimals": {
+						"type": "number",
+						"format": "double"
 					}
 				},
 				"required": [
@@ -7624,7 +6222,8 @@
 					"points",
 					"description",
 					"minTokenAmount",
-					"type"
+					"type",
+					"decimals"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -8457,85 +7056,6 @@
 	},
 	"openapi": "3.0.0",
 	"paths": {
-		"/cpad/setup": {
-			"post": {
-				"operationId": "CreateProject",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"tokenAddress": {
-											"type": "string"
-										},
-										"projectAddress": {
-											"type": "string"
-										}
-									},
-									"required": [
-										"tokenAddress",
-										"projectAddress"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "setup contract",
-				"tags": [
-					"cpad"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/SetupContractDto"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/cpad/mint": {
-			"post": {
-				"operationId": "MintNfts",
-				"responses": {
-					"204": {
-						"description": "No content"
-					}
-				},
-				"description": "Mint nft",
-				"tags": [
-					"cpad"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/MintContractDto"
-							}
-						}
-					}
-				}
-			}
-		},
 		"/healthcheck": {
 			"get": {
 				"operationId": "GetHealthcheck",
@@ -8600,6 +7120,166 @@
 						}
 					}
 				}
+			}
+		},
+		"/admin/advertisement": {
+			"post": {
+				"operationId": "CreateAdvertisement",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Advertisement"
+								}
+							}
+						}
+					}
+				},
+				"description": "Create new Advertisement",
+				"tags": [
+					"advertisement"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateAdvertisementDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/advertisement/{advertisementId}": {
+			"put": {
+				"operationId": "UpdateAdvertisement",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Advertisement"
+								}
+							}
+						}
+					}
+				},
+				"description": "Update Advertisement by AdvertisementId",
+				"tags": [
+					"advertisement"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "advertisementId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/UpdateAdvertisementDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "DeleteAdvertisement",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete event by eventId",
+				"tags": [
+					"advertisement"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "advertisementId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
+		"/admin/blockchain": {
+			"get": {
+				"operationId": "UpdateTaskBody",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"errors": {}
+									},
+									"required": [
+										"errors"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"description": "Delete event by eventId",
+				"tags": [
+					"blockchain"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
 			}
 		},
 		"/admin/generate-decimals": {
@@ -8718,350 +7398,6 @@
 				}
 			}
 		},
-		"/admin/event": {
-			"get": {
-				"operationId": "GetEvents",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/Event"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get all events",
-				"tags": [
-					"event"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			},
-			"post": {
-				"operationId": "CreateEvent",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"id": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"id"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create new event",
-				"tags": [
-					"event"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateEventDto"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/event/{eventId}": {
-			"put": {
-				"operationId": "UpdateEvent",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Update event by eventId",
-				"tags": [
-					"event"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "eventId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateEventDto"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteEvent",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete event by eventId",
-				"tags": [
-					"event"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "eventId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/admin/main": {
-			"get": {
-				"operationId": "GetHeroSections",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/HeroSection"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get all hero sections",
-				"tags": [
-					"main"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			},
-			"post": {
-				"operationId": "CreateHeroSection",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"id": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"id"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create new hero section",
-				"tags": [
-					"main"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateHeroSectionDto"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/main/{heroSectionId}": {
-			"put": {
-				"operationId": "UpdateHeroSection",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Update hero section by heroSectionId",
-				"tags": [
-					"main"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "heroSectionId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateHeroSectionDto"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteHeroSection",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete hero section by heroSectionId",
-				"tags": [
-					"main"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "heroSectionId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
 		"/admin/image": {
 			"post": {
 				"operationId": "SaveImage",
@@ -9178,178 +7514,6 @@
 						}
 					}
 				}
-			}
-		},
-		"/admin/network": {
-			"get": {
-				"operationId": "GetNetwork",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/Network"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "get all networks",
-				"tags": [
-					"network"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			},
-			"post": {
-				"operationId": "CreateNetwork",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"id": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"id"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "create network",
-				"tags": [
-					"network"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateNetworkDto"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/network/{networkId}": {
-			"put": {
-				"operationId": "UpdateNetworkById",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "update network",
-				"tags": [
-					"network"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "networkId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateNetworkDto"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteNetworkById",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "delete network",
-				"tags": [
-					"network"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "networkId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
 			}
 		},
 		"/admin/partner": {
@@ -9524,225 +7688,6 @@
 				]
 			}
 		},
-		"/admin/project/{projectId}": {
-			"get": {
-				"operationId": "GetProjectById",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Project"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get project by projectId",
-				"tags": [
-					"project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			},
-			"put": {
-				"operationId": "UpdateProject",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Update project by projectId",
-				"tags": [
-					"project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateProjectDto"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteProject",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete project by projectId",
-				"tags": [
-					"project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/admin/project": {
-			"post": {
-				"operationId": "CreateProject",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"id": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"id"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create new project",
-				"tags": [
-					"project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateProjectDto"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/project/{projectId}/whitelist": {
-			"get": {
-				"operationId": "GetWhitelistedCandidates",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/Candidate"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get whitelisted candidates by projectId",
-				"tags": [
-					"project"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
 		"/admin/is-registered/twitter/{twitterUsername}": {
 			"get": {
 				"operationId": "GetUserByTwitterUsername",
@@ -9817,185 +7762,6 @@
 						"required": true,
 						"schema": {
 							"type": "string"
-						}
-					}
-				]
-			}
-		},
-		"/admin/sale": {
-			"post": {
-				"operationId": "CreateSale",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"id": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"id"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create new sale",
-				"tags": [
-					"sale"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateSaleDto"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/sale/{saleId}": {
-			"put": {
-				"operationId": "UpdateSale",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Update sale by saleId",
-				"tags": [
-					"sale"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "saleId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateSaleDto"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteSale",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete sale by saleId",
-				"tags": [
-					"sale"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "saleId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/admin/sale/{saleId}/deploy": {
-			"post": {
-				"operationId": "DeploySale",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {}
-							}
-						}
-					}
-				},
-				"description": "Deploy sale by saleId",
-				"tags": [
-					"sale"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "saleId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
 						}
 					}
 				]
@@ -10181,216 +7947,6 @@
 					{
 						"in": "path",
 						"name": "id",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			}
-		},
-		"/admin/project/{projectId}/socialtask": {
-			"get": {
-				"operationId": "GetSocialTasksByProjectId",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"items": {
-										"$ref": "#/components/schemas/SocialTask"
-									},
-									"type": "array"
-								}
-							}
-						}
-					}
-				},
-				"description": "Get socialtasks by projectId",
-				"tags": [
-					"socialtask"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				]
-			},
-			"post": {
-				"operationId": "CreateSocialTaskByProjectId",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"id": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"id"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Create new socialtasks for whitelisted project",
-				"tags": [
-					"socialtask"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/CreateSocialTaskDto"
-							}
-						}
-					}
-				}
-			}
-		},
-		"/admin/project/{projectId}/socialtask/{socialTaskId}": {
-			"put": {
-				"operationId": "UpdateSocialTaskByProjectId",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Update socialtasks by socialTaskId",
-				"tags": [
-					"socialtask"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"in": "path",
-						"name": "socialTaskId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"application/json": {
-							"schema": {
-								"$ref": "#/components/schemas/UpdateSocialTaskDto"
-							}
-						}
-					}
-				}
-			},
-			"delete": {
-				"operationId": "DeleteSocialTask",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"success": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"success"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete socialtasks by socialTaskId",
-				"tags": [
-					"socialtask"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "path",
-						"name": "projectId",
-						"required": true,
-						"schema": {
-							"format": "double",
-							"type": "number"
-						}
-					},
-					{
-						"in": "path",
-						"name": "socialTaskId",
 						"required": true,
 						"schema": {
 							"format": "double",
@@ -12296,6 +9852,10 @@
 													},
 													"chainId": {
 														"$ref": "#/components/schemas/Networks"
+													},
+													"decimals": {
+														"type": "number",
+														"format": "double"
 													}
 												},
 												"required": [
@@ -13721,6 +11281,10 @@
 												},
 												"chainId": {
 													"$ref": "#/components/schemas/Networks"
+												},
+												"decimals": {
+													"type": "number",
+													"format": "double"
 												}
 											},
 											"required": [
