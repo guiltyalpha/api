@@ -1,16 +1,15 @@
-FROM public.ecr.aws/f2g8j8i0/node:16.13.2-alpine3.15-cured as builder
+FROM node:alpine
+RUN apk add g++ make py3-pip
 
-WORKDIR /usr/src/app
+WORKDIR /app
 
-COPY package*.json ./
+COPY package.json .
 
-RUN npm ci
+RUN npm i
+RUN npm i typescript -g
 
-COPY tsconfig.json ./
-COPY src/admin/ src/admin/
-COPY src/db/ src/db/
+COPY . .
 
-RUN npm run build
+RUN tsc
 
-CMD npm run admin:start
-
+CMD ["node", "dist/admin/index.js"]
