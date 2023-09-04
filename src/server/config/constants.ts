@@ -92,5 +92,9 @@ export const constants = {
       apiKey: getConfig().X1_SCAN_API_KEY,
       rpcUrl: getConfig().X1_RPC_URL,
     },
+    [Networks.Bitgert]: {
+      scanLink: 'https://brisescan.com/',
+      apiKey: getConfig().X7F08_SCAN_API_KEY,
+    },
   } as Record<Networks, { scanLink: string; apiKey: string; rpcUrl: string }>,
 };
