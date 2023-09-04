@@ -316,8 +316,6 @@ export type CompletedLoyaltyTaskBody = {
   description?: string;
 };
 
-export type CompletedLoyaltyTasks = CompletedLoyaltyTask[];
-
 export type AdditionalProgramProgress = {
   earnedPoints?: number;
   tweetId: string;
