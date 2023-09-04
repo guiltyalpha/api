@@ -3,6 +3,21 @@ import { discordTokenModel, taskProgressModel } from '../../db/models';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 import { discordApiService } from './apis/discordApiService';
 
+export const clearDiscordProgresses = async (investorId: number) => {
+  const discordCompletedTasks = await taskProgressModel.getByConditionsWithRelations(
+    {
+      investorId: investorId,
+      loyaltyTask: {
+        type: In([LoyaltyTaskType.JoinDiscord, LoyaltyTaskType.RoleDiscord]),
+        endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
+      },
+    },
+    ['loyaltyTask'],
+  );
+
+  await taskProgressModel.removeTaskProgresses(discordCompletedTasks);
+};
+
 export const discordDisconnectUserService = async (investorId: number) => {
   const discordTokens = await discordTokenModel.getByInvestorId(investorId);
   if (!discordTokens) throw new Error('User does not have discord data');
