@@ -14,6 +14,10 @@ export class LoyaltyTaskModel {
     return getRepository(LoyaltyTask).save(loyaltyTask);
   }
 
+  async getAll() {
+    return getRepository(LoyaltyTask).find({});
+  }
+
   async getById(id: number) {
     return getRepository(LoyaltyTask).findOne(id);
   }

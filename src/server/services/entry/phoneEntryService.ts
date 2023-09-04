@@ -14,9 +14,10 @@ import { twilioApiService } from '../apis/twilioApiService';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { phoneHider } from '../../helpers';
-import { validateReferralCode } from '../referral/referralProfile';
-import { taskProgressModel } from '../../../db/models';
 import { verifyReCaptcha } from '../recaptcha';
+import { getConfig } from '../../config';
+
+const { DISABLE_CAPTCHA } = getConfig();
 
 export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistrationDto) => {
   let phoneUser = await phoneUserModel.getByPhone(phoneEntryDto.phone);
@@ -25,7 +26,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
     throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
   }
 
-  if (phoneEntryDto.reCaptchaToken && !(await verifyReCaptcha(phoneEntryDto.reCaptchaToken))) {
+  if (!DISABLE_CAPTCHA && phoneEntryDto.reCaptchaToken && !(await verifyReCaptcha(phoneEntryDto.reCaptchaToken))) {
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
@@ -39,15 +40,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
   log.info(`created new account via phone number, phoneUserId: ${phoneUser.id}`);
   const phoneSingToken = signPhoneToken(phoneUser.id);
   log.info(`send verification code to phoneUserId: ${phoneUser.id}`);
-  if (phoneEntryDto.referralCode) {
-    const isValidReferralCode = await validateReferralCode(phoneEntryDto.referralCode);
-    const isValidInviteCode = await taskProgressModel.getByInviteCode(phoneEntryDto.referralCode);
 
-    log.info(`check referral code`);
-    if (!isValidReferralCode && !isValidInviteCode) {
-      throw new BadRequestError(BadRequestErrorKeys.WrongReferrerCode);
-    }
-  }
   try {
     await twilioApiService.sendCode(phoneUser.phone);
     return {

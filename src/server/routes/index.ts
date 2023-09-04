@@ -6,16 +6,11 @@ import * as correlator from 'correlation-id';
 import { logger } from '../services/logger';
 
 import { errorRequestHandler } from './errorHandler';
-import { project } from './project';
 import { email } from './email';
 import { abiFunctions } from './abi';
-import { dashboard } from './dashboard';
-import { network } from './network';
-import { whitelist } from './whitelist';
 import { getRepository } from 'typeorm';
 import { ShortLink } from '../../db/entity/ShortLink';
 import { partners } from './partner';
-import { event } from './event';
 import { loyaltyEvent } from './loyaltyEvent';
 import { socials } from './socialAuth';
 import { loyaltyTasks } from './loyalty/tasks';
@@ -39,6 +34,8 @@ import { verifyAccessToken } from '../services/entry/jwt';
 import { isExcludedToValidateRoutePath } from '../services/serverRouter.service';
 import { games } from './games';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
+import { advertisement } from './advertisement';
+
 const session = createNamespace('cls-session');
 
 const dataDogLogger = new Logger();
@@ -112,14 +109,9 @@ router.use('/', reflinkLoyaltyTask);
 
 api.use(entry);
 api.use(investor);
-api.use(project);
 api.use(partners);
 api.use(email);
 api.use(abiFunctions);
-api.use(dashboard);
-api.use(network);
-api.use(whitelist);
-api.use(event);
 api.use(loyaltyEvent);
 api.use(loyaltyTasks);
 api.use(loyaltyProject);
@@ -134,4 +126,5 @@ api.use(loyaltyPartnerProject);
 api.use(questAdminPanel);
 api.use(task);
 api.use(games);
+api.use(advertisement);
 router.use(errorRequestHandler);

@@ -4,9 +4,16 @@ import { GetWalletTokenBalancesRequest } from '@moralisweb3/common-evm-utils';
 import { logger } from './logger';
 import { LogErrors } from '../helpers/logError.decorator';
 import axios from 'axios';
-import { IEtherscanTx, Networks } from '../../db/types/interfaces/blockchain.types';
+import { IEtherscanTx, Networks, NFTTypes } from '../../db/types/interfaces/blockchain.types';
 import { constants } from '../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
+import { TokenType } from '../../db/types/interfaces/loyalty';
+import { getTransactions } from './blockchainScanerApis';
+import { TransactionReceipt } from '@ethersproject/abstract-provider';
+import { ethers } from 'ethers';
+import { BadRequestError, BadRequestErrorKeys, RateLimitError, RateLimitErrorKeys } from '../errors';
+
+const $logger = logger(__filename);
 
 interface IBaseBlockchainParams {
   wallet: string;
@@ -20,6 +27,18 @@ interface IGetTokenBalanceOfWallet extends IBaseBlockchainParams {
 
 interface IGetTransactionsOfWalletByContractAddressAndFilter extends IBaseBlockchainParams {
   contractAddress: string;
+}
+
+interface IAbiItem {
+  anonymous: boolean;
+  inputs: string[];
+  name: string;
+  type: string;
+}
+
+interface IGetTokenInfo {
+  name: string;
+  tokenType?: NFTTypes | null;
 }
 
 const log = logger(__filename);
@@ -96,24 +115,23 @@ export class BlockchainService {
       .then((res) => this.fixNumber(res.raw.balance));
   }
 
-  @LogErrors(log)
   async getTransactionOfWalletByContractAddressAndFilter({
     wallet,
     contractAddress,
     chainId,
   }: IGetTransactionsOfWalletByContractAddressAndFilter) {
-    const rawTransaction = await Moralis.EvmApi.transaction
-      .getWalletTransactions({
-        chain: chainId,
-        address: wallet,
-      })
-      .then(({ result }) => result.find((transaction) => transaction.to?.lowercase === contractAddress.toLowerCase()));
-    if (rawTransaction) {
-      return await Moralis.EvmApi.transaction.getTransaction({
-        transactionHash: rawTransaction.hash,
-        chain: chainId,
-      });
-    }
+    const transactions: TransactionReceipt = await getTransactions(wallet, chainId)
+      .then((res) => res.filter((item) => item.to.toLowerCase() === contractAddress.toLowerCase()))
+      .then((res) =>
+        Promise.all(
+          res.map(async (item) => {
+            return await this.getTransactionsReceipts(item.hash, chainId);
+          }),
+        ),
+      )
+      .then((res) => res.find((transaction) => transaction.to?.toLowerCase() === contractAddress.toLowerCase()));
+
+    return transactions;
   }
   async getTransactionsOfContractByMethodABI(
     contractAddress: string,
@@ -144,7 +162,65 @@ export class BlockchainService {
     });
   }
 
+  async getTokenInfo(
+    contractAddress: string,
+    chainId: Networks,
+    tokenType: TokenType.Token | TokenType.Nft,
+  ): Promise<IGetTokenInfo> {
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+    const { scanLink, apiKey } = network;
+    const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
+    try {
+      const abi = await (axios.get(url).then((res) => {
+        if (res.data.status === '0')
+          throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Contract address is not valid');
+        if (res.data.result) return JSON.parse(res.data.result);
+        return null;
+      }) as Promise<IAbiItem[]>);
+
+      if (!abi)
+        throw new NotFoundError(NotFoundErrorKeys.NotFound, `Contract ABI with address ${contractAddress} not found`);
+
+      const computeTokenType = (): NFTTypes => {
+        const ERC1155TokenMethodName = 'balanceOfBatch';
+        if (abi.some((item) => item.name === ERC1155TokenMethodName)) return 'ERC1155';
+        return 'ERC721';
+      };
+
+      const computeTokenName = async () => {
+        const tokens = await Moralis.EvmApi.token.getTokenMetadata({
+          addresses: [contractAddress],
+          chain: chainId,
+        });
+        if (!tokens.toJSON().length) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Token not found');
+        return tokens.toJSON()[0].symbol;
+      };
+
+      return {
+        name: await computeTokenName(),
+        tokenType: tokenType === TokenType.Token ? null : computeTokenType(),
+      };
+    } catch (e) {
+      throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, e.message);
+    }
+  }
+
   //private methods
+
+  private getTransactionsReceipts(txHash: string, chainId: string) {
+    const network = constants.blockchain[chainId];
+    if (!network || !network.rpcUrl)
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    try {
+      const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+      return provider.getTransactionReceipt(txHash);
+    } catch (error) {
+      $logger.error(error, `BlockchainService => getTransactionsReceipts(${txHash}, ${chainId})`);
+      throw new RateLimitError(RateLimitErrorKeys.RpcNodeLimitIsUsed, 'Rate limit is used, try again later');
+    }
+  }
 
   @LogErrors(log)
   private async getERC20TokensInWallet({ wallet, chainId }: IBaseBlockchainParams) {

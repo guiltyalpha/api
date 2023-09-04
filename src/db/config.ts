@@ -100,11 +100,6 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  PRIVATE_KEY_FOR_SIGN!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   REACT_APP_ENVIRONMENT!: 'dev' | 'prod';
 
   @Expose()
@@ -230,22 +225,7 @@ export class MainConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  BOTOMETER_KEY!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  BOTOMETER_HEADER_HOST!: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   SNS_ARN!: string;
-
-  @Expose()
-  @IsInt()
-  @IsNotEmpty()
-  BOTOMETER_NOTIFIED_AMOUNT_REQUEST!: number;
 
   @Expose()
   @IsString()

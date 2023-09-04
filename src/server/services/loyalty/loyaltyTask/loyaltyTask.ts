@@ -9,6 +9,7 @@ import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interface
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { logger } from '../../logger';
 import * as correlator from 'correlation-id';
+import { getDecimals } from '../../blockchainScanerApis';
 
 const log = logger(__filename);
 
@@ -163,6 +164,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         address: data.address,
         minTokenAmount: data.minTokenAmount,
         chainId: data.chainId,
+        decimals: data.decimals,
       };
     case LoyaltyTaskType.NFT:
       return {
@@ -170,7 +172,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         address: data.address,
         minTokenAmount: data.minTokenAmount,
         chainId: data.chainId,
-        standard: data.standard,
+        standard: data.standard || 'ERC721',
       };
     case LoyaltyTaskType.BlockchainUser:
       return {
@@ -273,6 +275,10 @@ export const createLoyaltyTask = async (
     createTaskDto.scorePercentage > 100
   ) {
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+  }
+
+  if (createTaskDto.type === LoyaltyTaskType.Token) {
+    createTaskDto.decimals = await getDecimals(createTaskDto.address, createTaskDto.chainId);
   }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);

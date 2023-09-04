@@ -8,8 +8,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { Candidate } from './Candidate';
-import { Participation } from './Participation';
 import { TwitterUser } from './TwitterUser';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
@@ -51,12 +49,6 @@ export class Investor {
 
   @UpdateDateColumn()
   updatedAt!: Date;
-
-  @OneToMany(() => Candidate, (c) => c.investor)
-  candidate?: Candidate[];
-
-  @OneToMany(() => Participation, (c) => c.investor)
-  participation?: Participation[];
 
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;

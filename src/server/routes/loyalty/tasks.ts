@@ -14,6 +14,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { CheckTaskDto } from '../../../db/types/interfaces/checkTask/checkTask.dto';
 import { checkTask } from '../../services/checkTask/checkTask.service';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+
 const dataDogLogger = new Logger();
 
 export const loyaltyTasks = Router();
@@ -41,8 +42,19 @@ loyaltyTasks.post(
       const language = req.header('language');
       if (!loyaltyTaskId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no loyaltyTaskId');
 
+      const recaptchaToken: string | null = req.body.reCaptchaToken || null;
+
+      delete req.body.reCaptchaToken;
+
       const body = req.file || req.body;
-      const success = await completeLoyaltyTask(req['investorId'] as number, loyaltyTaskId, body, language);
+
+      const success = await completeLoyaltyTask(
+        req['investorId'] as number,
+        loyaltyTaskId,
+        body,
+        language,
+        recaptchaToken,
+      );
       dataDogLogger.info(req, { success });
       res.send({ success });
     } catch (error) {

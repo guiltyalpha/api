@@ -19,6 +19,17 @@ import { addInvitePointsForInviter } from '../taskProgress/taskProgress';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { isBridgeLoyaltyTaskLiquidityProvider } from '../loyaltyTask/loyaltyTaskTypes/isBridgeLoyaltyTaskLiquidityProvider';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
+import {
+  getNFTCount,
+  getNativeTokenBalance,
+  getTokenBalanceOfWallet,
+  getTransactionCount,
+  getUsdBalance,
+} from '../../blockchainScanerApis';
+import { constants } from '../../../config/constants';
+import { Networks } from '../../../../db/types/interfaces/blockchain.types';
+import { OktChainService } from '../../blockchainScanerApis/okt-scan';
+const OktChain = new OktChainService();
 
 export const scoringTask = async (
   investorId: number,
@@ -153,13 +164,35 @@ const scoringTwitterUnlimitedQuestTask = async (investorId: number, loyaltyTask:
 
 const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
-
-  const amount = await blockchainService.getTokenBalanceOfWallet({
-    chainId: (loyaltyTask.body as TokenTaskBody).chainId,
-    wallet: wallet?.address as string,
-    tokenAddress: (loyaltyTask.body as TokenTaskBody).address,
-    isNft: loyaltyTask.type === LoyaltyTaskType.NFT,
-  });
+  let amount: number | undefined = 0;
+  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as TokenTaskBody).chainId)) {
+    amount =
+      loyaltyTask.type === LoyaltyTaskType.NFT
+        ? await getNFTCount(
+            (loyaltyTask.body as TokenTaskBody).address,
+            wallet!.address,
+            (loyaltyTask.body as TokenTaskBody).chainId,
+            (loyaltyTask.body as TokenTaskBody).decimals,
+          )
+        : await getTokenBalanceOfWallet(
+            (loyaltyTask.body as TokenTaskBody).address,
+            wallet!.address,
+            (loyaltyTask.body as TokenTaskBody).chainId,
+            (loyaltyTask.body as TokenTaskBody).decimals,
+          );
+  } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.OKT) {
+    amount =
+      loyaltyTask.type === LoyaltyTaskType.NFT
+        ? await OktChain.getNFTCount((loyaltyTask.body as TokenTaskBody).address, wallet!.address)
+        : await OktChain.getTokenBalanceOfWallet((loyaltyTask.body as TokenTaskBody).address, wallet!.address);
+  } else {
+    amount = await blockchainService.getTokenBalanceOfWallet({
+      chainId: (loyaltyTask.body as TokenTaskBody).chainId,
+      wallet: wallet?.address as string,
+      tokenAddress: (loyaltyTask.body as TokenTaskBody).address,
+      isNft: loyaltyTask.type === LoyaltyTaskType.NFT,
+    });
+  }
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
@@ -178,10 +211,17 @@ const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: Loyalty
 
 const scoringBlockchainTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
-  const amount = await blockchainService.getTransactionCount({
-    chainId: (loyaltyTask.body as BlockchainUserTaskBody).chainId,
-    wallet: wallet?.address as string,
-  });
+  let amount: number | undefined = 0;
+  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as BlockchainUserTaskBody).chainId)) {
+    amount = await getTransactionCount(wallet?.address as string, (loyaltyTask.body as BlockchainUserTaskBody).chainId);
+  } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.OKT) {
+    amount = await OktChain.getTransactionCount(wallet?.address as string);
+  } else {
+    amount = await blockchainService.getTransactionCount({
+      chainId: (loyaltyTask.body as BlockchainUserTaskBody).chainId,
+      wallet: wallet?.address as string,
+    });
+  }
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
@@ -200,11 +240,19 @@ const scoringBlockchainTasks = async (investorId: number, loyaltyTask: LoyaltyTa
 
 const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
+  let amount = 0;
 
-  const amount = await blockchainService.getValuesInUsd({
-    chainId: (loyaltyTask.body as ValueHolderTaskBody).chainId,
-    wallet: wallet?.address as string,
-  });
+  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as ValueHolderTaskBody).chainId)) {
+    amount = await getUsdBalance(wallet?.address, (loyaltyTask.body as ValueHolderTaskBody).chainId);
+  } else if ((loyaltyTask.body as ValueHolderTaskBody).chainId == Networks.OKT) {
+    amount = await OktChain.getUsdBalance(wallet?.address);
+  } else {
+    amount = await blockchainService.getValuesInUsd({
+      chainId: (loyaltyTask.body as ValueHolderTaskBody).chainId,
+      wallet: wallet?.address as string,
+    });
+  }
+
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
   onChainTask.investorId = investorId;
@@ -222,10 +270,17 @@ const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyT
 
 const scoringNativeHolderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
-  const amount = await blockchainService.getCoinsOfWallet({
-    chainId: (loyaltyTask.body as NativeHolderTaskBody).chainId,
-    wallet: wallet?.address as string,
-  });
+  let amount: number | undefined = 0;
+  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as NativeHolderTaskBody).chainId)) {
+    amount = await getNativeTokenBalance(wallet?.address, (loyaltyTask.body as NativeHolderTaskBody).chainId);
+  } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.OKT) {
+    amount = await OktChain.getNativeTokenBalance(wallet?.address as string);
+  } else {
+    amount = await blockchainService.getCoinsOfWallet({
+      chainId: (loyaltyTask.body as NativeHolderTaskBody).chainId,
+      wallet: wallet?.address as string,
+    });
+  }
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
@@ -249,8 +304,7 @@ const scoringDexLiquidityProviderTasks = async (investorId: number, loyaltyTask:
     chainId: (loyaltyTask.body as DEXTaskBody).chainId,
     contractAddress: (loyaltyTask.body as DEXTaskBody).contractAddress,
   });
-
-  const amount = (transaction?.result?.logs || []).length;
+  const amount = (transaction.logs || []).length;
 
   const onChainTask = new TaskProgress();
   onChainTask.loyaltyTaskId = loyaltyTask.id;
@@ -260,7 +314,7 @@ const scoringDexLiquidityProviderTasks = async (investorId: number, loyaltyTask:
   onChainTask.json = {
     wallet: wallet?.address as string,
     amount,
-    transaction: transaction?.result?.hash,
+    transaction: transaction.transactionHash,
   } as OnChainTaskProgressBody;
   onChainTask.completedAt = new Date();
 
