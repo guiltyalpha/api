@@ -342,7 +342,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X1_SCAN: string;
-
   @Expose()
   @IsString()
   @IsNotEmpty()
@@ -438,6 +437,15 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X42_RPC_URL: string;
+  //GOERLI ETHERSCAN
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X5_SCAN: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X5_SCAN_API_KEY: string;
   //BITGERT EXPLORER;
   @Expose()
   @IsString()

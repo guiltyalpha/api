@@ -89,8 +89,8 @@ export const constants = {
     },
     [Networks.Goerli]: {
       scanLink: 'https://api-goerli.etherscan.io/',
-      apiKey: getConfig().X1_SCAN_API_KEY,
-      rpcUrl: getConfig().X1_RPC_URL,
+      apiKey: getConfig().X5_SCAN_API_KEY,
+      rpcUrl: getConfig().X5_RPC_URL,
     },
     [Networks.Bitgert]: {
       scanLink: 'https://brisescan.com/',
