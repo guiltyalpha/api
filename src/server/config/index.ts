@@ -438,6 +438,15 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X42_RPC_URL: string;
+  //BITGERT EXPLORER;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X7F08_SCAN: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X7F08_SCAN_API_KEY: string;
 
   @Expose()
   @IsString()
