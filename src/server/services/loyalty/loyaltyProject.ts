@@ -12,7 +12,7 @@ import {
   LoyaltyReward,
   LoyaltyTask,
   TaskProgress,
-  Token,
+  Contract,
 } from '../../../db/entity';
 
 import { getTasksBody, isOnboardingTask } from './loyaltyTask';
@@ -101,7 +101,7 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
 
   for (let i = 0; i < rewards.length; i++) {
     const reward: LoyaltyReward & { tokenType?: TokenType } = rewards[i];
-    reward.tokenType = reward.token.type;
+    reward.tokenType = reward.contract.type;
     fullRewards.push(reward);
   }
 
@@ -149,7 +149,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   for (let i = 0; i < rewards.length; i++) {
     const reward: LoyaltyReward & { tokenType?: TokenType } = rewards[i];
-    reward.tokenType = reward.token.type;
+    reward.tokenType = reward.contract.type;
     fullRewards.push(reward);
   }
 
@@ -272,7 +272,7 @@ export const getLoyaltyProject = async (
 
     for (let i = 0; i < rewards.length; i++) {
       const reward: LoyaltyReward & { tokenType?: TokenType } = rewards[i];
-      reward.tokenType = reward.token.type;
+      reward.tokenType = reward.contract.type;
       fullRewards.push(reward);
     }
 
@@ -438,15 +438,15 @@ export async function generateInvestorInfo(
   if (loyaltyProject.projectType === QuestType.Guaranteed) {
     const placeRewards = rewards.reduce((acc: string, reward) => {
       const prefix = acc.length ? ' + ' : '';
-      switch (reward.token.type) {
+      switch (reward.contract.type) {
         case 'token':
-          acc += `${prefix}${fixNumber(reward.amount)}${reward.token.symbol}`;
+          acc += `${prefix}${fixNumber(reward.amount)}${reward.contract.symbol}`;
           break;
         case 'whitelist':
           acc += `${prefix}WL`;
           break;
         case 'nft':
-          acc += `${prefix}${fixNumber(reward.amount)}${reward.token.symbol} NFT`;
+          acc += `${prefix}${fixNumber(reward.amount)}${reward.contract.symbol} NFT`;
           break;
         case 'aq':
           acc += `${prefix}${fixNumber(reward.amount)} AQ`;
@@ -495,11 +495,11 @@ export async function generateInvestorInfo(
     });
   }
 
-  const uniqueTokensArray: Token[] = [];
+  const uniqueTokensArray: Contract[] = [];
   rewards.forEach((reward: LoyaltyReward) => {
-    const existingToken = uniqueTokensArray.find((token) => token.id === reward.token.id);
+    const existingToken = uniqueTokensArray.find((token) => token.id === reward.contract.id);
     if (!existingToken) {
-      uniqueTokensArray.push(reward.token);
+      uniqueTokensArray.push(reward.contract);
     }
   });
 
@@ -528,9 +528,9 @@ export async function generateInvestorInfo(
             : 0;
 
         currentPrizePool.tokens.push({
-          symbol: reward.token.symbol,
+          symbol: reward.contract.symbol,
           amount: fixNumber(+amount),
-          logo: reward.token.logo,
+          logo: reward.contract.logo,
         });
       }
       break;
@@ -540,9 +540,9 @@ export async function generateInvestorInfo(
           const amount = loyaltyProject.threshold <= investorProgress.earnedPoints ? reward.amount : 0;
 
           currentPrizePool.tokens.push({
-            symbol: reward.token.symbol,
+            symbol: reward.contract.symbol,
             amount: fixNumber(+amount),
-            logo: reward.token.logo,
+            logo: reward.contract.logo,
           });
         }
       }
@@ -558,9 +558,9 @@ export async function generateInvestorInfo(
             const amount = (loyaltyProject.threshold as number) <= investorProgress.earnedPoints ? reward.amount : 0;
 
             currentPrizePool.tokens.push({
-              symbol: reward.token.symbol,
+              symbol: reward.contract.symbol,
               amount: fixNumber(+amount),
-              logo: reward.token.logo,
+              logo: reward.contract.logo,
             });
           });
       }
@@ -688,7 +688,7 @@ export async function getProjectRewards(loyaltyProject: LoyaltyProject, common?:
 
   const loyaltyRewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
   for (const loyaltyReward of loyaltyRewards) {
-    const existingRewardIndex = rewards.tokens.findIndex((token) => token.symbol === loyaltyReward.token.symbol);
+    const existingRewardIndex = rewards.tokens.findIndex((token) => token.symbol === loyaltyReward.contract.symbol);
     if (existingRewardIndex !== -1) {
       const count =
         loyaltyReward.endPlace === loyaltyReward.startPlace
@@ -697,9 +697,9 @@ export async function getProjectRewards(loyaltyProject: LoyaltyProject, common?:
       rewards.tokens[existingRewardIndex].amount += loyaltyReward.amount * count;
     } else {
       rewards.tokens.push({
-        symbol: loyaltyReward.token.symbol,
+        symbol: loyaltyReward.contract.symbol,
         amount: loyaltyReward.amount,
-        logo: loyaltyReward.token.logo,
+        logo: loyaltyReward.contract.logo,
       });
     }
   }

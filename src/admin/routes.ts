@@ -196,6 +196,11 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TokenStandardDto": {
+        "dataType": "refEnum",
+        "enums": ["erc20","erc721","erc1155"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TokenType": {
         "dataType": "refEnum",
         "enums": ["nft","aq","token","whitelist"],
@@ -536,7 +541,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Networks": {
         "dataType": "refEnum",
-        "enums": ["0x1","0x89","0x38","0xa86a","0xa4b1","0xa","0x141","0x42","0x5"],
+        "enums": ["0x1","0x89","0x38","0xa86a","0xa4b1","0xa","0x141","0x42","0x5","0x7f08"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "DEXTaskBody": {
@@ -1003,13 +1008,16 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "Token": {
+    "Contract": {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
             "name": {"dataType":"string","required":true},
             "symbol": {"dataType":"string","required":true},
             "logo": {"dataType":"string","required":true},
+            "chainId": {"dataType":"string","required":true},
+            "address": {"dataType":"string","required":true},
+            "standard": {"ref":"TokenStandardDto","required":true},
             "type": {"ref":"TokenType","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
@@ -1883,8 +1891,10 @@ const models: TsoaRoute.Models = {
             "endPlace": {"dataType":"double","required":true},
             "loyaltyProject": {"ref":"LoyaltyProject","required":true},
             "loyaltyProjectId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
-            "token": {"ref":"Token","required":true},
-            "tokenId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "contract": {"ref":"Contract","required":true},
+            "contractId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "verified": {"dataType":"boolean","required":true},
+            "tokenIds": {"dataType":"array","array":{"dataType":"double"},"required":true},
         },
         "additionalProperties": false,
     },
@@ -1899,7 +1909,7 @@ const models: TsoaRoute.Models = {
             "startPlace": {"dataType":"double"},
             "endPlace": {"dataType":"double"},
             "loyaltyProjectId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "tokenId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "contractId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
             "type": {"ref":"TokenType","required":true},
             "whiteListingName": {"dataType":"string"},
         },

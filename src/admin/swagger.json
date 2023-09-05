@@ -387,6 +387,14 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"TokenStandardDto": {
+				"enum": [
+					"erc20",
+					"erc721",
+					"erc1155"
+				],
+				"type": "string"
+			},
 			"TokenType": {
 				"enum": [
 					"nft",
@@ -1258,7 +1266,8 @@
 					"0xa",
 					"0x141",
 					"0x42",
-					"0x5"
+					"0x5",
+					"0x7f08"
 				],
 				"type": "string"
 			},
@@ -2676,7 +2685,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Token": {
+			"Contract": {
 				"properties": {
 					"id": {
 						"type": "number",
@@ -2690,6 +2699,15 @@
 					},
 					"logo": {
 						"type": "string"
+					},
+					"chainId": {
+						"type": "string"
+					},
+					"address": {
+						"type": "string"
+					},
+					"standard": {
+						"$ref": "#/components/schemas/TokenStandardDto"
 					},
 					"type": {
 						"$ref": "#/components/schemas/TokenType"
@@ -2708,6 +2726,9 @@
 					"name",
 					"symbol",
 					"logo",
+					"chainId",
+					"address",
+					"standard",
 					"type",
 					"investor",
 					"investorId"
@@ -5162,13 +5183,23 @@
 						"format": "double",
 						"nullable": true
 					},
-					"token": {
-						"$ref": "#/components/schemas/Token"
+					"contract": {
+						"$ref": "#/components/schemas/Contract"
 					},
-					"tokenId": {
+					"contractId": {
 						"type": "number",
 						"format": "double",
 						"nullable": true
+					},
+					"verified": {
+						"type": "boolean"
+					},
+					"tokenIds": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -5180,8 +5211,10 @@
 					"endPlace",
 					"loyaltyProject",
 					"loyaltyProjectId",
-					"token",
-					"tokenId"
+					"contract",
+					"contractId",
+					"verified",
+					"tokenIds"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5215,7 +5248,7 @@
 						"format": "double",
 						"nullable": true
 					},
-					"tokenId": {
+					"contractId": {
 						"type": "number",
 						"format": "double",
 						"nullable": true
@@ -5231,7 +5264,7 @@
 					"amount",
 					"isClaimable",
 					"description",
-					"tokenId",
+					"contractId",
 					"type"
 				],
 				"type": "object",
@@ -7966,7 +7999,7 @@
 							"application/json": {
 								"schema": {
 									"items": {
-										"$ref": "#/components/schemas/Token"
+										"$ref": "#/components/schemas/Contract"
 									},
 									"type": "array"
 								}

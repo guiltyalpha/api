@@ -17,14 +17,14 @@ class LoyaltyRewardModel {
   getAll() {
     return getRepository(LoyaltyReward)
       .createQueryBuilder('loyaltyReward')
-      .leftJoinAndSelect('loyaltyReward.token', 'token')
+      .leftJoinAndSelect('loyaltyReward.contract', 'contract')
       .getMany();
   }
 
   getAllByProjectId(projectId: number) {
     return getRepository(LoyaltyReward)
       .createQueryBuilder('loyaltyReward')
-      .leftJoinAndSelect('loyaltyReward.token', 'token')
+      .leftJoinAndSelect('loyaltyReward.contract', 'contract')
       .where({ loyaltyProjectId: projectId })
       .getMany();
   }
