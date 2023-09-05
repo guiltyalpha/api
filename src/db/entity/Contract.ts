@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Investor } from './Investor';
 import { TokenType } from '../types/interfaces/loyalty';
+import { TokenStandardDto } from '../types/interfaces/token';
 
 @Entity()
 export class Contract {
@@ -23,6 +24,21 @@ export class Contract {
     nullable: true,
   })
   logo!: string;
+
+  @Column('varchar', {
+    nullable: true,
+  })
+  chainId!: string;
+
+  @Column('varchar', {
+    nullable: true,
+  })
+  address!: string;
+
+  @Column('varchar', {
+    nullable: true,
+  })
+  standard!: TokenStandardDto;
 
   @Column({ type: 'enum', enum: TokenType })
   type!: TokenType;
