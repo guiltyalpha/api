@@ -3,7 +3,7 @@ import { Investor } from './Investor';
 import { TokenType } from '../types/interfaces/loyalty';
 
 @Entity()
-export class Token {
+export class Contract {
   @PrimaryGeneratedColumn()
   id!: number;
 
