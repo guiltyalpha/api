@@ -1,9 +1,9 @@
 import { getRepository } from 'typeorm';
-import { Token } from '../../db/entity';
+import { Contract } from '../../db/entity';
 
 class TokenModel {
   getAll() {
-    return getRepository(Token).find({
+    return getRepository(Contract).find({
       where: {
         investorId: null,
       },
@@ -11,31 +11,31 @@ class TokenModel {
   }
 
   getAllWithInvestorId(investorId: number) {
-    return getRepository(Token).find({
+    return getRepository(Contract).find({
       where: [{ investorId: investorId }, { investorId: null }],
     });
   }
 
   getById(id: number) {
-    return getRepository(Token).findOne({
+    return getRepository(Contract).findOne({
       id,
     });
   }
 
   create(token) {
-    return getRepository(Token).save(token);
+    return getRepository(Contract).save(token);
   }
 
   update(token) {
-    return getRepository(Token).insert(token);
+    return getRepository(Contract).insert(token);
   }
 
   delete(id) {
-    return getRepository(Token).delete({ id });
+    return getRepository(Contract).delete({ id });
   }
 
   getTokensOfInvestor(investorId: number) {
-    return getRepository(Token).find({
+    return getRepository(Contract).find({
       investorId,
     });
   }
