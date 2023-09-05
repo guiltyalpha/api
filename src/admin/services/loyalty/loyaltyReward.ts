@@ -18,7 +18,7 @@ export const createLoyaltyRewards = async (projectId: number, rewards: CreateLoy
       const loyaltyProject = await loyaltyProjectModel.getById(projectId);
       if (!loyaltyProject) throw new Error(`loyaltyProject doesn't exist`);
 
-      const token = await tokenModel.getById(Number(reward.tokenId));
+      const token = await tokenModel.getById(Number(reward.contractId));
       if (!token) throw new Error("token doesn't exist");
 
       if (reward.amount <= 0) {
@@ -32,7 +32,7 @@ export const createLoyaltyRewards = async (projectId: number, rewards: CreateLoy
       loyaltyReward.startPlace = reward.startPlace ?? 0;
       loyaltyReward.endPlace = reward.endPlace ?? 0;
       loyaltyReward.loyaltyProjectId = loyaltyProject.id;
-      loyaltyReward.tokenId = reward.tokenId;
+      loyaltyReward.contractId = reward.contractId;
 
       if (reward.id) {
         const existingReward = await loyaltyRewardModel.getById(Number(reward.id || 0));

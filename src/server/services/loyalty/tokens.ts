@@ -1,5 +1,5 @@
 import { investorModel, tokenModel } from '../../../db/models';
-import { Investor, Token } from '../../../db/entity';
+import { Investor, Contract } from '../../../db/entity';
 import { getConfig } from '../../config';
 import { CreateTokenDto } from '../../../db/types/interfaces/token';
 import { ConflictError, ConflictErrorKeys } from '../../errors';
@@ -24,7 +24,7 @@ export const createToken = async (data: CreateTokenDto, investorId: number) => {
     throw new ConflictError(ConflictErrorKeys.MaxTokensLimit, `Max tokens limit is ${LIMIT_OF_MAX_TOKENS}`);
   }
 
-  const computeTokenOfInvestorIsExist = (token: Token) => token.symbol.toLowerCase() === data.symbol.toLowerCase();
+  const computeTokenOfInvestorIsExist = (token: Contract) => token.symbol.toLowerCase() === data.symbol.toLowerCase();
 
   if (tokens.some(computeTokenOfInvestorIsExist))
     throw new ConflictError(ConflictErrorKeys.TokenAlreadyExists, `Token ${data.symbol} is already exist`);
@@ -33,7 +33,7 @@ export const createToken = async (data: CreateTokenDto, investorId: number) => {
 };
 
 export const dataToToken = (data: CreateTokenDto, investor: Investor) => {
-  const token = new Token();
+  const token = new Contract();
   const config = getConfig();
   if (data.logo) {
     token.logo = data.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;

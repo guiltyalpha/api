@@ -28,7 +28,7 @@ export class CreateLoyaltyRewardDto {
 
   @IsNumber()
   @IsOptional()
-  tokenId!: number | null;
+  contractId!: number | null;
 
   @IsString()
   @IsEnum(TokenType)
