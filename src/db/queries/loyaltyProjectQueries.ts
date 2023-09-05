@@ -11,11 +11,11 @@ export const COMPILE_REWARDS = `
 	   	 		ELSE CEIL(SUM(lr."amount"))
 			 END) AS "amount"
 		FROM "loyalty_reward" AS lr
-			LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
+			LEFT JOIN "contract" AS t ON lr."contractId"=t."id"
 			LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
 		GROUP BY
 			lr."loyaltyProjectId",
-			lr."tokenId",
+			lr."contractId",
 			t."symbol",
 			t."logo",
 			t."type",
@@ -683,12 +683,12 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 		   	 		ELSE CEIL(SUM(lr."amount"))
 				 END) AS "amount"
 			FROM "loyalty_reward" AS lr
-				LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
+				LEFT JOIN "contract" AS t ON lr."contractId"=t."id"
 				LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
 			WHERE lp."linkTitle"=$1
 			GROUP BY
 				lr."loyaltyProjectId",
-				lr."tokenId",
+				lr."contractId",
 				t."symbol",
 				t."logo",
 				lp."projectType"
@@ -1291,12 +1291,12 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	   	 		ELSE CEIL(SUM(lr."amount"))
 			 END) AS "amount"
 		FROM "loyalty_reward" AS lr
-			LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
+			LEFT JOIN "contract" AS t ON lr."contractId"=t."id"
 			LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
 		WHERE lp."linkTitle"=$1
 		GROUP BY
 			lr."loyaltyProjectId",
-			lr."tokenId",
+			lr."contractId",
 			t."symbol",
 			t."logo",
 			lp."projectType"
