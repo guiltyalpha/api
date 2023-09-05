@@ -7,6 +7,6 @@ export { tokensStorageModel } from './tokensStorageModel';
 export { loyaltyProjectModel } from './loyaltyProjectModel';
 export { taskProgressModel } from './taskProgressModel';
 export { partnerProjectModel } from './partnerProjectModel';
-export { tokenModel } from './tokenModel';
+export { contractModel } from './contractModel';
 export { loyaltyProjectTokensEarnRuleModel } from './loyaltyProjectTokensEarnRuleModel';
 export { walletUserModel } from './walletUserModel';

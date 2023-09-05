@@ -1,7 +1,7 @@
 import { getRepository } from 'typeorm';
-import { Contract } from '../../db/entity';
+import { Contract } from '../entity';
 
-class TokenModel {
+class ContractModel {
   getAll() {
     return getRepository(Contract).find({
       where: {
@@ -41,4 +41,4 @@ class TokenModel {
   }
 }
 
-export const tokenModel = new TokenModel();
+export const contractModel = new ContractModel();

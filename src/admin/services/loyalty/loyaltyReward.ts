@@ -6,7 +6,7 @@ import { getLoyaltyProject } from './loyaltyProject';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { Logger } from '../../helpers/dataDogLogger';
-import { loyaltyProjectModel, tokenModel } from '../../../db/models';
+import { loyaltyProjectModel, contractModel } from '../../../db/models';
 const dataDogLogger = new Logger();
 
 export const createLoyaltyRewards = async (projectId: number, rewards: CreateLoyaltyRewardDto[]) => {
@@ -18,7 +18,7 @@ export const createLoyaltyRewards = async (projectId: number, rewards: CreateLoy
       const loyaltyProject = await loyaltyProjectModel.getById(projectId);
       if (!loyaltyProject) throw new Error(`loyaltyProject doesn't exist`);
 
-      const token = await tokenModel.getById(Number(reward.contractId));
+      const token = await contractModel.getById(Number(reward.contractId));
       if (!token) throw new Error("token doesn't exist");
 
       if (reward.amount <= 0) {
