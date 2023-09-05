@@ -79,13 +79,13 @@ export const runCronJobs = () => {
     }
   });
 
-  schedule(CHECK_TG_DS_TASKS_PERIOD, async () => {
-    try {
-      dataDogLogger.info({ originalUrl: 'start checkIsCompletedOrResetTelegramAndDiscordTasks' });
-      await checkIsCompletedOrResetTelegramAndDiscordTasks();
-    } catch (e) {
-      dataDogLogger.info({ originalUrl: 'eror checkIsCompletedOrResetTelegramAndDiscordTasks' }, { e });
-      throw Error('Error while running cron');
-    }
-  });
+  // schedule(CHECK_TG_DS_TASKS_PERIOD, async () => {
+  //   try {
+  //     dataDogLogger.info({ originalUrl: 'start checkIsCompletedOrResetTelegramAndDiscordTasks' });
+  //     await checkIsCompletedOrResetTelegramAndDiscordTasks();
+  //   } catch (e) {
+  //     dataDogLogger.info({ originalUrl: 'eror checkIsCompletedOrResetTelegramAndDiscordTasks' }, { e });
+  //     throw Error('Error while running cron');
+  //   }
+  // });
 };
