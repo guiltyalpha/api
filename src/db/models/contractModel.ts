@@ -1,4 +1,4 @@
-import { getRepository } from 'typeorm';
+import { In, getRepository } from 'typeorm';
 import { Contract } from '../entity';
 
 class ContractModel {
@@ -16,18 +16,30 @@ class ContractModel {
     });
   }
 
+  getAllWithStandards(standards: string[]) {
+    return getRepository(Contract).find({
+      where: {
+        standard: In(standards),
+      },
+    });
+  }
+
   getById(id: number) {
     return getRepository(Contract).findOne({
       id,
     });
   }
 
-  create(token) {
-    return getRepository(Contract).save(token);
+  updateAddressByContractId(contractId: number, address: string) {
+    return getRepository(Contract).update({ id: contractId }, { address });
   }
 
-  update(token) {
-    return getRepository(Contract).insert(token);
+  create(contract) {
+    return getRepository(Contract).save(contract);
+  }
+
+  update(contract) {
+    return getRepository(Contract).insert(contract);
   }
 
   delete(id) {

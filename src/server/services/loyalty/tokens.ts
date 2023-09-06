@@ -1,7 +1,7 @@
 import { investorModel, contractModel } from '../../../db/models';
 import { Investor, Contract } from '../../../db/entity';
 import { getConfig } from '../../config';
-import { CreateTokenDto } from '../../../db/types/interfaces/token';
+import { CreateTokenDto } from '../../../db/types/interfaces/contractDto';
 import { ConflictError, ConflictErrorKeys } from '../../errors';
 import { TokenType } from '../../../db/types/interfaces/loyalty';
 

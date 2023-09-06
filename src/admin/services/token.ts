@@ -3,7 +3,7 @@ import { investorModel, contractModel } from '../../db/models';
 import { WrongParameterError } from '../errors';
 import { getConfig } from '../config';
 import { UpdateTokenDto } from '../../db/types/interfaces/TokenDto';
-import { CreateTokenDto } from '../../db/types/interfaces/token';
+import { CreateTokenDto } from '../../db/types/interfaces/contractDto';
 
 const dataToToken = (data: CreateTokenDto) => {
   const token = new Contract();

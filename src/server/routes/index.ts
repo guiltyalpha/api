@@ -35,6 +35,7 @@ import { isExcludedToValidateRoutePath } from '../services/serverRouter.service'
 import { games } from './games';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { advertisement } from './advertisement';
+import { contract } from './contract';
 
 const session = createNamespace('cls-session');
 
@@ -107,6 +108,7 @@ router.get('/:redirect', async (req, res, next) => {
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
+api.use(contract);
 api.use(entry);
 api.use(investor);
 api.use(partners);

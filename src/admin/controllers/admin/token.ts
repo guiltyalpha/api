@@ -2,7 +2,7 @@ import { Controller, Body, Post, Route, Tags, Security, Get, Put, Patch, Delete 
 
 import { createToken, deleteToken, getTokens, updateToken } from '../../services/token';
 import { UpdateTokenDto } from '../../../db/types/interfaces/TokenDto';
-import { CreateTokenDto } from '../../../db/types/interfaces/token';
+import { CreateTokenDto } from '../../../db/types/interfaces/contractDto';
 
 @Route('admin/token')
 @Tags('token')

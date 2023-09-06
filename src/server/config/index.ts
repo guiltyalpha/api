@@ -457,6 +457,11 @@ class ConfigDto {
   @IsString()
   @IsOptional()
   DISABLE_CAPTCHA: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  CONTRACT_PRIVATE_KEY: string;
 }
 
 export const getConfig = (): ConfigDto => {
