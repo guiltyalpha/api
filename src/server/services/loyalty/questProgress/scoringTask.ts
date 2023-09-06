@@ -29,6 +29,7 @@ import {
 import { constants } from '../../../config/constants';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
 import { OktChainService } from '../../blockchainScanerApis/okt-scan';
+import { GitCoinTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/gitCoinTaskProgressBody';
 const OktChain = new OktChainService();
 
 export const scoringTask = async (
@@ -69,6 +70,8 @@ export const scoringTask = async (
       return scoringInviteTask(investorId, loyaltyTask);
     case LoyaltyTaskType.Bridge:
       return scoringBridgeLiquidityProviderTasks(investorId, loyaltyTask);
+    case LoyaltyTaskType.GitCoin:
+      return scoringGitCoinTasks(investorId, loyaltyTask);
     default:
       return scoringQuestTask(investorId, loyaltyTask);
   }
@@ -384,4 +387,21 @@ const scoringBridgeLiquidityProviderTasks = async (investorId: number, loyaltyTa
 
   await taskProgressModel.save([onChainTask]);
   return onChainTask;
+};
+
+export const scoringGitCoinTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const wallet = await walletUserModel.getByInvestorId(investorId);
+
+  const gitCoinTask = new TaskProgress();
+  gitCoinTask.loyaltyTaskId = loyaltyTask.id;
+  gitCoinTask.investorId = investorId;
+  gitCoinTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
+  gitCoinTask.earnedPoints = loyaltyTask.points;
+  gitCoinTask.json = {
+    wallet: wallet?.address as string,
+  } as GitCoinTaskProgressBody;
+  gitCoinTask.completedAt = new Date();
+
+  await taskProgressModel.save([gitCoinTask]);
+  return gitCoinTask;
 };

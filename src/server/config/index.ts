@@ -462,6 +462,16 @@ class ConfigDto {
   @IsString()
   @IsOptional()
   CONTRACT_PRIVATE_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  GIT_COIN_SCORE_ID: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  GIT_COIN_API_KEY: string;
 }
 
 export const getConfig = (): ConfigDto => {

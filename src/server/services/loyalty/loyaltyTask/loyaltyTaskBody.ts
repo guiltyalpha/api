@@ -12,6 +12,7 @@ import {
   TokenTaskBody,
   DailyTaskBody,
   DailyTask,
+  GitCoinTaskBody,
 } from '../../../../db/types/interfaces/loyalty/tasks';
 import { NFTTypes } from '../../../../db/types/interfaces/blockchain.types';
 import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
@@ -22,6 +23,7 @@ import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskPro
 import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { EmailTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/email.types';
+import { GitCoinTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/gitCoinTaskProgressBody';
 
 const config = getConfig();
 
@@ -63,6 +65,8 @@ export const loyaltyTaskBodyMapper = async (
       return imageUploadTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     case LoyaltyTaskType.Invite:
       return inviteTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
+    case LoyaltyTaskType.GitCoin:
+      return gitCoinTaskBody(loyaltyTask.body, taskProgress as TaskProgress);
     default:
       return defaultTaskBody(loyaltyTask.body, taskProgress);
   }
@@ -327,6 +331,17 @@ export const inviteTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgres
     };
   }
 
+  return { ...body };
+};
+
+export const gitCoinTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgress) => {
+  if (taskProgress) {
+    const jsonBody = taskProgress.json as GitCoinTaskProgressBody;
+    return {
+      ...body,
+      wallet: jsonBody.wallet,
+    };
+  }
   return { ...body };
 };
 

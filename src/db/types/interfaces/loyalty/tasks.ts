@@ -239,3 +239,10 @@ export interface BridgeTaskBody {
   tokenAddress: string;
   threshold?: number;
 }
+
+export interface GitCoinTaskBody {
+  description: string;
+  threshold: number;
+  gitCoinScorerId?: string;
+  gitCoinApiKey?: string;
+}

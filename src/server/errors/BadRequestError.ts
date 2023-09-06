@@ -28,6 +28,7 @@ export const BadRequestErrorKeys = Object.freeze({
   NotValidParameter: 'NotValidParameter',
   RedundantInvite: 'RedundantInvite',
   ReCaptchaTokenInvalid: 'ReCaptchaTokenInvalid',
+  GitCoinUserDoesntExist: 'GitCoinUserDoesntExist',
 });
 
 export const BadRequestErrorData = {
@@ -146,6 +147,10 @@ export const BadRequestErrorData = {
   ReCaptchaTokenInvalid: {
     errorCode: 1028,
     message: 'ReCaptcha Token',
+  },
+  GitCoinUserDoesntExist: {
+    errorCode: 1029,
+    message: 'GitCoin User Doesnt Exist',
   },
 };
 

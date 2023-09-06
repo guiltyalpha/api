@@ -7,6 +7,7 @@ import { OnChainTaskProgressBody } from './onChainTask.type';
 import { InviteTaskProgressBody } from './inviteTask.types';
 import { EmailTaskProgressBody } from './email.types';
 import { CustomWebhookTaskProgressBody } from './customWebhook.types';
+import { GitCoinTaskProgressBody } from './gitCoinTaskProgressBody';
 
 export type TaskProgressBody =
   | DailyTaskProgressBody[]
@@ -17,4 +18,5 @@ export type TaskProgressBody =
   | TwitterTaskProgressBody
   | OnChainTaskProgressBody
   | InviteTaskProgressBody
-  | CustomWebhookTaskProgressBody;
+  | CustomWebhookTaskProgressBody
+  | GitCoinTaskProgressBody;

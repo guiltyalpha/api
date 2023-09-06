@@ -16,6 +16,7 @@ import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityPr
 import { LoyaltyTaskType } from '../../../../../db/types/interfaces/loyalty';
 import { walletUserModel } from '../../../../../db/models';
 import { isBridgeLoyaltyTaskLiquidityProvider } from './isBridgeLoyaltyTaskLiquidityProvider';
+import { isGitCoinLoyaltyTask } from './isGitCoinLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -127,6 +128,11 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     case LoyaltyTaskType.Bridge: {
       const wallet = await walletUserModel.getByInvestorId(investorId);
       status = !!(await isBridgeLoyaltyTaskLiquidityProvider(wallet?.address as string, loyaltyTask));
+      break;
+    }
+    case LoyaltyTaskType.GitCoin: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      status = await isGitCoinLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
     }
   }
