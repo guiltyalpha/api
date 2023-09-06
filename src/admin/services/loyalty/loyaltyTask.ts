@@ -10,7 +10,6 @@ import { taskProgressModel } from '../../../db/models';
 import { Logger } from '../../helpers/dataDogLogger';
 import { isJoinDiscordLoyaltyTask } from './checkTasks/checkJoinDiscordLoyaltyTask';
 import { isJoinTelegramLoyaltyTask } from './checkTasks/checkJoinTelegramLoyaltyTask';
-import { error } from 'console';
 
 const dataDogLogger = new Logger();
 
@@ -221,6 +220,18 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         tokenAddress: data.tokenAddress,
         threshold: data.threshold || 0,
       };
+    case LoyaltyTaskType.GitCoin: {
+      const body: any = {
+        description: data.description,
+      };
+      if (data.gitCoinScorerId) body.gitCoinScorerId = data.gitCoinScorerId;
+
+      if (data.gitCoinApiKey) {
+        body.gitCoinApiKey = data.gitCoinApiKey;
+      }
+
+      return body;
+    }
   }
 };
 

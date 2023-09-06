@@ -99,6 +99,7 @@ class LoyaltyProjectModel {
             LoyaltyTaskType.CustomWebhook,
             LoyaltyTaskType.LikeTweetTwitter,
             LoyaltyTaskType.CommentTweetTwitter,
+            LoyaltyTaskType.GitCoin,
           ]
         : [
             linkTitle,
@@ -130,6 +131,7 @@ class LoyaltyProjectModel {
             LoyaltyTaskType.CustomWebhook,
             LoyaltyTaskType.LikeTweetTwitter,
             LoyaltyTaskType.CommentTweetTwitter,
+            LoyaltyTaskType.GitCoin,
           ];
 
     const query =

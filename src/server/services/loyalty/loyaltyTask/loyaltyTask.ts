@@ -224,6 +224,12 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         methodAbi: typeof data.methodAbi === 'string' ? JSON.parse(data.methodAbi) : data.methodAbi,
         tokenAddress: data.tokenAddress,
       };
+    case LoyaltyTaskType.GitCoin:
+      return {
+        description: data.description,
+        gitCoinApiKey: data.gitCoinApiKey,
+        gitCoinScorerId: data.gitCoinScorerId,
+      };
   }
 };
 

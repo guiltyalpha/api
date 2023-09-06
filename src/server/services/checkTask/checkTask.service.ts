@@ -4,6 +4,7 @@ import { CheckTaskDto } from '../../../db/types/interfaces/checkTask/checkTask.d
 import { isBridgeLoyaltyTaskLiquidityProvider } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isBridgeLoyaltyTaskLiquidityProvider';
 import { isDEXLoyaltyTaskLiquidityProvider } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isDEXLoyaltyTaskLiquidityProvider';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
+import { isGitCoinLoyaltyTask } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isGitCoinLoyaltyTask';
 
 export const checkTask = async (task: LoyaltyTask, body: CheckTaskDto): Promise<boolean> => {
   switch (body.type) {
@@ -11,6 +12,8 @@ export const checkTask = async (task: LoyaltyTask, body: CheckTaskDto): Promise<
       return await isDEXLoyaltyTaskLiquidityProvider(body.wallet, task);
     case LoyaltyTaskType.Bridge:
       return !!(await isBridgeLoyaltyTaskLiquidityProvider(body.wallet, task));
+    case LoyaltyTaskType.GitCoin:
+      return isGitCoinLoyaltyTask(body.wallet, task);
   }
 
   throw new BadRequestError(
