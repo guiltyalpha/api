@@ -5,6 +5,10 @@ import { contractModel } from '../../db/models';
 import { getCreatorCollections } from '../services/blockchainScanerApis/alphaDeployer';
 import { constants } from '../config/constants';
 import { createContract } from '../services/contracts';
+import { fileUpload } from '../middlewares/fileUpload';
+import { bodyValidator } from '../helpers';
+import { CreateTokenDto } from '../../db/types/interfaces/contractDto';
+import { TokenType } from '../../db/types/interfaces/loyalty';
 const dataDogLogger = new Logger();
 
 export const contract = express.Router();
@@ -44,9 +48,14 @@ contract.get('/contracts/verify', async (req, res, next) => {
   }
 });
 
-contract.post('/contracts', async (req, res, next) => {
+contract.post('/contracts', fileUpload('file').single('logo'), async (req, res, next) => {
+  const data: CreateTokenDto = JSON.parse(req.body.data);
+  const image = req.file;
+
+  data.type = TokenType.Nft;
+  const validatedDtoData = await bodyValidator(CreateTokenDto, data);
   try {
-    const result = await createContract(req['investorId'], req.body);
+    const result = await createContract(req['investorId'], image, validatedDtoData);
     res.send(result);
   } catch (error) {
     next(error);
