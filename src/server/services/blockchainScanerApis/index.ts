@@ -5,6 +5,7 @@ const web3 = new Web3();
 import { constants } from '../../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { InternalServerError, InternalServerErrorKeys } from '../../errors';
+import { ethers } from 'ethers';
 
 export const getContractABI = async (contractAddress: string, chainId) => {
   const network = constants.blockchain[chainId];
@@ -83,25 +84,12 @@ export const getNativeTokenBalance = async (walletAddress, chainId) => {
 export const getDecimals = async (contractAddress, chainId) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-
-  const { scanLink, apiKey } = network;
   const abi = await getContractABI(contractAddress, chainId);
-
-  const decimalsFunction = abi.find((method) => method.name === 'decimals');
-  if (!decimalsFunction) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Decimals function not found in ABI');
-  }
-
-  const data = web3.eth.abi.encodeFunctionCall(decimalsFunction, []);
-  const url = `${scanLink}api?module=proxy&action=eth_call&to=${contractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
-
   try {
-    const response = await axios.get(url);
-    if (response.data.result) {
-      return Number(web3.eth.abi.decodeParameter('uint8', response.data.result));
-    } else {
-      throw new Error(response.data.message);
-    }
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+    const contract = new ethers.Contract(contractAddress, abi, provider);
+    const decimals = await contract.decimals();
+    return Number(decimals);
   } catch (error) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching token decimals');
   }
