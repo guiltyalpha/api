@@ -461,6 +461,11 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsOptional()
+  CONTRACT_PRIVATE_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
   GIT_COIN_SCORE_ID: string;
 
   @Expose()

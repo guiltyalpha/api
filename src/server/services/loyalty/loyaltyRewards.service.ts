@@ -1,7 +1,7 @@
 import { getConnection, getRepository } from 'typeorm';
 import { Investor, LoyaltyProject, Contract } from '../../../db/entity';
 import { LoyaltyReward } from '../../../db/entity/LoyaltyReward';
-import { tokenModel } from '../../../db/models';
+import { contractModel } from '../../../db/models';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
@@ -63,10 +63,10 @@ export const createLoyaltyRewards = async (
           },
           investor,
         );
-        contract = (await tokenModel.create(tokenToSave)) as Contract;
+        contract = (await contractModel.create(tokenToSave)) as Contract;
         reward.contractId = contract.id;
       } else {
-        contract = (await tokenModel.getById(Number(reward.contractId))) as Contract;
+        contract = (await contractModel.getById(Number(reward.contractId))) as Contract;
       }
       if (!contract) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, "token doesn't exist");
 

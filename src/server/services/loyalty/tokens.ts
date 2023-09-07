@@ -1,7 +1,7 @@
-import { investorModel, tokenModel } from '../../../db/models';
+import { investorModel, contractModel } from '../../../db/models';
 import { Investor, Contract } from '../../../db/entity';
 import { getConfig } from '../../config';
-import { CreateTokenDto } from '../../../db/types/interfaces/token';
+import { CreateTokenDto } from '../../../db/types/interfaces/contractDto';
 import { ConflictError, ConflictErrorKeys } from '../../errors';
 import { TokenType } from '../../../db/types/interfaces/loyalty';
 
@@ -9,7 +9,7 @@ const LIMIT_OF_MAX_TOKENS = 5;
 export const createToken = async (data: CreateTokenDto, investorId: number) => {
   const investor = (await investorModel.getByInvestorId(investorId)) as Investor;
   const token = dataToToken(data, investor);
-  const tokens = await tokenModel.getTokensOfInvestor(investorId);
+  const tokens = await contractModel.getTokensOfInvestor(investorId);
   if (
     data.type === TokenType.Token &&
     tokens.filter((token) => token.type === TokenType.Token).length >= LIMIT_OF_MAX_TOKENS
@@ -28,7 +28,7 @@ export const createToken = async (data: CreateTokenDto, investorId: number) => {
 
   if (tokens.some(computeTokenOfInvestorIsExist))
     throw new ConflictError(ConflictErrorKeys.TokenAlreadyExists, `Token ${data.symbol} is already exist`);
-  const savedToken = await tokenModel.create(token);
+  const savedToken = await contractModel.create(token);
   return savedToken.id;
 };
 

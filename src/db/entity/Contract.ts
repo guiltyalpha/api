@@ -1,7 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Investor } from './Investor';
 import { TokenType } from '../types/interfaces/loyalty';
-import { TokenStandardDto } from '../types/interfaces/token';
+import { TokenStandardDto } from '../types/interfaces/contractDto';
 
 @Entity()
 export class Contract {
@@ -32,6 +32,7 @@ export class Contract {
 
   @Column('varchar', {
     nullable: true,
+    default: null,
   })
   address!: string;
 
