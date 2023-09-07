@@ -56,36 +56,43 @@ export const constants = {
       scanLink: 'https://api.etherscan.io/',
       apiKey: getConfig().X1_SCAN_API_KEY,
       rpcUrl: getConfig().X1_RPC_URL,
+      alphaDeployerContract: '',
     },
     [Networks.Polygon]: {
       scanLink: 'https://api.polygonscan.com/',
       apiKey: getConfig().X89_SCAN_API_KEY,
       rpcUrl: getConfig().X89_RPC_URL,
+      alphaDeployerContract: '',
     },
     [Networks.BNB]: {
       scanLink: 'https://api.bscscan.com/',
       apiKey: getConfig().X38_SCAN_API_KEY,
       rpcUrl: getConfig().X38_RPC_URL,
+      alphaDeployerContract: '',
     },
     [Networks.Avalanche]: {
       scanLink: 'https://api.explorer.avax.network/',
       apiKey: getConfig().XA86A_SCAN_API_KEY,
       rpcUrl: getConfig().XA86A_RPC_URL,
+      alphaDeployerContract: '',
     },
     [Networks.Arbitrum]: {
       scanLink: 'https://api.arbiscan.io/',
       apiKey: getConfig().XA4B1_SCAN_API_KEY,
       rpcUrl: getConfig().XA4B1_RPC_URL,
+      alphaDeployerContract: '',
     },
     [Networks.Optimism]: {
       scanLink: 'https://api-optimistic.etherscan.io/',
       apiKey: getConfig().XA_SCAN_API_KEY,
       rpcUrl: getConfig().XA_RPC_URL,
+      alphaDeployerContract: '',
     },
     [Networks.KCC]: {
       scanLink: 'https://scan.kcc.io/',
       apiKey: getConfig().X141_SCAN_API_KEY,
       rpcUrl: getConfig().X141_RPC_URL,
+      alphaDeployerContract: '',
     },
     [Networks.Goerli]: {
       scanLink: 'https://api-goerli.etherscan.io/',
@@ -96,6 +103,8 @@ export const constants = {
     [Networks.Bitgert]: {
       scanLink: 'https://brisescan.com/',
       apiKey: getConfig().X7F08_SCAN_API_KEY,
+      rpcUrl: 'https://rpc.icecreamswap.com',
+      alphaDeployerContract: '',
     },
   } as Record<Networks, { scanLink: string; apiKey: string; rpcUrl: string; alphaDeployerContract?: string }>,
 };
