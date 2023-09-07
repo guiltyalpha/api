@@ -1,50 +1,55 @@
-import axios from 'axios';
-import { getConfig } from '../../config';
-import { InternalServerError, InternalServerErrorKeys } from '../../errors';
-const { X42_SCAN_API_KEY } = getConfig();
-export class OktChainService {
-  private BASE_URL = 'https://zetachain-athens.blockpi.network/lcd/v1/public/cosmos';
-
-  async _makeRequest(endpoint, params = {}) {
-    try {
-      const response = await axios.get(`${this.BASE_URL}${endpoint}`, {
-        headers: {},
-        params: {
-          ...params,
-        },
-      });
-      return response.data.data[0];
-    } catch (error) {
-      throw new InternalServerError(InternalServerErrorKeys.Default, 'Error while axios call to okt-scan');
-    }
-  }
-
-  async getNativeTokenBalance(walletAddress) {
-    const data = await this._makeRequest('/api/v5/explorer/address/address-summary', { address: walletAddress });
-    return data.balance;
-  }
-
-  async getTransactionCount(walletAddress) {
-    const data = await this._makeRequest('/api/v5/explorer/address/normal-transaction-list', {
-      address: walletAddress,
-      limit: 1,
-    });
-    return data.totalPage;
-  }
-
+import { ethers } from 'ethers';
+export class ZetaChainService {
   async getUsdBalance(walletAddress) {
-    const nativeTokenBalance = await this.getNativeTokenBalance(walletAddress);
-    const response = await axios.get(`https://api.coingecko.com/api/v3/simple/price?ids=oec-token&vs_currencies=usd`);
-    const pricePerCoin = response.data['oec-token'].usd;
-
-    return pricePerCoin * nativeTokenBalance;
+    return 0;
   }
 
-  async getTokenBalanceOfWallet(tokenContractAddress, walletAddress) {
-    return true;
+  async getNativeTokenBalance(walletAddress: string) {
+    const provider = new ethers.JsonRpcProvider('https://rpc.ankr.com/zetachain_evm_testnet');
+    let nativeTokenBalance = await provider.getBalance(walletAddress, 'latest');
+    nativeTokenBalance = nativeTokenBalance / 10n ** 18n;
+    return Number(nativeTokenBalance);
   }
 
-  async getNFTCount(tokenContractAddress, walletAddress) {
-    return true;
+  async getTokenBalanceOfWallet(tokenContractAddress: string, walletAddress: string) {
+    const provider = new ethers.JsonRpcProvider('https://rpc.ankr.com/zetachain_evm_testnet');
+    const contract = new ethers.Contract(tokenContractAddress, balanceOfAbi, provider);
+    const result = await contract.balanceOf(walletAddress);
+    return result;
+  }
+
+  async getTransactionCount(walletAddress: string) {
+    const provider = new ethers.JsonRpcProvider('https://rpc.ankr.com/zetachain_evm_testnet');
+    const transactionCount = await provider.getTransactionCount(walletAddress, 'latest');
+    return transactionCount;
+  }
+
+  async getNFTCount(tokenContractAddress: string, walletAddress: string) {
+    const provider = new ethers.JsonRpcProvider('https://rpc.ankr.com/zetachain_evm_testnet');
+    const contract = new ethers.Contract(tokenContractAddress, balanceOfAbi, provider);
+    const result = await contract.balanceOf(walletAddress);
+    return result;
   }
 }
+
+const balanceOfAbi = `[
+  {
+      "constant": true,
+      "inputs": [
+          {
+              "name": "who",
+              "type": "address"
+          }
+      ],
+      "name": "balanceOf",
+      "outputs": [
+          {
+              "name": "",
+              "type": "uint256"
+          }
+      ],
+      "payable": false,
+      "stateMutability": "view",
+      "type": "function"
+  }
+]`;
