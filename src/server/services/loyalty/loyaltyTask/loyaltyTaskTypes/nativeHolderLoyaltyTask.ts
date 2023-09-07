@@ -6,7 +6,9 @@ import { constants } from '../../../../config/constants';
 import { getNativeTokenBalance, getTransactionCount } from '../../../blockchainScanerApis';
 import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
 import { OktChainService } from '../../../blockchainScanerApis/okt-scan';
+import { ZetaChainService } from '../../../blockchainScanerApis/zetachain-scan';
 const OktChain = new OktChainService();
+const ZetaChainTestnet = new ZetaChainService();
 
 export const isNativeHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as NativeHolderTaskBody;
@@ -15,6 +17,8 @@ export const isNativeHolderLoyaltyTask = async (wallet: string, loyaltyTask: Loy
     value = await getNativeTokenBalance(wallet, loyaltyTaskBody.chainId);
   } else if (loyaltyTaskBody.chainId == Networks.OKT) {
     value = await OktChain.getNativeTokenBalance(wallet);
+  } else if (loyaltyTaskBody.chainId == Networks.ZetaTestnet) {
+    value = await ZetaChainTestnet.getNativeTokenBalance(wallet);
   } else {
     value = await blockchainService.getCoinsOfWallet({
       wallet,

@@ -29,7 +29,13 @@ import {
 import { constants } from '../../../config/constants';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
 import { OktChainService } from '../../blockchainScanerApis/okt-scan';
+<<<<<<< HEAD
+=======
+import { GitCoinTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/gitCoinTaskProgressBody';
+import { ZetaChainService } from '../../blockchainScanerApis/zetachain-scan';
+>>>>>>> d2232cc3 (Added zeta testnet into chain task list)
 const OktChain = new OktChainService();
+const ZetaChainTestnet = new ZetaChainService();
 
 export const scoringTask = async (
   investorId: number,
@@ -185,6 +191,11 @@ const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: Loyalty
       loyaltyTask.type === LoyaltyTaskType.NFT
         ? await OktChain.getNFTCount((loyaltyTask.body as TokenTaskBody).address, wallet!.address)
         : await OktChain.getTokenBalanceOfWallet((loyaltyTask.body as TokenTaskBody).address, wallet!.address);
+  } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.ZetaTestnet) {
+    amount =
+      loyaltyTask.type === LoyaltyTaskType.NFT
+        ? await ZetaChainTestnet.getNFTCount((loyaltyTask.body as TokenTaskBody).address, wallet!.address)
+        : await ZetaChainTestnet.getTokenBalanceOfWallet((loyaltyTask.body as TokenTaskBody).address, wallet!.address);
   } else {
     amount = await blockchainService.getTokenBalanceOfWallet({
       chainId: (loyaltyTask.body as TokenTaskBody).chainId,
@@ -216,6 +227,8 @@ const scoringBlockchainTasks = async (investorId: number, loyaltyTask: LoyaltyTa
     amount = await getTransactionCount(wallet?.address as string, (loyaltyTask.body as BlockchainUserTaskBody).chainId);
   } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.OKT) {
     amount = await OktChain.getTransactionCount(wallet?.address as string);
+  } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.ZetaTestnet) {
+    amount = await ZetaChainTestnet.getTransactionCount(wallet?.address as string);
   } else {
     amount = await blockchainService.getTransactionCount({
       chainId: (loyaltyTask.body as BlockchainUserTaskBody).chainId,
@@ -246,6 +259,8 @@ const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyT
     amount = await getUsdBalance(wallet?.address, (loyaltyTask.body as ValueHolderTaskBody).chainId);
   } else if ((loyaltyTask.body as ValueHolderTaskBody).chainId == Networks.OKT) {
     amount = await OktChain.getUsdBalance(wallet?.address);
+  } else if ((loyaltyTask.body as ValueHolderTaskBody).chainId == Networks.ZetaTestnet) {
+    amount = await ZetaChainTestnet.getUsdBalance(wallet?.address);
   } else {
     amount = await blockchainService.getValuesInUsd({
       chainId: (loyaltyTask.body as ValueHolderTaskBody).chainId,
@@ -275,6 +290,8 @@ const scoringNativeHolderTasks = async (investorId: number, loyaltyTask: Loyalty
     amount = await getNativeTokenBalance(wallet?.address, (loyaltyTask.body as NativeHolderTaskBody).chainId);
   } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.OKT) {
     amount = await OktChain.getNativeTokenBalance(wallet?.address as string);
+  } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.ZetaTestnet) {
+    amount = await ZetaChainTestnet.getNativeTokenBalance(wallet?.address as string);
   } else {
     amount = await blockchainService.getCoinsOfWallet({
       chainId: (loyaltyTask.body as NativeHolderTaskBody).chainId,
