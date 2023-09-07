@@ -7,7 +7,9 @@ import { getTransactionCount } from '../../../blockchainScanerApis';
 import { constants } from '../../../../config/constants';
 import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
 import { OktChainService } from '../../../blockchainScanerApis/okt-scan';
+import { ZetaChainService } from '../../../blockchainScanerApis/zetachain-scan';
 const OktChain = new OktChainService();
+const ZetaChainTestnet = new ZetaChainService();
 
 export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as BlockchainUserTaskBody;
@@ -19,6 +21,8 @@ export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: L
     }
   } else if (loyaltyTaskBody.chainId == Networks.OKT) {
     walletTransactions = await OktChain.getTransactionCount(wallet);
+  } else if (loyaltyTaskBody.chainId == Networks.ZetaTestnet) {
+    walletTransactions = await ZetaChainTestnet.getTransactionCount(wallet);
   } else {
     walletTransactions = await blockchainService.getTransactionCount({
       wallet,

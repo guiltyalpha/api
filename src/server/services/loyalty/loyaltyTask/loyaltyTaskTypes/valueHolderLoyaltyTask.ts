@@ -6,7 +6,9 @@ import { constants } from '../../../../config/constants';
 import { getUsdBalance } from '../../../blockchainScanerApis';
 import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
 import { OktChainService } from '../../../blockchainScanerApis/okt-scan';
+import { ZetaChainService } from '../../../blockchainScanerApis/zetachain-scan';
 const OktChain = new OktChainService();
+const ZetaChainTestnet = new ZetaChainService();
 
 export const isValueHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as ValueHolderTaskBody;
@@ -18,6 +20,8 @@ export const isValueHolderLoyaltyTask = async (wallet: string, loyaltyTask: Loya
     }
   } else if (loyaltyTaskBody.chainId == Networks.OKT) {
     usdValue = await OktChain.getUsdBalance(wallet);
+  } else if (loyaltyTaskBody.chainId == Networks.ZetaTestnet) {
+    usdValue = await ZetaChainTestnet.getUsdBalance(wallet);
   } else {
     usdValue = await blockchainService.getValuesInUsd({
       wallet,
