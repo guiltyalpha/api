@@ -229,6 +229,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         gitCoinApiKey: data.gitCoinApiKey,
         gitCoinScorerId: data.gitCoinScorerId,
+        threshold: data.threshold,
       };
   }
 };

@@ -10,7 +10,7 @@ import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { TokenType } from '../../db/types/interfaces/loyalty';
 import { getTransactions } from './blockchainScanerApis';
 import { TransactionReceipt } from '@ethersproject/abstract-provider';
-import { ethers } from 'ethers';
+import { Contract, ethers, JsonRpcProvider } from 'ethers';
 import { BadRequestError, BadRequestErrorKeys, RateLimitError, RateLimitErrorKeys } from '../errors';
 
 const $logger = logger(__filename);
@@ -174,9 +174,13 @@ export class BlockchainService {
     const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
     try {
       const abi = await (axios.get(url).then((res) => {
-        if (res.data.status === '0')
+        if (res.data.status && res.data.status === '0')
           throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Contract address is not valid');
-        if (res.data.result) return JSON.parse(res.data.result);
+        try {
+          if (res.data.result) return JSON.parse(res.data.result);
+        } catch (e) {
+          throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Contract address is not valid');
+        }
         return null;
       }) as Promise<IAbiItem[]>);
 
@@ -190,12 +194,13 @@ export class BlockchainService {
       };
 
       const computeTokenName = async () => {
-        const tokens = await Moralis.EvmApi.token.getTokenMetadata({
-          addresses: [contractAddress],
-          chain: chainId,
-        });
-        if (!tokens.toJSON().length) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Token not found');
-        return tokens.toJSON()[0].symbol;
+        try {
+          const provider = new JsonRpcProvider(network.rpcUrl);
+          const contract = new Contract(contractAddress, JSON.stringify(abi), provider);
+          return await contract.symbol();
+        } catch (e) {
+          throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Token not found');
+        }
       };
 
       return {
