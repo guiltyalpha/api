@@ -1,41 +1,41 @@
 import { Router } from 'express';
-import { authMiddleware } from '../../../middlewares/authValidating';
-import { dtoValidationMiddleware } from '../../../middlewares/dtoValidating';
+import { authMiddleware } from '../../middlewares/authValidating';
+import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
 import {
   CreateLoyaltyProjectDto,
   UpdateLoyaltyProjectDto,
-} from '../../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
-import { checkPartnerProjectOwnership } from '../../../services/loyalty/partnerProject';
+} from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
+import { checkPartnerProjectOwnership } from '../../services/loyalty/partnerProject';
 import {
   checkLoyaltyProjectOwnership,
   createLoyaltyProject,
   deleteById,
   updateLoyaltyProject,
-} from '../../../services/loyalty/loyaltyProject';
-import { getConfig } from '../../../config';
-import { fileUpload } from '../../../middlewares/fileUpload';
+} from '../../services/loyalty/loyaltyProject';
+import { getConfig } from '../../config';
+import { fileUpload } from '../../middlewares/fileUpload';
 import { plainToClass } from 'class-transformer';
-import { ImageDto } from '../../../../db/types/interfaces/ImageDto';
+import { ImageDto } from '../../../db/types/interfaces/ImageDto';
 import { validate } from 'class-validator';
-import { compressImage, saveImage } from '../../../services/image';
-import { ImageMimeType } from '../../../../db/types/interfaces/ImageDto';
-import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
-import { createLoyaltyTask, updateAndReplaceLoyaltyTasks } from '../../../services/loyalty/loyaltyTask/loyaltyTask';
-import { Logger } from '../../../helpers/dataDogLogger';
-import { createToken } from '../../../services/loyalty/tokens';
-import { createLoyaltyRewards, updateLoyaltyRewads } from '../../../services/loyalty/loyaltyRewards.service';
-import { CreateLoyaltyRewardDto } from '../../../../db/types/interfaces/loyalty/reward';
-import { CreateTokenDto } from '../../../../db/types/interfaces/contractDto';
-import { investorModel } from '../../../../db/models';
-import { Investor } from '../../../../db/entity';
-import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
-import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
-import { isTelegramBotInvited } from '../../../services/socialAuth/telegram';
+import { compressImage, saveImage } from '../../services/image';
+import { ImageMimeType } from '../../../db/types/interfaces/ImageDto';
+import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
+import { createLoyaltyTask, updateAndReplaceLoyaltyTasks } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { Logger } from '../../helpers/dataDogLogger';
+import { createToken } from '../../services/loyalty/tokens';
+import { createLoyaltyRewards, updateLoyaltyRewads } from '../../services/loyalty/loyaltyRewards.service';
+import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
+import { CreateTokenDto } from '../../../db/types/interfaces/contractDto';
+import { investorModel } from '../../../db/models';
+import { Investor } from '../../../db/entity';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { isTelegramBotInvited } from '../../services/socialAuth/telegram';
 const dataDogLogger = new Logger();
 
 export const quest = Router();
 
-quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res, next) => {
+quest.get('/admin/quest/preview-image', authMiddleware, async (req, res, next) => {
   try {
     const config = getConfig();
 
@@ -46,7 +46,7 @@ quest.get('/admin/loyalty/quest/preview-image', authMiddleware, async (req, res,
   }
 });
 
-quest.get('/admin/loyalty/quest/getAdminTasksSettings', authMiddleware, async (req, res, next) => {
+quest.get('/admin/quest/getAdminTasksSettings', authMiddleware, async (req, res, next) => {
   try {
     const { ADMIN_TASK_LIMIT, TELEGRAM_BOT_TRACKER } = getConfig();
     const response = {
@@ -61,7 +61,7 @@ quest.get('/admin/loyalty/quest/getAdminTasksSettings', authMiddleware, async (r
 });
 
 quest.put(
-  '/admin/loyalty/quest/preview-image',
+  '/admin/quest/preview-image',
   authMiddleware,
   fileUpload('file').single('preview'),
   async (req, res, next) => {
@@ -104,30 +104,25 @@ quest.put(
   },
 );
 
-quest.post(
-  '/admin/loyalty/quest',
-  authMiddleware,
-  dtoValidationMiddleware(CreateLoyaltyProjectDto),
-  async (req, res, next) => {
-    try {
-      const investorId = req['investorId'];
+quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyaltyProjectDto), async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
 
-      const data = req.body as CreateLoyaltyProjectDto;
+    const data = req.body as CreateLoyaltyProjectDto;
 
-      const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
+    const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
 
-      const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
+    const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
-      dataDogLogger.info(req, { response: { loyaltyProject } });
-      res.send(loyaltyProject);
-    } catch (err) {
-      next(err);
-    }
-  },
-);
+    dataDogLogger.info(req, { response: { loyaltyProject } });
+    res.send(loyaltyProject);
+  } catch (err) {
+    next(err);
+  }
+});
 
 quest.put(
-  '/admin/loyalty/quest/:link',
+  '/admin/quest/:link',
   authMiddleware,
   dtoValidationMiddleware(UpdateLoyaltyProjectDto),
   async (req, res, next) => {
@@ -153,7 +148,7 @@ quest.put(
   },
 );
 
-quest.delete('/admin/loyalty/quest/:link', authMiddleware, async (req, res, next) => {
+quest.delete('/admin/quest/:link', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
     const projectLinkTitle = req.params.link;
@@ -173,7 +168,7 @@ quest.delete('/admin/loyalty/quest/:link', authMiddleware, async (req, res, next
 });
 
 quest.put(
-  '/admin/loyalty/quest/:link/preview-image',
+  '/admin/quest/:link/preview-image',
   authMiddleware,
   fileUpload('file').single('preview'),
   async (req, res, next) => {
@@ -227,7 +222,7 @@ quest.put(
   },
 );
 
-quest.delete('/admin/loyalty/quest/:link/preview-image', authMiddleware, async (req, res, next) => {
+quest.delete('/admin/quest/:link/preview-image', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
     const projectLinkTitle = req.params.link;
@@ -253,7 +248,7 @@ quest.delete('/admin/loyalty/quest/:link/preview-image', authMiddleware, async (
   }
 });
 
-quest.post('/admin/loyalty/quest/:link/tasks', authMiddleware, async (req, res, next) => {
+quest.post('/admin/quest/:link/tasks', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
 
@@ -279,7 +274,7 @@ quest.post('/admin/loyalty/quest/:link/tasks', authMiddleware, async (req, res, 
   }
 });
 
-quest.put('/admin/loyalty/quest/:link/tasks', authMiddleware, async (req, res, next) => {
+quest.put('/admin/quest/:link/tasks', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
 
@@ -303,7 +298,7 @@ quest.put('/admin/loyalty/quest/:link/tasks', authMiddleware, async (req, res, n
   }
 });
 
-quest.post('/admin/loyalty/quest/:link/token', authMiddleware, async (req, res, next) => {
+quest.post('/admin/quest/:link/token', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
 
@@ -320,7 +315,7 @@ quest.post('/admin/loyalty/quest/:link/token', authMiddleware, async (req, res, 
   }
 });
 
-quest.post('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res, next) => {
+quest.post('/admin/quest/:link/rewards', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
     const rewards = req.body as CreateLoyaltyRewardDto[];
@@ -341,7 +336,7 @@ quest.post('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res
   }
 });
 
-quest.put('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res, next) => {
+quest.put('/admin/quest/:link/rewards', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
     const rewards = req.body as CreateLoyaltyRewardDto[];
@@ -362,7 +357,7 @@ quest.put('/admin/loyalty/quest/:link/rewards', authMiddleware, async (req, res,
   }
 });
 
-quest.get('/admin/loyalty/quest/checkIsBotInvited', authMiddleware, async (req, res, next) => {
+quest.get('/admin/quest/checkIsBotInvited', authMiddleware, async (req, res, next) => {
   try {
     const inviteLink = req.query.groupId;
     res.send({ success: true, isBotInvited: await isTelegramBotInvited(inviteLink as string) });
