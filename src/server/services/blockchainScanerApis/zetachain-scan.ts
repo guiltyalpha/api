@@ -15,7 +15,7 @@ export class ZetaChainService {
     const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
     const contract = new ethers.Contract(tokenContractAddress, balanceOfAbi, provider);
     const result = await contract.balanceOf(walletAddress);
-    return result;
+    return Number(result);
   }
 
   async getTransactionCount(walletAddress: string) {
@@ -28,7 +28,7 @@ export class ZetaChainService {
     const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
     const contract = new ethers.Contract(tokenContractAddress, balanceOfAbi, provider);
     const result = await contract.balanceOf(walletAddress);
-    return result;
+    return Number(result);
   }
 }
 
