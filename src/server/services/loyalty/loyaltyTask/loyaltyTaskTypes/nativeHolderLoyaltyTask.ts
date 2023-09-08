@@ -12,7 +12,7 @@ const ZetaChainTestnet = new ZetaChainService();
 
 export const isNativeHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as NativeHolderTaskBody;
-  let value: number | undefined;
+  let value: number | undefined = 0;
   if (!constants.blockchain[loyaltyTaskBody.chainId].isCustom) {
     value = await getNativeTokenBalance(wallet, loyaltyTaskBody.chainId);
   } else if (loyaltyTaskBody.chainId == Networks.OKT) {

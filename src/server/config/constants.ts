@@ -107,7 +107,7 @@ export const constants = {
     [Networks.OKT]: {
       isCustom: true,
       scanLink: null,
-      apiKey: getConfig().X42_SCAN_API_KEY,
+      apiKey: getConfig().X7F08_SCAN_API_KEY,
       rpcUrl: 'https://exchainrpc.okex.org',
       alphaDeployerContract: '',
     },
