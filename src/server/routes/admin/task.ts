@@ -1,18 +1,14 @@
 import { Router } from 'express';
-import { authMiddleware } from '../../../middlewares/authValidating';
-import { UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
-import {
-  checkLoyaltyTaskExists,
-  deleteById,
-  updateLoyaltyTask,
-} from '../../../services/loyalty/loyaltyTask/loyaltyTask';
-import { checkLoyaltyProjectOwnership, getFullByLinkTitle } from '../../../services/loyalty/loyaltyProject';
-import { Logger } from '../../../helpers/dataDogLogger';
+import { authMiddleware } from '../../middlewares/authValidating';
+import { UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
+import { checkLoyaltyTaskExists, deleteById, updateLoyaltyTask } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { checkLoyaltyProjectOwnership, getFullByLinkTitle } from '../../services/loyalty/loyaltyProject';
+import { Logger } from '../../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 
 export const task = Router();
 
-task.put('/admin/loyalty/task/:id', authMiddleware, async (req, res, next) => {
+task.put('/admin/task/:id', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
 
@@ -37,7 +33,7 @@ task.put('/admin/loyalty/task/:id', authMiddleware, async (req, res, next) => {
   }
 });
 
-task.delete('/admin/loyalty/task/:id', authMiddleware, async (req, res, next) => {
+task.delete('/admin/task/:id', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
 
