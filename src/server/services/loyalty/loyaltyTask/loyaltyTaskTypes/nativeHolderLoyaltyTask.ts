@@ -12,7 +12,7 @@ const ZetaChainTestnet = new ZetaChainService();
 
 export const isNativeHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as NativeHolderTaskBody;
-  let value: number | undefined = 0;
+  let value: number | undefined;
   if (!constants.blockchain[loyaltyTaskBody.chainId].isCustom) {
     value = await getNativeTokenBalance(wallet, loyaltyTaskBody.chainId);
   } else if (loyaltyTaskBody.chainId == Networks.OKT) {
@@ -26,7 +26,7 @@ export const isNativeHolderLoyaltyTask = async (wallet: string, loyaltyTask: Loy
     });
   }
 
-  if (value && !(value >= loyaltyTaskBody.minValue))
+  if (value != undefined && !(value >= loyaltyTaskBody.minValue))
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
       `Not enough native tokens. Your wallet: ${wallet}, your balance: ${value}`,
