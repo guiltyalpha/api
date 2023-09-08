@@ -1,38 +1,40 @@
 import { ethers } from 'ethers';
+
 export class ZetaChainService {
-  async getUsdBalance(walletAddress) {
-    return 0;
+
+  async getTransactionCount(walletAddress: string) {
+    const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
+    return await provider.getTransactionCount(walletAddress, 'latest');
   }
 
   async getNativeTokenBalance(walletAddress: string) {
     const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
-    let nativeTokenBalance = await provider.getBalance(walletAddress, 'latest');
-    nativeTokenBalance = nativeTokenBalance / 10n ** 18n;
-    return Number(nativeTokenBalance);
+    let nativeTokenBalance = Number(await provider.getBalance(walletAddress, 'latest'));
+    return nativeTokenBalance / (10 ** 18);
   }
 
-  async getTokenBalanceOfWallet(tokenContractAddress: string, walletAddress: string) {
+  async getERC20TokenBalance(tokenContractAddress: string, walletAddress: string) {
     const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
-    const contract = new ethers.Contract(tokenContractAddress, balanceOfAbi, provider);
+    const contract = new ethers.Contract(tokenContractAddress, erc20Abi, provider);
+    const result = Number(await contract.balanceOf(walletAddress));
+    const decimals = Number(await contract.decimals());
+    return result / (10 ** decimals);
+  }
+
+  async getERC721TokenBalance(tokenContractAddress: string, walletAddress: string) {
+    const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
+    const contract = new ethers.Contract(tokenContractAddress, erc721Abi, provider);
     const result = await contract.balanceOf(walletAddress);
     return Number(result);
   }
 
-  async getTransactionCount(walletAddress: string) {
-    const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
-    const transactionCount = await provider.getTransactionCount(walletAddress, 'latest');
-    return transactionCount;
-  }
-
-  async getNFTCount(tokenContractAddress: string, walletAddress: string) {
-    const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
-    const contract = new ethers.Contract(tokenContractAddress, balanceOfAbi, provider);
-    const result = await contract.balanceOf(walletAddress);
-    return Number(result);
+  async getUsdBalance(walletAddress) {
+    return 0;
   }
 }
 
-const balanceOfAbi = `[
+const erc721Abi = `[
+
   {
       "constant": true,
       "inputs": [
@@ -53,3 +55,40 @@ const balanceOfAbi = `[
       "type": "function"
   }
 ]`;
+
+const erc20Abi = `[
+   {
+      "inputs":[
+
+      ],
+      "name":"decimals",
+      "outputs":[
+         {
+            "internalType":"uint8",
+            "name":"",
+            "type":"uint8"
+         }
+      ],
+      "stateMutability":"view",
+      "type":"function"
+   },
+   {
+      "constant":true,
+      "inputs":[
+         {
+            "name":"who",
+            "type":"address"
+         }
+      ],
+      "name":"balanceOf",
+      "outputs":[
+         {
+            "name":"",
+            "type":"uint256"
+         }
+      ],
+      "payable":false,
+      "stateMutability":"view",
+      "type":"function"
+   }
+]`
