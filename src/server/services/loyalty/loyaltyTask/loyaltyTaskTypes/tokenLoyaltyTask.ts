@@ -14,7 +14,7 @@ export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTas
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody;
   let tokenBalance: number | undefined = 0;
 
-  if (Object.keys(constants.blockchain).includes(loyaltyTaskBody.chainId)) {
+  if (!constants.blockchain[loyaltyTaskBody.chainId].isCustom) {
     tokenBalance = isNft
       ? await getNFTCount(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId, loyaltyTaskBody.decimals)
       : await getTokenBalanceOfWallet(
