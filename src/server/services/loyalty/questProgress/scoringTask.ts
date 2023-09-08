@@ -193,8 +193,8 @@ const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: Loyalty
   } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.ZetaTestnet) {
     amount =
       loyaltyTask.type === LoyaltyTaskType.NFT
-        ? await ZetaChainTestnet.getNFTCount((loyaltyTask.body as TokenTaskBody).address, wallet!.address)
-        : await ZetaChainTestnet.getTokenBalanceOfWallet((loyaltyTask.body as TokenTaskBody).address, wallet!.address);
+        ? await ZetaChainTestnet.getERC721TokenBalance((loyaltyTask.body as TokenTaskBody).address, wallet!.address)
+        : await ZetaChainTestnet.getERC20TokenBalance((loyaltyTask.body as TokenTaskBody).address, wallet!.address);
   } else {
     amount = await blockchainService.getTokenBalanceOfWallet({
       chainId: (loyaltyTask.body as TokenTaskBody).chainId,
