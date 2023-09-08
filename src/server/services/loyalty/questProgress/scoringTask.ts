@@ -170,7 +170,7 @@ const scoringTwitterUnlimitedQuestTask = async (investorId: number, loyaltyTask:
 const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
   let amount: number | undefined = 0;
-  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as TokenTaskBody).chainId)) {
+  if (!constants.blockchain[(loyaltyTask.body as BlockchainUserTaskBody).chainId].isCustom) {
     amount =
       loyaltyTask.type === LoyaltyTaskType.NFT
         ? await getNFTCount(
@@ -222,7 +222,7 @@ const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: Loyalty
 const scoringBlockchainTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
   let amount: number | undefined = 0;
-  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as BlockchainUserTaskBody).chainId)) {
+  if (!constants.blockchain[(loyaltyTask.body as BlockchainUserTaskBody).chainId].isCustom) {
     amount = await getTransactionCount(wallet?.address as string, (loyaltyTask.body as BlockchainUserTaskBody).chainId);
   } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.OKT) {
     amount = await OktChain.getTransactionCount(wallet?.address as string);
@@ -254,7 +254,7 @@ const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyT
   const wallet = await walletUserModel.getByInvestorId(investorId);
   let amount = 0;
 
-  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as ValueHolderTaskBody).chainId)) {
+  if (!constants.blockchain[(loyaltyTask.body as BlockchainUserTaskBody).chainId].isCustom) {
     amount = await getUsdBalance(wallet?.address, (loyaltyTask.body as ValueHolderTaskBody).chainId);
   } else if ((loyaltyTask.body as ValueHolderTaskBody).chainId == Networks.OKT) {
     amount = await OktChain.getUsdBalance(wallet?.address);
@@ -285,7 +285,7 @@ const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyT
 const scoringNativeHolderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
   let amount: number | undefined = 0;
-  if (Object.keys(constants.blockchain).includes((loyaltyTask.body as NativeHolderTaskBody).chainId)) {
+  if (!constants.blockchain[(loyaltyTask.body as BlockchainUserTaskBody).chainId].isCustom) {
     amount = await getNativeTokenBalance(wallet?.address, (loyaltyTask.body as NativeHolderTaskBody).chainId);
   } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.OKT) {
     amount = await OktChain.getNativeTokenBalance(wallet?.address as string);

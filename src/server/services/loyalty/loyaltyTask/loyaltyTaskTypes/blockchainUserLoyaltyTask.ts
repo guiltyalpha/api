@@ -14,7 +14,7 @@ const ZetaChainTestnet = new ZetaChainService();
 export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as BlockchainUserTaskBody;
   let walletTransactions = 0;
-  if (Object.keys(constants.blockchain).includes(loyaltyTaskBody.chainId)) {
+  if (!constants.blockchain[loyaltyTaskBody.chainId].isCustom) {
     walletTransactions = await getTransactionCount(wallet, loyaltyTaskBody.chainId);
     if (walletTransactions < loyaltyTaskBody.minTransactions) {
       return false;

@@ -167,48 +167,75 @@ export class BlockchainService {
     chainId: Networks,
     tokenType: TokenType.Token | TokenType.Nft,
   ): Promise<IGetTokenInfo> {
-    const network = constants.blockchain[chainId];
-    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    const customAbi = `[
+      {
+          "constant": true,
+          "inputs": [],
+          "name": "symbol",
+          "outputs": [
+              {
+                  "name": "",
+                  "type": "string"
+              }
+          ],
+          "payable": false,
+          "stateMutability": "view",
+          "type": "function"
+      }
+    ]`;
 
-    const { scanLink, apiKey } = network;
-    const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
-    try {
-      const abi = await (axios.get(url).then((res) => {
-        if (res.data.status && res.data.status === '0')
-          throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Contract address is not valid');
-        try {
-          if (res.data.result) return JSON.parse(res.data.result);
-        } catch (e) {
-          throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Contract address is not valid');
-        }
-        return null;
-      }) as Promise<IAbiItem[]>);
-
-      if (!abi)
-        throw new NotFoundError(NotFoundErrorKeys.NotFound, `Contract ABI with address ${contractAddress} not found`);
-
-      const computeTokenType = (): NFTTypes => {
-        const ERC1155TokenMethodName = 'balanceOfBatch';
-        if (abi.some((item) => item.name === ERC1155TokenMethodName)) return 'ERC1155';
-        return 'ERC721';
-      };
-
-      const computeTokenName = async () => {
-        try {
-          const provider = new JsonRpcProvider(network.rpcUrl);
-          const contract = new Contract(contractAddress, JSON.stringify(abi), provider);
-          return await contract.symbol();
-        } catch (e) {
-          throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Token not found');
-        }
-      };
-
+    if (chainId === Networks.ZetaTestnet || chainId === Networks.OKT) {
+      const network = constants.blockchain[chainId];
+      const provider = new JsonRpcProvider(network.rpcUrl);
+      const contract = new Contract(contractAddress, JSON.stringify(customAbi), provider);
+      const symbol = await contract.symbol();
       return {
-        name: await computeTokenName(),
-        tokenType: tokenType === TokenType.Token ? null : computeTokenType(),
+        name: symbol,
+        tokenType: null,
       };
-    } catch (e) {
-      throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, e.message);
+    } else {
+      const network = constants.blockchain[chainId];
+      if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+      const { scanLink, apiKey } = network;
+      const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
+      try {
+        const abi = await (axios.get(url).then((res) => {
+          if (res.data.status && res.data.status === '0')
+            throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Contract address is not valid');
+          try {
+            if (res.data.result) return JSON.parse(res.data.result);
+          } catch (e) {
+            throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Contract address is not valid');
+          }
+          return null;
+        }) as Promise<IAbiItem[]>);
+
+        if (!abi)
+          throw new NotFoundError(NotFoundErrorKeys.NotFound, `Contract ABI with address ${contractAddress} not found`);
+
+        const computeTokenType = (): NFTTypes => {
+          const ERC1155TokenMethodName = 'balanceOfBatch';
+          if (abi.some((item) => item.name === ERC1155TokenMethodName)) return 'ERC1155';
+          return 'ERC721';
+        };
+
+        const computeTokenName = async () => {
+          try {
+            const provider = new JsonRpcProvider(network.rpcUrl);
+            const contract = new Contract(contractAddress, JSON.stringify(abi), provider);
+            return await contract.symbol();
+          } catch (e) {
+            throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Token not found');
+          }
+        };
+
+        return {
+          name: await computeTokenName(),
+          tokenType: tokenType === TokenType.Token ? null : computeTokenType(),
+        };
+      } catch (e) {
+        throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, e.message);
+      }
     }
   }
 
