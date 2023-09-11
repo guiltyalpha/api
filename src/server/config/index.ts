@@ -447,6 +447,10 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X7F08_SCAN_API_KEY: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X7F08_RPC_URL: string;
 
   @Expose()
   @IsString()
