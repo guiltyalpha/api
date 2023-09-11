@@ -451,6 +451,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X7F08_RPC_URL: string;
+  //ZETACHAIN EXPLORER;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X1B59_RPC_URL: string;
 
   @Expose()
   @IsString()
