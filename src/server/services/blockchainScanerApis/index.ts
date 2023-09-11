@@ -47,7 +47,7 @@ export const getTransactions = async (walletAddress, chainId) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   const { scanLink, apiKey } = network;
-  const url = `${scanLink}/api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${apiKey}`;
+  const url = `${scanLink}api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
@@ -95,60 +95,32 @@ export const getDecimals = async (contractAddress, chainId) => {
   }
 };
 
-export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddress, chainId, decimals) => {
-  const network = constants.blockchain[chainId];
-  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-  const { scanLink, apiKey } = network;
-  const abi = await getContractABI(tokenContractAddress, chainId);
-
-  const balanceOfFunction = abi.find((method) => method.name === 'balanceOf');
-
-  if (!balanceOfFunction) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error fetching getTokenBalanceOfWallet');
-  }
-
-  const data = web3.eth.abi.encodeFunctionCall(balanceOfFunction, [walletAddress]);
-
-  const url = `${scanLink}api?module=proxy&action=eth_call&to=${tokenContractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
-
+export const getTokenBalanceOfWallet = async (tokenContractAddress, walletAddress, chainId) => {
   try {
-    const response = await axios.get(url);
-    if (response.data.result) {
-      const tokenBalance = BigInt(web3.eth.abi.decodeParameter('uint256', response.data.result).toString());
-      const divisor = 10n ** BigInt(Number(decimals));
-      return Number(tokenBalance / divisor);
-    } else {
-      throw new Error(response.data.message);
-    }
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    const { rpcUrl } = network;
+
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
+    const contract = new ethers.Contract(tokenContractAddress, erc20Abi, provider);
+    const result = Number(await contract.balanceOf(walletAddress));
+    const decimals = Number(await contract.decimals());
+    return result / 10 ** decimals;
   } catch (error) {
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getTokenBalanceOfWallet');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNFTCount');
   }
 };
 
-export const getNFTCount = async (nftContractAddress, ownerAddress, chainId, decimals) => {
-  const network = constants.blockchain[chainId];
-  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-  const { scanLink, apiKey } = network;
-  const abi = await getContractABI(nftContractAddress, chainId);
-
-  const balanceOfFunction = abi.find((method) => method.name === 'balanceOf');
-
-  if (!balanceOfFunction) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'balanceOf function not found in ABI');
-  }
-
-  const data = web3.eth.abi.encodeFunctionCall(balanceOfFunction, [ownerAddress]);
-
-  const url = `${scanLink}api?module=proxy&action=eth_call&to=${nftContractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
-
+export const getNFTCount = async (nftContractAddress, ownerAddress, chainId) => {
   try {
-    const response = await axios.get(url);
-    if (response.data.result) {
-      const nftCount = BigInt(web3.eth.abi.decodeParameter('uint256', response.data.result).toString());
-      return Number(nftCount);
-    } else {
-      throw new Error(response.data.message);
-    }
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    const { rpcUrl } = network;
+
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
+    const contract = new ethers.Contract(nftContractAddress, erc721Abi, provider);
+    const nftCount = await contract.balanceOf(ownerAddress);
+    return Number(nftCount);
   } catch (error) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNFTCount');
   }
@@ -171,6 +143,7 @@ export const getNativeTokenPriceInUSD = async (chainId) => {
     '0x141': 'kucoin-shares',
     '0x42': 'okexchain',
     '0x5': 'ethereum',
+    '0x7f08': 'bitrise-token',
   };
 
   const coinId = coinIds[chainId];
@@ -183,3 +156,63 @@ export const getNativeTokenPriceInUSD = async (chainId) => {
     throw new Error('Error fetching token price in USD');
   }
 };
+
+const erc721Abi = `[
+
+  {
+      "constant": true,
+      "inputs": [
+          {
+              "name": "who",
+              "type": "address"
+          }
+      ],
+      "name": "balanceOf",
+      "outputs": [
+          {
+              "name": "",
+              "type": "uint256"
+          }
+      ],
+      "payable": false,
+      "stateMutability": "view",
+      "type": "function"
+  }
+]`;
+
+const erc20Abi = `[
+   {
+      "inputs":[
+
+      ],
+      "name":"decimals",
+      "outputs":[
+         {
+            "internalType":"uint8",
+            "name":"",
+            "type":"uint8"
+         }
+      ],
+      "stateMutability":"view",
+      "type":"function"
+   },
+   {
+      "constant":true,
+      "inputs":[
+         {
+            "name":"who",
+            "type":"address"
+         }
+      ],
+      "name":"balanceOf",
+      "outputs":[
+         {
+            "name":"",
+            "type":"uint256"
+         }
+      ],
+      "payable":false,
+      "stateMutability":"view",
+      "type":"function"
+   }
+]`;
