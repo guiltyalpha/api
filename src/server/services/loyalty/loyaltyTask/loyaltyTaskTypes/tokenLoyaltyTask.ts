@@ -16,13 +16,8 @@ export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTas
 
   if (!constants.blockchain[loyaltyTaskBody.chainId].isCustom) {
     tokenBalance = isNft
-      ? await getNFTCount(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId, loyaltyTaskBody.decimals)
-      : await getTokenBalanceOfWallet(
-          loyaltyTaskBody.address,
-          wallet,
-          loyaltyTaskBody.chainId,
-          loyaltyTaskBody.decimals,
-        );
+      ? await getNFTCount(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId)
+      : await getTokenBalanceOfWallet(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId);
   } else if (loyaltyTaskBody.chainId == Networks.OKT) {
     tokenBalance = isNft
       ? await OktChain.getNFTCount(loyaltyTaskBody.address, wallet)

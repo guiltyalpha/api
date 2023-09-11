@@ -177,13 +177,11 @@ const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: Loyalty
             (loyaltyTask.body as TokenTaskBody).address,
             wallet!.address,
             (loyaltyTask.body as TokenTaskBody).chainId,
-            (loyaltyTask.body as TokenTaskBody).decimals,
           )
         : await getTokenBalanceOfWallet(
             (loyaltyTask.body as TokenTaskBody).address,
             wallet!.address,
             (loyaltyTask.body as TokenTaskBody).chainId,
-            (loyaltyTask.body as TokenTaskBody).decimals,
           );
   } else if ((loyaltyTask.body as BlockchainUserTaskBody).chainId == Networks.OKT) {
     amount =
