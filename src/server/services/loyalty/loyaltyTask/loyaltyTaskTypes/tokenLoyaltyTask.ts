@@ -16,21 +16,16 @@ export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTas
 
   if (!constants.blockchain[loyaltyTaskBody.chainId].isCustom) {
     tokenBalance = isNft
-      ? await getNFTCount(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId, loyaltyTaskBody.decimals)
-      : await getTokenBalanceOfWallet(
-          loyaltyTaskBody.address,
-          wallet,
-          loyaltyTaskBody.chainId,
-          loyaltyTaskBody.decimals,
-        );
+      ? await getNFTCount(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId)
+      : await getTokenBalanceOfWallet(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId);
   } else if (loyaltyTaskBody.chainId == Networks.OKT) {
     tokenBalance = isNft
       ? await OktChain.getNFTCount(loyaltyTaskBody.address, wallet)
       : await OktChain.getTokenBalanceOfWallet(loyaltyTaskBody.address, wallet);
   } else if (loyaltyTaskBody.chainId == Networks.ZetaTestnet) {
     tokenBalance = isNft
-      ? await ZetaChainTestnet.getNFTCount(loyaltyTaskBody.address, wallet)
-      : await ZetaChainTestnet.getTokenBalanceOfWallet(loyaltyTaskBody.address, wallet);
+      ? await ZetaChainTestnet.getERC721TokenBalance(loyaltyTaskBody.address, wallet)
+      : await ZetaChainTestnet.getERC20TokenBalance(loyaltyTaskBody.address, wallet);
   } else {
     tokenBalance = await blockchainService.getTokenBalanceOfWallet({
       wallet,

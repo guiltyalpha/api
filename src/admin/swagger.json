@@ -799,7 +799,8 @@
 					"dexLiquidityProvider",
 					"imageUpload",
 					"invite",
-					"allBridge"
+					"allBridge",
+					"gitCoin"
 				],
 				"type": "string"
 			},
@@ -1267,7 +1268,8 @@
 					"0x141",
 					"0x42",
 					"0x5",
-					"0x7f08"
+					"0x7f08",
+					"0x1b59"
 				],
 				"type": "string"
 			},
@@ -1686,6 +1688,29 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"GitCoinTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"threshold": {
+						"type": "number",
+						"format": "double"
+					},
+					"gitCoinScorerId": {
+						"type": "string"
+					},
+					"gitCoinApiKey": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"description",
+					"threshold"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1777,6 +1802,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/InviteTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/GitCoinTaskBody"
 					}
 				]
 			},
@@ -2133,6 +2161,18 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"GitCoinTaskProgressBody": {
+				"properties": {
+					"wallet": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"wallet"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"TaskProgressBody": {
 				"anyOf": [
 					{
@@ -2167,6 +2207,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CustomWebhookTaskProgressBody"
+					},
+					{
+						"$ref": "#/components/schemas/GitCoinTaskProgressBody"
 					}
 				]
 			},
@@ -2738,26 +2781,35 @@
 			},
 			"CreateTokenDto": {
 				"properties": {
-					"symbol": {
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
 						"type": "string"
 					},
 					"name": {
 						"type": "string"
 					},
+					"symbol": {
+						"type": "string"
+					},
 					"logo": {
 						"type": "string"
 					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
+					"standard": {
+						"$ref": "#/components/schemas/TokenStandardDto"
+					},
+					"transferable": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/TokenType"
 					}
 				},
 				"required": [
-					"symbol",
 					"name",
+					"symbol",
 					"type"
 				],
 				"type": "object",
@@ -10318,6 +10370,56 @@
 													"inviteCode"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"gitCoinApiKey": {
+														"type": "string"
+													},
+													"gitCoinScorerId": {
+														"type": "string"
+													},
+													"threshold": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"threshold",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -11745,6 +11847,56 @@
 												"inviteCount",
 												"description",
 												"inviteCode"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"gitCoinApiKey": {
+													"type": "string"
+												},
+												"gitCoinScorerId": {
+													"type": "string"
+												},
+												"threshold": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"threshold",
+												"description"
 											],
 											"type": "object"
 										}

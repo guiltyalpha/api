@@ -103,8 +103,7 @@ export const constants = {
     [Networks.Bitgert]: {
       scanLink: 'https://brisescan.com/',
       apiKey: getConfig().X7F08_SCAN_API_KEY,
-      rpcUrl: 'https://rpc.icecreamswap.com',
-      alphaDeployerContract: '',
+      rpcUrl: getConfig().X7F08_RPC_URL,
     },
     [Networks.ZetaTestnet]: {
       isCustom: true,
@@ -116,7 +115,7 @@ export const constants = {
     [Networks.OKT]: {
       isCustom: true,
       scanLink: null,
-      apiKey: getConfig().X7F08_SCAN_API_KEY,
+      apiKey: getConfig().X42_SCAN_API_KEY,
       rpcUrl: 'https://exchainrpc.okex.org',
       alphaDeployerContract: '',
     },

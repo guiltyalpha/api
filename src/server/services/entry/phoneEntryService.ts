@@ -14,12 +14,8 @@ import { twilioApiService } from '../apis/twilioApiService';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { phoneHider } from '../../helpers';
-import { validateReferralCode } from '../referral/referralProfile';
-import { taskProgressModel } from '../../../db/models';
 import { verifyReCaptcha } from '../recaptcha';
-import { Logger } from '../../helpers';
 import { getConfig } from '../../config';
-const dataDogLogger = new Logger();
 
 const { DISABLE_CAPTCHA } = getConfig();
 

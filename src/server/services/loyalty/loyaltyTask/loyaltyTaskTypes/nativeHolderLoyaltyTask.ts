@@ -26,7 +26,7 @@ export const isNativeHolderLoyaltyTask = async (wallet: string, loyaltyTask: Loy
     });
   }
 
-  if (value && !(value >= loyaltyTaskBody.minValue))
+  if (value != undefined && !(value >= loyaltyTaskBody.minValue))
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
       `Not enough native tokens. Your wallet: ${wallet}, your balance: ${value}`,
