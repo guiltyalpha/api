@@ -29,11 +29,7 @@ import {
 import { constants } from '../../../config/constants';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
 import { OktChainService } from '../../blockchainScanerApis/okt-scan';
-<<<<<<< HEAD
-=======
-import { GitCoinTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/gitCoinTaskProgressBody';
 import { ZetaChainService } from '../../blockchainScanerApis/zetachain-scan';
->>>>>>> d2232cc3 (Added zeta testnet into chain task list)
 const OktChain = new OktChainService();
 const ZetaChainTestnet = new ZetaChainService();
 
