@@ -92,5 +92,22 @@ export const constants = {
       apiKey: getConfig().X1_SCAN_API_KEY,
       rpcUrl: getConfig().X1_RPC_URL,
     },
-  } as Record<Networks, { scanLink: string; apiKey: string; rpcUrl: string }>,
+    [Networks.ZetaTestnet]: {
+      isCustom: true,
+      scanLink: null,
+      apiKey: null,
+      rpcUrl: 'https://rpc.ankr.com/zetachain_evm_athens_testnet',
+      alphaDeployerContract: '',
+    },
+    [Networks.OKT]: {
+      isCustom: true,
+      scanLink: null,
+      apiKey: getConfig().X42_SCAN_API_KEY,
+      rpcUrl: 'https://exchainrpc.okex.org',
+      alphaDeployerContract: '',
+    },
+  } as unknown as Record<
+    Networks,
+    { scanLink: string; apiKey: string; rpcUrl: string; alphaDeployerContract?: string; isCustom?: boolean }
+  >,
 };
