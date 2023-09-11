@@ -36,6 +36,7 @@ import { games } from './games';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { advertisement } from './advertisement';
 import { contract } from './contract';
+import { reward } from './admin/reward';
 
 const session = createNamespace('cls-session');
 
@@ -108,6 +109,7 @@ router.get('/:redirect', async (req, res, next) => {
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
+api.use(reward);
 api.use(contract);
 api.use(entry);
 api.use(investor);

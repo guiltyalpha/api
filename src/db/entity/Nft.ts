@@ -32,13 +32,13 @@ export class Nft {
 
   @ManyToOne(() => Contract, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  contract!: Contract;
+  contract?: Contract;
   @Column({ nullable: false })
-  contractId!: number;
+  contractId?: number;
 
   @CreateDateColumn()
-  createdAt!: Date;
+  createdAt?: Date;
 
   @UpdateDateColumn()
-  updatedAt!: Date;
+  updatedAt?: Date;
 }
