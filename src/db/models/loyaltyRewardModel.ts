@@ -10,7 +10,7 @@ class LoyaltyRewardModel {
     return getRepository(LoyaltyReward).save(loyaltyReward);
   }
 
-  deleteById(loyaltyRewardId: number) {
+  async deleteById(loyaltyRewardId: number) {
     return getRepository(LoyaltyReward).delete({ id: loyaltyRewardId });
   }
 

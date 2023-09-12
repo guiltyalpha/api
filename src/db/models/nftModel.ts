@@ -2,14 +2,9 @@ import { Repository, getRepository } from 'typeorm';
 import { Nft } from '../../db/entity';
 
 class NftModel {
-  create(nft: Nft) {
-    const repository: Repository<Nft> = getRepository(Nft);
-    return repository.save({
-      nftId: nft.nftId,
-      image: nft.image,
-      name: nft.image,
-      contractId: nft.contractId,
-    });
+  async create(nft) {
+    const instance = await getRepository(Nft).create(nft);
+    return instance;
   }
 }
 

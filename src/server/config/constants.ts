@@ -57,54 +57,63 @@ export const constants = {
       apiKey: getConfig().X1_SCAN_API_KEY,
       rpcUrl: getConfig().X1_RPC_URL,
       alphaDeployerContract: '',
+      treasuryContract: '',
     },
     [Networks.Polygon]: {
       scanLink: 'https://api.polygonscan.com/',
       apiKey: getConfig().X89_SCAN_API_KEY,
       rpcUrl: getConfig().X89_RPC_URL,
       alphaDeployerContract: '',
+      treasuryContract: '',
     },
     [Networks.BNB]: {
       scanLink: 'https://api.bscscan.com/',
       apiKey: getConfig().X38_SCAN_API_KEY,
       rpcUrl: getConfig().X38_RPC_URL,
       alphaDeployerContract: '',
+      treasuryContract: '',
     },
     [Networks.Avalanche]: {
       scanLink: 'https://api.explorer.avax.network/',
       apiKey: getConfig().XA86A_SCAN_API_KEY,
       rpcUrl: getConfig().XA86A_RPC_URL,
       alphaDeployerContract: '',
+      treasuryContract: '',
     },
     [Networks.Arbitrum]: {
       scanLink: 'https://api.arbiscan.io/',
       apiKey: getConfig().XA4B1_SCAN_API_KEY,
       rpcUrl: getConfig().XA4B1_RPC_URL,
       alphaDeployerContract: '',
+      treasuryContract: '',
     },
     [Networks.Optimism]: {
       scanLink: 'https://api-optimistic.etherscan.io/',
       apiKey: getConfig().XA_SCAN_API_KEY,
       rpcUrl: getConfig().XA_RPC_URL,
       alphaDeployerContract: '',
+      treasuryContract: '',
     },
     [Networks.KCC]: {
       scanLink: 'https://scan.kcc.io/',
       apiKey: getConfig().X141_SCAN_API_KEY,
       rpcUrl: getConfig().X141_RPC_URL,
       alphaDeployerContract: '',
+      treasuryContract: '',
     },
     [Networks.Goerli]: {
       scanLink: 'https://api-goerli.etherscan.io/',
       apiKey: getConfig().X1_SCAN_API_KEY,
       rpcUrl: 'https://rpc.notadegen.com/eth/goerli',
       alphaDeployerContract: '0xa8da9d7140E0EfE7437dBBb7A3e755a26d8d0B8e',
+      treasuryContract: '0x81d874958304b99D1029000d92d55f338aDdd5e7',
     },
     [Networks.Bitgert]: {
       scanLink: 'https://brisescan.com/',
       apiKey: getConfig().X7F08_SCAN_API_KEY,
       rpcUrl: 'https://rpc.icecreamswap.com',
       alphaDeployerContract: '',
+      treasuryContract: '',
     },
     [Networks.ZetaTestnet]: {
       isCustom: true,
@@ -112,6 +121,7 @@ export const constants = {
       apiKey: null,
       rpcUrl: 'https://rpc.ankr.com/zetachain_evm_athens_testnet',
       alphaDeployerContract: '',
+      treasuryContract: '',
     },
     [Networks.OKT]: {
       isCustom: true,
@@ -119,9 +129,17 @@ export const constants = {
       apiKey: getConfig().X7F08_SCAN_API_KEY,
       rpcUrl: 'https://exchainrpc.okex.org',
       alphaDeployerContract: '',
+      treasuryContract: '',
     },
   } as unknown as Record<
     Networks,
-    { scanLink: string; apiKey: string; rpcUrl: string; alphaDeployerContract?: string; isCustom?: boolean }
+    {
+      scanLink: string;
+      apiKey: string;
+      rpcUrl: string;
+      alphaDeployerContract?: string;
+      isCustom?: boolean;
+      treasuryContract?: string;
+    }
   >,
 };
