@@ -147,6 +147,102 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"EAmbassadorMethods": {
+				"enum": [
+					"email",
+					"telegram",
+					"twitter"
+				],
+				"type": "string"
+			},
+			"Ambassador": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"contact": {
+						"type": "string"
+					},
+					"method": {
+						"$ref": "#/components/schemas/EAmbassadorMethods"
+					}
+				},
+				"required": [
+					"id",
+					"contact",
+					"method"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateAmbassadorDto": {
+				"properties": {
+					"contact": {
+						"type": "string"
+					},
+					"method": {
+						"$ref": "#/components/schemas/EAmbassadorMethods"
+					}
+				},
+				"required": [
+					"contact",
+					"method"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ObjectLiteral": {
+				"description": "Interface of the simple literal object with any string keys.",
+				"properties": {},
+				"type": "object",
+				"additionalProperties": {}
+			},
+			"UpdateResult": {
+				"description": "Result object returned by UpdateQueryBuilder execution.",
+				"properties": {
+					"raw": {
+						"description": "Raw SQL result returned by executed query."
+					},
+					"affected": {
+						"type": "number",
+						"format": "double",
+						"description": "Number of affected rows/documents\nNot all drivers support this"
+					},
+					"generatedMaps": {
+						"items": {
+							"$ref": "#/components/schemas/ObjectLiteral"
+						},
+						"type": "array",
+						"description": "Generated values returned by a database.\nHas entity-like structure (not just column database name and values)."
+					}
+				},
+				"required": [
+					"raw",
+					"generatedMaps"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"DeleteResult": {
+				"description": "Result object returned by DeleteQueryBuilder execution.",
+				"properties": {
+					"raw": {
+						"description": "Raw SQL result returned by executed query."
+					},
+					"affected": {
+						"type": "number",
+						"format": "double",
+						"nullable": true,
+						"description": "Number of affected rows/documents\nNot all drivers support this"
+					}
+				},
+				"required": [
+					"raw"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"GenerateDataDto": {
 				"properties": {
 					"tokenDecimals": {
@@ -799,7 +895,8 @@
 					"dexLiquidityProvider",
 					"imageUpload",
 					"invite",
-					"allBridge"
+					"allBridge",
+					"gitCoin"
 				],
 				"type": "string"
 			},
@@ -1267,7 +1364,8 @@
 					"0x141",
 					"0x42",
 					"0x5",
-					"0x7f08"
+					"0x7f08",
+					"0x1b59"
 				],
 				"type": "string"
 			},
@@ -1686,6 +1784,29 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"GitCoinTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"threshold": {
+						"type": "number",
+						"format": "double"
+					},
+					"gitCoinScorerId": {
+						"type": "string"
+					},
+					"gitCoinApiKey": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"description",
+					"threshold"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1777,6 +1898,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/InviteTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/GitCoinTaskBody"
 					}
 				]
 			},
@@ -2133,6 +2257,18 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"GitCoinTaskProgressBody": {
+				"properties": {
+					"wallet": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"wallet"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"TaskProgressBody": {
 				"anyOf": [
 					{
@@ -2167,6 +2303,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CustomWebhookTaskProgressBody"
+					},
+					{
+						"$ref": "#/components/schemas/GitCoinTaskProgressBody"
 					}
 				]
 			},
@@ -2738,26 +2877,35 @@
 			},
 			"CreateTokenDto": {
 				"properties": {
-					"symbol": {
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"chainId": {
 						"type": "string"
 					},
 					"name": {
 						"type": "string"
 					},
+					"symbol": {
+						"type": "string"
+					},
 					"logo": {
 						"type": "string"
 					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
+					"standard": {
+						"$ref": "#/components/schemas/TokenStandardDto"
+					},
+					"transferable": {
+						"type": "boolean"
 					},
 					"type": {
 						"$ref": "#/components/schemas/TokenType"
 					}
 				},
 				"required": [
-					"symbol",
 					"name",
+					"symbol",
 					"type"
 				],
 				"type": "object",
@@ -7282,6 +7430,184 @@
 				]
 			}
 		},
+		"/admin/ambassador": {
+			"get": {
+				"operationId": "GetAll",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Ambassador"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"blockchain"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "Create",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ambassador"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"blockchain"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateAmbassadorDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/ambassador/find": {
+			"get": {
+				"operationId": "FindOne",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Ambassador"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"blockchain"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "query",
+						"name": "contact",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/admin/ambassador/{id}": {
+			"put": {
+				"operationId": "Update",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/UpdateResult"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"blockchain"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateAmbassadorDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "Delete",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DeleteResult"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"blockchain"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		},
 		"/admin/blockchain": {
 			"get": {
 				"operationId": "UpdateTaskBody",
@@ -10318,6 +10644,56 @@
 													"inviteCode"
 												],
 												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"gitCoinApiKey": {
+														"type": "string"
+													},
+													"gitCoinScorerId": {
+														"type": "string"
+													},
+													"threshold": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"threshold",
+													"description"
+												],
+												"type": "object"
 											}
 										]
 									},
@@ -11745,6 +12121,56 @@
 												"inviteCount",
 												"description",
 												"inviteCode"
+											],
+											"type": "object"
+										},
+										{
+											"properties": {
+												"type": {
+													"$ref": "#/components/schemas/LoyaltyTaskType"
+												},
+												"endAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"startAt": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"points": {
+													"type": "number",
+													"format": "double"
+												},
+												"title": {
+													"type": "string"
+												},
+												"id": {
+													"type": "number",
+													"format": "double"
+												},
+												"gitCoinApiKey": {
+													"type": "string"
+												},
+												"gitCoinScorerId": {
+													"type": "string"
+												},
+												"threshold": {
+													"type": "number",
+													"format": "double"
+												},
+												"description": {
+													"type": "string"
+												}
+											},
+											"required": [
+												"type",
+												"endAt",
+												"startAt",
+												"points",
+												"title",
+												"id",
+												"threshold",
+												"description"
 											],
 											"type": "object"
 										}
