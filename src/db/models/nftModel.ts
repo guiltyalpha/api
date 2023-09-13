@@ -6,6 +6,12 @@ class NftModel {
     const instance = await getRepository(Nft).create(nft);
     return instance;
   }
+
+  async getByParams(criteria) {
+    return await getRepository(Nft).findOne({
+      where: criteria,
+    });
+  }
 }
 
 export const nftModel = new NftModel();

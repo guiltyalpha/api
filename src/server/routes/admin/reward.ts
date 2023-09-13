@@ -6,17 +6,21 @@ import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
 import { getConfig } from '../../config';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { CreateNftRewardDto } from '../../../db/types/interfaces/loyalty/reward';
-import { contractModel } from '../../../db/models';
+import { contractModel, loyaltyProjectModel } from '../../../db/models';
 import {
   getMessageHash as getCollectionMessageHash,
   getNonce,
   getTotalSupply,
 } from '../../services/blockchainScanerApis/collection';
-import { getMessageHash as getTreasuryMessageHash } from '../../services/blockchainScanerApis/treasury';
+import {
+  getRewardVerified,
+  getMessageHash as getTreasuryMessageHash,
+} from '../../services/blockchainScanerApis/treasury';
 import { nftModel } from '../../../db/models/nftModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { constants } from '../../config/constants';
 import { Networks } from '../../../db/types/interfaces/blockchain.types';
+import { LoyaltyReward } from '../../../db/entity';
 const { CONTRACT_PRIVATE_KEY } = getConfig();
 export const reward = Router();
 
@@ -89,12 +93,8 @@ reward.post(
         rewardIds,
       );
 
-      console.log('CONTRACT_PRIVATE_KEY', CONTRACT_PRIVATE_KEY);
-      console.log('collectionSignature_', collectionMessageHash);
-      console.log('treasuryMessageHash', treasuryMessageHash);
-      console.log('11111111');
       const signer = await web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
-      console.log('22222222');
+
       const collectionSignature_ = signer.sign(collectionMessageHash).signature;
       const treasurySignature_ = signer.sign(treasuryMessageHash).signature;
 
@@ -112,3 +112,25 @@ reward.post(
     }
   },
 );
+
+reward.post('/admin/reward/verify', authMiddleware, async (req, res, next) => {
+  const rewards = await loyaltyRewardModel.getAllByProjectId(req.body.questId);
+  const rewardIds: number[] = [];
+
+  for (const reward of rewards) {
+    rewardIds.push(reward.id);
+  }
+
+  // const verifiedRewards = await getRewardVerified(rewardIds);
+
+  return [];
+});
+
+reward.get('/admin/:contractId/:nftId', authMiddleware, async (req, res, next) => {
+  const nft = await nftModel.getByParams({
+    contractId: req.params.contractId,
+    nftId: req.params.nftId,
+  });
+
+  res.send(nft);
+});

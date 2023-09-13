@@ -23,6 +23,20 @@ export const getMessageHash = async (
   }
 };
 
+export const getRewardVerified = async (contractAddress: string, chainId: string, rewardIds: number[]) => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+  try {
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+    const contract = new ethers.Contract(contractAddress, NFTCollectionABI, provider);
+    // const messageHash = await contract.getRewardVerified(rewardIds);
+    return [];
+  } catch (error) {
+    console.log(error);
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getMessageHash');
+  }
+};
+
 const NFTCollectionABI = `[
     {
         "inputs": [
