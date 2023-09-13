@@ -21,97 +21,26 @@ import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { constants } from '../../config/constants';
 import { Networks } from '../../../db/types/interfaces/blockchain.types';
 import { LoyaltyReward } from '../../../db/entity';
+import { fileUpload } from '../../middlewares/fileUpload';
+import { bodyValidator } from '../../helpers';
+import { createNft } from '../../services/nft';
+import { CreateTokenDto } from '../../../db/types/interfaces/contractDto';
+import { TokenType } from '../../../db/types/interfaces/loyalty';
+import { createContract } from '../../services/contracts';
 const { CONTRACT_PRIVATE_KEY } = getConfig();
 export const reward = Router();
 
-reward.post(
-  '/admin/reward/nft',
-  authMiddleware,
-  dtoValidationMiddleware(CreateNftRewardDto),
-  async (req, res, next) => {
-    try {
-      const treasuryContract = constants.blockchain[Networks.Goerli].treasuryContract;
-      const contract = await contractModel.getById(req.body.contractId);
-
-      if (!treasuryContract) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'treasuryContract not found');
-      if (!contract) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'contract not found');
-
-      const nftIds: number[] = [];
-      const rewardIds: number[] = [];
-
-      const totalSupply = await getTotalSupply(contract.address, contract.chainId);
-      const nonce = await getNonce(contract.address, contract.chainId);
-      let totalAmount = 0;
-
-      for (const reward of req.body.rewards) {
-        totalAmount += (reward.endPlace - reward.startPlace + 1) * reward.amount;
-      }
-
-      for (let i = totalSupply + 1; i < totalSupply + totalAmount; i++) {
-        nftIds.push(i);
-        await nftModel.create({
-          nftId: i,
-          name: req.body.name,
-          contractId: req.body.contractId,
-          image: req.body.image,
-        });
-      }
-
-      for (const reward of req.body.rewards) {
-        if (reward.id && !reward.verified) {
-          await loyaltyRewardModel.deleteById(reward.id);
-        } else {
-          const loyaltyReward = await loyaltyRewardModel.create({
-            amount: reward.amount,
-            isClaimable: true,
-            description: req.body.name,
-            startPlace: reward.startPlace,
-            endPlace: reward.endPlace,
-            loyaltyProjectId: req.body.loyaltyProjectId,
-            contractId: req.body.contractId,
-            tokenIds: nftIds,
-          });
-
-          await rewardIds.push(loyaltyReward.id);
-        }
-      }
-
-      const collectionMessageHash = await getCollectionMessageHash(
-        contract.address,
-        contract.chainId,
-        treasuryContract,
-        totalAmount,
-        treasuryContract,
-        nonce,
-      );
-
-      const treasuryMessageHash = await getTreasuryMessageHash(
-        treasuryContract,
-        contract.chainId,
-        req.body.loyaltyProjectId,
-        collectionMessageHash,
-        rewardIds,
-      );
-
-      const signer = await web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
-
-      const collectionSignature_ = signer.sign(collectionMessageHash).signature;
-      const treasurySignature_ = signer.sign(treasuryMessageHash).signature;
-
-      res.send({
-        questId_: req.body.loyaltyProjectId,
-        token_: null, // TODO: not clear which token?
-        amount_: totalAmount,
-        rewardIds_: rewardIds,
-        nonce_: nonce,
-        collectionSignature_,
-        treasurySignature_,
-      });
-    } catch (error) {
-      next(error);
-    }
-  },
-);
+reward.post('/admin/reward/nft', fileUpload('file').single('image'), async (req, res, next) => {
+  const data: CreateNftRewardDto = JSON.parse(req.body.data);
+  const image = req.file;
+  const validatedDtoData = await bodyValidator(CreateNftRewardDto, data);
+  try {
+    const result = await createNft(req['investorId'], image, validatedDtoData);
+    res.send(false);
+  } catch (error) {
+    next(error);
+  }
+});
 
 reward.post('/admin/reward/verify', authMiddleware, async (req, res, next) => {
   const rewards = await loyaltyRewardModel.getAllByProjectId(req.body.questId);

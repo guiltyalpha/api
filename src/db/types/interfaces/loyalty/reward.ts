@@ -12,7 +12,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { TokenType } from './index';
-import { Type } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
 
 export class CreateLoyaltyRewardDto {
   @IsNumber()
@@ -53,28 +53,21 @@ export class CreateLoyaltyRewardDto {
 }
 
 export class CreateNftRewardDto {
-  @IsOptional()
-  @IsNumber()
-  id?: number;
-
+  @Expose()
   @IsOptional()
   @IsString()
   name!: string;
 
+  @Expose()
   @IsOptional()
   @IsNumber()
   contractId!: number;
 
-  @IsArray()
-  @ArrayMinSize(1)
-  @ValidateNested({ each: true })
+  @Expose()
   @Type(() => Reward)
   rewards!: Reward[];
 
-  @IsOptional()
-  @IsString()
-  image!: string;
-
+  @Expose()
   @IsOptional()
   @IsNumber()
   loyaltyProjectId!: number;
@@ -96,4 +89,8 @@ class Reward {
   @Min(1)
   @ValidateIf((detail) => detail.endPlace! >= detail.startPlace)
   endPlace!: number;
+
+  @IsBoolean()
+  @IsOptional()
+  verified?: boolean;
 }
