@@ -55,12 +55,29 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
 
   for (let i = totalSupply + 1; i < totalSupply + totalAmount; i++) {
     nftIds.push(i);
-    await nftModel.create({
+
+    const existingNft = await nftModel.getByParams({
       nftId: i,
-      name: data.name,
       contractId: data.contractId,
-      image: imageUrl,
     });
+
+    // update nft if such nft already exists
+    if (existingNft) {
+      await nftModel.create({
+        id: existingNft.id,
+        nftId: i,
+        name: data.name,
+        contractId: data.contractId,
+        image: imageUrl,
+      });
+    } else {
+      await nftModel.create({
+        nftId: i,
+        name: data.name,
+        contractId: data.contractId,
+        image: imageUrl,
+      });
+    }
   }
 
   for (const reward of data.rewards) {
