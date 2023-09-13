@@ -2,9 +2,12 @@ import { Repository, getRepository } from 'typeorm';
 import { Nft } from '../../db/entity';
 
 class NftModel {
-  async create(nft) {
-    const instance = await getRepository(Nft).create(nft);
-    return instance;
+  create(nft) {
+    return getRepository(Nft).save(nft);
+  }
+
+  async getAll() {
+    return await getRepository(Nft).find({});
   }
 
   async getByParams(criteria) {
