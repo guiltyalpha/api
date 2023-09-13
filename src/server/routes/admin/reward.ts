@@ -36,7 +36,7 @@ reward.post('/admin/reward/nft', fileUpload('file').single('image'), async (req,
   const validatedDtoData = await bodyValidator(CreateNftRewardDto, data);
   try {
     const result = await createNft(req['investorId'], image, validatedDtoData);
-    res.send(false);
+    res.send(result);
   } catch (error) {
     next(error);
   }

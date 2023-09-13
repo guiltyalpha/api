@@ -60,7 +60,7 @@ export const createContract = async (investorId: number, file: any, data: Create
   if (!alphaDeployer) throw new Error('alphaDeployer is undefined');
 
   const messageHash = await getHashFromDeployer(alphaDeployer, data.chainId, hashBody);
-  const signer = await web3.eth.accounts.privateKeyToAccount('0x111111AcBcBaA52C5596F36542523f3C00569773');
+  const signer = await web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
 
   const signature = await signer.sign(messageHash).signature;
 

@@ -74,22 +74,27 @@ export class CreateNftRewardDto {
 }
 
 class Reward {
+  @Expose()
   @IsOptional()
   @IsNumber()
   id?: number;
 
+  @Expose()
   @IsNumber()
   amount!: number;
 
+  @Expose()
   @IsNumber()
   @Min(1)
   startPlace!: number;
 
+  @Expose()
   @IsNumber()
   @Min(1)
   @ValidateIf((detail) => detail.endPlace! >= detail.startPlace)
   endPlace!: number;
 
+  @Expose()
   @IsBoolean()
   @IsOptional()
   verified?: boolean;

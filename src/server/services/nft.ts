@@ -49,7 +49,6 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
   const totalSupply = await getTotalSupply(contract.address, contract.chainId);
   const nonce = await getNonce(contract.address, contract.chainId);
   let totalAmount = 0;
-
   for (const reward of data.rewards) {
     totalAmount += (reward.endPlace - reward.startPlace + 1) * reward.amount;
   }
@@ -100,17 +99,14 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
     rewardIds,
   );
 
-  console.log(1111111111);
-  console.log('CONTRACT_PRIVATE_KEY:', CONTRACT_PRIVATE_KEY);
   const signer = await web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
-  console.log(2222222222);
 
   const collectionSignature_ = signer.sign(collectionMessageHash).signature;
   const treasurySignature_ = signer.sign(treasuryMessageHash).signature;
 
   return {
     questId_: data.loyaltyProjectId,
-    token_: null, // TODO: not clear which token?
+    token_: contract.address,
     amount_: totalAmount,
     rewardIds_: rewardIds,
     nonce_: nonce,
