@@ -25,6 +25,6 @@ export const deleteAmbassador = async (id: number) => {
   return ambassadorModel.delete(id);
 };
 
-export const findOneAmbassador = async (contact: string) => {
-  return ambassadorModel.findByContactExact(contact);
+export const findOneAmbassador = async (contact: string, method: string) => {
+  return ambassadorModel.findByContactAndMethod(contact, method);
 };
