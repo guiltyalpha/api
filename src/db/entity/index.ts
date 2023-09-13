@@ -28,6 +28,8 @@ import { WalletUser } from './WalletUser';
 import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 import { LoyaltyReward } from './LoyaltyReward';
 import { Advertisement } from './Advertisement';
+import { Nft } from './Nft';
+import { Ambassador } from './Ambassador.entity';
 
 export const entities = [
   EmailSubscription,
@@ -60,6 +62,8 @@ export const entities = [
   LuckyDrawProgress,
   LoyaltyReward,
   Advertisement,
+  Nft,
+  Ambassador,
 ];
 
 export {
@@ -93,4 +97,6 @@ export {
   LuckyDrawProgress,
   LoyaltyReward,
   Advertisement,
+  Nft,
+  Ambassador,
 };
