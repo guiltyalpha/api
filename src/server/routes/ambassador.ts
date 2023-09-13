@@ -18,10 +18,10 @@ ambassadorRouter.get('/ambassadors', async (req, res, next) => {
 
 ambassadorRouter.get('/ambassadors/find', async (req, res, next) => {
   try {
-    const { contact } = req.query;
-    const ambassador = await findOneAmbassador(contact as string);
+    const { contact, method } = req.query;
+    const ambassador = await findOneAmbassador(contact as string, method as string);
     dataDogLogger.info(req, { response: { ambassador } });
-    return ambassador;
+    res.send({ ambassador });
   } catch (e) {
     next(e);
   }

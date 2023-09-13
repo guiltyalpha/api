@@ -36,6 +36,7 @@ import { games } from './games';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { advertisement } from './advertisement';
 import { contract } from './contract';
+import { ambassadorRouter } from './ambassador';
 
 const session = createNamespace('cls-session');
 
@@ -129,4 +130,5 @@ api.use(questAdminPanel);
 api.use(task);
 api.use(games);
 api.use(advertisement);
+api.use(ambassadorRouter);
 router.use(errorRequestHandler);
