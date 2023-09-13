@@ -24,8 +24,8 @@ export class AmbassadorController extends Controller {
   }
 
   @Get('find')
-  public findOne(@Query() contact: string) {
-    return findOneAmbassador(contact);
+  public findOne(@Query() contact: string, @Query() method: string) {
+    return findOneAmbassador(contact, method);
   }
 
   @Post()

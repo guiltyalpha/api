@@ -36,10 +36,10 @@ export class AmbassadorModel {
     });
   }
 
-  findByContactExact(contact: string) {
+  findByContactAndMethod(contact: string, method: string) {
     return this.entity
       .createQueryBuilder('a')
-      .where('LOWER(a.contact) LIKE LOWER(:contact)', { contact: `%${contact}%` })
+      .where('LOWER(a.contact) LIKE LOWER(:contact) AND a.method = :method', { contact: `%${contact}%`, method })
       .getOne();
   }
 
