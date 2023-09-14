@@ -1,5 +1,7 @@
 import { In, getRepository } from 'typeorm';
 import { Contract } from '../entity';
+import { TokenStandardDto } from '../types/interfaces/contractDto';
+import { TokenType } from '../types/interfaces/loyalty';
 
 class ContractModel {
   getAll() {
@@ -16,10 +18,12 @@ class ContractModel {
     });
   }
 
-  getAllWithStandards(standards: string[], investorId?: number | undefined) {
-    return getRepository(Contract).find({
-      where: { standard: In(standards), investorId: investorId ? investorId : null },
-    });
+  getAllWithStandards(standards: string[]): Promise<Contract[]> {
+    return getRepository(Contract)
+      .createQueryBuilder('contract')
+      .where('contract.standard IN (:...standards)', { standards })
+      .andWhere('contract.isVerified = :isVerified', { isVerified: true })
+      .getMany();
   }
 
   getById(id: number) {
@@ -28,8 +32,21 @@ class ContractModel {
     });
   }
 
-  updateAddressByContractId(contractId: number, address: string) {
-    return getRepository(Contract).update({ id: contractId }, { address });
+  async updateParams(
+    contractId: number,
+    criteria: {
+      name?: string;
+      symbol?: string;
+      logo?: string;
+      chainId?: string;
+      isVerified?: boolean;
+      address?: string;
+      standard?: TokenStandardDto;
+      type?: TokenType;
+      investorId?: number | null;
+    },
+  ) {
+    return getRepository(Contract).update({ id: contractId }, criteria);
   }
 
   create(contract) {
