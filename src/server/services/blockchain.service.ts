@@ -8,7 +8,7 @@ import { IEtherscanTx, Networks, NFTTypes } from '../../db/types/interfaces/bloc
 import { constants } from '../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { TokenType } from '../../db/types/interfaces/loyalty';
-import { getTransactions } from './blockchainScanerApis';
+import { getTransactions } from './blockchain';
 import { TransactionReceipt } from '@ethersproject/abstract-provider';
 import { Contract, ethers, JsonRpcProvider } from 'ethers';
 import { BadRequestError, BadRequestErrorKeys, RateLimitError, RateLimitErrorKeys } from '../errors';

@@ -3,7 +3,7 @@ const web3 = new Web3();
 import { contractModel } from '../../db/models';
 import { getConfig } from '../config';
 import { constants } from '../config/constants';
-import { getHashFromDeployer } from './blockchainScanerApis/alphaDeployer';
+import { getHashFromDeployer } from './blockchain/alphaDeployer';
 import { compressImage, saveImage } from './image';
 import { plainToClass } from 'class-transformer';
 import { ImageDto, ImageMimeType } from '../../db/types/interfaces/ImageDto';

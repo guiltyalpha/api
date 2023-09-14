@@ -1,7 +1,6 @@
 import { ethers } from 'ethers';
 
 export class ZetaChainService {
-
   async getTransactionCount(walletAddress: string) {
     const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
     return await provider.getTransactionCount(walletAddress, 'latest');
@@ -9,8 +8,8 @@ export class ZetaChainService {
 
   async getNativeTokenBalance(walletAddress: string) {
     const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
-    let nativeTokenBalance = Number(await provider.getBalance(walletAddress, 'latest'));
-    return nativeTokenBalance / (10 ** 18);
+    const nativeTokenBalance = Number(await provider.getBalance(walletAddress, 'latest'));
+    return nativeTokenBalance / 10 ** 18;
   }
 
   async getERC20TokenBalance(tokenContractAddress: string, walletAddress: string) {
@@ -18,7 +17,7 @@ export class ZetaChainService {
     const contract = new ethers.Contract(tokenContractAddress, erc20Abi, provider);
     const result = Number(await contract.balanceOf(walletAddress));
     const decimals = Number(await contract.decimals());
-    return result / (10 ** decimals);
+    return result / 10 ** decimals;
   }
 
   async getERC721TokenBalance(tokenContractAddress: string, walletAddress: string) {
@@ -91,4 +90,4 @@ const erc20Abi = `[
       "stateMutability":"view",
       "type":"function"
    }
-]`
+]`;

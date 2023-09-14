@@ -11,11 +11,11 @@ import {
   getMessageHash as getCollectionMessageHash,
   getNonce,
   getTotalSupply,
-} from '../../services/blockchainScanerApis/collection';
+} from '../../services/blockchain/collection';
 import {
   getRewardVerified,
   getMessageHash as getTreasuryMessageHash,
-} from '../../services/blockchainScanerApis/treasury';
+} from '../../services/blockchain/treasury';
 import { nftModel } from '../../../db/models/nftModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { constants } from '../../config/constants';

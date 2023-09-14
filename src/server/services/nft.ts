@@ -7,12 +7,12 @@ import { compressImage, saveImage } from './image';
 import { plainToClass } from 'class-transformer';
 import { ImageDto, ImageMimeType } from '../../db/types/interfaces/ImageDto';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
-import { getNonce, getTotalSupply } from './blockchainScanerApis/collection';
+import { getNonce, getTotalSupply } from './blockchain/collection';
 import { CreateNftRewardDto } from '../../db/types/interfaces/loyalty/reward';
 import { nftModel } from '../../db/models/nftModel';
 import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
-import { getMessageHash as getCollectionMessageHash } from '../services/blockchainScanerApis/collection';
-import { getMessageHash as getTreasuryMessageHash } from '../services/blockchainScanerApis/treasury';
+import { getMessageHash as getCollectionMessageHash } from './blockchain/collection';
+import { getMessageHash as getTreasuryMessageHash } from './blockchain/treasury';
 import { Networks } from '../../db/types/interfaces/blockchain.types';
 const { CONTRACT_PRIVATE_KEY } = getConfig();
 
