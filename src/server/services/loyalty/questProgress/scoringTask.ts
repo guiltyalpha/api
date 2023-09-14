@@ -25,12 +25,12 @@ import {
   getTokenBalanceOfWallet,
   getTransactionCount,
   getUsdBalance,
-} from '../../blockchainScanerApis';
+} from '../../blockchain';
 import { constants } from '../../../config/constants';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
-import { OktChainService } from '../../blockchainScanerApis/okt-scan';
+import { OktChainService } from '../../blockchain/oktScan';
 import { GitCoinTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/gitCoinTaskProgressBody';
-import { ZetaChainService } from '../../blockchainScanerApis/zetachain-scan';
+import { ZetaChainService } from '../../blockchain/zetachainScan';
 const OktChain = new OktChainService();
 const ZetaChainTestnet = new ZetaChainService();
 

@@ -3,10 +3,10 @@ import { blockchainService } from '../../../blockchain.service';
 import { NativeHolderTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 import { constants } from '../../../../config/constants';
-import { getNativeTokenBalance, getTransactionCount } from '../../../blockchainScanerApis';
+import { getNativeTokenBalance, getTransactionCount } from '../../../blockchain';
 import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
-import { OktChainService } from '../../../blockchainScanerApis/okt-scan';
-import { ZetaChainService } from '../../../blockchainScanerApis/zetachain-scan';
+import { OktChainService } from '../../../blockchain/oktScan';
+import { ZetaChainService } from '../../../blockchain/zetachainScan';
 const OktChain = new OktChainService();
 const ZetaChainTestnet = new ZetaChainService();
 

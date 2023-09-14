@@ -6,38 +6,42 @@ import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 export const getMessageHash = async (
   contractAddress: string,
   chainId: string,
-  questId,
-  mintNFTsHash,
+  questId: number,
+  mintNFTsHash: string,
   rewardIds: number[],
 ) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-    const contract = new ethers.Contract(contractAddress, NFTCollectionABI, provider);
-    // const messageHash = await contract.getMessageHash(questId, mintNFTsHash, rewardIds);
-    return '0x8256cb88f9ab044fe770eb1eaa9a8237db55d0b68341bd132217eb67a7082328';
+    const contract = new ethers.Contract(contractAddress, abi, provider);
+    const messageHash = await contract.getVerificationHash(questId, rewardIds, mintNFTsHash);
+    return messageHash;
   } catch (error) {
     console.log(error);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getMessageHash');
   }
 };
 
-export const getRewardVerified = async (contractAddress: string, chainId: string, rewardIds: number[]) => {
+export const getRewardVerified = async (
+  contractAddress: string,
+  chainId: string,
+  rewardIds: number[],
+): Promise<boolean[]> => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-    const contract = new ethers.Contract(contractAddress, NFTCollectionABI, provider);
-    // const messageHash = await contract.getRewardVerified(rewardIds);
-    return [];
+    const contract = new ethers.Contract(contractAddress, abi, provider);
+    const rewardStatuses = await contract.getRewardStatuses(rewardIds);
+    return rewardStatuses;
   } catch (error) {
     console.log(error);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getMessageHash');
   }
 };
 
-const NFTCollectionABI = `[
+const abi = `[
     {
         "inputs": [
             {
@@ -276,50 +280,6 @@ const NFTCollectionABI = `[
         "inputs": [
             {
                 "internalType": "uint256",
-                "name": "userId_",
-                "type": "uint256"
-            },
-            {
-                "internalType": "uint256",
-                "name": "collectionId_",
-                "type": "uint256"
-            },
-            {
-                "internalType": "string",
-                "name": "name_",
-                "type": "string"
-            },
-            {
-                "internalType": "string",
-                "name": "symbol_",
-                "type": "string"
-            },
-            {
-                "internalType": "string",
-                "name": "baseUri_",
-                "type": "string"
-            },
-            {
-                "internalType": "bool",
-                "name": "transferable_",
-                "type": "bool"
-            }
-        ],
-        "name": "getMessageHash",
-        "outputs": [
-            {
-                "internalType": "bytes32",
-                "name": "",
-                "type": "bytes32"
-            }
-        ],
-        "stateMutability": "pure",
-        "type": "function"
-    },
-    {
-        "inputs": [
-            {
-                "internalType": "uint256",
                 "name": "questId_",
                 "type": "uint256"
             },
@@ -403,6 +363,54 @@ const NFTCollectionABI = `[
     {
         "inputs": [
             {
+                "internalType": "uint256[]",
+                "name": "rewardIds_",
+                "type": "uint256[]"
+            }
+        ],
+        "name": "getRewardStatuses",
+        "outputs": [
+            {
+                "internalType": "bool[]",
+                "name": "",
+                "type": "bool[]"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "uint256",
+                "name": "questId_",
+                "type": "uint256"
+            },
+            {
+                "internalType": "uint256[]",
+                "name": "rewardsIds_",
+                "type": "uint256[]"
+            },
+            {
+                "internalType": "bytes32",
+                "name": "rewardHash_",
+                "type": "bytes32"
+            }
+        ],
+        "name": "getVerificationHash",
+        "outputs": [
+            {
+                "internalType": "bytes32",
+                "name": "",
+                "type": "bytes32"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
                 "internalType": "uint256",
                 "name": "questId_",
                 "type": "uint256"
@@ -414,8 +422,13 @@ const NFTCollectionABI = `[
             },
             {
                 "internalType": "uint256",
-                "name": "amount_",
+                "name": "quantity_",
                 "type": "uint256"
+            },
+            {
+                "internalType": "uint256[]",
+                "name": "rewardIds_",
+                "type": "uint256[]"
             },
             {
                 "internalType": "uint256",
@@ -424,7 +437,12 @@ const NFTCollectionABI = `[
             },
             {
                 "internalType": "bytes",
-                "name": "signature_",
+                "name": "collectionSignature_",
+                "type": "bytes"
+            },
+            {
+                "internalType": "bytes",
+                "name": "treasurySignature_",
                 "type": "bytes"
             }
         ],

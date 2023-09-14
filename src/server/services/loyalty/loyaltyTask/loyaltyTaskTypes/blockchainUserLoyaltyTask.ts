@@ -3,11 +3,11 @@ import { LoyaltyTask } from '../../../../../db/entity';
 import { blockchainService } from '../../../blockchain.service';
 import { BlockchainUserTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
-import { getTransactionCount } from '../../../blockchainScanerApis';
+import { getTransactionCount } from '../../../blockchain';
 import { constants } from '../../../../config/constants';
 import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
-import { OktChainService } from '../../../blockchainScanerApis/okt-scan';
-import { ZetaChainService } from '../../../blockchainScanerApis/zetachain-scan';
+import { OktChainService } from '../../../blockchain/oktScan';
+import { ZetaChainService } from '../../../blockchain/zetachainScan';
 const OktChain = new OktChainService();
 const ZetaChainTestnet = new ZetaChainService();
 

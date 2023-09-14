@@ -2,7 +2,7 @@ import express from 'express';
 
 import { Logger } from '../helpers/dataDogLogger';
 import { contractModel } from '../../db/models';
-import { getCreatorCollections } from '../services/blockchainScanerApis/alphaDeployer';
+import { getCreatorCollections } from '../services/blockchain/alphaDeployer';
 import { constants } from '../config/constants';
 import { createContract } from '../services/contracts';
 import { fileUpload } from '../middlewares/fileUpload';
