@@ -16,7 +16,7 @@ export const contract = express.Router();
 contract.get('/contracts', async (req, res, next) => {
   try {
     const standards = req.query.standard ? req.query.standard.toString().split(',') : ['erc20', 'erc721', 'erc1155'];
-    const contracts = await contractModel.getAllWithStandards(standards);
+    const contracts = await contractModel.getAllWithStandards(standards, req['investorId']);
     dataDogLogger.info(req, { contracts });
     res.send(contracts);
   } catch (err) {

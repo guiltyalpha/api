@@ -469,11 +469,11 @@ export async function generateInvestorInfo(
     });
 
     for (let i = 0; i < values.length; i++) {
-      values[i].rewards = `${fixNumber(values[i].amount)} ${values[i].token.symbol}`;
+      values[i].rewards = `${fixNumber(values[i].amount)} ${values[i].contract.symbol}`;
 
       for (let j = i + 1; j < values.length; j++) {
         if (i != j && values[i].startPlace == values[j].startPlace) {
-          values[i].rewards += ` + ${fixNumber(values[j].amount)} ${values[j].token.symbol}`;
+          values[i].rewards += ` + ${fixNumber(values[j].amount)} ${values[j].contract.symbol}`;
 
           values[j].startPlace = Number(values[i].endPlace) + 1;
         }

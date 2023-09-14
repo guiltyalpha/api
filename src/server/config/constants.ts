@@ -119,7 +119,7 @@ export const constants = {
       isCustom: true,
       scanLink: null,
       apiKey: null,
-      rpcUrl: 'https://rpc.ankr.com/zetachain_evm_athens_testnet',
+      rpcUrl: getConfig().X1B59_RPC_URL,
       alphaDeployerContract: '',
       treasuryContract: '',
     },

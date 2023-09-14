@@ -17,6 +17,12 @@ export const createLoyaltyRewards = async (
   investor: Investor,
   deleteBefore?: boolean,
 ) => {
+  const isRewardsExist = await computeIsRewardsExist(loyaltyProject.id);
+
+  if (isRewardsExist) {
+    deleteBefore = true;
+  }
+
   const queryRunner = getConnection().createQueryRunner();
   await queryRunner.startTransaction();
 
@@ -110,4 +116,9 @@ export const updateLoyaltyRewads = async (
   investor: Investor,
 ) => {
   await createLoyaltyRewards(loyaltyProject, rewards, investor, true);
+};
+
+const computeIsRewardsExist = async (loyaltyProjectId: number) => {
+  const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProjectId);
+  return !!rewards.length;
 };
