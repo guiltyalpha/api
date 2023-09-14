@@ -105,8 +105,8 @@ export const constants = {
       scanLink: 'https://api-goerli.etherscan.io/',
       apiKey: getConfig().X1_SCAN_API_KEY,
       rpcUrl: 'https://rpc.notadegen.com/eth/goerli',
-      alphaDeployerContract: '0xa8da9d7140E0EfE7437dBBb7A3e755a26d8d0B8e',
-      treasuryContract: '0x81d874958304b99D1029000d92d55f338aDdd5e7',
+      alphaDeployerContract: '0xd527C6Ab222D771646Ad9f6d79F3f6FF58ff4D95',
+      treasuryContract: '0x944375080450e292Ef9755eBd279B3451411c2e7',
     },
     [Networks.Bitgert]: {
       scanLink: 'https://brisescan.com/',

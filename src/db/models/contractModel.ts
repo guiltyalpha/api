@@ -1,4 +1,4 @@
-import { In, getRepository } from 'typeorm';
+import { getRepository } from 'typeorm';
 import { Contract } from '../entity';
 import { TokenStandardDto } from '../types/interfaces/contractDto';
 import { TokenType } from '../types/interfaces/loyalty';
@@ -18,11 +18,12 @@ class ContractModel {
     });
   }
 
-  getAllWithStandards(standards: string[]): Promise<Contract[]> {
+  getAllWithStandards(standards: string[], investorId: number): Promise<Contract[]> {
     return getRepository(Contract)
       .createQueryBuilder('contract')
       .where('contract.standard IN (:...standards)', { standards })
       .andWhere('contract.isVerified = :isVerified', { isVerified: true })
+      .andWhere('contract.investorId = :investorId', { investorId: investorId ? investorId : null })
       .getMany();
   }
 

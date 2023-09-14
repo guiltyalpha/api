@@ -1,33 +1,14 @@
 import { Router } from 'express';
-import Web3 from 'web3';
-const web3 = new Web3();
 import { authMiddleware } from '../../middlewares/authValidating';
-import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
-import { getConfig } from '../../config';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { CreateNftRewardDto } from '../../../db/types/interfaces/loyalty/reward';
-import { contractModel, loyaltyProjectModel } from '../../../db/models';
-import {
-  getMessageHash as getCollectionMessageHash,
-  getNonce,
-  getTotalSupply,
-} from '../../services/blockchain/collection';
-import {
-  getRewardVerified,
-  getMessageHash as getTreasuryMessageHash,
-} from '../../services/blockchain/treasury';
+import { getRewardVerified } from '../../services/blockchain/treasury';
 import { nftModel } from '../../../db/models/nftModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { constants } from '../../config/constants';
-import { Networks } from '../../../db/types/interfaces/blockchain.types';
-import { LoyaltyReward } from '../../../db/entity';
 import { fileUpload } from '../../middlewares/fileUpload';
 import { bodyValidator } from '../../helpers';
 import { createNft } from '../../services/nft';
-import { CreateTokenDto } from '../../../db/types/interfaces/contractDto';
-import { TokenType } from '../../../db/types/interfaces/loyalty';
-import { createContract } from '../../services/contracts';
-const { CONTRACT_PRIVATE_KEY } = getConfig();
 export const reward = Router();
 
 reward.post('/admin/reward/nft', fileUpload('file').single('image'), async (req, res, next) => {
@@ -44,15 +25,32 @@ reward.post('/admin/reward/nft', fileUpload('file').single('image'), async (req,
 
 reward.post('/admin/reward/verify', authMiddleware, async (req, res, next) => {
   const rewards = await loyaltyRewardModel.getAllByProjectId(req.body.questId);
-  const rewardIds: number[] = [];
+  const groupedRewards = {};
 
   for (const reward of rewards) {
-    rewardIds.push(reward.id);
+    if (!groupedRewards[reward.contract.chainId]) {
+      groupedRewards[reward.contract.chainId] = [reward.id];
+    } else {
+      groupedRewards[reward.contract.chainId].push(reward.id);
+    }
   }
 
-  // const verifiedRewards = await getRewardVerified(rewardIds);
+  const result = {};
+  for (const chainId of Object.keys(groupedRewards)) {
+    result[chainId] = [];
+    const treasuryContract = constants.blockchain[chainId].treasuryContract;
+    if (!treasuryContract) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'treasuryContract not found');
 
-  return [];
+    const verifiedRewards = await getRewardVerified(treasuryContract, chainId, groupedRewards[chainId]);
+    for (let i = 0; i < groupedRewards[chainId].length; i++) {
+      result[chainId].push({
+        rewardId: groupedRewards[chainId][i],
+        isVerified: verifiedRewards[i],
+      });
+    }
+  }
+
+  res.send(result);
 });
 
 reward.get('/admin/:contractId/:nftId', authMiddleware, async (req, res, next) => {
