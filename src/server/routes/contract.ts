@@ -38,7 +38,7 @@ contract.get('/contracts/verify', async (req, res, next) => {
       const creatorCollections = await getCreatorCollections(alphaDeployer, chainId, req['investorId']);
 
       for (const creatorCollection of creatorCollections) {
-        await contractModel.updateAddressByContractId(creatorCollection[0], creatorCollection[1]);
+        await contractModel.updateParams(creatorCollection[0], { address: creatorCollection[1], isVerified: true });
       }
       result[chainId] = creatorCollections;
     }

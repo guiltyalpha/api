@@ -34,7 +34,7 @@ export class Nft {
   @JoinColumn()
   contract?: Contract;
   @Column({ nullable: false })
-  contractId?: string;
+  contractId?: number;
 
   @CreateDateColumn()
   createdAt?: Date;

@@ -30,6 +30,9 @@ export class Contract {
   })
   chainId!: string;
 
+  @Column('boolean', { default: false })
+  isVerified!: boolean;
+
   @Column('varchar', {
     nullable: true,
     default: null,
