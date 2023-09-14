@@ -121,7 +121,7 @@ export class BlockchainService {
     chainId,
   }: IGetTransactionsOfWalletByContractAddressAndFilter) {
     const transactions: TransactionReceipt = await getTransactions(wallet, chainId)
-      .then((res) => res.filter((item) => item.to.toLowerCase() === contractAddress.toLowerCase()))
+      .then((res) => res.filter((item) => item.to.toLowerCase() === contractAddress.toLowerCase() && item.isError != 1))
       .then((res) =>
         Promise.all(
           res.map(async (item) => {
@@ -155,6 +155,7 @@ export class BlockchainService {
     const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
     return axios.get(url).then((res) => {
       if (res.data.result) {
+        console.log('res.data.result', res.data.result);
         const parsed = JSON.parse(res.data.result);
         return parsed.filter((item) => item.type === 'event');
       }
