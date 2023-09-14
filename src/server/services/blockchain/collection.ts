@@ -46,7 +46,7 @@ export const getMessageHash = async (
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     const contract = new ethers.Contract(contractAddress, NFTCollectionABI, provider);
-    const messageHash = await contract.getMessageHash(to, totalAmount, sender, nonce);
+    const messageHash = await contract.getMessageHash(to, sender, totalAmount, nonce);
     return messageHash;
   } catch (error) {
     console.log(error);
@@ -336,18 +336,18 @@ const NFTCollectionABI = `[
 		"inputs": [
 			{
 				"internalType": "address",
-				"name": "to_",
+				"name": "sender_",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "receiver_",
 				"type": "address"
 			},
 			{
 				"internalType": "uint256",
 				"name": "quantity_",
 				"type": "uint256"
-			},
-			{
-				"internalType": "address",
-				"name": "sender_",
-				"type": "address"
 			},
 			{
 				"internalType": "uint256",
@@ -363,7 +363,7 @@ const NFTCollectionABI = `[
 				"type": "bytes32"
 			}
 		],
-		"stateMutability": "pure",
+		"stateMutability": "view",
 		"type": "function"
 	},
 	{
@@ -394,7 +394,7 @@ const NFTCollectionABI = `[
 		"inputs": [
 			{
 				"internalType": "address",
-				"name": "to_",
+				"name": "receiver_",
 				"type": "address"
 			},
 			{
