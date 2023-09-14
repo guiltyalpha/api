@@ -16,11 +16,9 @@ class ContractModel {
     });
   }
 
-  getAllWithStandards(standards: string[]) {
+  getAllWithStandards(standards: string[], investorId?: number | undefined) {
     return getRepository(Contract).find({
-      where: {
-        standard: In(standards),
-      },
+      where: { standard: In(standards), investorId: investorId ? investorId : null },
     });
   }
 
