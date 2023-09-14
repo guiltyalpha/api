@@ -53,10 +53,10 @@ reward.post('/admin/reward/verify', authMiddleware, async (req, res, next) => {
   res.send(result);
 });
 
-reward.get('/admin/:contractId/:nftId', authMiddleware, async (req, res, next) => {
+reward.get('/nft/:contractId/:nftId', authMiddleware, async (req, res, next) => {
   const nft = await nftModel.getByParams({
     contractId: req.params.contractId,
-    nftId: req.params.nftId,
+    id: req.params.nftId,
   });
 
   res.send(nft);
