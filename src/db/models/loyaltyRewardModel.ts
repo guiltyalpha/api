@@ -10,7 +10,26 @@ class LoyaltyRewardModel {
     return getRepository(LoyaltyReward).save(loyaltyReward);
   }
 
-  deleteById(loyaltyRewardId: number) {
+  async updateById(
+    id: number,
+    params: {
+      amount?: number;
+      isClaimable?: boolean;
+      description?: string;
+      startPlace?: number;
+      endPlace?: number;
+      loyaltyProjectId?: number | null;
+      contractId?: number | null;
+      verified?: boolean;
+      tokenIds?: number[];
+    },
+  ): Promise<void> {
+    const loyaltyRewardRepository = getRepository(LoyaltyReward);
+
+    await loyaltyRewardRepository.update(id, params);
+  }
+
+  async deleteById(loyaltyRewardId: number) {
     return getRepository(LoyaltyReward).delete({ id: loyaltyRewardId });
   }
 
