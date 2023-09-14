@@ -79,6 +79,9 @@ loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/checkTask', async (req, res, ne
       result,
     });
   } catch (e) {
+    dataDogLogger.warn(req, {
+      error: e,
+    });
     next(e);
   }
 });
