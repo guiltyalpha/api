@@ -88,4 +88,7 @@ export class Investor {
 
   @OneToMany(() => PartnerProject, (partnerProject) => partnerProject.investor)
   partnerProjects!: PartnerProject[];
+
+  @Column('timestamp', { nullable: true })
+  lastActivity!: Date;
 }
