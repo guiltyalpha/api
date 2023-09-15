@@ -26,20 +26,16 @@ export const getContractABI = async (contractAddress: string, chainId) => {
 };
 
 export const getTransactionCount = async (walletAddress, chainId) => {
-  const network = constants.blockchain[chainId];
-  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-  const { scanLink, apiKey } = network;
-  const url = `${scanLink}api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${apiKey}`;
-
   try {
-    const response = await axios.get(url);
-    if (response.data.status === '1') {
-      return response.data.result.length;
-    } else {
-      throw new Error(response.data.message);
-    }
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    const { rpcUrl } = network;
+
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
+    const transactionCount = await provider.getTransactionCount(walletAddress);
+    return Number(transactionCount);
   } catch (error) {
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching transaction count');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getTransactionCount');
   }
 };
 
@@ -63,21 +59,17 @@ export const getTransactions = async (walletAddress, chainId) => {
 };
 
 export const getNativeTokenBalance = async (walletAddress, chainId) => {
-  const network = constants.blockchain[chainId];
-  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-  const { scanLink, apiKey } = network;
-  const url = `${scanLink}api?module=account&action=balance&address=${walletAddress}&tag=latest&apikey=${apiKey}`;
-
   try {
-    const response = await axios.get(url);
-    if (response.data.status === '1') {
-      const balanceInEther = web3.utils.fromWei(response.data.result, 'ether');
-      return Number(balanceInEther);
-    } else {
-      throw new Error(response.data.message);
-    }
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    const { rpcUrl } = network;
+
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
+    const balanceWei = await provider.getBalance(walletAddress);
+    const balanceEth = Number(balanceWei) / 1000000000000000000;
+    return balanceEth;
   } catch (error) {
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching native token balance');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNativeTokenBalance');
   }
 };
 
