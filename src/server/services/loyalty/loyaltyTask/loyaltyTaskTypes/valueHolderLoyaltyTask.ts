@@ -1,33 +1,11 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { blockchainService } from '../../../blockchain.service';
+import { blockchainService } from '../../../blockchain/blockchain.service';
 import { ValueHolderTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
-import { constants } from '../../../../config/constants';
-import { getUsdBalance } from '../../../blockchain';
-import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
-import { OktChainService } from '../../../blockchain/oktScan';
-import { ZetaChainService } from '../../../blockchain/zetachainScan';
-const OktChain = new OktChainService();
-const ZetaChainTestnet = new ZetaChainService();
 
 export const isValueHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as ValueHolderTaskBody;
-  let usdValue = 0;
-  if (!constants.blockchain[loyaltyTaskBody.chainId].isCustom) {
-    usdValue = await getUsdBalance(wallet, loyaltyTaskBody.chainId);
-    if (usdValue < loyaltyTaskBody.minUSDValue) {
-      return false;
-    }
-  } else if (loyaltyTaskBody.chainId == Networks.OKT) {
-    usdValue = await OktChain.getUsdBalance(wallet);
-  } else if (loyaltyTaskBody.chainId == Networks.ZetaTestnet) {
-    usdValue = await ZetaChainTestnet.getUsdBalance(wallet);
-  } else {
-    usdValue = await blockchainService.getValuesInUsd({
-      wallet,
-      chainId: loyaltyTaskBody.chainId,
-    });
-  }
+  const usdValue = await blockchainService.getUsdBalance(wallet, loyaltyTaskBody.chainId);
 
   if (!(usdValue >= loyaltyTaskBody.minUSDValue))
     throw new BadRequestError(

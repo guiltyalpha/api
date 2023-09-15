@@ -9,8 +9,8 @@ import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interface
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { logger } from '../../logger';
 import * as correlator from 'correlation-id';
-import { getDecimals } from '../../blockchain';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
+import { blockchainService } from '../../blockchain/blockchain.service';
 
 const log = logger(__filename);
 
@@ -285,12 +285,9 @@ export const createLoyaltyTask = async (
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 
-  if (
-    createTaskDto.type === LoyaltyTaskType.Token &&
-    createTaskDto.chainId !== Networks.OKT &&
-    createTaskDto.chainId !== Networks.ZetaTestnet
-  ) {
-    createTaskDto.decimals = await getDecimals(createTaskDto.address, createTaskDto.chainId);
+  if (createTaskDto.type === LoyaltyTaskType.Token && createTaskDto.chainId !== Networks.OKT) {
+    // createTaskDto.decimals = await getDecimals(createTaskDto.address, createTaskDto.chainId);
+    createTaskDto.decimals = await blockchainService.getDecimals(createTaskDto.address, createTaskDto.chainId);
   }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
