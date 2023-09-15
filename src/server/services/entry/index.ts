@@ -36,7 +36,7 @@ export const entryRefreshToken = async (data: RefreshEntryDto) => {
 
     const investor = await investorModel.getByInvestorId(investorId);
     if (!investor) throw new BadRequestError(BadRequestErrorKeys.WrongRefreshToken);
-
+    await investorModel.updateLastActivity(investorId);
     return generateAccessTokenResponse(investorId);
   } catch (error) {
     throw new ForbiddenError(ForbiddenErrorKeys.TokenExpired);

@@ -4,10 +4,12 @@ import { getConfig } from '../../config';
 import { constants } from '../../config/constants';
 import { phoneEndHider } from '../../helpers';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
+import { investorModel } from '../../../db/models';
 
 const { APP_SECRET } = getConfig();
 
 export const generateEntryResponse = (investorId: number, flow: EntryFlowEnum, entryUsername?: string) => {
+  investorModel.updateLastActivity(investorId);
   return {
     accessToken: sign({ investorId }, APP_SECRET, { expiresIn: constants.jwt.accessExpiresIn }),
     refreshToken: sign({ investorId }, APP_SECRET + 'refresh', { expiresIn: constants.jwt.refreshExpiresIn }),
