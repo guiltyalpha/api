@@ -4,11 +4,13 @@ import { Logger } from '../helpers/dataDogLogger';
 import { contractModel } from '../../db/models';
 import { getCreatorCollections } from '../services/blockchain/alphaDeployer';
 import { constants } from '../config/constants';
-import { createContract } from '../services/contracts';
+import { createNftContract, createTokenContract } from '../services/contracts';
 import { fileUpload } from '../middlewares/fileUpload';
 import { bodyValidator } from '../helpers';
-import { CreateTokenDto } from '../../db/types/interfaces/contractDto';
+import { CreateContractDto, CreateTokenContractDto } from '../../db/types/interfaces/contractDto';
 import { TokenType } from '../../db/types/interfaces/loyalty';
+import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
+import { authMiddleware } from '../middlewares/authValidating';
 const dataDogLogger = new Logger();
 
 export const contract = express.Router();
@@ -48,14 +50,28 @@ contract.get('/contracts/verify', async (req, res, next) => {
   }
 });
 
-contract.post('/contracts', fileUpload('file').single('logo'), async (req, res, next) => {
-  const data: CreateTokenDto = JSON.parse(req.body.data);
+contract.post(
+  '/contracts/token',
+  authMiddleware,
+  dtoValidationMiddleware(CreateTokenContractDto),
+  async (req, res, next) => {
+    try {
+      const result = await createTokenContract(req['investorId'], req.body);
+      res.send(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+contract.post('/contracts/nft', fileUpload('file').single('logo'), authMiddleware, async (req, res, next) => {
+  const data: CreateContractDto = JSON.parse(req.body.data);
   const image = req.file;
 
   data.type = TokenType.Nft;
-  const validatedDtoData = await bodyValidator(CreateTokenDto, data);
+  const validatedDtoData = await bodyValidator(CreateContractDto, data);
   try {
-    const result = await createContract(req['investorId'], image, validatedDtoData);
+    const result = await createNftContract(req['investorId'], image, validatedDtoData);
     res.send(result);
   } catch (error) {
     next(error);

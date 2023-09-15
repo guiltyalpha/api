@@ -25,7 +25,7 @@ import { Logger } from '../../helpers/dataDogLogger';
 import { createToken } from '../../services/loyalty/tokens';
 import { createLoyaltyRewards, updateLoyaltyRewads } from '../../services/loyalty/loyaltyRewards.service';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
-import { CreateTokenDto } from '../../../db/types/interfaces/contractDto';
+import { CreateContractDto } from '../../../db/types/interfaces/contractDto';
 import { investorModel } from '../../../db/models';
 import { Investor } from '../../../db/entity';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
@@ -302,7 +302,7 @@ quest.post('/admin/quest/:link/token', authMiddleware, async (req, res, next) =>
   try {
     const investorId = req['investorId'];
 
-    const data = req.body as CreateTokenDto;
+    const data = req.body as CreateContractDto;
 
     const createdToken = await createToken(data, investorId);
     dataDogLogger.info(req, { createdToken });
