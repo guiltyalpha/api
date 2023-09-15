@@ -1,19 +1,34 @@
 import { ethers } from 'ethers';
+import { Networks } from '../../../db/types/interfaces/blockchain.types';
+import { constants } from '../../config/constants';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 export class ZetaChainService {
   async getTransactionCount(walletAddress: string) {
-    const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
+    const network = constants.blockchain[Networks.ZetaTestnet];
+    if (!network)
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${Networks.ZetaTestnet} not implemented`);
+    const { rpcUrl } = network;
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
     return await provider.getTransactionCount(walletAddress, 'latest');
   }
 
   async getNativeTokenBalance(walletAddress: string) {
-    const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
+    const network = constants.blockchain[Networks.ZetaTestnet];
+    if (!network)
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${Networks.ZetaTestnet} not implemented`);
+    const { rpcUrl } = network;
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
     const nativeTokenBalance = Number(await provider.getBalance(walletAddress, 'latest'));
     return nativeTokenBalance / 10 ** 18;
   }
 
   async getERC20TokenBalance(tokenContractAddress: string, walletAddress: string) {
-    const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
+    const network = constants.blockchain[Networks.ZetaTestnet];
+    if (!network)
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${Networks.ZetaTestnet} not implemented`);
+    const { rpcUrl } = network;
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
     const contract = new ethers.Contract(tokenContractAddress, erc20Abi, provider);
     const result = Number(await contract.balanceOf(walletAddress));
     const decimals = Number(await contract.decimals());
@@ -21,7 +36,11 @@ export class ZetaChainService {
   }
 
   async getERC721TokenBalance(tokenContractAddress: string, walletAddress: string) {
-    const provider = new ethers.JsonRpcProvider('https://zetachain-athens-evm.blockpi.network/v1/rpc/public');
+    const network = constants.blockchain[Networks.ZetaTestnet];
+    if (!network)
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${Networks.ZetaTestnet} not implemented`);
+    const { rpcUrl } = network;
+    const provider = new ethers.JsonRpcProvider(rpcUrl);
     const contract = new ethers.Contract(tokenContractAddress, erc721Abi, provider);
     const result = await contract.balanceOf(walletAddress);
     return Number(result);
