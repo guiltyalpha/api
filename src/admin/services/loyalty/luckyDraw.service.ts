@@ -30,7 +30,9 @@ export const addWinnersToLuckyDraw = async () => {
         );
 
         winners.map(async (winner) => {
-          await luckyDrawProgressModel.add(winner.loyaltyProjectId, winner.investorId);
+          if (winner.earnedPoints >= threshold) {
+            await luckyDrawProgressModel.add(winner.loyaltyProjectId, winner.investorId);
+          }
         });
         await loyaltyProjectModel.setCompleted(project.id);
       }
