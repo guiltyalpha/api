@@ -41,7 +41,7 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
   const contract = await contractModel.getById(data.contractId);
 
   if (!treasuryContract) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'treasuryContract not found');
-  if (!contract) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'contract not found');
+  if (!contract?.address) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'contract not found');
 
   const nftIds: number[] = [];
   const rewardIds: number[] = [];

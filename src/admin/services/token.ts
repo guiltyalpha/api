@@ -3,9 +3,9 @@ import { investorModel, contractModel } from '../../db/models';
 import { WrongParameterError } from '../errors';
 import { getConfig } from '../config';
 import { UpdateTokenDto } from '../../db/types/interfaces/TokenDto';
-import { CreateTokenDto } from '../../db/types/interfaces/contractDto';
+import { CreateContractDto } from '../../db/types/interfaces/contractDto';
 
-const dataToToken = (data: CreateTokenDto) => {
+const dataToToken = (data: CreateContractDto) => {
   const token = new Contract();
   const config = getConfig();
   if (data.logo) {
@@ -26,7 +26,7 @@ export const getToken = async (id: Contract['id']) => {
   return await contractModel.getById(id);
 };
 
-export const createToken = async (data: CreateTokenDto) => {
+export const createToken = async (data: CreateContractDto) => {
   const investor = data.investorId ? await investorModel.getByInvestorId(data.investorId) : null;
   const token = dataToToken(data);
   if (data.investorId) {

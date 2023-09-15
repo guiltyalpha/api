@@ -29,6 +29,7 @@ export const BadRequestErrorKeys = Object.freeze({
   RedundantInvite: 'RedundantInvite',
   ReCaptchaTokenInvalid: 'ReCaptchaTokenInvalid',
   GitCoinUserDoesntExist: 'GitCoinUserDoesntExist',
+  CannotFetchTokenNameAndSymbol: 'CannotFetchTokenNameAndSymbol',
 });
 
 export const BadRequestErrorData = {
@@ -151,6 +152,10 @@ export const BadRequestErrorData = {
   GitCoinUserDoesntExist: {
     errorCode: 1029,
     message: 'GitCoin User Doesnt Exist',
+  },
+  CannotFetchTokenNameAndSymbol: {
+    errorCode: 1030,
+    message: 'Cannot fetch token name and symbol',
   },
 };
 

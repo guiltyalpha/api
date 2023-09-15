@@ -8,10 +8,14 @@ import { compressImage, saveImage } from './image';
 import { plainToClass } from 'class-transformer';
 import { ImageDto, ImageMimeType } from '../../db/types/interfaces/ImageDto';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
-import { CreateTokenDto } from '../../db/types/interfaces/contractDto';
+import { CreateContractDto, CreateTokenContractDto, TokenStandardDto } from '../../db/types/interfaces/contractDto';
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
+import { getName, getSymbol } from './blockchain/tokenContract';
+import { Contract } from '../../db/entity';
+import { TokenType } from '../../db/types/interfaces/loyalty';
 const { APP_HOST, CONTRACT_PRIVATE_KEY } = getConfig();
 
-export const createContract = async (investorId: number, file: any, data: CreateTokenDto) => {
+export const createNftContract = async (investorId: number, file: any, data: CreateContractDto) => {
   if (!file) throw new NotFoundError(NotFoundErrorKeys.NotFound, "File doesn't exist");
   const saveImageDto = plainToClass(
     ImageDto,
@@ -35,7 +39,7 @@ export const createContract = async (investorId: number, file: any, data: Create
   const contract = await contractModel.create({
     name: data.name,
     symbol: data.symbol,
-    logo: imageUrl,
+    logo: imageUrl || null,
     chainId: data.chainId,
     address: null,
     standard: data.standard,
@@ -73,4 +77,35 @@ export const createContract = async (investorId: number, file: any, data: Create
     transferable_: data.transferable,
     signature_: signature,
   };
+};
+
+export const createTokenContract = async (investorId: number, dtoData: CreateTokenContractDto) => {
+  const data: Partial<Contract> = {
+    investorId,
+    chainId: dtoData.chainId,
+    address: dtoData.address,
+    name: dtoData.name,
+    symbol: dtoData.symbol,
+    isVerified: true,
+    standard: TokenStandardDto.ERC20,
+    type: TokenType.Token,
+  };
+
+  try {
+    if (!data.name) {
+      const name = await getName(dtoData.address, dtoData.chainId);
+
+      data.name = name;
+    }
+    if (!data.symbol) {
+      const symbol = await getSymbol(dtoData.address, dtoData.chainId);
+      data.symbol = symbol;
+    }
+  } catch (error) {
+    throw new BadRequestError(BadRequestErrorKeys.CannotFetchTokenNameAndSymbol);
+  }
+
+  const contract = await contractModel.create(data);
+
+  return contract as Contract;
 };
