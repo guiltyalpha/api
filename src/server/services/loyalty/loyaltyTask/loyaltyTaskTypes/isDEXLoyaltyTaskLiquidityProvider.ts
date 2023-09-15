@@ -1,5 +1,5 @@
 import { Interface } from 'ethers';
-import { blockchainService } from '../../../blockchain/blockchain.service';
+import { blockchainService } from '../../../blockchain/blockchain';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { DEXTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { NotFoundError, NotFoundErrorKeys } from '../../../../errors/NotFoundError';

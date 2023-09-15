@@ -19,6 +19,7 @@ import {
   RateLimitError,
   RateLimitErrorKeys,
 } from '../../errors';
+import { erc20Abi } from '../../config/abiConstants';
 
 const $logger = logger(__filename);
 
@@ -345,63 +346,3 @@ export class BlockchainService {
 export const blockchainService = new BlockchainService(getConfig().MORALIS_WEB3_API_KEY);
 
 const DEFAULT_DECIMALS = 18;
-
-const erc721Abi = `[
-
-  {
-      "constant": true,
-      "inputs": [
-          {
-              "name": "who",
-              "type": "address"
-          }
-      ],
-      "name": "balanceOf",
-      "outputs": [
-          {
-              "name": "",
-              "type": "uint256"
-          }
-      ],
-      "payable": false,
-      "stateMutability": "view",
-      "type": "function"
-  }
-]`;
-
-const erc20Abi = `[
-   {
-      "inputs":[
-
-      ],
-      "name":"decimals",
-      "outputs":[
-         {
-            "internalType":"uint8",
-            "name":"",
-            "type":"uint8"
-         }
-      ],
-      "stateMutability":"view",
-      "type":"function"
-   },
-   {
-      "constant":true,
-      "inputs":[
-         {
-            "name":"who",
-            "type":"address"
-         }
-      ],
-      "name":"balanceOf",
-      "outputs":[
-         {
-            "name":"",
-            "type":"uint256"
-         }
-      ],
-      "payable":false,
-      "stateMutability":"view",
-      "type":"function"
-   }
-]`;

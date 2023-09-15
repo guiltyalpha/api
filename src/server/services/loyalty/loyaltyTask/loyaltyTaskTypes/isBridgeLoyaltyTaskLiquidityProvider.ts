@@ -1,5 +1,5 @@
 import { Interface, getAddress, AbiCoder } from 'ethers';
-import { blockchainService } from '../../../blockchain/blockchain.service';
+import { blockchainService } from '../../../blockchain/blockchain';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { BridgeTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';

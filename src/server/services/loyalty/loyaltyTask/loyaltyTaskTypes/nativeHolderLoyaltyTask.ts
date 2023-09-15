@@ -1,5 +1,5 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { blockchainService } from '../../../blockchain/blockchain.service';
+import { blockchainService } from '../../../blockchain/blockchain';
 import { NativeHolderTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 

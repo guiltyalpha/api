@@ -1,7 +1,7 @@
 import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { getAdditionalProgramEnd } from '../loyaltyTask/unlimitedFeature';
 import { taskProgressModel, walletUserModel } from '../../../../db/models';
-import { blockchainService } from '../../blockchain/blockchain.service';
+import { blockchainService } from '../../blockchain/blockchain';
 import {
   BlockchainUserTaskBody,
   DEXTaskBody,

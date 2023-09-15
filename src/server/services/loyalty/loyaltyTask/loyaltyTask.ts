@@ -10,7 +10,7 @@ import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { logger } from '../../logger';
 import * as correlator from 'correlation-id';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
-import { blockchainService } from '../../blockchain/blockchain.service';
+import { blockchainService } from '../../blockchain/blockchain';
 
 const log = logger(__filename);
 

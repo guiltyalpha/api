@@ -1,6 +1,6 @@
 /* eslint-disable no-constant-condition */
 import { LoyaltyTask } from '../../../../../db/entity';
-import { blockchainService } from '../../../blockchain/blockchain.service';
+import { blockchainService } from '../../../blockchain/blockchain';
 import { BlockchainUserTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
