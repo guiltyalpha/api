@@ -390,6 +390,7 @@ export class TaskProgressModel {
       {
         loyaltyProjectId: number;
         investorId: number;
+        earnedPoints: number;
       }[]
     >;
   }
