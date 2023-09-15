@@ -76,10 +76,9 @@ export const getNativeTokenBalance = async (walletAddress, chainId) => {
 export const getDecimals = async (contractAddress, chainId) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-  const abi = await getContractABI(contractAddress, chainId);
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-    const contract = new ethers.Contract(contractAddress, abi, provider);
+    const contract = new ethers.Contract(contractAddress, erc20Abi, provider);
     const decimals = await contract.decimals();
     return Number(decimals);
   } catch (error) {
