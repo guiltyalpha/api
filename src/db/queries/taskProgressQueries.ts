@@ -53,14 +53,14 @@ export const GET_SCOREBOARD = `
 			COUNT(
 				CASE
 					WHEN (SUM(tp."earnedPoints")>=lp."threshold") THEN 1
-				END	 
+				END
 			) OVER() AS "eligibleUsersCount"
         FROM task_progress AS tp
             LEFT JOIN investor AS i ON i.id=tp."investorId"
             LEFT JOIN "loyaltyProject" AS lp ON TRUE
 			LEFT JOIN "lucky_draw_progress" AS ldp ON lp."id"=ldp."loyaltyProjectId" AND ldp."investorId"=i."id"
         WHERE tp."loyaltyProjectId"=lp."id" AND tp."earnedPoints">0
-        GROUP BY 
+        GROUP BY
     		tp."investorId",
     		i."username",
 			ldp."id",
@@ -68,7 +68,7 @@ export const GET_SCOREBOARD = `
         ORDER BY "earnedPoints" DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
     ),
     "userInfo" AS (
-    	SELECT 
+    	SELECT
     		jsonb_build_object(
     			'wallet', s."wallet",
     			'earnedPoints', s."earnedPoints",
@@ -173,20 +173,20 @@ export const GET_SCOREBOARD_PAGINATE = `
 			COUNT(
 				CASE
 					WHEN (SUM(tp."earnedPoints")>=lp."threshold") THEN 1
-				END	 
+				END
 			) OVER() AS "eligibleUsersCount"
         FROM task_progress AS tp
             LEFT JOIN investor AS i ON i.id=tp."investorId"
             LEFT JOIN "loyaltyProject" AS lp ON TRUE
 			LEFT JOIN "lucky_draw_progress" AS ldp ON lp."id"=ldp."loyaltyProjectId" AND ldp."investorId"=i."id"
         WHERE tp."loyaltyProjectId"=lp."id" AND tp."earnedPoints">0
-        GROUP BY 
+        GROUP BY
     		tp."investorId",
     		i."username",
 			ldp."id",
 			lp."threshold",
 			lp."type"
-        ORDER BY 
+        ORDER BY
 			CASE WHEN lp."type"='luckyDraw' THEN (NOT ldp."id" IS NULL) END DESC,
 			"earnedPoints" DESC,
 			MAX(tp."completedAt") ASC,
@@ -194,7 +194,7 @@ export const GET_SCOREBOARD_PAGINATE = `
     	LIMIT $5 OFFSET $6
     ),
     "userInfo" AS (
-    	SELECT 
+    	SELECT
     		jsonb_build_object(
     			'wallet', s."wallet",
     			'earnedPoints', s."earnedPoints",
@@ -310,7 +310,8 @@ export const getCountAndGroupByProjectIdsQuery = (loyaltyProjectIds: number[], d
 export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
     SELECT
 	    "subQuery"."loyaltyProjectId" AS "loyaltyProjectId",
-	    "subQuery"."investorId" AS "investorId"
+      "subQuery"."investorId" AS "investorId",
+      "subQuery"."earnedPoints" AS "earnedPoints"
     FROM (
 	    SELECT
 		    tp."loyaltyProjectId" AS "loyaltyProjectId",
