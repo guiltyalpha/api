@@ -14,7 +14,7 @@ export const getTotalSupply = async (contractAddress: string, chainId: string) =
     return Number(result);
   } catch (error) {
     console.log(error);
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getTokenBalanceOfWallet');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getTotalSupply');
   }
 };
 

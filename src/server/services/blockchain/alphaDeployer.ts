@@ -28,41 +28,21 @@ export const getContractABI = async (contractAddress: string, chainId) => {
 export const getHashFromDeployer = async (contractAddress: string, chainId: string, hashBody) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-  const { scanLink, apiKey } = network;
   const abi = await getContractABI(contractAddress, chainId);
-  const getMessageHashFunction = abi.find((method) => method.name === 'getMessageHash');
-
-  if (!getMessageHashFunction) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error fetching getTokenBalanceOfWallet');
-  }
-
-  const userId: any = hashBody.userId;
-  const collectionId: any = hashBody.collectionId;
-  const name = hashBody.name;
-  const symbol = hashBody.symbol;
-  const baseUri = hashBody.baseUri;
-  const transferable = hashBody.transferable;
-
-  const data = web3.eth.abi.encodeFunctionCall(getMessageHashFunction, [
-    userId,
-    collectionId,
-    name,
-    symbol,
-    baseUri,
-    transferable,
-  ]);
-
-  const url = `${scanLink}api?module=proxy&action=eth_call&to=${contractAddress}&data=${data}&tag=latest&apikey=${apiKey}`;
-
   try {
-    const response = await axios.get(url);
-    if (response.data.result) {
-      return response.data.result;
-    } else {
-      throw new Error(response.data.message);
-    }
+    const userId: any = hashBody.userId;
+    const collectionId: any = hashBody.collectionId;
+    const name = hashBody.name;
+    const symbol = hashBody.symbol;
+    const baseUri = hashBody.baseUri;
+    const transferable = hashBody.transferable;
+
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+    const contract = new ethers.Contract(contractAddress, abi, provider);
+    const result = await contract.getMessageHash(userId, collectionId, name, symbol, baseUri, transferable);
+    return result;
   } catch (error) {
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getTokenBalanceOfWallet');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getHashFromDeployer');
   }
 };
 
@@ -80,6 +60,6 @@ export const getCreatorCollections = async (contractAddress: string, chainId: st
     }
     return creatorCollections;
   } catch (error) {
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getTokenBalanceOfWallet');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getCreatorCollections');
   }
 };

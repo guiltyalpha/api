@@ -37,7 +37,7 @@ export const getRewardVerified = async (
     return rewardStatuses;
   } catch (error) {
     console.log(error);
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getMessageHash');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getRewardVerified');
   }
 };
 
