@@ -122,8 +122,13 @@ export class InvestorModel {
     return getRepository(Investor).remove(investor);
   }
 
-  updateLastActivity(investorId: number) {
-    return getRepository(Investor).update(investorId, { lastActivity: new Date().getTime() });
+  updateLastActivity(id: number) {
+    return getRepository(Investor).update(
+      {
+        id,
+      },
+      { lastActivity: new Date() },
+    );
   }
 }
 
