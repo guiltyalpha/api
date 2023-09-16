@@ -48,7 +48,7 @@ export class OktChainService {
     return pricePerCoin * nativeTokenBalance;
   }
 
-  async getTokenBalanceOfWallet(tokenContractAddress, walletAddress) {
+  async getERC20TokenBalance(tokenContractAddress, walletAddress) {
     const data = await this._makeRequest('/api/v5/explorer/address/address-balance-fills', {
       address: walletAddress,
       protocolType: 'token_20',

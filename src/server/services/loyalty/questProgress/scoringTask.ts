@@ -37,6 +37,7 @@ export const scoringTask = async (
     case LoyaltyTaskType.ReTweetQuoteTwitter:
       return scoringTwitterUnlimitedQuestTask(investorId, loyaltyTask);
     case LoyaltyTaskType.Token:
+      return scoringOnChainNftTasks(investorId, loyaltyTask);
     case LoyaltyTaskType.NFT:
       return scoringOnChainTokenTasks(investorId, loyaltyTask);
     case LoyaltyTaskType.BlockchainUser:
@@ -156,11 +157,33 @@ const scoringTwitterUnlimitedQuestTask = async (investorId: number, loyaltyTask:
 
 const scoringOnChainTokenTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
-  const amount = await blockchainService.getTokenBalanceOfWallet(
+  const amount = await blockchainService.getERC20TokenBalance(
     (loyaltyTask.body as TokenTaskBody).address,
     wallet?.address as string,
     (loyaltyTask.body as TokenTaskBody).chainId,
-    loyaltyTask.type === LoyaltyTaskType.NFT,
+  );
+
+  const onChainTask = new TaskProgress();
+  onChainTask.loyaltyTaskId = loyaltyTask.id;
+  onChainTask.investorId = investorId;
+  onChainTask.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
+  onChainTask.earnedPoints = loyaltyTask.points;
+  onChainTask.json = {
+    wallet: wallet?.address as string,
+    amount,
+  } as OnChainTaskProgressBody;
+  onChainTask.completedAt = new Date();
+
+  await taskProgressModel.save([onChainTask]);
+  return onChainTask;
+};
+
+const scoringOnChainNftTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+  const wallet = await walletUserModel.getByInvestorId(investorId);
+  const amount = await blockchainService.getERC721TokenBalance(
+    (loyaltyTask.body as TokenTaskBody).address,
+    wallet?.address as string,
+    (loyaltyTask.body as TokenTaskBody).chainId,
   );
 
   const onChainTask = new TaskProgress();

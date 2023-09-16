@@ -4,11 +4,10 @@ import { TokenTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks'
 
 export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask, isNft?: boolean) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody;
-  const tokenBalance = await blockchainService.getTokenBalanceOfWallet(
+  const tokenBalance = await blockchainService.getERC20TokenBalance(
     loyaltyTaskBody.address,
     wallet,
     loyaltyTaskBody.chainId,
-    isNft,
   );
 
   if (tokenBalance && tokenBalance >= loyaltyTaskBody.minTokenAmount) {
