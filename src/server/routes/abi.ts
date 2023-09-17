@@ -1,6 +1,4 @@
 import express from 'express';
-import { AGABI721 } from '../config/contractsData/AGABI721';
-import { AGABI20 } from '../config/contractsData/AGABI20';
 import { Logger } from '../helpers/dataDogLogger';
 const dataDogLogger = new Logger();
 import { blockchainService } from '../services/blockchain/blockchain';

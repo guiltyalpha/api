@@ -2842,6 +2842,9 @@
 					"chainId": {
 						"type": "string"
 					},
+					"isVerified": {
+						"type": "boolean"
+					},
 					"address": {
 						"type": "string"
 					},
@@ -2866,6 +2869,7 @@
 					"symbol",
 					"logo",
 					"chainId",
+					"isVerified",
 					"address",
 					"standard",
 					"type",
@@ -7449,7 +7453,7 @@
 					}
 				},
 				"tags": [
-					"blockchain"
+					"ambassador"
 				],
 				"security": [
 					{
@@ -7466,14 +7470,21 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/Ambassador"
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/CreateAmbassadorDto"
+										},
+										{
+											"$ref": "#/components/schemas/Ambassador"
+										}
+									]
 								}
 							}
 						}
 					}
 				},
 				"tags": [
-					"blockchain"
+					"ambassador"
 				],
 				"security": [
 					{
@@ -7509,7 +7520,7 @@
 					}
 				},
 				"tags": [
-					"blockchain"
+					"ambassador"
 				],
 				"security": [
 					{
@@ -7520,6 +7531,14 @@
 					{
 						"in": "query",
 						"name": "contact",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "method",
 						"required": true,
 						"schema": {
 							"type": "string"
@@ -7544,7 +7563,7 @@
 					}
 				},
 				"tags": [
-					"blockchain"
+					"ambassador"
 				],
 				"security": [
 					{
@@ -7588,7 +7607,7 @@
 					}
 				},
 				"tags": [
-					"blockchain"
+					"ambassador"
 				],
 				"security": [
 					{
@@ -7606,39 +7625,6 @@
 						}
 					}
 				]
-			}
-		},
-		"/admin/blockchain": {
-			"get": {
-				"operationId": "UpdateTaskBody",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"errors": {}
-									},
-									"required": [
-										"errors"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete event by eventId",
-				"tags": [
-					"blockchain"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
 			}
 		},
 		"/admin/generate-decimals": {
