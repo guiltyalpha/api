@@ -32,6 +32,7 @@ export class OktChainService {
     return data.balance;
   }
 
+  // TODO: 10,000 is the maximum number of transactions that can be returned
   async getTransactionCount(walletAddress) {
     const data = await this._makeRequest('/api/v5/explorer/address/normal-transaction-list', {
       address: walletAddress,

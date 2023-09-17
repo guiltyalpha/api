@@ -263,7 +263,7 @@ export class BlockchainService {
   getTransactionCount = async (walletAddress, chainId) => {
     try {
       if (chainId === Networks.OKT) {
-        oktScan.getTransactionCount(walletAddress);
+        return await oktScan.getTransactionCount(walletAddress);
       } else {
         const network = constants.blockchain[chainId];
         if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
@@ -281,7 +281,7 @@ export class BlockchainService {
   getNativeTokenBalance = async (walletAddress, chainId) => {
     try {
       if (chainId === Networks.OKT) {
-        oktScan.getNativeTokenBalance(walletAddress);
+        return await oktScan.getNativeTokenBalance(walletAddress);
       } else {
         const network = constants.blockchain[chainId];
         if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
@@ -300,7 +300,7 @@ export class BlockchainService {
   getERC20TokenBalance = async (tokenContractAddress, walletAddress, chainId) => {
     try {
       if (chainId === Networks.OKT) {
-        oktScan.getERC20TokenBalance(tokenContractAddress, walletAddress);
+        return await oktScan.getERC20TokenBalance(tokenContractAddress, walletAddress);
       } else {
         const network = constants.blockchain[chainId];
         if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
@@ -320,7 +320,7 @@ export class BlockchainService {
   getERC721TokenBalance = async (tokenContractAddress, walletAddress, chainId) => {
     try {
       if (chainId === Networks.OKT) {
-        oktScan.getNFTCount(tokenContractAddress, walletAddress);
+        return await oktScan.getNFTCount(tokenContractAddress, walletAddress);
       } else {
         const network = constants.blockchain[chainId];
         if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
