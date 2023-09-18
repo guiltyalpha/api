@@ -40,12 +40,3 @@ To keep successfull test logs added data bellow
 Test Suites: 9 failed, 14 passed, 23 total
 Tests:       63 failed, 79 passed, 142 total
 Screen:      https://snipboard.io/BtKnTO.jpg
-
-
-
-TODO:
-- добавить методы для кастомных вызовов для OKT
-- расположить все что связано с чейнами новыми в одном файле что бы удобно было добавить новый chain + описать это в readme
-- предыдущие abi которы upper case поместить в свой файл
-- дергунть через entry методы для ether scan + okt что бы проверить что все ок
-- добавить эндпоинт в админку что бы дергать scan методы по chainId что бы быстро проверять/тестировать новый добавленый chain
