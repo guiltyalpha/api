@@ -8,7 +8,6 @@ import { IEtherscanTx, Networks, NFTTypes } from '../../../db/types/interfaces/b
 import { constants } from '../../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { TokenType } from '../../../db/types/interfaces/loyalty';
-import { getTransactions } from '../indexBlockchain';
 import { TransactionReceipt } from '@ethersproject/abstract-provider';
 import { Contract, ethers, JsonRpcProvider } from 'ethers';
 import {
@@ -64,35 +63,6 @@ export class BlockchainService {
     });
   }
 
-  // @LogErrors(log)
-  // async getTokenBalanceOfWallet({ wallet, tokenAddress, chainId, isNft }: IGetTokenBalanceOfWallet): Promise<number> {
-  //   const options: GetWalletTokenBalancesRequest = {
-  //     chain: chainId,
-  //     address: wallet,
-  //     tokenAddresses: [tokenAddress],
-  //   };
-
-  //   if (isNft) {
-  //     const nftBalance = await Moralis.EvmApi.nft.getWalletNFTs(options).then((res) => res.result);
-  //     if (!nftBalance.length) return 0;
-  //     return nftBalance.length;
-  //   }
-
-  //   const tokenBalance = await Moralis.EvmApi.token.getWalletTokenBalances(options).then((res) => res.result);
-  //   if (!tokenBalance.length) return 0;
-  //   return this.fixNumber(tokenBalance[0].amount.toString(), tokenBalance[0].token?.decimals || DEFAULT_DECIMALS);
-  // }
-
-  // @LogErrors(log)
-  // getTransactionCount({ wallet, chainId }: IBaseBlockchainParams): Promise<number> {
-  //   return Moralis.EvmApi.transaction
-  //     .getWalletTransactions({
-  //       chain: chainId,
-  //       address: wallet,
-  //     })
-  //     .then((res) => res.result.length);
-  // }
-
   @LogErrors(log)
   private async getERC20TokensInWallet({ wallet, chainId }: IBaseBlockchainParams) {
     const options = {
@@ -139,7 +109,7 @@ export class BlockchainService {
     contractAddress,
     chainId,
   }: IGetTransactionsOfWalletByContractAddressAndFilter) {
-    const transactions: TransactionReceipt = await getTransactions(wallet, chainId)
+    const transactions: TransactionReceipt = await this.getTransactions(wallet, chainId)
       .then((res) => res.filter((item) => item.to.toLowerCase() === contractAddress.toLowerCase() && item.isError != 1))
       .then((res) =>
         Promise.all(
@@ -373,6 +343,25 @@ export class BlockchainService {
   private fixNumber(number: string | number, decimals = 18 as number): number {
     return +number / Math.pow(10, decimals);
   }
+
+  getTransactions = async (walletAddress, chainId) => {
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    const { scanLink, apiKey } = network;
+    const url = `${scanLink}api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${apiKey}`;
+
+    try {
+      const response = await axios.get(url);
+      if (response.data.status === '1') {
+        return response.data.result;
+      } else {
+        throw new Error(response.data.message);
+      }
+    } catch (error) {
+      console.log('errorQ', error);
+      throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching transaction count');
+    }
+  };
 }
 
 export const blockchainService = new BlockchainService(getConfig().MORALIS_WEB3_API_KEY);

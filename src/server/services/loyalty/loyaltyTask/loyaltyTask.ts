@@ -286,7 +286,6 @@ export const createLoyaltyTask = async (
   }
 
   if (createTaskDto.type === LoyaltyTaskType.Token && createTaskDto.chainId !== Networks.OKT) {
-    // createTaskDto.decimals = await getDecimals(createTaskDto.address, createTaskDto.chainId);
     createTaskDto.decimals = await blockchainService.getDecimals(createTaskDto.address, createTaskDto.chainId);
   }
 
