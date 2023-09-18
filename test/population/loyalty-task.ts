@@ -64,6 +64,73 @@ export const populateLoyaltyTasks = async () => {
       required: true,
       loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
     },
+    {
+      title: 'token',
+      points: 5,
+      localizationId: 'localizationId5',
+      startAt: new Date(),
+      endAt: null, // This task doesn't have an end date
+      type: LoyaltyTaskType.Token, // Update to the correct type
+      body: {
+        address: '0x509ee0d083ddf8ac028f2a56731412edd63223b9',
+        chainId: '0x5',
+        description: '<p>Hold at least 1 CUSTOM ERC20 Token and get your points!</p>',
+        minTokenAmount: 1,
+      },
+      sortOrder: 3,
+      required: true,
+      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+    },
+    {
+      title: 'nft',
+      points: 5,
+      localizationId: 'localizationId5',
+      startAt: new Date(),
+      endAt: null, // This task doesn't have an end date
+      type: LoyaltyTaskType.NFT, // Update to the correct type
+      body: {
+        address: '0xf17d2a69eb1ddbe5e725ea82291f7c62296978bc',
+        chainId: '0x5',
+        standard: 'ERC721',
+        description: '<p>Hold at least 1 CUSTOM NFTs and get your points!</p>',
+        minTokenAmount: 1,
+      },
+      sortOrder: 3,
+      required: true,
+      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+    },
+    {
+      title: 'blockchainUser',
+      points: 5,
+      localizationId: 'localizationId5',
+      startAt: new Date(),
+      endAt: null, // This task doesn't have an end date
+      type: LoyaltyTaskType.BlockchainUser, // Update to the correct type
+      body: {
+        chainId: '0x5',
+        description: '<p>Make more than 5 transactions in Ethereum blockchain and get your points!</p>',
+        minTransactions: 5,
+      },
+      sortOrder: 3,
+      required: true,
+      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+    },
+    {
+      title: 'nativeHolder',
+      points: 5,
+      localizationId: 'localizationId5',
+      startAt: new Date(),
+      endAt: null, // This task doesn't have an end date
+      type: LoyaltyTaskType.NativeHolder, // Update to the correct type
+      body: {
+        chainId: '0x5',
+        minValue: 1,
+        description: '<p>Hold more than 1 Goerli ETH on your wallet and get your points!</p>',
+      },
+      sortOrder: 3,
+      required: true,
+      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+    },
   ];
 
   for (const task of tasks) {
