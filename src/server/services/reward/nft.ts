@@ -1,19 +1,19 @@
 import Web3 from 'web3';
 const web3 = new Web3();
-import { contractModel } from '../../db/models';
-import { getConfig } from '../config';
-import { constants } from '../config/constants';
-import { compressImage, saveImage } from './image';
+import { contractModel } from '../../../db/models';
+import { getConfig } from '../../config';
+import { constants } from '../../config/constants';
+import { compressImage, saveImage } from '../image';
 import { plainToClass } from 'class-transformer';
-import { ImageDto, ImageMimeType } from '../../db/types/interfaces/ImageDto';
-import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
-import { getNonce, getTotalSupply } from './blockchain/alphaCollection';
-import { CreateNftRewardDto } from '../../db/types/interfaces/loyalty/reward';
-import { nftModel } from '../../db/models/nftModel';
-import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
-import { getMessageHash as getCollectionMessageHash } from './blockchain/alphaCollection';
-import { getMessageHash as getTreasuryMessageHash } from './blockchain/alphaTreasury';
-import { Networks } from '../../db/types/interfaces/blockchain.types';
+import { ImageDto, ImageMimeType } from '../../../db/types/interfaces/ImageDto';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { getNonce, getTotalSupply } from '../blockchain/alphaCollection';
+import { CreateNftRewardDto } from '../../../db/types/interfaces/loyalty/reward';
+import { nftModel } from '../../../db/models/nftModel';
+import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
+import { getMessageHash as getCollectionMessageHash } from '../blockchain/alphaCollection';
+import { getMessageHash as getTreasuryMessageHash } from '../blockchain/alphaTreasury';
+import { Networks } from '../../../db/types/interfaces/blockchain.types';
 const { CONTRACT_PRIVATE_KEY } = getConfig();
 
 export const createNft = async (investorId: number, file: any, data: CreateNftRewardDto) => {
