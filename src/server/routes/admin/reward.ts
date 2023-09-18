@@ -11,6 +11,7 @@ import { bodyValidator } from '../../helpers';
 import { createNft } from '../../services/reward/nft';
 import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
 import { createWhitelistReward } from '../../services/reward/whitelist';
+import { LoyaltyReward } from '../../../db/entity';
 export const reward = Router();
 
 reward.post('/admin/reward/nft', fileUpload('file').single('image'), async (req, res, next) => {
@@ -25,19 +26,22 @@ reward.post('/admin/reward/nft', fileUpload('file').single('image'), async (req,
   }
 });
 
-reward.post(
-  '/admin/reward/whitelist',
-  authMiddleware,
-  dtoValidationMiddleware(CreateWhitelistRewardDto),
-  async (req, res, next) => {
-    try {
-      const result = await createWhitelistReward(req['investorId'], req.body);
-      res.send(result);
-    } catch (error) {
-      next(error);
+reward.post('/admin/reward/whitelist', authMiddleware, async (req, res, next) => {
+  try {
+    const result: LoyaltyReward[] = [];
+
+    const data = req.body as CreateWhitelistRewardDto[];
+
+    for (const item of data) {
+      const itemResult = await createWhitelistReward(req['investorId'], item);
+      result.push(itemResult);
     }
-  },
-);
+
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
 
 reward.post('/admin/reward/verify', authMiddleware, async (req, res, next) => {
   try {
