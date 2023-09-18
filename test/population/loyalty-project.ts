@@ -78,7 +78,7 @@ export const populateLoyaltyProject = async () => {
   ];
 
   for (const project of projects) {
-    const loyaltyProject = loyaltyProjectRepository.create(project as LoyaltyProject);
+    const loyaltyProject = await loyaltyProjectRepository.create(project as LoyaltyProject);
     await loyaltyProjectRepository.save(loyaltyProject);
   }
 };

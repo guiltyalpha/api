@@ -134,7 +134,7 @@ export const populateLoyaltyTasks = async () => {
   ];
 
   for (const task of tasks) {
-    const loyaltyTasks = loyaltyTaskRepository.create(task as LoyaltyTask);
+    const loyaltyTasks = await loyaltyTaskRepository.create(task as LoyaltyTask);
     await loyaltyTaskRepository.save(loyaltyTasks);
   }
 };

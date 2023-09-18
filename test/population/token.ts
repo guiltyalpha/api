@@ -35,7 +35,7 @@ export const populateTokens = async () => {
   ];
 
   for (const token of tokens) {
-    const tokenInstance = tokenRepository.create(token as Contract);
+    const tokenInstance = await tokenRepository.create(token as Contract);
     await tokenRepository.save(tokenInstance);
   }
 };
