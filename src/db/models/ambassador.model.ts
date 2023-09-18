@@ -39,7 +39,7 @@ export class AmbassadorModel {
   findByContactAndMethod(contact: string, method: string) {
     return this.entity
       .createQueryBuilder('a')
-      .where('LOWER(a.contact) LIKE LOWER(:contact) AND a.method = :method', { contact: `%${contact}%`, method })
+      .where('LOWER(a.contact) = :contact AND a.method = :method', { contact: contact.toLowerCase(), method })
       .getOne();
   }
 
