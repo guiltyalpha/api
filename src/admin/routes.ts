@@ -1083,7 +1083,7 @@ const models: TsoaRoute.Models = {
             "id": {"dataType":"double","required":true},
             "name": {"dataType":"string","required":true},
             "symbol": {"dataType":"string","required":true},
-            "logo": {"dataType":"string","required":true},
+            "logo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "chainId": {"dataType":"string","required":true},
             "isVerified": {"dataType":"boolean","required":true},
             "address": {"dataType":"string","required":true},
@@ -1095,7 +1095,7 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreateTokenDto": {
+    "CreateContractDto": {
         "dataType": "refObject",
         "properties": {
             "investorId": {"dataType":"double"},
@@ -3304,7 +3304,7 @@ export function RegisterRoutes(app: express.Router) {
 
             function TokenController_createToken(request: any, response: any, next: any) {
             const args = {
-                    createTokenDto: {"in":"body","name":"createTokenDto","required":true,"ref":"CreateTokenDto"},
+                    createTokenDto: {"in":"body","name":"createTokenDto","required":true,"ref":"CreateContractDto"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa

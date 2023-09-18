@@ -50,7 +50,7 @@ class ContractModel {
     return getRepository(Contract).update({ id: contractId }, criteria);
   }
 
-  create(contract) {
+  create(contract: Partial<Contract>) {
     return getRepository(Contract).save(contract);
   }
 

@@ -1,12 +1,12 @@
 import { investorModel, contractModel } from '../../../db/models';
 import { Investor, Contract } from '../../../db/entity';
 import { getConfig } from '../../config';
-import { CreateTokenDto } from '../../../db/types/interfaces/contractDto';
+import { CreateContractDto } from '../../../db/types/interfaces/contractDto';
 import { ConflictError, ConflictErrorKeys } from '../../errors';
 import { TokenType } from '../../../db/types/interfaces/loyalty';
 
 const LIMIT_OF_MAX_TOKENS = 5;
-export const createToken = async (data: CreateTokenDto, investorId: number) => {
+export const createToken = async (data: CreateContractDto, investorId: number) => {
   const investor = (await investorModel.getByInvestorId(investorId)) as Investor;
   const token = dataToToken(data, investor);
   const tokens = await contractModel.getTokensOfInvestor(investorId);
@@ -32,7 +32,7 @@ export const createToken = async (data: CreateTokenDto, investorId: number) => {
   return savedToken.id;
 };
 
-export const dataToToken = (data: CreateTokenDto, investor: Investor) => {
+export const dataToToken = (data: CreateContractDto, investor: Investor) => {
   const token = new Contract();
   const config = getConfig();
   if (data.logo) {

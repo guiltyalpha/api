@@ -121,6 +121,15 @@ export class InvestorModel {
   delete(investor: Investor) {
     return getRepository(Investor).remove(investor);
   }
+
+  updateLastActivity(id: number) {
+    return getRepository(Investor).update(
+      {
+        id,
+      },
+      { lastActivity: new Date() },
+    );
+  }
 }
 
 export const investorModel = new InvestorModel();

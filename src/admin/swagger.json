@@ -2837,7 +2837,8 @@
 						"type": "string"
 					},
 					"logo": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"chainId": {
 						"type": "string"
@@ -2846,7 +2847,8 @@
 						"type": "boolean"
 					},
 					"address": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"standard": {
 						"$ref": "#/components/schemas/TokenStandardDto"
@@ -2879,7 +2881,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"CreateTokenDto": {
+			"CreateContractDto": {
 				"properties": {
 					"investorId": {
 						"type": "number",
@@ -8339,7 +8341,10 @@
 							"application/json": {
 								"schema": {
 									"properties": {
-										"id": {}
+										"id": {
+											"type": "number",
+											"format": "double"
+										}
 									},
 									"required": [
 										"id"
@@ -8365,7 +8370,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/CreateTokenDto"
+								"$ref": "#/components/schemas/CreateContractDto"
 							}
 						}
 					}

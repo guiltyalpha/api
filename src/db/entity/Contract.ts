@@ -23,7 +23,7 @@ export class Contract {
     unique: false,
     nullable: true,
   })
-  logo!: string;
+  logo!: string | null;
 
   @Column('varchar', {
     nullable: true,
@@ -37,7 +37,7 @@ export class Contract {
     nullable: true,
     default: null,
   })
-  address!: string;
+  address!: string | null;
 
   @Column('varchar', {
     nullable: true,
