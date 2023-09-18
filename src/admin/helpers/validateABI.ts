@@ -1,5 +1,4 @@
-import { AGABI20 } from '../contractsData/AGABI20';
-
+import { agAbi } from '../config/abiConstants';
 import { logger } from '../services/logger';
 
 const log = logger(__filename);
@@ -82,7 +81,7 @@ export const validateABI = () => {
   ];
 
   validatedFunctions.forEach((vf) => {
-    const res = AGABI20.find((af) => af.name === vf.name);
+    const res = agAbi.find((af) => af.name === vf.name);
 
     if (!res || res.inputs.length !== vf.inputs.length) throw new Error('abi length validation ' + vf.name);
 

@@ -7629,39 +7629,6 @@
 				]
 			}
 		},
-		"/admin/blockchain": {
-			"get": {
-				"operationId": "UpdateTaskBody",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"properties": {
-										"errors": {}
-									},
-									"required": [
-										"errors"
-									],
-									"type": "object"
-								}
-							}
-						}
-					}
-				},
-				"description": "Delete event by eventId",
-				"tags": [
-					"blockchain"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": []
-			}
-		},
 		"/admin/generate-decimals": {
 			"post": {
 				"operationId": "CalculateDecimalsAndExchangeRate",

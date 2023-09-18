@@ -40,5 +40,3 @@ To keep successfull test logs added data bellow
 Test Suites: 9 failed, 14 passed, 23 total
 Tests:       63 failed, 79 passed, 142 total
 Screen:      https://snipboard.io/BtKnTO.jpg
-
-

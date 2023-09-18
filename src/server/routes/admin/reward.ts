@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { CreateNftRewardDto } from '../../../db/types/interfaces/loyalty/reward';
-import { getRewardVerified } from '../../services/blockchain/treasury';
+import { getRewardVerified } from '../../services/blockchain/alphaTreasury';
 import { nftModel } from '../../../db/models/nftModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { constants } from '../../config/constants';
