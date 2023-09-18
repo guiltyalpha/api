@@ -17,6 +17,7 @@ import { LoyaltyTaskType } from '../../../../../db/types/interfaces/loyalty';
 import { walletUserModel } from '../../../../../db/models';
 import { isBridgeLoyaltyTaskLiquidityProvider } from './isBridgeLoyaltyTaskLiquidityProvider';
 import { isGitCoinLoyaltyTask } from './isGitCoinLoyaltyTask';
+import { isNftLoyaltyTask } from './nftLoyaltyTask';
 
 export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTask, requestedBody: any | undefined) => {
   let status = false;
@@ -88,7 +89,7 @@ export const isTaskCompleted = async (investorId: number, loyaltyTask: LoyaltyTa
     }
     case LoyaltyTaskType.NFT: {
       const wallet = await walletUserModel.getByInvestorId(investorId);
-      status = await isTokenLoyaltyTask(wallet?.address as string, loyaltyTask, true);
+      status = await isNftLoyaltyTask(wallet?.address as string, loyaltyTask, true);
       break;
     }
     case LoyaltyTaskType.BlockchainUser: {

@@ -116,7 +116,7 @@ export const constants = {
       treasuryContract: '',
     },
     [Networks.ZetaTestnet]: {
-      isCustom: true,
+      isCustom: false,
       scanLink: null,
       apiKey: null,
       rpcUrl: getConfig().X1B59_RPC_URL,

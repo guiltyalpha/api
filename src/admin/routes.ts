@@ -11,8 +11,6 @@ import { AdvertisementsController } from './controllers/admin/advertisement';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { AmbassadorController } from './controllers/admin/ambassador.controller';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { BlockchainController } from './controllers/admin/blockchain';
-// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { DecimalsController } from './controllers/admin/decimals';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { EmailController } from './controllers/admin/email';
@@ -1088,7 +1086,7 @@ const models: TsoaRoute.Models = {
             "logo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "chainId": {"dataType":"string","required":true},
             "isVerified": {"dataType":"boolean","required":true},
-            "address": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "address": {"dataType":"string","required":true},
             "standard": {"ref":"TokenStandardDto","required":true},
             "type": {"ref":"TokenType","required":true},
             "investor": {"ref":"Investor","required":true},
@@ -2856,31 +2854,6 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.delete.apply(controller, validatedArgs as any);
-              promiseHandler(controller, promise, response, undefined, next);
-            } catch (err) {
-                return next(err);
-            }
-        });
-        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/admin/blockchain',
-            authenticateMiddleware([{"jwt":[]}]),
-            ...(fetchMiddlewares<RequestHandler>(BlockchainController)),
-            ...(fetchMiddlewares<RequestHandler>(BlockchainController.prototype.updateTaskBody)),
-
-            function BlockchainController_updateTaskBody(request: any, response: any, next: any) {
-            const args = {
-            };
-
-            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-
-            let validatedArgs: any[] = [];
-            try {
-                validatedArgs = getValidatedArgs(args, request, response);
-
-                const controller = new BlockchainController();
-
-
-              const promise = controller.updateTaskBody.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

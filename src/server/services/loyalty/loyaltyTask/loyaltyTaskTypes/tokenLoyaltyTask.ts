@@ -1,39 +1,15 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { blockchainService } from '../../../blockchain.service';
+import { blockchainService } from '../../../blockchain/blockchain';
 import { TokenTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
-import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
-import { constants } from '../../../../config/constants';
-import { getNFTCount, getTokenBalanceOfWallet } from '../../../blockchain';
-import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
-import { OktChainService } from '../../../blockchain/oktScan';
-import { ZetaChainService } from '../../../blockchain/zetachainScan';
-const OktChain = new OktChainService();
-const ZetaChainTestnet = new ZetaChainService();
 
 export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask, isNft?: boolean) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody;
-  let tokenBalance: number | undefined = 0;
+  const tokenBalance = await blockchainService.getERC20TokenBalance(
+    loyaltyTaskBody.address,
+    wallet,
+    loyaltyTaskBody.chainId,
+  );
 
-  if (!constants.blockchain[loyaltyTaskBody.chainId].isCustom) {
-    tokenBalance = isNft
-      ? await getNFTCount(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId)
-      : await getTokenBalanceOfWallet(loyaltyTaskBody.address, wallet, loyaltyTaskBody.chainId);
-  } else if (loyaltyTaskBody.chainId == Networks.OKT) {
-    tokenBalance = isNft
-      ? await OktChain.getNFTCount(loyaltyTaskBody.address, wallet)
-      : await OktChain.getTokenBalanceOfWallet(loyaltyTaskBody.address, wallet);
-  } else if (loyaltyTaskBody.chainId == Networks.ZetaTestnet) {
-    tokenBalance = isNft
-      ? await ZetaChainTestnet.getERC721TokenBalance(loyaltyTaskBody.address, wallet)
-      : await ZetaChainTestnet.getERC20TokenBalance(loyaltyTaskBody.address, wallet);
-  } else {
-    tokenBalance = await blockchainService.getTokenBalanceOfWallet({
-      wallet,
-      chainId: loyaltyTaskBody.chainId,
-      isNft,
-      tokenAddress: loyaltyTaskBody.address,
-    });
-  }
   if (tokenBalance && tokenBalance >= loyaltyTaskBody.minTokenAmount) {
     return true;
   } else {
