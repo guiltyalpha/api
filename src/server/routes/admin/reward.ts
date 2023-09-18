@@ -9,7 +9,6 @@ import { constants } from '../../config/constants';
 import { fileUpload } from '../../middlewares/fileUpload';
 import { bodyValidator } from '../../helpers';
 import { createNft } from '../../services/reward/nft';
-import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
 import { createWhitelistReward } from '../../services/reward/whitelist';
 import { LoyaltyReward } from '../../../db/entity';
 export const reward = Router();
