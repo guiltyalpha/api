@@ -8,7 +8,7 @@ export const populateWalletUsers = async () => {
 
   const walletUser = [
     {
-      address: '0x46f3f125fdda8Af3Cdd4B1254B1872537763fA74',
+      address: '0xaE4C5792BA12c6dcDae6e072cDea92eBFf7616D0',
       isAuth: false,
       createdAt: new Date(),
       investorId: investors[0].id,

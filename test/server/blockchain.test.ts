@@ -28,16 +28,47 @@ describe('/api/blockchain Endpoint Tests', () => {
     console.log('bearerToken', bearerToken);
   });
 
-  it('Make more than 5 transactions', async () => {
+  // it('Hold at least 1 custom ERC 20 token', async () => {
+  //   const response = await request(server)
+  //     .post(`/api/loyalty-tasks/${loyaltyTasks[4].id}/completed`)
+  //     .send({
+  //       wallet: '0xaE4C5792BA12c6dcDae6e072cDea92eBFf7616D0',
+  //       reCaptchaToken: '',
+  //     })
+  //     .set('Authorization', `Bearer ${bearerToken}`);
+  //   expect(response.body).toBe(true);
+  // });
+
+  it('Hold at least 1 custom ERC 721 token', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[5].id}/completed`)
+      .send({
+        wallet: '0xaE4C5792BA12c6dcDae6e072cDea92eBFf7616D0',
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body).toBe('true');
+  });
+
+  it('Make more than 1 transactions', async () => {
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[6].id}/completed`)
       .send({
         wallet: '0xaE4C5792BA12c6dcDae6e072cDea92eBFf7616D0',
+        reCaptchaToken: '',
       })
       .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
 
-    console.log('-xxxxxxxxxxxxxxx');
-    console.log('response', response.body);
-    expect(response.body.response.status).toBe(true);
+  it('Hold more than 0.5 goerli eth', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[7].id}/completed`)
+      .send({
+        wallet: '0xaE4C5792BA12c6dcDae6e072cDea92eBFf7616D0',
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
   });
 });

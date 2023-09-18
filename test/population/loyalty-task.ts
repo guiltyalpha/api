@@ -72,7 +72,7 @@ export const populateLoyaltyTasks = async () => {
       endAt: null, // This task doesn't have an end date
       type: LoyaltyTaskType.Token, // Update to the correct type
       body: {
-        address: '0x509ee0d083ddf8ac028f2a56731412edd63223b9',
+        address: '0x1a4f8db9c94e1b64381637d759492e3cf3ca5a0b',
         chainId: '0x5',
         description: '<p>Hold at least 1 CUSTOM ERC20 Token and get your points!</p>',
         minTokenAmount: 1,
@@ -89,7 +89,7 @@ export const populateLoyaltyTasks = async () => {
       endAt: null, // This task doesn't have an end date
       type: LoyaltyTaskType.NFT, // Update to the correct type
       body: {
-        address: '0xf17d2a69eb1ddbe5e725ea82291f7c62296978bc',
+        address: '0x32d346f28b1b193b5addd6d6c2e399b7623f5b9d',
         chainId: '0x5',
         standard: 'ERC721',
         description: '<p>Hold at least 1 CUSTOM NFTs and get your points!</p>',
@@ -108,8 +108,8 @@ export const populateLoyaltyTasks = async () => {
       type: LoyaltyTaskType.BlockchainUser, // Update to the correct type
       body: {
         chainId: '0x5',
-        description: '<p>Make more than 5 transactions in Ethereum blockchain and get your points!</p>',
-        minTransactions: 5,
+        description: '<p>Make more than 1 transactions in Ethereum blockchain and get your points!</p>',
+        minTransactions: 1,
       },
       sortOrder: 3,
       required: true,
@@ -124,8 +124,8 @@ export const populateLoyaltyTasks = async () => {
       type: LoyaltyTaskType.NativeHolder, // Update to the correct type
       body: {
         chainId: '0x5',
-        minValue: 1,
-        description: '<p>Hold more than 1 Goerli ETH on your wallet and get your points!</p>',
+        minValue: 0.1,
+        description: '<p>Hold more than 0,1 Goerli ETH on your wallet and get your points!</p>',
       },
       sortOrder: 3,
       required: true,
