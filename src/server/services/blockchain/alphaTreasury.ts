@@ -19,7 +19,6 @@ export const getMessageHash = async (
     const messageHash = await contract.getVerificationHash(questId, rewardIds, mintNFTsHash);
     return messageHash;
   } catch (error) {
-    console.log(error);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getMessageHash');
   }
 };
@@ -37,7 +36,6 @@ export const getRewardVerified = async (
     const rewardStatuses = await contract.getRewardStatuses(rewardIds);
     return rewardStatuses;
   } catch (error) {
-    console.log(error);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getRewardVerified');
   }
 };
