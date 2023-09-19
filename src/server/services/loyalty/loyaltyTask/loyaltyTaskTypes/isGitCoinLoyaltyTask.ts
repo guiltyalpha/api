@@ -4,7 +4,10 @@ import { GitCoinTaskBody } from '../../../../../db/types/interfaces/loyalty/task
 import { getConfig } from '../../../../config';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
-export const isGitCoinLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask): Promise<boolean> => {
+export const isGitCoinLoyaltyTask = async (
+  wallet: string,
+  loyaltyTask: LoyaltyTask,
+): Promise<{ status: boolean; json: { wallet: string } }> => {
   const body = loyaltyTask.body as GitCoinTaskBody;
 
   const config = getConfig();
@@ -34,6 +37,13 @@ export const isGitCoinLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyT
     },
   });
 
-  if (getResponse.data && getResponse.data.score) return +getResponse.data.score >= body.threshold;
+  if (getResponse.data && getResponse.data.score) {
+    return {
+      status: +getResponse.data.score >= body.threshold,
+      json: {
+        wallet,
+      },
+    };
+  }
   throw new BadRequestError(BadRequestErrorKeys.GitCoinUserDoesntExist, 'GitCoin user does not exist');
 };

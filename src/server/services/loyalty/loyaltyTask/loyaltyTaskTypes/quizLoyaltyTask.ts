@@ -3,7 +3,12 @@ import { taskProgressModel } from '../../../../../db/models';
 
 export const isQuizLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
-  if (!taskProgress) return true;
+  if (!taskProgress)
+    return {
+      status: true,
+    };
 
-  return !taskProgress.completedAt;
+  return {
+    status: !taskProgress.completedAt,
+  };
 };

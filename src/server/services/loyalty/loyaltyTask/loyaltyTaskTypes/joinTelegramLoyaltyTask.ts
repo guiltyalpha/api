@@ -7,8 +7,8 @@ export const isJoinTelegramLoyaltyTask = async (investorId: number, loyaltyTask:
   const loyaltyTaskBody = loyaltyTask.body as JoinTelegramLoyaltyTaskBody;
 
   const telegramUser = await telegramUserModel.getByInvestorId(investorId);
-  if (!telegramUser) return false;
+  if (!telegramUser) return { status: false };
 
   const isUserJoined = await telegramApiService.checkJoined(telegramUser.telegramId, loyaltyTaskBody.chatId);
-  return isUserJoined;
+  return { status: isUserJoined };
 };

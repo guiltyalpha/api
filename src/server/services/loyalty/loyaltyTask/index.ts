@@ -20,6 +20,8 @@ import { verifyReCaptcha } from '../../recaptcha';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { getConfig } from '../../../config';
+import { Logger } from '../../../helpers';
+const dataDogLogger = new Logger();
 
 const $log = logger(__filename);
 
@@ -32,84 +34,49 @@ export const completeLoyaltyTask = async (
   language,
   recaptchaToken?: string | null,
 ) => {
-  const investor = await getRepository(Investor).findOneOrFail(investorId);
-
   const result = {
     status: false,
     body: {},
   };
 
-  const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
-  if (!loyaltyTask) {
-    $log.error(`can't find loyaltyTask ${loyaltyTaskId}`);
-    return result;
-  }
-
-  if (
-    loyaltyTask.type !== LoyaltyTaskType.SignUp &&
-    !DISABLE_CAPTCHA &&
-    typeof recaptchaToken !== 'undefined' &&
-    (!recaptchaToken || !(await verifyReCaptcha(recaptchaToken)))
-  ) {
-    throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
-  }
-
-  const taskActive = await isTaskActive(loyaltyTask);
-  if (!taskActive) {
-    $log.error(`loyaltyTask ${loyaltyTaskId} isn't active`);
-    return result;
-  }
-
-  const taskAlreadyInDone = await isTaskAlreadyInDone({
-    investorId: investor.id,
-    loyaltyTask,
-    requestBody,
-  });
-  if (taskAlreadyInDone) {
-    $log.error(`loyaltyTask ${loyaltyTaskId} is already done`);
-    return result;
-  }
-
-  let error: any = null;
-
   try {
-    result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
-  } catch (e) {
-    error = e.message;
-    $log.error(`error while completing loyaltyTask ${loyaltyTaskId}: ${error}`);
-    throw e;
-  }
+    const investor = await getRepository(Investor).findOneOrFail(investorId);
 
-  if (result.status) {
-    try {
-      const taskProgress = await scoringTask(investorId, loyaltyTask, requestBody);
-      const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
-      if (!isValid && body) {
-        result.body = body;
-      } else {
-        result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
-        if (result.body && result.body['webhookDetails']) {
-          delete result.body['webhookDetails'];
-        }
-      }
-
-      if (loyaltyTask.type == 'reTweetQuoteTwitter' || loyaltyTask.type == 'mentionTwitter') {
-        await enqueueMessage(investorId, loyaltyTaskId);
-      }
-    } catch (e) {
-      error = e;
-      $log.error(
-        `error while calling ${
-          loyaltyTask.type == 'daily' ? 'saveTaskProgress' : 'saveQuestProgress'
-        } for loyaltyTask  ${loyaltyTaskId}: ${error}`,
-      );
+    const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
+    if (!loyaltyTask) {
+      return result;
     }
-  } else {
-    await taskProgressModel.deleteByConditions({ investorId: investorId, loyaltyTaskId: loyaltyTask.id });
-  }
 
-  if (error) result.body = error;
-  return result;
+    if (
+      loyaltyTask.type !== LoyaltyTaskType.SignUp &&
+      !DISABLE_CAPTCHA &&
+      typeof recaptchaToken !== 'undefined' &&
+      (!recaptchaToken || !(await verifyReCaptcha(recaptchaToken)))
+    ) {
+      throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
+    }
+
+    const taskActive = await isTaskActive(loyaltyTask);
+    if (!taskActive) {
+      return result;
+    }
+
+    const taskAlreadyInDone = await isTaskAlreadyInDone({
+      investorId: investor.id,
+      loyaltyTask,
+      requestBody,
+    });
+
+    if (taskAlreadyInDone) {
+      dataDogLogger.info('loyaltyTask ${loyaltyTaskId} is already done');
+      return result;
+    }
+
+    result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
+  } catch (error) {
+    if (error) result.body = error;
+    return result;
+  }
 };
 
 const getLoyaltyTask = async (loyaltyTaskId: number) => {
@@ -133,7 +100,8 @@ const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
   });
   const isProjectActive = new Date(loyaltyProject.startAt) < dateNow && dateNow < new Date(loyaltyProject.endAt);
 
-  if (!isProjectActive) return false;
+  if (!isProjectActive)
+    return new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyTask ${loyaltyTask.id} isn't active`);
 
   loyaltyTask.startAt = loyaltyTask.startAt || loyaltyProject.startAt;
   loyaltyTask.endAt = loyaltyTask.endAt || loyaltyProject.endAt;

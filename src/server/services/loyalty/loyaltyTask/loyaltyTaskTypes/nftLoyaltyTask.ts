@@ -10,9 +10,14 @@ export const isNftLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask,
     loyaltyTaskBody.chainId,
   );
 
+  const json = {
+    tokenBalance,
+    wallet,
+  };
+
   if (tokenBalance && tokenBalance >= loyaltyTaskBody.minTokenAmount) {
-    return true;
-  } else {
-    return false;
+    return { status: true, json };
   }
+
+  return { status: true, json };
 };

@@ -49,7 +49,9 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
   );
 
   if (taskProgress) {
-    return true;
+    return {
+      status: true,
+    };
   }
 
   if (request.uniqueOnly) {
@@ -78,7 +80,9 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
     await taskProgressModel.save([taskProgress]);
   }
 
-  return successMatch;
+  return {
+    status: successMatch,
+  };
 };
 
 function getNestedValue(data, key) {

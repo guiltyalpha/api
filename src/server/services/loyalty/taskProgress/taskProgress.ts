@@ -8,6 +8,37 @@ import {
   QuizLoyaltyTaskBody,
 } from '../../../../db/types/interfaces/loyalty/tasks';
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
+import { getTasksBody } from '../loyaltyTask';
+
+export const createTaskProgress = async (
+  investorId: number,
+  loyaltyTask: LoyaltyTask,
+  json: any,
+  requestBody,
+  language,
+) => {
+  const taskProgress = new TaskProgress();
+  taskProgress.loyaltyTaskId = loyaltyTask.id;
+  taskProgress.investorId = investorId;
+  taskProgress.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
+  taskProgress.earnedPoints = loyaltyTask.points;
+  taskProgress.json = json;
+
+  taskProgress.completedAt = new Date();
+
+  await taskProgressModel.save([taskProgress]);
+
+  // eslint-disable-next-line prefer-const
+  let { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
+  if (isValid) {
+    body = await getTasksBody(loyaltyTask, investorId, taskProgress, language);
+    if (body && body['webhookDetails']) {
+      delete body['webhookDetails'];
+    }
+  }
+
+  return taskProgress;
+};
 
 export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   if (loyaltyTask.type === LoyaltyTaskType.Quiz) {

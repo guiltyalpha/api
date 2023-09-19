@@ -24,5 +24,14 @@ export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyT
       NotFoundErrorKeys.NotFound,
       `No transactions found for wallet: ${wallet} and contract: ${contractAddress}`,
     );
-  return true;
+
+  const amount = (transaction.logs || []).length;
+  return {
+    status: true,
+    json: {
+      wallet,
+      amount,
+      transaction: transaction.transactionHash,
+    },
+  };
 };
