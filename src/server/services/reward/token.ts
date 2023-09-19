@@ -39,7 +39,9 @@ export const createTokenRewards = async (investorId: number, data: CreateTokenRe
     rewardIds.push(newLoyaltyReward.id);
   }
 
-  const tokenHash = await getErc20Hash(contract.address, contract.chainId, totalAmount);
+  const totalAmountWithDecimals = totalAmount * 10 ** (contract.decimals || 0);
+
+  const tokenHash = await getErc20Hash(contract.address, contract.chainId, totalAmountWithDecimals);
 
   const treasuryHash = await getMessageHash(contract.chainId, data.loyaltyProjectId, tokenHash, rewardIds);
 
