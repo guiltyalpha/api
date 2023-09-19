@@ -4,6 +4,21 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 import { alphaTreasuryAbi } from '../../config/abiConstants';
 
+export const getErc20Hash = async (tokenAddress: string, chainId: string, amount: number) => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+  try {
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+    const contract = new ethers.Contract(tokenAddress, alphaTreasuryAbi, provider);
+    const messageHash = await contract.getERC20RewardHash(tokenAddress, amount);
+    return messageHash;
+  } catch (error) {
+    console.log(error);
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getMessageHash');
+  }
+};
+
 export const getMessageHash = async (
   contractAddress: string,
   chainId: string,
