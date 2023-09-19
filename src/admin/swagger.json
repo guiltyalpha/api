@@ -594,6 +594,10 @@
 							"$ref": "#/components/schemas/PartnerProject"
 						},
 						"type": "array"
+					},
+					"lastActivity": {
+						"type": "string",
+						"format": "date-time"
 					}
 				},
 				"required": [
@@ -615,7 +619,8 @@
 					"walletUser",
 					"twoFactorAuth",
 					"twoFactorCodeSendHistory",
-					"partnerProjects"
+					"partnerProjects",
+					"lastActivity"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -7504,49 +7509,6 @@
 						}
 					}
 				}
-			}
-		},
-		"/admin/ambassador/find": {
-			"get": {
-				"operationId": "FindOne",
-				"responses": {
-					"200": {
-						"description": "Ok",
-						"content": {
-							"application/json": {
-								"schema": {
-									"$ref": "#/components/schemas/Ambassador"
-								}
-							}
-						}
-					}
-				},
-				"tags": [
-					"ambassador"
-				],
-				"security": [
-					{
-						"jwt": []
-					}
-				],
-				"parameters": [
-					{
-						"in": "query",
-						"name": "contact",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					},
-					{
-						"in": "query",
-						"name": "method",
-						"required": true,
-						"schema": {
-							"type": "string"
-						}
-					}
-				]
 			}
 		},
 		"/admin/ambassador/{id}": {
