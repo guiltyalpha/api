@@ -10,7 +10,7 @@ import { ImageDto, ImageMimeType } from '../../db/types/interfaces/ImageDto';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { CreateContractDto, CreateTokenContractDto, TokenStandardDto } from '../../db/types/interfaces/contractDto';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
-import { getName, getSymbol } from './blockchain/tokenContract';
+import { getDecimals, getName, getSymbol } from './blockchain/tokenContract';
 import { Contract } from '../../db/entity';
 import { TokenType } from '../../db/types/interfaces/loyalty';
 const { APP_HOST, CONTRACT_PRIVATE_KEY } = getConfig();
@@ -104,6 +104,9 @@ export const createTokenContract = async (investorId: number, dtoData: CreateTok
   } catch (error) {
     throw new BadRequestError(BadRequestErrorKeys.CannotFetchTokenNameAndSymbol);
   }
+
+  const decimals = await getDecimals(dtoData.address, dtoData.chainId);
+  data.decimals = decimals;
 
   const contract = await contractModel.create(data);
 
