@@ -91,6 +91,20 @@ export class CreateWhitelistRewardDto {
   loyaltyProjectId!: number;
 }
 
+export class CreateTokenRewardDto {
+  @Expose()
+  @IsNumber()
+  contractId!: number;
+
+  @Expose()
+  @Type(() => Reward)
+  rewards!: Reward[];
+
+  @Expose()
+  @IsNumber()
+  loyaltyProjectId!: number;
+}
+
 class Reward {
   @Expose()
   @IsOptional()
@@ -109,7 +123,7 @@ class Reward {
   @Expose()
   @IsNumber()
   @Min(1)
-  @ValidateIf((detail) => detail.endPlace! >= detail.startPlace)
+  @ValidateIf((detail) => detail.endPlace >= detail.startPlace)
   endPlace!: number;
 
   @Expose()

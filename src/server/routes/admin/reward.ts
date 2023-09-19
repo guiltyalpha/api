@@ -1,7 +1,11 @@
 import { Router } from 'express';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { CreateNftRewardDto, CreateWhitelistRewardDto } from '../../../db/types/interfaces/loyalty/reward';
+import {
+  CreateNftRewardDto,
+  CreateTokenRewardDto,
+  CreateWhitelistRewardDto,
+} from '../../../db/types/interfaces/loyalty/reward';
 import { getRewardVerified } from '../../services/blockchain/alphaTreasury';
 import { nftModel } from '../../../db/models/nftModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
@@ -11,6 +15,7 @@ import { bodyValidator } from '../../helpers';
 import { createNft } from '../../services/reward/nft';
 import { createWhitelistReward } from '../../services/reward/whitelist';
 import { LoyaltyReward } from '../../../db/entity';
+import { createTokenRewards } from '../../services/reward/token';
 export const reward = Router();
 
 reward.post('/admin/reward/nft', fileUpload('file').single('image'), async (req, res, next) => {
@@ -19,6 +24,19 @@ reward.post('/admin/reward/nft', fileUpload('file').single('image'), async (req,
   const validatedDtoData = await bodyValidator(CreateNftRewardDto, data);
   try {
     const result = await createNft(req['investorId'], image, validatedDtoData);
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+reward.post('/admin/reward/token', authMiddleware, async (req, res, next) => {
+  try {
+    const data: CreateTokenRewardDto = req.body;
+    const validatedData = await bodyValidator(CreateTokenRewardDto, data);
+
+    const result = await createTokenRewards(req['investorId'], validatedData);
+
     res.send(result);
   } catch (error) {
     next(error);
