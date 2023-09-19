@@ -5,7 +5,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
 export const isValueHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as ValueHolderTaskBody;
-  const usdValue = await blockchainService.getUsdBalance(wallet, loyaltyTaskBody.chainId);
+  const usdValue = await blockchainService.getValuesInUsd(wallet, loyaltyTaskBody.chainId);
 
   if (!(usdValue >= loyaltyTaskBody.minUSDValue))
     throw new BadRequestError(

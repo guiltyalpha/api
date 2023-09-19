@@ -6,6 +6,7 @@ import { populateTokens } from './token';
 import { populateInvestor } from './investor';
 import { populateEmailUsers } from './email-user';
 import { populateTokensStorage } from './token-storage';
+import { populateWalletUsers } from './wallet-user';
 
 export const main: () => void = async () => {
   await dbConnection();
@@ -17,6 +18,7 @@ export const main: () => void = async () => {
   await populateLoyaltyRewards();
   await populateEmailUsers();
   await populateTokensStorage();
+  await populateWalletUsers();
 };
 
 main();

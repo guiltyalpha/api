@@ -1,4 +1,21 @@
-export { erc721Abi, erc20Abi, alphaCollectionABI, alphaDeployerAbi, alphaTreasuryAbi, agAbi };
+export { erc721Abi, erc20Abi, alphaCollectionAbi, alphaDeployerAbi, alphaTreasuryAbi, agAbi, getTokenInfoAbi };
+
+const getTokenInfoAbi = `[
+  {
+      "constant": true,
+      "inputs": [],
+      "name": "symbol",
+      "outputs": [
+          {
+              "name": "",
+              "type": "string"
+          }
+      ],
+      "payable": false,
+      "stateMutability": "view",
+      "type": "function"
+  }
+]`;
 
 const erc721Abi = `[
 
@@ -60,7 +77,7 @@ const erc20Abi = `[
      }
   ]`;
 
-const alphaCollectionABI = `[
+const alphaCollectionAbi = `[
 	{
 		"inputs": [
 			{

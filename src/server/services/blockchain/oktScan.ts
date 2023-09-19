@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { getConfig } from '../../config';
 import { InternalServerError, InternalServerErrorKeys } from '../../errors';
+import { TokenType } from '../../../db/types/interfaces/loyalty';
 const { X42_SCAN_API_KEY } = getConfig();
 export class OktChainService {
   private API_KEY;
@@ -41,14 +42,6 @@ export class OktChainService {
     return data.totalPage;
   }
 
-  async getUsdBalance(walletAddress) {
-    const nativeTokenBalance = await this.getNativeTokenBalance(walletAddress);
-    const response = await axios.get(`https://api.coingecko.com/api/v3/simple/price?ids=oec-token&vs_currencies=usd`);
-    const pricePerCoin = response.data['oec-token'].usd;
-
-    return pricePerCoin * nativeTokenBalance;
-  }
-
   async getERC20TokenBalance(tokenContractAddress, walletAddress) {
     const data = await this._makeRequest('/api/v5/explorer/address/address-balance-fills', {
       address: walletAddress,
@@ -66,5 +59,17 @@ export class OktChainService {
       tokenContractAddress: tokenContractAddress,
     });
     return data.totalPage;
+  }
+
+  async getSymbol(tokenContractAddress: string, tokenType: TokenType) {
+    const protocolType = tokenType == TokenType.Token ? 'token_20' : 'token_721';
+    const data = await this._makeRequest('/api/v5/explorer/token/token-list', {
+      tokenContractAddress,
+      limit: 1,
+      chainShortName: 'oktc',
+      protocolType,
+    });
+
+    return data.tokenList[0].token;
   }
 }

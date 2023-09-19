@@ -33,10 +33,32 @@ npm run test // run all tests
 npm run test admin/project // run specific test test/endpoints/admin/project.test.ts
 ```
 
-## Successfull tests:
+## How to add a new chain to handle on-chain tasks?
 
-To keep successfull test logs added data bellow
+Follow the link with the video description, any one with @alphaguilty.io email can access it
 
-Test Suites: 9 failed, 14 passed, 23 total
-Tests:       63 failed, 79 passed, 142 total
-Screen:      https://snipboard.io/BtKnTO.jpg
+## Wallet for testing purposes:
+
+Wallet adress: 0xaE4C5792BA12c6dcDae6e072cDea92eBFf7616D0
+
+Wallet provided above contains 
+- ~0.25 Goerli ETH, native token
+- 505 ALPHATEST ERC20 tokens, address: 0x1a4f8db9c94e1b64381637d759492e3cf3ca5a0b
+- 3 Simple NFT ERC721 tokens, address: 0x32d346f28b1b193b5addd6d6c2e399b7623f5b9d
+
+Bellow is the key to access test wallet(0xaE4C5792BA12c6dcDae6e072cDea92eBFf7616D0) in case it will be needed
+
+```
+giggle
+lumber
+govern
+congress
+since
+weapon
+pattern
+fashion
+rebuild
+chase
+dune
+glance
+```

@@ -152,9 +152,9 @@ abstract class BaseTokenTask extends CreatingLoyaltyTaskDto {
 
 export class CreateTokenLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   description!: string;
-  address?: string;
+  address: string;
   minTokenAmount!: number;
-  chainId?: Networks;
+  chainId: Networks;
   type!: LoyaltyTaskType.Token;
   decimals!: number;
 }
