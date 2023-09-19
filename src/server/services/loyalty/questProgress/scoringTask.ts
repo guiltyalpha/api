@@ -225,7 +225,7 @@ const scoringBlockchainTasks = async (investorId: number, loyaltyTask: LoyaltyTa
 
 const scoringValueHolderTasks = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const wallet = await walletUserModel.getByInvestorId(investorId);
-  const amount = await blockchainService.getUsdBalance(
+  const amount = await blockchainService.getValuesInUsd(
     (loyaltyTask.body as ValueHolderTaskBody).chainId,
     wallet?.address as string,
   );

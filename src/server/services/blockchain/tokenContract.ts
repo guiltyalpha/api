@@ -15,7 +15,6 @@ export const getName = async (contractAddress: string, chainId: string) => {
 
     return result as string;
   } catch (error) {
-    console.log(error);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching name');
   }
 };
@@ -32,7 +31,6 @@ export const getSymbol = async (contractAddress: string, chainId: string) => {
 
     return result as string;
   } catch (error) {
-    console.log(error);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching symbol');
   }
 };

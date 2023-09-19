@@ -33,6 +33,10 @@ npm run test // run all tests
 npm run test admin/project // run specific test test/endpoints/admin/project.test.ts
 ```
 
+## How to add a new chain to handle on-chain tasks?
+
+Follow the link with the video description, any one with @alphaguilty.io email can access it
+
 ## Wallet for testing purposes:
 
 Wallet adress: 0xaE4C5792BA12c6dcDae6e072cDea92eBFf7616D0

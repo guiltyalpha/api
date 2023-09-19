@@ -26,7 +26,7 @@ abiFunctions.get('/abi-of-contract/token/:address', async (req, res, next) => {
     const tokenType = (req.query.tokenType as unknown as TokenType.Nft | TokenType.Token) || TokenType.Token;
     const tokenInfo = await blockchainService.getTokenInfo(address, chainId, tokenType);
     dataDogLogger.info(req, { response: { name: tokenInfo.name, tokenType: tokenInfo.tokenType } });
-    res.send({ name: tokenInfo.name, tokenType: tokenInfo.tokenType });
+    res.send({ name: tokenInfo.name });
   } catch (e) {
     next(e);
   }
