@@ -41,13 +41,7 @@ export const createTokenRewards = async (investorId: number, data: CreateTokenRe
 
   const tokenHash = await getErc20Hash(contract.address, contract.chainId, totalAmount);
 
-  const treasuryHash = await getMessageHash(
-    contract.address,
-    contract.chainId,
-    data.loyaltyProjectId,
-    tokenHash,
-    rewardIds,
-  );
+  const treasuryHash = await getMessageHash(contract.chainId, data.loyaltyProjectId, tokenHash, rewardIds);
 
   const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
 

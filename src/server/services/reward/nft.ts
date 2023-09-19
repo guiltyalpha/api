@@ -109,7 +109,6 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
   );
 
   const treasuryMessageHash = await getTreasuryMessageHash(
-    treasuryContract,
     contract.chainId,
     data.loyaltyProjectId,
     collectionMessageHash,
