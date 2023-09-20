@@ -152,11 +152,5 @@ export const isTaskCompleted = async (
       break;
   }
 
-  if (result.status) {
-    await createTaskProgress(investorId, loyaltyTask, result.json, requestBody, language);
-  } else {
-    await taskProgressModel.deleteByConditions({ investorId: investorId, loyaltyTaskId: loyaltyTask.id });
-  }
-
-  return result.status;
+  return result;
 };

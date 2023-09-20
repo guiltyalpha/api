@@ -8,7 +8,7 @@ import { isTaskCompleted } from './loyaltyTaskTypes';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
-import { validateTaskProgress } from '../taskProgress/taskProgress';
+import { createTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
@@ -72,7 +72,10 @@ export const completeLoyaltyTask = async (
       return result;
     }
 
-    result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
+    const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
+
+    const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
+    result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
     return result;
   } catch (error) {
     if (error) result.body = error;
