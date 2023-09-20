@@ -1,6 +1,7 @@
 import express from 'express';
 import { Logger } from '../helpers';
 import { findAllAmbassadors, findOneAmbassador } from '../services/ambassador.service';
+import { EAmbassadorMethods } from '../../db/types/interfaces/ambassador.types';
 
 const dataDogLogger = new Logger();
 export const ambassadorRouter = express.Router();
@@ -19,7 +20,7 @@ ambassadorRouter.get('/ambassadors', async (req, res, next) => {
 ambassadorRouter.get('/ambassadors/find', async (req, res, next) => {
   try {
     const { contact, method } = req.query;
-    const ambassador = await findOneAmbassador(contact as string, method as string);
+    const ambassador = await findOneAmbassador(contact as string, method as EAmbassadorMethods);
     dataDogLogger.info(req, { response: { ambassador } });
     res.send({ ambassador });
   } catch (e) {
