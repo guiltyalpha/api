@@ -33,6 +33,62 @@ npm run test // run all tests
 npm run test admin/project // run specific test test/endpoints/admin/project.test.ts
 ```
 
+## How to mint ERC20/ERC721 tokens to your wallet
+
+Follow the link with the video description, any one with @alphaguilty.io email can access it
+https://drive.google.com/file/d/15lXgdUsupnOdTnOSFfCd34D9Ff2fU_ii/view?usp=sharing
+
+```
+// 0xBFe07D56f78874aCfbc28817c2D14cC4AF0db920 (token address)
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.4;
+
+import "@openzeppelin/contracts/token/ERC721/extensions/ERC721Enumerable.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts/utils/Counters.sol";
+
+contract SimpleNFT is ERC721Enumerable, Ownable {
+    using Counters for Counters.Counter;
+
+    Counters.Counter private _tokenIdCounter;
+
+    constructor() ERC721("SimpleNFT", "SNFT") {}
+
+    function safeMint(address to) public {
+        uint256 tokenId = _tokenIdCounter.current();
+        _tokenIdCounter.increment();
+        _safeMint(to, tokenId);
+    }
+}
+```
+
+Add ERC20 token just like in the video description [here](https://drive.google.com/file/d/15lXgdUsupnOdTnOSFfCd34D9Ff2fU_ii/view?usp=sharing)
+And call the CLAIM method with the certain number(that's how many tokens you'll get)
+
+```
+// 0x566Faa6B9492d0312418Ea10619415eaC6ad64DA (token address)
+// SPDX-License-Identifier: MIT
+
+pragma solidity ^0.8.10;
+
+import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+
+
+contract EighteenDecimalsToken is ERC20 {
+    constructor (string memory name, string memory symbol) ERC20(name, symbol) {}
+
+    function claim(uint allocation) public {
+        _mint(msg.sender, allocation);
+        _approve(msg.sender, msg.sender, allocation);
+    }
+
+    function decimals() public view virtual override returns (uint8) {
+        return 9;
+    }
+    
+}
+```
+
 ## How to add a new chain to handle on-chain tasks?
 
 Follow the link with the video description, any one with @alphaguilty.io email can access it
