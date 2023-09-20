@@ -8,7 +8,7 @@ export const isRoleDiscordLoyaltyTask = async (investorId: number, loyaltyTask: 
   if (loyaltyTaskBody.serverId) {
     const guildRoles = await discordApiService.fetchGuildRoles(investorId, loyaltyTaskBody.serverId);
     const isUserHasRole = !!guildRoles.find((aRoleId) => aRoleId === loyaltyTaskBody.roleId);
-    return isUserHasRole;
+    return { status: isUserHasRole };
   }
 
   const getMetaInfoByInviteLink = await discordApiService.getMetaInfoByInviteLink(
@@ -16,7 +16,7 @@ export const isRoleDiscordLoyaltyTask = async (investorId: number, loyaltyTask: 
   );
   const guildRoles = await discordApiService.fetchGuildRoles(investorId, getMetaInfoByInviteLink.guild_id);
   const isUserHasRole = !!guildRoles.find((aRoleId) => aRoleId === loyaltyTaskBody.roleId);
-  return isUserHasRole;
+  return { status: isUserHasRole };
 };
 
 const extractInviteIdFromLink = (inviteLink: string) => {

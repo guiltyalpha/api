@@ -18,7 +18,6 @@ export const isTaskAlreadyInDone = async ({
       return quizChecker(investorId, loyaltyTask.id, requestBody);
     case LoyaltyTaskType.Daily:
       return dailyTaskChecker(investorId, loyaltyTask.id, requestBody);
-    case LoyaltyTaskType.CustomWebhook:
     case LoyaltyTaskType.Invite:
       return false;
     default:
@@ -55,6 +54,10 @@ const defaultChecker = async (investorId: number, loyaltyTaskId: number) => {
     investorId,
     loyaltyTaskId,
   });
+
+  if (completedTask && completedTask?.earnedPoints <= 0) {
+    return false;
+  }
 
   return Boolean(completedTask) || false;
 };

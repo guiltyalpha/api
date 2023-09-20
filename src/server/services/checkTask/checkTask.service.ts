@@ -9,12 +9,16 @@ import { isGitCoinLoyaltyTask } from '../loyalty/loyaltyTask/loyaltyTaskTypes/is
 export const checkTask = async (task: LoyaltyTask, body: CheckTaskDto): Promise<boolean> => {
   try {
     switch (body.type) {
-      case LoyaltyTaskType.DEXLiquidityProvider:
-        return await isDEXLoyaltyTaskLiquidityProvider(body.wallet, task);
+      case LoyaltyTaskType.DEXLiquidityProvider: {
+        const result = await isDEXLoyaltyTaskLiquidityProvider(body.wallet, task);
+        return result.status;
+      }
       case LoyaltyTaskType.Bridge:
         return !!(await isBridgeLoyaltyTaskLiquidityProvider(body.wallet, task));
-      case LoyaltyTaskType.GitCoin:
-        return isGitCoinLoyaltyTask(body.wallet, task);
+      case LoyaltyTaskType.GitCoin: {
+        const result = await isGitCoinLoyaltyTask(body.wallet, task);
+        return result.status;
+      }
     }
   } catch (e) {
     throw new Error(e);

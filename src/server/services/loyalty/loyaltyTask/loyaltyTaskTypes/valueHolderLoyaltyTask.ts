@@ -12,5 +12,9 @@ export const isValueHolderLoyaltyTask = async (wallet: string, loyaltyTask: Loya
       BadRequestErrorKeys.NotValidDataProvided,
       `Not enough value in USD. Your wallet: ${wallet}, your balance: ${usdValue}`,
     );
-  return true;
+
+  return {
+    status: true,
+    json: { usdValue, wallet },
+  };
 };

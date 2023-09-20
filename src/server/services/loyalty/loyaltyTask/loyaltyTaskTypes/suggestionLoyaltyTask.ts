@@ -1,8 +1,15 @@
 import { bodyValidator } from '../../../../helpers';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../CompletedSuggestionLoyaltyTaskDto';
 
-export const isSuggestionLoyaltyTask = async (requestedBody: any) => {
-  await bodyValidator(CompletedSuggestionLoyaltyTaskDto, requestedBody);
+export const isSuggestionLoyaltyTask = async (requestBody: any) => {
+  await bodyValidator(CompletedSuggestionLoyaltyTaskDto, requestBody);
 
-  return true;
+  const json = {
+    description: requestBody.description,
+  };
+
+  return {
+    status: true,
+    json,
+  };
 };

@@ -348,7 +348,7 @@ const scoringBridgeLiquidityProviderTasks = async (investorId: number, loyaltyTa
   onChainTask.json = {
     wallet: wallet?.address as string,
     amount: transaction ? 1 : 0,
-    transaction: transaction?.hash,
+    transaction: transaction?.json.transaction,
   } as OnChainTaskProgressBody;
   onChainTask.completedAt = new Date();
 
