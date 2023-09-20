@@ -81,7 +81,7 @@ export const isTaskCompleted = async (
       break;
     }
     case LoyaltyTaskType.Quiz: {
-      result = await isQuizLoyaltyTask(investorId, loyaltyTask);
+      result = await isQuizLoyaltyTask(investorId, loyaltyTask, requestBody);
       break;
     }
     case LoyaltyTaskType.Bridge: {
