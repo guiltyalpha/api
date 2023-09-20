@@ -80,6 +80,8 @@ export const completeLoyaltyTask = async (
 
     const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
     result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
+    result.status = completed.status;
+
     return result;
   } catch (error) {
     if (error) result.body = error;
