@@ -53,7 +53,7 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
     totalAmount += (reward.endPlace - reward.startPlace + 1) * reward.amount;
   }
 
-  for (let i = totalSupply + 1; i < totalSupply + totalAmount; i++) {
+  for (let i = totalSupply + 1; i <= totalSupply + totalAmount; i++) {
     nftIds.push(i);
 
     const existingNft = await nftModel.getByParams({
@@ -80,10 +80,14 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
     }
   }
 
+  let lastNftIndex = 0;
+
   for (const reward of data.rewards) {
     if (reward.id && !reward.verified) {
       await loyaltyRewardModel.deleteById(reward.id);
     } else {
+      const newLastNftIndex = lastNftIndex + (reward.endPlace - reward.startPlace + 1) * reward.amount;
+
       const loyaltyReward = await loyaltyRewardModel.create({
         amount: reward.amount,
         isClaimable: true,
@@ -92,10 +96,12 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
         endPlace: reward.endPlace,
         loyaltyProjectId: data.loyaltyProjectId,
         contractId: data.contractId,
-        tokenIds: nftIds,
+        tokenIds: nftIds.slice(lastNftIndex, newLastNftIndex),
       });
 
-      await rewardIds.push(loyaltyReward.id);
+      lastNftIndex = newLastNftIndex;
+
+      rewardIds.push(loyaltyReward.id);
     }
   }
 
