@@ -56,10 +56,10 @@ export const completeLoyaltyTask = async (
       throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
     }
 
-    // const taskActive = await isTaskActive(loyaltyTask);
-    // if (!taskActive) {
-    //   return result;
-    // }
+    const taskActive = await isTaskActive(loyaltyTask);
+    if (!taskActive) {
+      return result;
+    }
 
     const taskAlreadyInDone = await isTaskAlreadyInDone({
       investorId: investor.id,
