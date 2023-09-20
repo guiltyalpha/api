@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 import { logger } from '../../logger';
-import { taskProgressModel, twitterTokenModel } from '../../../../db/models';
+import { investorModel, taskProgressModel, twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 import { Investor, LoyaltyProject, LoyaltyTask, TaskProgress } from '../../../../db/entity';
@@ -40,7 +40,11 @@ export const completeLoyaltyTask = async (
   };
 
   try {
-    const investor = await getRepository(Investor).findOneOrFail(investorId);
+    const investor = await investorModel.getByInvestorId(investorId);
+
+    if (!investor) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor doesn't exist`);
+    }
 
     const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
     if (!loyaltyTask) {

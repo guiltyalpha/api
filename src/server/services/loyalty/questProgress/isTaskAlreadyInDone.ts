@@ -18,6 +18,7 @@ export const isTaskAlreadyInDone = async ({
       return quizChecker(investorId, loyaltyTask.id, requestBody);
     case LoyaltyTaskType.Daily:
       return dailyTaskChecker(investorId, loyaltyTask.id, requestBody);
+    case LoyaltyTaskType.CustomWebhook:
     case LoyaltyTaskType.Invite:
       return false;
     default:

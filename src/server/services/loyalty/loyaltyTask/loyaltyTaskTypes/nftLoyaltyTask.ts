@@ -19,5 +19,5 @@ export const isNftLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask,
     return { status: true, json };
   }
 
-  return { status: true, json };
+  return { status: false, json };
 };
