@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 import { LoyaltyReward } from '../entity/LoyaltyReward';
 
 class LoyaltyRewardModel {
-  create(loyaltyReward) {
+  create(loyaltyReward: Partial<LoyaltyReward>) {
     return getRepository(LoyaltyReward).save(loyaltyReward);
   }
 
@@ -48,8 +48,8 @@ class LoyaltyRewardModel {
       .getMany();
   }
 
-  async getById(id: number) {
-    return await getRepository(LoyaltyReward).findOne(id);
+  async getById(id: number, relations?: string[]) {
+    return await getRepository(LoyaltyReward).findOne(id, { relations: relations || [] });
   }
 
   async deleteByProjectId(projectId: number) {

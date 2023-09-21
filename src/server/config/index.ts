@@ -457,6 +457,17 @@ class ConfigDto {
   @IsNotEmpty()
   X1B59_RPC_URL: string;
 
+  // GOERLI
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X5_DEPLOYER: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X5_TREASURY: string;
+
   @Expose()
   @IsString()
   @IsNotEmpty()

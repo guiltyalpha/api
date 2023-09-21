@@ -55,6 +55,7 @@ loyaltyTasks.post(
         language,
         recaptchaToken,
       );
+
       dataDogLogger.info(req, { success });
       res.send({ success });
     } catch (error) {

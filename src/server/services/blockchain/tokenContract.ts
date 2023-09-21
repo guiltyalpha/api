@@ -15,7 +15,6 @@ export const getName = async (contractAddress: string, chainId: string) => {
 
     return result as string;
   } catch (error) {
-    console.log(error);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching name');
   }
 };
@@ -32,7 +31,22 @@ export const getSymbol = async (contractAddress: string, chainId: string) => {
 
     return result as string;
   } catch (error) {
-    console.log(error);
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching symbol');
+  }
+};
+
+export const getDecimals = async (contractAddress: string, chainId: string) => {
+  const network = constants.blockchain[chainId];
+
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+  try {
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+    const contract = new ethers.Contract(contractAddress, tokenContractAbi, provider);
+    const result = await contract.decimals();
+
+    return result as number;
+  } catch (error) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching symbol');
   }
 };
@@ -52,6 +66,15 @@ const tokenContractAbi = [
     inputs: [],
     name: 'symbol',
     outputs: [{ name: '', type: 'string' }],
+    payable: false,
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    constant: true,
+    inputs: [],
+    name: 'decimals',
+    outputs: [{ name: '', type: 'uint256' }],
     payable: false,
     stateMutability: 'view',
     type: 'function',

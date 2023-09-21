@@ -7,7 +7,7 @@ export const isPartnerLoyaltyTask = async (investorId: number, loyaltyTask: Loya
   const loyaltyTaskBody = loyaltyTask.body as PartnerLoyaltyTaskBody;
 
   const result = await isCompletedPartnerTasks(investorId, loyaltyTaskBody.partnerTask);
-  return result;
+  return { status: result };
 };
 
 const isCompletedPartnerTasks = async (investorId: number, partnerTask: PartnerTask) => {

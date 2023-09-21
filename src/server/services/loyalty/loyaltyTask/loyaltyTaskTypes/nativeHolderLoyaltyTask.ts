@@ -5,12 +5,16 @@ import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
 export const isNativeHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as NativeHolderTaskBody;
-  const value = await blockchainService.getNativeTokenBalance(wallet, loyaltyTaskBody.chainId);
+  const nativeTokenBalance = await blockchainService.getNativeTokenBalance(wallet, loyaltyTaskBody.chainId);
 
-  if (value != undefined && !(value >= loyaltyTaskBody.minValue))
+  if (nativeTokenBalance != undefined && !(nativeTokenBalance >= loyaltyTaskBody.minValue))
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
-      `Not enough native tokens. Your wallet: ${wallet}, your balance: ${value}`,
+      `Not enough native tokens. Your wallet: ${wallet}, your balance: ${nativeTokenBalance}`,
     );
-  return true;
+
+  return {
+    status: true,
+    nativeTokenBalance,
+  };
 };

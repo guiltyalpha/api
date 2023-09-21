@@ -1,16 +1,4 @@
-import {
-  ArrayMinSize,
-  IsArray,
-  IsBoolean,
-  IsEnum,
-  IsNumber,
-  IsObject,
-  IsOptional,
-  IsString,
-  Min,
-  ValidateIf,
-  ValidateNested,
-} from 'class-validator';
+import { IsBoolean, IsEnum, IsNumber, IsOptional, IsString, Min, ValidateIf } from 'class-validator';
 import { TokenType } from './index';
 import { Expose, Type } from 'class-transformer';
 
@@ -73,6 +61,50 @@ export class CreateNftRewardDto {
   loyaltyProjectId!: number;
 }
 
+export class CreateWhitelistRewardDto {
+  @Expose()
+  @IsOptional()
+  @IsNumber()
+  id?: number;
+
+  @Expose()
+  @IsString()
+  name!: string;
+
+  @Expose()
+  @IsString()
+  description!: string;
+
+  @Expose()
+  @IsNumber()
+  @Min(1)
+  startPlace!: number;
+
+  @Expose()
+  @IsNumber()
+  @Min(1)
+  @ValidateIf((detail) => detail.endPlace >= detail.startPlace)
+  endPlace!: number;
+
+  @Expose()
+  @IsNumber()
+  loyaltyProjectId!: number;
+}
+
+export class CreateTokenRewardDto {
+  @Expose()
+  @IsNumber()
+  contractId!: number;
+
+  @Expose()
+  @Type(() => Reward)
+  rewards!: Reward[];
+
+  @Expose()
+  @IsNumber()
+  loyaltyProjectId!: number;
+}
+
 class Reward {
   @Expose()
   @IsOptional()
@@ -91,7 +123,7 @@ class Reward {
   @Expose()
   @IsNumber()
   @Min(1)
-  @ValidateIf((detail) => detail.endPlace! >= detail.startPlace)
+  @ValidateIf((detail) => detail.endPlace >= detail.startPlace)
   endPlace!: number;
 
   @Expose()

@@ -4,6 +4,9 @@ import { QuestType } from '../../src/db/types/interfaces/loyalty';
 
 export const populateLoyaltyProject = async () => {
   const loyaltyProjectRepository = getRepository(LoyaltyProject);
+  const currentDate = new Date();
+  const nextYearDate = new Date(currentDate);
+  nextYearDate.setFullYear(currentDate.getFullYear() + 1);
 
   const projects = [
     // Project 1: All properties provided
@@ -17,7 +20,7 @@ export const populateLoyaltyProject = async () => {
       socialDescription: 'Test Social Description 1',
       sortOrder: 1,
       startAt: new Date(),
-      endAt: new Date(),
+      endAt: nextYearDate,
       claimingStartAt: new Date(),
       claimingEndAt: new Date(),
       completed: false,
@@ -39,7 +42,7 @@ export const populateLoyaltyProject = async () => {
       socialDescription: 'Test Social Description 2',
       sortOrder: 2,
       startAt: new Date(),
-      endAt: new Date(),
+      endAt: nextYearDate,
       claimingStartAt: new Date(),
       claimingEndAt: new Date(),
       completed: false,
@@ -61,7 +64,7 @@ export const populateLoyaltyProject = async () => {
       socialDescription: 'Test Social Description 3',
       sortOrder: 3,
       startAt: new Date(),
-      endAt: new Date(),
+      endAt: nextYearDate,
       claimingStartAt: new Date(),
       claimingEndAt: new Date(),
       completed: true,
@@ -75,7 +78,7 @@ export const populateLoyaltyProject = async () => {
   ];
 
   for (const project of projects) {
-    const loyaltyProject = loyaltyProjectRepository.create(project as LoyaltyProject);
+    const loyaltyProject = await loyaltyProjectRepository.create(project as LoyaltyProject);
     await loyaltyProjectRepository.save(loyaltyProject);
   }
 };

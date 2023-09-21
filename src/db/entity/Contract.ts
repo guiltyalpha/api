@@ -44,6 +44,12 @@ export class Contract {
   })
   standard!: TokenStandardDto;
 
+  @Column('int', {
+    nullable: true,
+    default: null,
+  })
+  decimals?: number | null;
+
   @Column({ type: 'enum', enum: TokenType })
   type!: TokenType;
 

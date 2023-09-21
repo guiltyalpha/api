@@ -54,8 +54,8 @@ class ContractModel {
     return getRepository(Contract).save(contract);
   }
 
-  update(contract) {
-    return getRepository(Contract).insert(contract);
+  update(contract: Partial<Contract>) {
+    return getRepository(Contract).save(contract);
   }
 
   delete(id) {

@@ -1,4 +1,4 @@
-export { erc721Abi, erc20Abi, alphaCollectionABI, alphaDeployerAbi, alphaTreasuryAbi, agAbi };
+export { erc721Abi, erc20Abi, alphaCollectionAbi, alphaDeployerAbi, alphaTreasuryAbi, agAbi };
 
 const erc721Abi = `[
 
@@ -60,7 +60,7 @@ const erc20Abi = `[
      }
   ]`;
 
-const alphaCollectionABI = `[
+const alphaCollectionAbi = `[
 	{
 		"inputs": [
 			{

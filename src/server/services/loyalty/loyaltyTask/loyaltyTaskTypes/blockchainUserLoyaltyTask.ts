@@ -6,12 +6,16 @@ import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
 export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as BlockchainUserTaskBody;
-  const walletTransactions = await blockchainService.getTransactionCount(wallet, loyaltyTaskBody.chainId);
+  const transactionCount = await blockchainService.getTransactionCount(wallet, loyaltyTaskBody.chainId);
 
-  if (!walletTransactions || !(walletTransactions >= loyaltyTaskBody.minTransactions))
+  if (!transactionCount || !(transactionCount >= loyaltyTaskBody.minTransactions))
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
-      `Not enough blockchain transactions. Your wallet: ${wallet}, your transactions: ${walletTransactions}`,
+      `Not enough blockchain transactions. Your wallet: ${wallet}, your transactions: ${transactionCount}`,
     );
-  return true;
+
+  return {
+    status: true,
+    json: { wallet, transactionCount },
+  };
 };

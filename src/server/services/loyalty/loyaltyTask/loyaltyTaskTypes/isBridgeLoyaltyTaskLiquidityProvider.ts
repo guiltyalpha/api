@@ -37,5 +37,13 @@ export const isBridgeLoyaltyTaskLiquidityProvider = async (wallet: string, loyal
       BadRequestErrorKeys.NotValidParameter,
       `No transactions found for wallet: ${wallet} and contract: ${bridgeAddress}`,
     );
-  return tx;
+
+  return {
+    status: !!tx,
+    json: {
+      wallet: wallet as string,
+      amount: transaction ? 1 : 0,
+      transaction: tx?.hash,
+    },
+  };
 };

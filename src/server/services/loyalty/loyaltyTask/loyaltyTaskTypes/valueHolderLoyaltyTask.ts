@@ -5,12 +5,16 @@ import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
 export const isValueHolderLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as ValueHolderTaskBody;
-  const usdValue = await blockchainService.getUsdBalance(wallet, loyaltyTaskBody.chainId);
+  const usdValue = await blockchainService.getValuesInUsd(wallet, loyaltyTaskBody.chainId);
 
   if (!(usdValue >= loyaltyTaskBody.minUSDValue))
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
       `Not enough value in USD. Your wallet: ${wallet}, your balance: ${usdValue}`,
     );
-  return true;
+
+  return {
+    status: true,
+    json: { usdValue, wallet },
+  };
 };

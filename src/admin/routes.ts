@@ -287,6 +287,7 @@ const models: TsoaRoute.Models = {
             "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
             "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
             "partnerProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"PartnerProject"},"required":true},
+            "lastActivity": {"dataType":"datetime","required":true},
         },
         "additionalProperties": false,
     },
@@ -1086,7 +1087,7 @@ const models: TsoaRoute.Models = {
             "logo": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "chainId": {"dataType":"string","required":true},
             "isVerified": {"dataType":"boolean","required":true},
-            "address": {"dataType":"string","required":true},
+            "address": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "standard": {"ref":"TokenStandardDto","required":true},
             "type": {"ref":"TokenType","required":true},
             "investor": {"ref":"Investor","required":true},
@@ -2748,33 +2749,6 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.getAll.apply(controller, validatedArgs as any);
-              promiseHandler(controller, promise, response, undefined, next);
-            } catch (err) {
-                return next(err);
-            }
-        });
-        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-        app.get('/admin/ambassador/find',
-            authenticateMiddleware([{"jwt":[]}]),
-            ...(fetchMiddlewares<RequestHandler>(AmbassadorController)),
-            ...(fetchMiddlewares<RequestHandler>(AmbassadorController.prototype.findOne)),
-
-            function AmbassadorController_findOne(request: any, response: any, next: any) {
-            const args = {
-                    contact: {"in":"query","name":"contact","required":true,"dataType":"string"},
-                    method: {"in":"query","name":"method","required":true,"dataType":"string"},
-            };
-
-            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-
-            let validatedArgs: any[] = [];
-            try {
-                validatedArgs = getValidatedArgs(args, request, response);
-
-                const controller = new AmbassadorController();
-
-
-              const promise = controller.findOne.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

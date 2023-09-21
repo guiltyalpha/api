@@ -4,23 +4,31 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 import { alphaTreasuryAbi } from '../../config/abiConstants';
 
-export const getMessageHash = async (
-  contractAddress: string,
-  chainId: string,
-  questId: number,
-  mintNFTsHash: string,
-  rewardIds: number[],
-) => {
+export const getErc20Hash = async (tokenAddress: string, chainId: string, amount: number) => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+  try {
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+    const contract = new ethers.Contract(network.treasuryContract, alphaTreasuryAbi, provider);
+    const messageHash = await contract.getERC20RewardHash(tokenAddress, amount);
+    return messageHash;
+  } catch (error) {
+    console.log(error);
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getERC20RewardHash');
+  }
+};
+
+export const getMessageHash = async (chainId: string, questId: number, mintNFTsHash: string, rewardIds: number[]) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-    const contract = new ethers.Contract(contractAddress, alphaTreasuryAbi, provider);
+    const contract = new ethers.Contract(network.treasuryContract, alphaTreasuryAbi, provider);
     const messageHash = await contract.getVerificationHash(questId, rewardIds, mintNFTsHash);
     return messageHash;
   } catch (error) {
-    console.log(error);
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getMessageHash');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getVerificationHash');
   }
 };
 
@@ -37,7 +45,6 @@ export const getRewardVerified = async (
     const rewardStatuses = await contract.getRewardStatuses(rewardIds);
     return rewardStatuses;
   } catch (error) {
-    console.log(error);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getRewardVerified');
   }
 };

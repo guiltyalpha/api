@@ -1,0 +1,59 @@
+import Web3 from 'web3';
+import { LoyaltyReward } from '../../../db/entity';
+import { contractModel } from '../../../db/models';
+import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
+import { CreateTokenRewardDto } from '../../../db/types/interfaces/loyalty/reward';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { getErc20Hash, getMessageHash } from '../blockchain/alphaTreasury';
+import { checkLoyaltyProjectOwnership } from '../loyalty/loyaltyProject';
+import { getConfig } from '../../config';
+
+const web3 = new Web3();
+
+const { CONTRACT_PRIVATE_KEY } = getConfig();
+
+export const createTokenRewards = async (investorId: number, data: CreateTokenRewardDto) => {
+  const contract = await contractModel.getById(data.contractId);
+  if (contract?.investorId !== investorId || !contract.address)
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, "Contract doesn't exist");
+  await checkLoyaltyProjectOwnership({ investorId, loyaltyProjectId: data.loyaltyProjectId });
+
+  let totalAmount = 0;
+  const rewardIds: number[] = [];
+
+  for (const rewardItem of data.rewards) {
+    totalAmount += (rewardItem.endPlace - rewardItem.startPlace + 1) * rewardItem.amount;
+
+    const loyaltyReward = new LoyaltyReward();
+    loyaltyReward.amount = rewardItem.amount;
+    loyaltyReward.contractId = data.contractId;
+    loyaltyReward.loyaltyProjectId = data.loyaltyProjectId;
+    loyaltyReward.endPlace = rewardItem.endPlace;
+    loyaltyReward.startPlace = rewardItem.startPlace;
+    loyaltyReward.isClaimable = true;
+    loyaltyReward.verified = false;
+    loyaltyReward.description = '';
+
+    const newLoyaltyReward = await loyaltyRewardModel.create(loyaltyReward);
+
+    rewardIds.push(newLoyaltyReward.id);
+  }
+
+  const totalAmountWithDecimals = totalAmount * 10 ** (contract.decimals || 0);
+
+  const tokenHash = await getErc20Hash(contract.address, contract.chainId, totalAmountWithDecimals);
+
+  const treasuryHash = await getMessageHash(contract.chainId, data.loyaltyProjectId, tokenHash, rewardIds);
+
+  const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
+
+  const signature_ = signer.sign(treasuryHash).signature;
+
+  return {
+    questId_: data.loyaltyProjectId,
+    amount_: totalAmount,
+    token_: contract.address,
+    rewardIds_: rewardIds,
+    signature_,
+  };
+};

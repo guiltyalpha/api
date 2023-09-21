@@ -8,8 +8,6 @@ import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 const dataDogLogger = new Logger();
 
 export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: LoyaltyTask, investorId) => {
-  let taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
-
   const loyaltyTaskBody = loyaltyTask.body as CustomWebhookTaskBody;
   const request = loyaltyTaskBody.webhookDetails;
 
@@ -48,10 +46,6 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
     },
   );
 
-  if (taskProgress) {
-    return true;
-  }
-
   if (request.uniqueOnly) {
     const taskProgresses = await taskProgressModel.getByLoyaltyTaskId(loyaltyTask.id);
     const userInput = requestedBody[requestKey];
@@ -63,22 +57,14 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
     }
   }
 
-  taskProgress = await taskProgressModel.findOrCreateTaskProgressForCustomWebhook(
-    investorId,
-    loyaltyTask,
-    requestedBody,
-  );
-
   const successMatch: boolean = checkAllOptionsMatch(response, request.successfulResponseOptions);
 
-  if (successMatch) {
-    const json = taskProgress.json as CustomWebhookTaskProgressBody;
-    json.successfulResponse = requestedBody[requestKey];
-    taskProgress.json = json;
-    await taskProgressModel.save([taskProgress]);
-  }
-
-  return successMatch;
+  return {
+    status: successMatch,
+    json: {
+      userInput: requestedBody[requestKey],
+    },
+  };
 };
 
 function getNestedValue(data, key) {

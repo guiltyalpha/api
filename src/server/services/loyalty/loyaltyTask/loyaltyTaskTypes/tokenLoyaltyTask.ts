@@ -10,9 +10,14 @@ export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTas
     loyaltyTaskBody.chainId,
   );
 
+  const json = {
+    tokenBalance,
+    wallet,
+  };
+
   if (tokenBalance && tokenBalance >= loyaltyTaskBody.minTokenAmount) {
-    return true;
-  } else {
-    return false;
+    return { status: true, json };
   }
+
+  return { status: false, json };
 };
