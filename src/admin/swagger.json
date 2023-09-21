@@ -2858,6 +2858,11 @@
 					"standard": {
 						"$ref": "#/components/schemas/TokenStandardDto"
 					},
+					"decimals": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
 					"type": {
 						"$ref": "#/components/schemas/TokenType"
 					},
@@ -4402,7 +4407,9 @@
 					"title",
 					"points",
 					"description",
+					"address",
 					"minTokenAmount",
+					"chainId",
 					"type",
 					"decimals"
 				],
@@ -6413,7 +6420,9 @@
 					"title",
 					"points",
 					"description",
+					"address",
 					"minTokenAmount",
+					"chainId",
 					"type",
 					"decimals"
 				],
