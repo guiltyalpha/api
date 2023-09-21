@@ -1,4 +1,4 @@
-import { Repository, getRepository } from 'typeorm';
+import { getRepository } from 'typeorm';
 import { Nft } from '../../db/entity';
 
 class NftModel {
@@ -10,7 +10,7 @@ class NftModel {
     return await getRepository(Nft).find({});
   }
 
-  async getByParams(criteria) {
+  async getByParams(criteria: Partial<Nft>) {
     return await getRepository(Nft).findOne({
       where: criteria,
     });

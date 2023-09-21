@@ -29,13 +29,14 @@ export const createWhitelistReward = async (investorId: number, data: CreateWhit
 
   const contract = await contractModel.create({
     name: data.name,
-    symbol: '',
+    symbol: data.name,
     isVerified: true,
     type: TokenType.Whitelist,
     investorId,
   });
 
   return loyaltyRewardModel.create({
+    amount: 1,
     startPlace: data.startPlace,
     endPlace: data.endPlace,
     description: data.description,
