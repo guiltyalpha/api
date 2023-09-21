@@ -30,6 +30,7 @@ import { LoyaltyReward } from './LoyaltyReward';
 import { Advertisement } from './Advertisement';
 import { Nft } from './Nft';
 import { Ambassador } from './Ambassador.entity';
+import { NotificationEntity } from './Notification.entity';
 
 export const entities = [
   EmailSubscription,
@@ -64,6 +65,7 @@ export const entities = [
   Advertisement,
   Nft,
   Ambassador,
+  NotificationEntity,
 ];
 
 export {
@@ -99,4 +101,5 @@ export {
   Advertisement,
   Nft,
   Ambassador,
+  NotificationEntity,
 };

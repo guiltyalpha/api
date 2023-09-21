@@ -492,6 +492,11 @@ class ConfigDto {
   @IsString()
   @IsOptional()
   GIT_COIN_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  NOTIFICATION_SERVICE_HOST!: string;
 }
 
 export const getConfig = (): ConfigDto => {

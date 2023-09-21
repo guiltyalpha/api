@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Investor } from './Investor';
-import { LoyaltyProject } from './LoyaltyProject';
+import { TNotificationTypes } from '../types/interfaces/notifications.types';
 
 @Entity({
   name: 'notification',
@@ -13,6 +13,9 @@ export class NotificationEntity {
     unique: false,
   })
   title!: string;
+
+  @Column('varchar')
+  type!: TNotificationTypes;
 
   @Column('boolean', { default: false })
   viewed: boolean;

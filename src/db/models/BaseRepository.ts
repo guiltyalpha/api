@@ -1,10 +1,21 @@
 import { Repository, EntityTarget, getRepository, DeepPartial, ObjectLiteral } from 'typeorm';
+import { FindConditions } from 'typeorm/find-options/FindConditions';
+
+interface IPaginatable<T> {
+  page: number;
+  pageSize: number;
+  where?: FindConditions<T>[] | FindConditions<T> | ObjectLiteral | string;
+}
+
+interface IFindAll<T> {
+  where?: FindConditions<T>[] | FindConditions<T> | ObjectLiteral | string;
+}
 
 export class BaseRepositoryService<Entity extends ObjectLiteral> {
-  private readonly repository: Repository<Entity>;
+  constructor(private readonly entity: EntityTarget<Entity>) {}
 
-  constructor(entity: EntityTarget<Entity>) {
-    this.repository = getRepository(entity);
+  get repository(): Repository<Entity> {
+    return getRepository(this.entity);
   }
 
   async create(data: DeepPartial<Entity>) {
@@ -16,8 +27,10 @@ export class BaseRepositoryService<Entity extends ObjectLiteral> {
     return await this.repository.findOne(id);
   }
 
-  async findAll(): Promise<Entity[]> {
-    return await this.repository.find();
+  async findAll({ where }: IFindAll<Entity>): Promise<Entity[]> {
+    return await this.repository.find({
+      where,
+    });
   }
 
   async update(id: number, data: DeepPartial<Entity>): Promise<Entity | undefined> {
@@ -43,5 +56,15 @@ export class BaseRepositoryService<Entity extends ObjectLiteral> {
     await this.repository.remove(entityToDelete);
 
     return true;
+  }
+
+  async paginatable({ page, pageSize, where }: IPaginatable<Entity>): Promise<{ items: Entity[]; total: number }> {
+    const [items, total] = await this.repository.findAndCount({
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      where,
+    });
+
+    return { items, total };
   }
 }
