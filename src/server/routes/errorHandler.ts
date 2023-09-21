@@ -27,6 +27,7 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
       errorKeys: Object.keys(err),
       countErrorKeys: Object.keys(err).length,
       typeofError: typeof err,
+      response: err.body,
     });
   } else if (isHandledError(err)) {
     dataDogLogger.warn(req, {
@@ -35,6 +36,7 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
       errorKeys: Object.keys(err),
       countErrorKeys: Object.keys(err).length,
       typeofError: typeof err,
+      response: err.body,
     });
   } else {
     dataDogLogger.error(req, {
@@ -42,6 +44,7 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
       errorStack: err.stack,
       errorKeys: Object.keys(err),
       countErrorKeys: Object.keys(err).length,
+      response: err.body,
     });
   }
 
