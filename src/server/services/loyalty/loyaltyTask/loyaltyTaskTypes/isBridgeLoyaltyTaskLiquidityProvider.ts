@@ -32,11 +32,11 @@ export const isBridgeLoyaltyTaskLiquidityProvider = async (wallet: string, loyal
     return isAddressesCorrect && computeIsAmountMinCorrect();
   });
 
-  if (!tx)
-    throw new BadRequestError(
-      BadRequestErrorKeys.NotValidParameter,
-      `No transactions found for wallet: ${wallet} and contract: ${bridgeAddress}`,
-    );
+  if (!tx) {
+    return {
+      status: false,
+    };
+  }
 
   return {
     status: !!tx,
