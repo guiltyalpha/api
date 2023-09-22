@@ -23,7 +23,7 @@ export namespace NotificationsServerService {
     });
   };
 
-  export const viewNotification = async (id: number) => {
-    return notificationModel.update(id, { viewed: true });
+  export const viewNotifications = async (IDs: number[]) => {
+    return Promise.all(IDs.map((id) => notificationModel.update(id, { viewed: true })));
   };
 }

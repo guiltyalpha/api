@@ -346,10 +346,10 @@
 			"TNotificationTypes": {
 				"type": "string",
 				"enum": [
-					"quest",
+					"scoreboard",
 					"manual",
-					"push",
-					"reward"
+					"update",
+					"luckyDraw"
 				]
 			},
 			"GameSession": {

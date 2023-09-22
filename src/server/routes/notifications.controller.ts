@@ -31,8 +31,8 @@ notifications.get('/notifications', authMiddleware, async (req, res, next) => {
 
 notifications.patch('/notifications', authMiddleware, async (req, res, next) => {
   try {
-    const body = req.body as { id: number };
-    const notifications = await NotificationsServerService.viewNotification(body.id);
+    const body = req.body as { IDs: number[] };
+    const notifications = await NotificationsServerService.viewNotifications(body.IDs);
     dataDogLogger.info(req, { response: { notifications } });
     res.send(notifications);
   } catch (err) {
