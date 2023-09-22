@@ -30,14 +30,17 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
     data: request.body,
   };
 
-  await dataDogLogger.info({ originalUrl: 'isCustomWebhookLoyaltyTask axios request' }, { axios: requestParams });
+  await dataDogLogger.info(
+    { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
+    { requestTo3rdParty: requestParams },
+  );
 
   const response = await axios(requestParams);
 
   await dataDogLogger.info(
-    { originalUrl: 'isCustomWebhookLoyaltyTask axios response' },
+    { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
     {
-      axios: {
+      responseFrom3rdParty: {
         data: response.data,
         status: response.status,
         statusText: response.statusText,

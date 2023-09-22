@@ -87,7 +87,7 @@ export const completeLoyaltyTask = async (
     return result;
   } catch (error) {
     if (error) result.body = error;
-    return result;
+    throw error;
   }
 };
 
