@@ -343,162 +343,14 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"Partner": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"title": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"image": {
-						"type": "string"
-					},
-					"link": {
-						"type": "string"
-					},
-					"status": {
-						"type": "boolean"
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"updatedAt": {
-						"type": "string",
-						"format": "date-time"
-					}
-				},
-				"required": [
-					"id",
-					"title",
-					"description",
-					"image",
-					"link",
-					"status",
-					"priorityNumber",
-					"createdAt",
-					"updatedAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"CreatePartnerDto": {
-				"properties": {
-					"title": {
-						"type": "string"
-					},
-					"description": {
-						"type": "string"
-					},
-					"image": {
-						"type": "string"
-					},
-					"link": {
-						"type": "string"
-					},
-					"status": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"title",
-					"description",
-					"image",
-					"link",
-					"priorityNumber"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"UpdatePartnerDto": {
-				"properties": {
-					"title": {
-						"type": "string",
-						"nullable": true
-					},
-					"description": {
-						"type": "string",
-						"nullable": true
-					},
-					"image": {
-						"type": "string",
-						"nullable": true
-					},
-					"link": {
-						"type": "string",
-						"nullable": true
-					},
-					"status": {
-						"type": "boolean",
-						"nullable": true
-					},
-					"priorityNumber": {
-						"type": "number",
-						"format": "double",
-						"nullable": true
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"createShortLinkDto": {
-				"properties": {
-					"shortLink": {
-						"type": "string"
-					},
-					"source": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"shortLink",
-					"source"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"updateShortLinkDto": {
-				"properties": {
-					"shortLink": {
-						"type": "string"
-					},
-					"source": {
-						"type": "string"
-					}
-				},
-				"type": "object",
-				"additionalProperties": false
-			},
-			"TokenStandardDto": {
+			"TNotificationTypes": {
+				"type": "string",
 				"enum": [
-					"erc20",
-					"erc721",
-					"erc1155"
-				],
-				"type": "string"
-			},
-			"TokenType": {
-				"enum": [
-					"nft",
-					"aq",
-					"token",
-					"whitelist"
-				],
-				"type": "string"
+					"quest",
+					"manual",
+					"push",
+					"reward"
+				]
 			},
 			"GameSession": {
 				"properties": {
@@ -2828,6 +2680,255 @@
 				],
 				"type": "object",
 				"additionalProperties": false
+			},
+			"NotificationEntity": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/TNotificationTypes"
+					},
+					"viewed": {
+						"type": "boolean"
+					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double"
+					},
+					"payload": {
+						"properties": {
+							"message": {
+								"type": "string"
+							},
+							"questId": {
+								"type": "number",
+								"format": "double"
+							}
+						},
+						"required": [
+							"message"
+						],
+						"type": "object"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"type",
+					"viewed",
+					"investor",
+					"investorId",
+					"payload",
+					"createdAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateNotificationDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"message": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/TNotificationTypes"
+					},
+					"payload": {
+						"properties": {
+							"questId": {
+								"type": "number",
+								"format": "double"
+							},
+							"userIDs": {
+								"items": {
+									"type": "number",
+									"format": "double"
+								},
+								"type": "array"
+							}
+						},
+						"type": "object"
+					}
+				},
+				"required": [
+					"title",
+					"message",
+					"type",
+					"payload"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Partner": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"image": {
+						"type": "string"
+					},
+					"link": {
+						"type": "string"
+					},
+					"status": {
+						"type": "boolean"
+					},
+					"priorityNumber": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"title",
+					"description",
+					"image",
+					"link",
+					"status",
+					"priorityNumber",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreatePartnerDto": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"image": {
+						"type": "string"
+					},
+					"link": {
+						"type": "string"
+					},
+					"status": {
+						"type": "boolean",
+						"nullable": true
+					},
+					"priorityNumber": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"title",
+					"description",
+					"image",
+					"link",
+					"priorityNumber"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"UpdatePartnerDto": {
+				"properties": {
+					"title": {
+						"type": "string",
+						"nullable": true
+					},
+					"description": {
+						"type": "string",
+						"nullable": true
+					},
+					"image": {
+						"type": "string",
+						"nullable": true
+					},
+					"link": {
+						"type": "string",
+						"nullable": true
+					},
+					"status": {
+						"type": "boolean",
+						"nullable": true
+					},
+					"priorityNumber": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"createShortLinkDto": {
+				"properties": {
+					"shortLink": {
+						"type": "string"
+					},
+					"source": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"shortLink",
+					"source"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"updateShortLinkDto": {
+				"properties": {
+					"shortLink": {
+						"type": "string"
+					},
+					"source": {
+						"type": "string"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TokenStandardDto": {
+				"enum": [
+					"erc20",
+					"erc721",
+					"erc1155"
+				],
+				"type": "string"
+			},
+			"TokenType": {
+				"enum": [
+					"nft",
+					"aq",
+					"token",
+					"whitelist"
+				],
+				"type": "string"
 			},
 			"Contract": {
 				"properties": {
@@ -7832,6 +7933,142 @@
 						}
 					}
 				}
+			}
+		},
+		"/admin/notifications": {
+			"get": {
+				"operationId": "GetAll",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/NotificationEntity"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"notifications"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": []
+			},
+			"post": {
+				"operationId": "Create",
+				"responses": {
+					"204": {
+						"description": "No content"
+					}
+				},
+				"tags": [
+					"notifications"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateNotificationDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/notifications/{id}": {
+			"put": {
+				"operationId": "Update",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/NotificationEntity"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"notifications"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateNotificationDto"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "Delete",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "boolean"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"notifications"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
 			}
 		},
 		"/admin/partner": {

@@ -14,6 +14,7 @@ module.exports = {
     '@typescript-eslint/explicit-module-boundary-types': 'off',
     'require-atomic-updates': 'off',
     'object-curly-spacing': ['warn', 'always'],
+    '@typescript-eslint/no-namespace': 'off',
   },
   overrides: [
     {
