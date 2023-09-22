@@ -38,6 +38,7 @@ import { advertisement } from './advertisement';
 import { contract } from './contract';
 import { reward } from './admin/reward';
 import { ambassadorRouter } from './ambassador';
+import { notifications } from './notifications.controller';
 
 const session = createNamespace('cls-session');
 
@@ -133,4 +134,5 @@ api.use(task);
 api.use(games);
 api.use(advertisement);
 api.use(ambassadorRouter);
+api.use(notifications);
 router.use(errorRequestHandler);

@@ -13,7 +13,7 @@ export class NotificationModel extends BaseRepositoryService<NotificationEntity>
     super(NotificationEntity);
   }
 
-  createByInvestorIDs({ title, description }: TBaseNotificationParams, investorIDs: number[]) {
+  createByInvestorIDs({ title, description, type }: TBaseNotificationParams, investorIDs: number[]) {
     return Promise.all(
       investorIDs.map((investorId) => {
         let entity = new NotificationEntity();
@@ -23,6 +23,7 @@ export class NotificationModel extends BaseRepositoryService<NotificationEntity>
           payload: {
             message: description,
           },
+          type,
           investorId,
         };
         return this.repository.save(entity);
