@@ -29,7 +29,7 @@ notifications.get('/notifications', authMiddleware, async (req, res, next) => {
   }
 });
 
-notifications.patch('/notifications', authMiddleware, async (req, res, next) => {
+notifications.post('/notifications', authMiddleware, async (req, res, next) => {
   try {
     const body = req.body as { IDs: number[] };
     const notifications = await NotificationsServerService.viewNotifications(body.IDs);
