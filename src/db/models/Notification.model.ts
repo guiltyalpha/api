@@ -1,5 +1,5 @@
 import { BaseRepositoryService } from './BaseRepository';
-import { NotificationEntity } from '../entity/Notification.entity';
+import { NotificationEntity } from '../entity';
 import { TNotificationTypes } from '../types/interfaces/notifications.types';
 
 type TBaseNotificationParams = {
@@ -13,7 +13,10 @@ export class NotificationModel extends BaseRepositoryService<NotificationEntity>
     super(NotificationEntity);
   }
 
-  createByInvestorIDs({ title, description, type }: TBaseNotificationParams, investorIDs: number[]) {
+  createByInvestorIDs(
+    { title, description, type }: TBaseNotificationParams,
+    investorIDs: number[],
+  ): Promise<NotificationEntity[]> {
     return Promise.all(
       investorIDs.map((investorId) => {
         let entity = new NotificationEntity();

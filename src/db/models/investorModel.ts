@@ -1,7 +1,8 @@
-import { getRepository } from 'typeorm';
+import { getManager, getRepository } from 'typeorm';
 import { Investor } from '../entity';
 import { walletUserModel } from './walletUserModel';
 import { GameSession } from '../types/interfaces/investor';
+import { InvestorQueries } from '../queries/investorQueries';
 
 interface CreateInvestorData {
   username: string;
@@ -129,6 +130,14 @@ export class InvestorModel {
       },
       { lastActivity: new Date() },
     );
+  }
+
+  getWithRecentActivity(investorIDs): Promise<Investor[]> {
+    const currentDate = new Date();
+    currentDate.setDate(currentDate.getDate() - 14);
+
+    const entityManager = getManager();
+    return entityManager.query(InvestorQueries.getWithRecentActivity(investorIDs), [currentDate]);
   }
 }
 

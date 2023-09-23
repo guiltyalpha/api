@@ -13,7 +13,7 @@ notifications.get('/notifications', authMiddleware, async (req, res, next) => {
     const { page, pageSize } = req.query;
     const notifications = await NotificationsServerService.getNotifications({
       investorId,
-      viewed: viewed === 'true',
+      viewed: viewed ? viewed === 'true' : null,
       pagination:
         !page && !pageSize
           ? undefined

@@ -21,7 +21,7 @@ export class NotificationsController extends Controller {
   @Post()
   public async create(@Body() dto: CreateNotificationDto) {
     const validatedBody = await bodyValidator(CreateNotificationDto, dto);
-    return AdminNotificationsService.create(validatedBody);
+    return AdminNotificationsService.createAndNotify(validatedBody);
   }
 
   @Put('{id}')

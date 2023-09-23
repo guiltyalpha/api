@@ -326,3 +326,9 @@ export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
     WHERE "subQuery"."earnedPoints">=$2
     LIMIT $3
 `;
+
+export const GET_UNIQUE_INVESTORS_OF_LOYALTY_PROJECT = `
+    SELECT DISTINCT "investorId"
+    FROM "task_progress"
+    WHERE "loyaltyProjectId" = $1
+  `;

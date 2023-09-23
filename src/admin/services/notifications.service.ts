@@ -5,17 +5,14 @@ import { luckyDrawProgressModel } from '../../db/models/luckyDrawProgress.model'
 import axios from 'axios';
 import { getConfig } from '../config';
 import { logger } from './logger';
+import { LoyaltyProject, NotificationEntity } from '../../db/entity';
+import { taskProgressModel } from '../../db/models';
+import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
 
 const log = logger(__filename);
 
 export namespace AdminNotificationsService {
-  interface INotifyBySocket {
-    investorIDs: number[];
-    message: string;
-    title: string;
-  }
-
-  export const create = async (data: CreateNotificationDto) => {
+  export const createAndNotify = async (data: CreateNotificationDto) => {
     if (data.payload.userIDs) {
       return notificationModel
         .createByInvestorIDs(
@@ -26,13 +23,7 @@ export namespace AdminNotificationsService {
           },
           data.payload.userIDs,
         )
-        .then(() => {
-          notifyBySocket({
-            investorIDs: data.payload.userIDs as number[],
-            message: data.message,
-            title: data.title,
-          });
-        });
+        .then(notifyBySocket);
     }
     if (data.payload.questId) {
       const investors = await luckyDrawProgressModel.getInvestorsIdsByLoyaltyProjectId(data.payload.questId);
@@ -45,13 +36,7 @@ export namespace AdminNotificationsService {
           },
           investors,
         )
-        .then(() => {
-          notifyBySocket({
-            investorIDs: data.payload.userIDs as number[],
-            message: data.message,
-            title: data.title,
-          });
-        });
+        .then(notifyBySocket);
     }
   };
 
@@ -67,15 +52,85 @@ export namespace AdminNotificationsService {
     return notificationModel.delete(id);
   };
 
-  export const notifyBySocket = async (data: INotifyBySocket) => {
+  export const notifyBySocket = async (notifications: NotificationEntity[]) => {
     const config = getConfig();
-    console.log('notifyBySocket', notifyBySocket);
     try {
-      return axios.post(`${config.NOTIFICATION_SERVICE_HOST}/notify`, data);
+      return axios.post(`${config.NOTIFICATION_SERVICE_HOST}/notify`, {
+        notifications,
+      });
     } catch (e) {
       console.log('Error on sending notification by socket', e);
       log.error(`Error on sending notification by socket ${e}`);
     }
   };
-}
 
+  export const notifyScoreboardWinners = async (loyaltyProject: LoyaltyProject) => {
+    const investors = await taskProgressModel.findUniqueInvestorsIDsByLoyaltyProjectId(loyaltyProject.id);
+    const notifications = await Promise.all(
+      investors.map(async (investorId) => {
+        const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
+        const investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);
+
+        const isWinner = rewards.some((reward) =>
+          reward.startPlace &&
+          reward.endPlace &&
+          reward.startPlace <= investorProgress.place &&
+          reward.endPlace >= investorProgress.place
+            ? reward.amount
+            : 0,
+        );
+
+        return isWinner
+          ? await notificationModel.create({
+              title: loyaltyProject.title,
+              payload: {
+                message: generateTextByPlace(investorProgress.place),
+              },
+              investorId: investorId,
+              type: 'scoreboard',
+            })
+          : null;
+      }),
+    );
+    return notifyBySocket(notifications.filter(Boolean));
+  };
+
+  export const notifyGuaranteedWinners = async (loyaltyProject: LoyaltyProject) => {
+    const investors = await taskProgressModel.findUniqueInvestorsIDsByLoyaltyProjectId(loyaltyProject.id);
+    const notifications = await Promise.all(
+      investors.map(async (investorId) => {
+        const investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);
+
+        const isWinner = investorProgress.earnedPoints > (loyaltyProject.threshold || 0);
+
+        return isWinner
+          ? await notificationModel.create({
+              title: loyaltyProject.title,
+              payload: {
+                message: 'You are eligible for the main draw!',
+              },
+              investorId: investorId,
+              type: 'guaranteed',
+            })
+          : null;
+      }),
+    );
+    return notifyBySocket(notifications.filter(Boolean));
+  };
+
+  const generateTextByPlace = (place: number): string => {
+    const lastDigit = place % 10;
+    const suffix =
+      place === 11 || place === 12 || place === 13
+        ? 'th'
+        : lastDigit === 1
+        ? 'st'
+        : lastDigit === 2
+        ? 'nd'
+        : lastDigit === 3
+        ? 'rd'
+        : 'th';
+
+    return `You took ${place}${suffix} place!`;
+  };
+}

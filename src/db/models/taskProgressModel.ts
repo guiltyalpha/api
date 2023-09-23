@@ -21,6 +21,7 @@ import {
   GET_PARTNER_PROJECT_PARTICIPANTS,
   GET_SCOREBOARD,
   GET_SCOREBOARD_PAGINATE,
+  GET_UNIQUE_INVESTORS_OF_LOYALTY_PROJECT,
   getCountAndGroupByProjectIdsQuery,
   getRandomForLuckyDrawQuery,
 } from '../queries/taskProgressQueries';
@@ -562,6 +563,12 @@ export class TaskProgressModel {
 
   removeTaskProgresses(taskProgresses: TaskProgress[]) {
     return getRepository(TaskProgress).remove(taskProgresses);
+  }
+
+  async findUniqueInvestorsIDsByLoyaltyProjectId(loyaltyProjectId: number): Promise<number[]> {
+    const manager = getManager();
+    const results = await manager.query(GET_UNIQUE_INVESTORS_OF_LOYALTY_PROJECT, [loyaltyProjectId]);
+    return results.map((row: any) => row.investorId);
   }
 }
 
