@@ -76,7 +76,7 @@ export interface JoinDiscordLoyaltyTaskBody {
 }
 
 export interface RoleDiscordLoyaltyTaskBody {
-  serverId: string;
+  serverId?: string;
   roleId: string;
   roleName: string;
   description: string | null;
