@@ -349,7 +349,8 @@
 					"scoreboard",
 					"manual",
 					"update",
-					"luckyDraw"
+					"luckyDraw",
+					"guaranteed"
 				]
 			},
 			"GameSession": {
@@ -1065,7 +1066,6 @@
 					}
 				},
 				"required": [
-					"serverId",
 					"roleId",
 					"roleName",
 					"description"
@@ -10067,8 +10067,7 @@
 													"id",
 													"description",
 													"roleName",
-													"roleId",
-													"serverId"
+													"roleId"
 												],
 												"type": "object"
 											},
@@ -11546,8 +11545,7 @@
 												"id",
 												"description",
 												"roleName",
-												"roleId",
-												"serverId"
+												"roleId"
 											],
 											"type": "object"
 										},

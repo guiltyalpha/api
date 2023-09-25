@@ -52,10 +52,10 @@ export namespace AdminNotificationsService {
     return notificationModel.delete(id);
   };
 
-  export const notifyBySocket = async (notifications: NotificationEntity[]) => {
+  export const notifyBySocket = async (notifications: NotificationEntity[]): Promise<void> => {
     const config = getConfig();
     try {
-      return axios.post(`${config.NOTIFICATION_SERVICE_HOST}/notify`, {
+      await axios.post(`${config.NOTIFICATION_SERVICE_HOST}/notify`, {
         notifications,
       });
     } catch (e) {
