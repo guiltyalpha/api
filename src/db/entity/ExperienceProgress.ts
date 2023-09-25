@@ -1,4 +1,12 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { Experience } from './Experience';
 import { Investor } from './Investor';
 
@@ -21,7 +29,7 @@ export class ExperienceProgress {
   })
   body: any;
 
-  @UpdateDateColumn()
+  @CreateDateColumn()
   createdAt!: Date;
 
   @UpdateDateColumn()
