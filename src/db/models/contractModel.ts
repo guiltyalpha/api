@@ -23,7 +23,9 @@ class ContractModel {
       .createQueryBuilder('contract')
       .where('contract.standard IN (:...standards)', { standards })
       .andWhere('contract.isVerified = :isVerified', { isVerified: true })
-      .andWhere('contract.investorId = :investorId', { investorId: investorId ? investorId : null })
+      .andWhere('(contract.investorId = :investorId OR contract.investorId IS NULL)', {
+        investorId: investorId || null,
+      })
       .getMany();
   }
 
