@@ -18,8 +18,14 @@ const dataDogLogger = new Logger();
 
 const log = logger(__filename);
 
+const ignoredRoutes = ['/loyalty-tasks/:loyaltyTaskId/checkTask'];
+
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
   console.log(Object.keys(err));
+
+  if (ignoredRoutes.includes(req.route.path)) {
+    return res.status(400).send({ ...err.body });
+  }
   if (err.response && (err.response.status === 429 || err.response.status === 403)) {
     dataDogLogger.error(req, {
       err,
