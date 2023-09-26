@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { ExperienceTaskType } from '../types/interfaces/ExperienceDto';
 
 @Entity()
 export class ExperienceTask {
@@ -22,7 +23,7 @@ export class ExperienceTask {
   @Column('varchar', {
     unique: true,
   })
-  type!: string;
+  type!: ExperienceTaskType;
 
   @CreateDateColumn()
   createdAt!: Date;

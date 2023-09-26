@@ -4,3 +4,16 @@ export class createExperienceDto {
   body?: any;
   type!: string;
 }
+
+export type ExperienceTaskType =
+  | 'connectTelegram'
+  | 'connectTwitter'
+  | 'connectDiscord'
+  | 'connectWallet'
+  | 'registerWithTwitter'
+  | 'registerWithDiscord'
+  | 'registerWithGoogle'
+  | 'registerWithEmail'
+  | 'registerWithPhone'
+  | 'registerWithWallet'
+  | 'connect2fa';

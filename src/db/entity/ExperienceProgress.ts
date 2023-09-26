@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { ExperienceTask } from './ExperienceTask';
 import { Investor } from './Investor';
+import { ExperienceTaskType } from '../types/interfaces/ExperienceDto';
 
 @Entity()
 export class ExperienceProgress {
@@ -18,7 +19,7 @@ export class ExperienceProgress {
   @Column('varchar', {
     unique: true,
   })
-  type!: string;
+  type!: ExperienceTaskType;
 
   @Column('numeric')
   earnedPoints!: number;

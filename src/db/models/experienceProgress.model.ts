@@ -1,10 +1,11 @@
 import { getRepository } from 'typeorm';
 import { ExperienceProgress } from '../entity';
+import { ExperienceTaskType } from '../types/interfaces/ExperienceDto';
 
 type ExperienceProgressCreateDto = {
   experieceId: number;
   investorId: number;
-  type: string;
+  type: ExperienceTaskType;
   earnedPoints: number;
   body?: any;
 };

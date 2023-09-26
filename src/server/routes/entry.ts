@@ -16,6 +16,7 @@ import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
 import { registrationEmailConfirmEntryService } from '../services/entry/emailEntryService';
 import { entryValidator } from '../helpers/entryValidator';
 import { addExperience } from '../services/experience';
+import { ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 const dataDogLogger = new Logger();
 
 export const entry = Router();
@@ -36,10 +37,17 @@ entry.post('/entry/registration/:entryType', async (req, res, next) => {
     dataDogLogger.info(req, { response: { result } });
 
     if (result && result.investorId) {
-      const entryType = req.params.entryType;
-      const experienceType = entryType.charAt(0).toUpperCase() + entryType.slice(1);
+      const entryType = (req.params.entryType.charAt(0).toUpperCase() + req.params.entryType.slice(1)) as
+        | 'Twitter'
+        | 'Google'
+        | 'Email'
+        | 'Phone'
+        | 'Wallet'
+        | 'Discord';
+
+      const experienceTaskType: ExperienceTaskType = `registerWith${entryType}`;
       addExperience(result.investorId, {
-        experienceType,
+        experienceType: experienceTaskType,
       });
     }
 
