@@ -22,6 +22,10 @@ export const createTokenRewards = async (investorId: number, data: CreateTokenRe
   const rewardIds: number[] = [];
 
   for (const rewardItem of data.rewards) {
+    if (rewardItem.id && !rewardItem.verified) {
+      await loyaltyRewardModel.deleteById(rewardItem.id);
+    }
+
     totalAmount += (rewardItem.endPlace - rewardItem.startPlace + 1) * rewardItem.amount;
 
     const loyaltyReward = new LoyaltyReward();
