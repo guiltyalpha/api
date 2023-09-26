@@ -32,7 +32,7 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
     const results = await twitterGetAuthTokenAndUserService(twitterOauthDto, req['investorId']);
     dataDogLogger.info(req, { response: { results } });
     if (results && results.twitterId && results.username) {
-      addExperience(req['investorId'] as number, { experienceType: 'twitterConnected' });
+      await addExperience(req['investorId'] as number, { experienceType: 'connectTwitter' });
     }
     res.send(results);
   } catch (err) {

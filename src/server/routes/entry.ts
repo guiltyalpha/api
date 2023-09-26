@@ -44,9 +44,9 @@ entry.post('/entry/registration/:entryType', async (req, res, next) => {
         | 'Phone'
         | 'Wallet'
         | 'Discord';
-
       const experienceTaskType: ExperienceTaskType = `registerWith${entryType}`;
-      addExperience(result.investorId, {
+
+      await addExperience(result.investorId, {
         experienceType: experienceTaskType,
       });
     }

@@ -3,6 +3,8 @@ import { experienceProgressModel } from '../../db/models/experienceProgress.mode
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
+import { Logger } from '../helpers';
+const dataDogLogger = new Logger();
 
 export const addExperience = async (
   investorId: number,
@@ -28,18 +30,17 @@ export const addExperience = async (
   ];
 
   if (!experienceTask) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound, `experienceTask with type ${data.experienceType} not found`);
+    dataDogLogger.info(`experienceTask with type ${data.experienceType} not found`);
+    return;
   }
 
   if (uniqueExperienceTypes.includes(experienceTask.type) && experienceProgress) {
-    throw new BadRequestError(
-      BadRequestErrorKeys.NotValidDataProvided,
-      `experienceProgress with type ${data.experienceType} already exists`,
-    );
+    dataDogLogger.info(`experienceProgress with type ${data.experienceType} already exists`);
+    return;
   }
 
   await experienceProgressModel.create({
-    experieceId: experienceTask.id,
+    experienceTaskId: experienceTask.id,
     investorId,
     type: data.experienceType,
     earnedPoints: experienceTask.points,

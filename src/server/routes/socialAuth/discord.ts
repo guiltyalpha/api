@@ -32,7 +32,7 @@ discord.post('/token', authMiddleware, async (req, res, next) => {
     const results = await discordAccessTokenService(discordOauthDto, req['investorId'] as number);
     dataDogLogger.info(req, { response: { results } });
     if (results && results.id && results.username) {
-      addExperience(req['investorId'] as number, { experienceType: 'discordConnected' });
+      await addExperience(req['investorId'] as number, { experienceType: 'connectDiscord' });
     }
     res.send(results);
   } catch (err) {

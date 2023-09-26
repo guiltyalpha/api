@@ -3,7 +3,7 @@ import { ExperienceProgress } from '../entity';
 import { ExperienceTaskType } from '../types/interfaces/ExperienceDto';
 
 type ExperienceProgressCreateDto = {
-  experieceId: number;
+  experienceTaskId: number;
   investorId: number;
   type: ExperienceTaskType;
   earnedPoints: number;
@@ -18,7 +18,7 @@ export class ExperienceProgressModel {
 
   findOneByParams(params: { experieceTaskId?: number; investorId?: number; type?: string }) {
     return getRepository(ExperienceProgress).findOne({
-      where: { params },
+      where: { ...params },
     });
   }
 }

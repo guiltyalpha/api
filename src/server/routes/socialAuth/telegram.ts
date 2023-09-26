@@ -28,7 +28,7 @@ telegram.post('/validate', authMiddleware, async (req, res, next) => {
     const results = await telegramAccessTokenService(req.body, req['investorId'] as number);
     dataDogLogger.info(req, { response: { results } });
     if (results && results.id && results.username) {
-      addExperience(req['investorId'] as number, { experienceType: 'telegramConnected' });
+      await addExperience(req['investorId'] as number, { experienceType: 'connectTelegram' });
     }
     res.send(results);
   } catch (err) {
