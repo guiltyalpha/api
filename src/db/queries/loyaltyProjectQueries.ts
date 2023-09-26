@@ -13,6 +13,7 @@ export const COMPILE_REWARDS = `
 		FROM "loyalty_reward" AS lr
 			LEFT JOIN "contract" AS t ON lr."contractId"=t."id"
 			LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
+		WHERE lr."verified"=TRUE
 		GROUP BY
 			lr."loyaltyProjectId",
 			lr."contractId",
@@ -699,7 +700,7 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 			FROM "loyalty_reward" AS lr
 				LEFT JOIN "contract" AS t ON lr."contractId"=t."id"
 				LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
-			WHERE lp."linkTitle"=$1
+			WHERE lp."linkTitle"=$1 AND lr."verified"=TRUE
 			GROUP BY
 				lr."loyaltyProjectId",
 				lr."contractId",
@@ -1321,7 +1322,7 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 		FROM "loyalty_reward" AS lr
 			LEFT JOIN "contract" AS t ON lr."contractId"=t."id"
 			LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
-		WHERE lp."linkTitle"=$1
+		WHERE lp."linkTitle"=$1 AND lr."verified"=TRUE
 		GROUP BY
 			lr."loyaltyProjectId",
 			lr."contractId",
@@ -1346,6 +1347,7 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	"resultLoyaltyProject" AS (
 	   	SELECT
 	   		lp."id" AS "id",
+			lp."completed" AS "completed",
 	   		jsonb_agg(
 				jsonb_build_object(
 	   				'logo', pp."logo",
@@ -1397,6 +1399,8 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	   	GROUP BY lp."id", rr."rewards", "loyaltyTasks"."loyaltyTasks"
 	)
 	  SELECT
+	  	rlp."id",
+		rlp."completed",
 		rlp."linkTitle",
 		rlp."title",
 	   	rlp."partnerProjects",

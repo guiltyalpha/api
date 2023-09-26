@@ -85,24 +85,23 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
   for (const reward of data.rewards) {
     if (reward.id && !reward.verified) {
       await loyaltyRewardModel.deleteById(reward.id);
-    } else {
-      const newLastNftIndex = lastNftIndex + (reward.endPlace - reward.startPlace + 1) * reward.amount;
-
-      const loyaltyReward = await loyaltyRewardModel.create({
-        amount: reward.amount,
-        isClaimable: true,
-        description: data.name,
-        startPlace: reward.startPlace,
-        endPlace: reward.endPlace,
-        loyaltyProjectId: data.loyaltyProjectId,
-        contractId: data.contractId,
-        tokenIds: nftIds.slice(lastNftIndex, newLastNftIndex),
-      });
-
-      lastNftIndex = newLastNftIndex;
-
-      rewardIds.push(loyaltyReward.id);
     }
+    const newLastNftIndex = lastNftIndex + (reward.endPlace - reward.startPlace + 1) * reward.amount;
+
+    const loyaltyReward = await loyaltyRewardModel.create({
+      amount: reward.amount,
+      isClaimable: true,
+      description: data.name,
+      startPlace: reward.startPlace,
+      endPlace: reward.endPlace,
+      loyaltyProjectId: data.loyaltyProjectId,
+      contractId: data.contractId,
+      tokenIds: nftIds.slice(lastNftIndex, newLastNftIndex),
+    });
+
+    lastNftIndex = newLastNftIndex;
+
+    rewardIds.push(loyaltyReward.id);
   }
 
   const collectionMessageHash = await getCollectionMessageHash(
