@@ -12,7 +12,7 @@ export const addExperience = async (
 ) => {
   const experienceTask = await experienceModel.findOneByType(data.experienceType);
   const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
-  const uniqueExperienceTypes = ['telegramConnected', 'twitterConnected', 'discordConnected'];
+  const uniqueExperienceTypes = ['telegramConnected', 'twitterConnected', 'discordConnected', 'connectWallet'];
 
   if (!experienceTask) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, `experienceTask with type ${data.experienceType} not found`);

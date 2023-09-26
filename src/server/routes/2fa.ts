@@ -12,6 +12,7 @@ import {
 import { Confirm2FADto } from '../../db/types/interfaces/2fa/ConfirmDto';
 import { Connect2FADto } from '../../db/types/interfaces/2fa/Connect2FADto';
 import { Logger } from '../helpers/dataDogLogger';
+import { addExperience } from '../services/experience';
 const dataDogLogger = new Logger();
 
 export const twoFactorAuth = express.Router();
@@ -32,6 +33,9 @@ twoFactorAuth.post('/2fa/connect/confirm', authMiddleware, async (req, res, next
     const validatedConfirm2FADtoData = await bodyValidator(Confirm2FADto, req.body);
     const result = await confirmConnect2FA(req['investorId'] as number, validatedConfirm2FADtoData.code);
     dataDogLogger.info(req, { response: { result } });
+    addExperience(req['investorId'] as number, {
+      experienceType: 'connect2fa',
+    });
     res.send(result);
   } catch (err) {
     next(err);
