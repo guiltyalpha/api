@@ -31,6 +31,9 @@ import { Advertisement } from './Advertisement';
 import { Nft } from './Nft';
 import { Ambassador } from './Ambassador.entity';
 import { NotificationEntity } from './Notification.entity';
+import { ExperienceTask } from './ExperienceTask';
+import { ExperienceLevel } from './ExperienceLevel';
+import { ExperienceProgress } from './ExperienceProgress';
 
 export const entities = [
   EmailSubscription,
@@ -66,6 +69,9 @@ export const entities = [
   Nft,
   Ambassador,
   NotificationEntity,
+  ExperienceTask,
+  ExperienceLevel,
+  ExperienceProgress,
 ];
 
 export {
@@ -102,4 +108,7 @@ export {
   Nft,
   Ambassador,
   NotificationEntity,
+  ExperienceTask,
+  ExperienceLevel,
+  ExperienceProgress,
 };

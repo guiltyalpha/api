@@ -16,6 +16,7 @@ import { userNameValidating } from '../middlewares/usernameValidating';
 import { getReferralStats } from '../services/referral/referralProfile';
 import { getInvestorPartnerProjects } from '../services/loyalty/partnerProject';
 import { Logger } from '../helpers/dataDogLogger';
+import { addExperience } from '../services/experience';
 const dataDogLogger = new Logger();
 
 export const investor = Router();
@@ -78,6 +79,12 @@ investor.put('/investor', authMiddleware, userNameValidating, async (req, res, n
 
     await updateInvestor(req['investorId'], validatedInvestorDtoData);
     dataDogLogger.info(req, { response: { success: true } });
+
+    if (validatedInvestorDtoData.wallet && validatedInvestorDtoData.signature) {
+      await addExperience(req['investorId'], {
+        experienceType: 'connectWallet',
+      });
+    }
     res.send({ success: true });
   } catch (error) {
     next(error);

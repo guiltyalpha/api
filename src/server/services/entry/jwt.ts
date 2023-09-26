@@ -15,6 +15,7 @@ export const generateEntryResponse = (investorId: number, flow: EntryFlowEnum, e
     refreshToken: sign({ investorId }, APP_SECRET + 'refresh', { expiresIn: constants.jwt.refreshExpiresIn }),
     flow,
     entryUsername,
+    investorId,
   };
 };
 
@@ -25,6 +26,7 @@ export const generate2FAEntryResponse = (investorId: number, entryUsername: stri
     twoFactorAuth: true,
     flow: EntryFlowEnum.Login,
     phoneNumber: phoneEndHider(phoneNumber),
+    investorId,
   };
 };
 

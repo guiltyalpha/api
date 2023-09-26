@@ -70,6 +70,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
     return {
       flow: 'create',
       email: emailEntryDto.email,
+      investorId: emailUser.investorId,
     };
   } catch (error) {
     log.error(error, `ERROR with sending verification email, investor: ${emailUser.id}`);

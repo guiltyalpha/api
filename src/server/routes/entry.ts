@@ -15,6 +15,8 @@ import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKey
 import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
 import { registrationEmailConfirmEntryService } from '../services/entry/emailEntryService';
 import { entryValidator } from '../helpers/entryValidator';
+import { addExperience } from '../services/experience';
+import { ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 const dataDogLogger = new Logger();
 
 export const entry = Router();
@@ -33,6 +35,22 @@ entry.post('/entry/registration/:entryType', async (req, res, next) => {
 
     const result = await entrySignUp(req.params.entryType as EntryTypesEnum, validatedBody);
     dataDogLogger.info(req, { response: { result } });
+
+    if (result && result.investorId) {
+      const entryType = (req.params.entryType.charAt(0).toUpperCase() + req.params.entryType.slice(1)) as
+        | 'Twitter'
+        | 'Google'
+        | 'Email'
+        | 'Phone'
+        | 'Wallet'
+        | 'Discord';
+      const experienceTaskType: ExperienceTaskType = `registerWith${entryType}`;
+
+      await addExperience(result.investorId, {
+        experienceType: experienceTaskType,
+      });
+    }
+
     res.send(result);
   } catch (error) {
     next(error);

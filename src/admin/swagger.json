@@ -271,6 +271,65 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"Experience": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"body": {},
+					"type": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"points",
+					"type",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"createExperienceDto": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"body": {},
+					"type": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"name",
+					"points",
+					"type"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"InvestorLevelsRule": {
 				"properties": {
 					"id": {
@@ -7811,6 +7870,43 @@
 									"type": "string"
 								},
 								"type": "array"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/experience": {
+			"post": {
+				"operationId": "Create",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Experience"
+								}
+							}
+						}
+					}
+				},
+				"description": "Generate decimals for sale",
+				"tags": [
+					"experience"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/createExperienceDto"
 							}
 						}
 					}
