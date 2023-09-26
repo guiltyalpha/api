@@ -302,7 +302,8 @@ export class BlockchainService {
         throw new Error(response.data.message);
       }
     } catch (error) {
-      throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching transaction count');
+      if (error.message === 'No transactions found') throw new NotFoundError(NotFoundErrorKeys.NotFound, error.message);
+      throw new InternalServerError(InternalServerErrorKeys.Default, error.message);
     }
   };
 }

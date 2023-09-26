@@ -17,6 +17,16 @@ export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyT
   });
   const contractInterface = new Interface(methodAbi);
 
+  if (!transaction) {
+    dataDogLogger.info(
+      { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
+      { additionalData: `Transaction not found for wallet ${wallet} in task with ID ${loyaltyTask.id}` },
+    );
+    return {
+      status: false,
+    };
+  }
+
   const result = transaction.logs.some((log) =>
     contractInterface.parseLog({ data: log.data, topics: log.topics.filter((log) => !!log) as string[] }),
   );
