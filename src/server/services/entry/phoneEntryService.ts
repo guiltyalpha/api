@@ -51,6 +51,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
       confirmToken: phoneSingToken,
       flow: 'create',
       phoneNumber: phoneHider(phoneUser.phone),
+      investorId: phoneUser.investorId,
     };
   } catch (error) {
     log.error(error, `ERROR with sending verification code, phoneUserId: ${phoneUser.id}`);
