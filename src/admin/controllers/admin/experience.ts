@@ -6,9 +6,6 @@ import { createExperienceDto } from '../../../db/types/interfaces/ExperienceDto'
 @Tags('experience')
 @Security('jwt')
 export class ExperienceController extends Controller {
-  /**
-   * Generate decimals for sale
-   */
   @Post()
   public async create(@Body() experienceDto: createExperienceDto) {
     return createExperience(experienceDto);

@@ -18,7 +18,7 @@ export class ExperienceTask {
     unique: false,
     default: {},
   })
-  body?: any;
+  body?: Record<string, string | number | boolean>;
 
   @Column('varchar', {
     unique: true,

@@ -16,7 +16,9 @@ export class ExperienceLevel {
   @Column('numeric')
   pointsTo!: number;
 
-  @Column('numeric')
+  @Column('numeric', {
+    unique: true,
+  })
   level!: number;
 
   @CreateDateColumn()

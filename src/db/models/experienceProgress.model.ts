@@ -1,6 +1,7 @@
 import { getRepository } from 'typeorm';
 import { ExperienceProgress } from '../entity';
 import { ExperienceTaskType } from '../types/interfaces/ExperienceDto';
+import { BaseRepositoryService } from './BaseRepository';
 
 type ExperienceProgressCreateDto = {
   experienceTaskId: number;
@@ -10,10 +11,9 @@ type ExperienceProgressCreateDto = {
   body?: any;
 };
 
-export class ExperienceProgressModel {
-  create(createExperienceProgressData: ExperienceProgressCreateDto) {
-    const experienceProgress = getRepository(ExperienceProgress).create(createExperienceProgressData);
-    return getRepository(ExperienceProgress).save(experienceProgress);
+export class ExperienceProgressModel extends BaseRepositoryService<ExperienceProgress> {
+  constructor() {
+    super(ExperienceProgress);
   }
 
   findOneByParams(params: { experieceTaskId?: number; investorId?: number; type?: string }) {

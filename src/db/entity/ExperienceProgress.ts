@@ -28,7 +28,7 @@ export class ExperienceProgress {
     unique: false,
     default: {},
   })
-  body: any;
+  body?: Record<string, string | number | boolean>;
 
   @CreateDateColumn()
   createdAt!: Date;

@@ -2,7 +2,7 @@ export class createExperienceDto {
   name!: string;
   points!: number;
   body?: any;
-  type!: string;
+  type!: ExperienceTaskType;
 }
 
 export type ExperienceTaskType =
