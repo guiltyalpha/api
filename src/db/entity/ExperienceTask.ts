@@ -1,7 +1,7 @@
-import { Column, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 @Entity()
-export class Experience {
+export class ExperienceTask {
   @PrimaryGeneratedColumn()
   id!: number;
 
@@ -24,7 +24,7 @@ export class Experience {
   })
   type!: string;
 
-  @UpdateDateColumn()
+  @CreateDateColumn()
   createdAt!: Date;
 
   @UpdateDateColumn()

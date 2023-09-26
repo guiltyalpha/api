@@ -7,7 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Experience } from './Experience';
+import { ExperienceTask } from './ExperienceTask';
 import { Investor } from './Investor';
 
 @Entity()
@@ -35,11 +35,11 @@ export class ExperienceProgress {
   @UpdateDateColumn()
   updatedAt!: Date;
 
-  @ManyToOne(() => Experience, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => ExperienceTask, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  Experience!: Experience;
+  ExperienceTask!: ExperienceTask;
   @Column({ nullable: false })
-  experienceId!: number;
+  experienceTaskId!: number;
 
   @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()

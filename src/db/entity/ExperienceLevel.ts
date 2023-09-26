@@ -1,4 +1,4 @@
-import { Column, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 @Entity()
 export class ExperienceLevel {
@@ -19,7 +19,7 @@ export class ExperienceLevel {
   @Column('numeric')
   level!: number;
 
-  @UpdateDateColumn()
+  @CreateDateColumn()
   createdAt!: Date;
 
   @UpdateDateColumn()

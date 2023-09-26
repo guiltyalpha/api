@@ -10,6 +10,7 @@ import {
 import { TwitterEntryDto } from '../../../db/types/interfaces/entry/twitterDto';
 import { Logger } from '../../helpers/dataDogLogger';
 import { inviteTaskSubtractPoints } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { addExperience } from '../../services/experience';
 const dataDogLogger = new Logger();
 
 export const twitter = Router();
@@ -30,6 +31,9 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
 
     const results = await twitterGetAuthTokenAndUserService(twitterOauthDto, req['investorId']);
     dataDogLogger.info(req, { response: { results } });
+    if (results && results.twitterId && results.username) {
+      addExperience(req['investorId'] as number, { experienceType: 'twitterConnected' });
+    }
     res.send(results);
   } catch (err) {
     next(err);

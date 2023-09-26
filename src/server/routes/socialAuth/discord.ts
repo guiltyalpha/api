@@ -10,6 +10,7 @@ import {
 import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
 import { Logger } from '../../helpers/dataDogLogger';
 import { inviteTaskSubtractPoints } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { addExperience } from '../../services/experience';
 const dataDogLogger = new Logger();
 
 export const discord = Router();
@@ -30,6 +31,9 @@ discord.post('/token', authMiddleware, async (req, res, next) => {
 
     const results = await discordAccessTokenService(discordOauthDto, req['investorId'] as number);
     dataDogLogger.info(req, { response: { results } });
+    if (results && results.id && results.username) {
+      addExperience(req['investorId'] as number, { experienceType: 'discordConnected' });
+    }
     res.send(results);
   } catch (err) {
     next(err);

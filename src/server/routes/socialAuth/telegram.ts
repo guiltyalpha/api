@@ -8,6 +8,7 @@ import {
 } from '../../services/socialAuth/telegram';
 import { Logger } from '../../helpers/dataDogLogger';
 import { inviteTaskSubtractPoints } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { addExperience } from '../../services/experience';
 const dataDogLogger = new Logger();
 
 export const telegram = Router();
@@ -26,6 +27,9 @@ telegram.post('/validate', authMiddleware, async (req, res, next) => {
   try {
     const results = await telegramAccessTokenService(req.body, req['investorId'] as number);
     dataDogLogger.info(req, { response: { results } });
+    if (results && results.id && results.username) {
+      addExperience(req['investorId'] as number, { experienceType: 'telegramConnected' });
+    }
     res.send(results);
   } catch (err) {
     next(err);
