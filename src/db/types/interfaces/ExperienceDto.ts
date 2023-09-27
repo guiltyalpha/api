@@ -16,4 +16,12 @@ export type ExperienceTaskType =
   | 'registerWithEmail'
   | 'registerWithPhone'
   | 'registerWithWallet'
-  | 'connect2fa';
+  | 'connect2fa'
+  | 'winGame'
+  | 'dailyLogin'
+  | 'inviteReferral';
+
+export type ExperienceBodyType = {
+  concurrentReferralPoints?: number;
+  concurrentDailyLoginPoints?: number[];
+};

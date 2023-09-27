@@ -5,6 +5,7 @@ import { getGameInvestorInfo, getIframeResponse, postGameBet, postGameCancel, po
 import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
 import { GamesBetDto, GamesCancelDto, GamesInfoDto, GamesWinDto } from '../../db/types/interfaces/GamesDto';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
+import { addExperience } from '../services/experience';
 
 const dataDogLogger = new Logger();
 
@@ -65,6 +66,7 @@ games.post('/games/win', dtoValidationMiddleware(GamesWinDto), async (req, res, 
     const result = await postGameWin(req.body);
 
     dataDogLogger.info(req, { response: { result } });
+    await addExperience(req['investorId'], { experienceType: 'winGame' });
     res.send(result);
   } catch (error) {
     next(error);

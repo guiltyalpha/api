@@ -10,6 +10,7 @@ import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { InviteTaskBody } from '../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { getConfig } from '../config';
+import { addExperience } from '../services/experience';
 const config = getConfig();
 
 const dataDogLogger = new Logger();
@@ -23,6 +24,7 @@ referral.post('/referral', authMiddleware, async (req, res, next) => {
     await becomeReferral(validatedAddReferralDtoData.code, req['investorId']);
 
     dataDogLogger.info(req, { response: { success: true } });
+    addExperience(req['investorId'], { experienceType: 'inviteReferral' });
     res.send({ success: true });
   } catch (error) {
     next(error);
