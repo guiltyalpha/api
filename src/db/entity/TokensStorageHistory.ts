@@ -16,7 +16,7 @@ export class TokensStorageHistory {
   @Column('varchar', { nullable: true, default: null })
   transactionId?: string | null;
 
-  @Column({ type: 'enum', enum: TokensStorageHistoryTypes, default: TokensStorageHistoryTypes.loyaltyProject })
+  @Column({ type: 'varchar', enum: TokensStorageHistoryTypes, default: TokensStorageHistoryTypes.loyaltyProject })
   type!: TokensStorageHistoryTypes;
 
   @ManyToOne(() => TokensStorage, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
