@@ -19,7 +19,9 @@ export type ExperienceTaskType =
   | 'connect2fa'
   | 'winGame'
   | 'dailyLogin'
-  | 'inviteReferral';
+  | 'inviteReferral'
+  | 'completeFirstTask'
+  | 'completeAllTasks';
 
 export type ExperienceBodyType = {
   concurrentReferralPoints?: number;

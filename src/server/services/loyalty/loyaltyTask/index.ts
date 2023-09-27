@@ -8,7 +8,13 @@ import { isTaskCompleted } from './loyaltyTaskTypes';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
-import { addInvitePointsForInviter, createTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
+import {
+  addInvitePointsForInviter,
+  createTaskProgress,
+  isCompletedAllTasksInQuest,
+  isFirstCompletedTaskInQuest,
+  validateTaskProgress,
+} from '../taskProgress/taskProgress';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
@@ -21,6 +27,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { getConfig } from '../../../config';
 import { Logger } from '../../../helpers';
+import { addExperience } from '../../experience';
 const dataDogLogger = new Logger();
 
 const $log = logger(__filename);
@@ -83,6 +90,20 @@ export const completeLoyaltyTask = async (
       const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
       result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
       result.status = completed.status;
+
+      const isCompletedAllTasks = await isCompletedAllTasksInQuest(investor.id, loyaltyTask.loyaltyProjectId);
+
+      if (isCompletedAllTasks) {
+        await addExperience(investor.id, {
+          experienceType: 'completeAllTasks',
+        });
+      } else {
+        const isFirstTaskInQuest = await isFirstCompletedTaskInQuest(investor.id, loyaltyTask.loyaltyProjectId);
+        if (isFirstTaskInQuest)
+          await addExperience(investor.id, {
+            experienceType: 'completeFirstTask',
+          });
+      }
     }
 
     return result;
