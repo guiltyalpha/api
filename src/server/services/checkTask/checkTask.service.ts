@@ -7,13 +7,13 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { isGitCoinLoyaltyTask } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isGitCoinLoyaltyTask';
 
 export const checkTask = async (task: LoyaltyTask, body: CheckTaskDto): Promise<boolean> => {
-  switch (body.type) {
+  switch (task.type) {
     case LoyaltyTaskType.DEXLiquidityProvider: {
       const result = await isDEXLoyaltyTaskLiquidityProvider(body.wallet, task);
       return result.status;
     }
     case LoyaltyTaskType.Bridge:
-      return !!(await isBridgeLoyaltyTaskLiquidityProvider(body.wallet, task));
+      return await isBridgeLoyaltyTaskLiquidityProvider(body.wallet, task).then((res) => res.status);
     case LoyaltyTaskType.GitCoin: {
       const result = await isGitCoinLoyaltyTask(body.wallet, task);
       return result.status;
