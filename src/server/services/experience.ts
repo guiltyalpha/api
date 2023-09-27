@@ -1,8 +1,7 @@
 import { experienceModel } from '../../db/models/experience.model';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
-import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
-import { BadRequestError, BadRequestErrorKeys } from '../errors';
-import { ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
+import { ExperienceBodyType, ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
+import dateFormat from 'dateformat';
 import { Logger } from '../helpers';
 const dataDogLogger = new Logger();
 
@@ -10,9 +9,10 @@ export const addExperience = async (
   investorId: number,
   data: {
     experienceType: ExperienceTaskType;
-    body?: any;
+    body?: ExperienceBodyType;
   },
 ) => {
+  const body: Record<string, string | number | boolean> = {};
   const experienceTask = await experienceModel.findOneByType(data.experienceType);
   const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
   const uniqueExperienceTypes: ExperienceTaskType[] = [
@@ -39,12 +39,43 @@ export const addExperience = async (
     return;
   }
 
+  if (experienceTask.type == 'inviteReferral' && experienceProgress && experienceTask.body) {
+    experienceTask.points = experienceTask.body.concurrentReferralPoints
+      ? (experienceTask.body.concurrentReferralPoints as number)
+      : experienceTask.points;
+  }
+
+  if (
+    experienceTask.type == 'dailyLogin' &&
+    experienceProgress &&
+    experienceTask.body &&
+    experienceTask.body.concurrentDailyLoginPoints
+  ) {
+    const loginDates = (await experienceProgressModel.findByParams({ investorId, type: data.experienceType })).map(
+      (experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'),
+    );
+
+    let concurentDailyLoginCount = 0;
+    const currentDate = new Date();
+    currentDate.setDate(currentDate.getDate() - 1);
+
+    while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+      currentDate.setDate(currentDate.getDate() - 1);
+      concurentDailyLoginCount++;
+    }
+
+    experienceTask.points = experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount]
+      ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount]
+      : experienceTask.points;
+    body.concurentDailyLoginCount = concurentDailyLoginCount;
+  }
+
   await experienceProgressModel.create({
     experienceTaskId: experienceTask.id,
     investorId,
     type: data.experienceType,
     earnedPoints: experienceTask.points,
-    body: data.body,
+    body,
   });
 
   return;

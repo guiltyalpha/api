@@ -1,5 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
-import { ExperienceTaskType } from '../types/interfaces/ExperienceDto';
+import { ExperienceBodyType, ExperienceTaskType } from '../types/interfaces/ExperienceDto';
 
 @Entity()
 export class ExperienceTask {
@@ -18,7 +18,7 @@ export class ExperienceTask {
     unique: false,
     default: {},
   })
-  body?: Record<string, string | number | boolean>;
+  body?: ExperienceBodyType;
 
   @Column('varchar', {
     unique: true,

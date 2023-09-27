@@ -21,6 +21,12 @@ export class ExperienceProgressModel extends BaseRepositoryService<ExperiencePro
       where: { ...params },
     });
   }
+
+  findByParams(params: { experieceTaskId?: number; investorId?: number; type?: string }) {
+    return getRepository(ExperienceProgress).find({
+      where: { ...params },
+    });
+  }
 }
 
 export const experienceProgressModel = new ExperienceProgressModel();
