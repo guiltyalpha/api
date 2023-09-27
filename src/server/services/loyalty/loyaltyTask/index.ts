@@ -9,7 +9,7 @@ import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import {
- addInvitePointsForInviter,
+  addInvitePointsForInviter,
   createTaskProgress,
   isCompletedAllTasksInQuest,
   isFirstCompletedTaskInQuest,
