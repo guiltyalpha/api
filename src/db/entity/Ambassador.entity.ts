@@ -12,8 +12,7 @@ export class Ambassador {
   })
   contact: string;
 
-  @Column('enum', {
-    enum: EAmbassadorMethods,
+  @Column('varchar', {
     nullable: true,
     default: null,
   })

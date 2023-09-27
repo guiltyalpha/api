@@ -31,7 +31,7 @@ export class LoyaltyTask {
   @Column({ type: 'timestamp', nullable: true })
   endAt: Date | null;
 
-  @Column({ type: 'enum', enum: LoyaltyTaskType })
+  @Column({ type: 'varchar', enum: LoyaltyTaskType })
   type!: LoyaltyTaskType;
 
   @Column('jsonb', {

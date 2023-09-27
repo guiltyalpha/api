@@ -50,7 +50,7 @@ export class Contract {
   })
   decimals?: number | null;
 
-  @Column({ type: 'enum', enum: TokenType })
+  @Column({ type: 'varchar', enum: TokenType })
   type!: TokenType;
 
   @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
