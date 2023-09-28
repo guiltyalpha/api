@@ -61,8 +61,16 @@ export const completeLoyaltyTask = async (
 
     const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
 
-    // TODO: maybe refactored logic with LoyaltyTaskType.Quiz
-    if (completed.status && loyaltyTask.type === LoyaltyTaskType.Quiz) {
+    // TODO: maybe refactored logic with LoyaltyTaskType.Quiz/LoyaltyTaskType.Daily
+    if (completed.status && loyaltyTask.type === LoyaltyTaskType.Daily) {
+      const taskProgress = await taskProgressModel.updateOrCreateDailyTaskProgress(
+        investorId,
+        loyaltyTask,
+        requestBody,
+      );
+      result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
+      result.status = completed.status;
+    } else if (completed.status && loyaltyTask.type === LoyaltyTaskType.Quiz) {
       const taskProgress = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
       result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
       if ((taskProgress?.json as QuizProgressBody[]).length > (loyaltyTask.body as QuizLoyaltyTaskBody).maxAnswers) {

@@ -161,7 +161,7 @@ export class TaskProgressModel {
       completedAt: new Date(),
     });
 
-    return await newTaskProgress.completedAt;
+    return await newTaskProgress;
   }
 
   async updateOrCreateQuizTaskProgress(
