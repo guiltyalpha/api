@@ -12,6 +12,7 @@ import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/q
 import { getTasksBody } from '../loyaltyTask';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { TaskProgressModel } from '../../../../db/models/taskProgressModel';
+import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 
 export const createTaskProgress = async (
   investorId: number,
@@ -25,6 +26,12 @@ export const createTaskProgress = async (
     taskProgress = await taskProgressModel.updateOrCreateDailyTaskProgress(investorId, loyaltyTask, requestBody);
   } else if (loyaltyTask.type === LoyaltyTaskType.Quiz) {
     taskProgress = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
+    if ((taskProgress?.json as QuizProgressBody[]).length > (loyaltyTask.body as QuizLoyaltyTaskBody).maxAnswers) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        'You have reached max attempts for this task',
+      );
+    }
   } else {
     taskProgress = new TaskProgress();
     taskProgress.loyaltyTaskId = loyaltyTask.id;
