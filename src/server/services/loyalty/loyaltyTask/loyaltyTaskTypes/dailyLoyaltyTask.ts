@@ -5,10 +5,8 @@ import { DailyTaskProgressBody } from '../../../../../db/types/interfaces/taskPr
 
 export const isDailyLoyaltyTask = async (loyaltyTask: LoyaltyTask, requestBody: DailyTaskProgressBody, investorId) => {
   const subTask = (loyaltyTask.body as DailyTaskBody).subTasks.find((subTask) => subTask.id === requestBody.id);
-  if (subTask?.regex) {
-    await taskProgressModel.updateOrCreateDailyTaskProgress(investorId, loyaltyTask, requestBody);
-    (await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id)) as TaskProgress;
 
+  if (subTask?.regex) {
     return {
       status: new RegExp(subTask.regex).test(requestBody.answer),
     };
