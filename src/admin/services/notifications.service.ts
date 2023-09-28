@@ -26,7 +26,7 @@ export namespace AdminNotificationsService {
         .then(notifyBySocket);
     }
     if (data.payload.questId) {
-      const investors = await luckyDrawProgressModel.getInvestorsIdsByLoyaltyProjectId(data.payload.questId);
+      const investors = await taskProgressModel.findUniqueInvestorsIDsByLoyaltyProjectId(data.payload.questId);
       return notificationModel
         .createByInvestorIDs(
           {
