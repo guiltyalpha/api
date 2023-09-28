@@ -134,6 +134,7 @@ export class UpdateLoyaltyProjectDto {
   @IsString()
   linkTitle?: string | null;
 
+  @IsOptional()
   @IsString()
   title?: string;
 
@@ -142,6 +143,7 @@ export class UpdateLoyaltyProjectDto {
   partnerIds?: number[];
 
   // Assuming QuestType is an enum or a custom type for the projectType property
+  @IsOptional()
   @IsOptional()
   projectType?: QuestType;
 

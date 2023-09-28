@@ -2,26 +2,16 @@ import { logger } from '../logger';
 import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
-import { constants } from '../../config/constants';
 import { getLocalization } from '../localization';
 
 import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
-import {
-  LoyaltyProject,
-  LoyaltyProjectTokensEarnRule,
-  LoyaltyReward,
-  LoyaltyTask,
-  TaskProgress,
-  Contract,
-} from '../../../db/entity';
+import { LoyaltyProject, LoyaltyReward, LoyaltyTask, TaskProgress, Contract } from '../../../db/entity';
 
 import { getTasksBody, isOnboardingTask } from './loyaltyTask';
-import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 import {
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
-  LoyaltyProjectScoreboardReward,
   LoyaltyProjectStatuses,
   LoyaltyTaskDashboard,
   LoyaltyTaskStatus,
@@ -132,6 +122,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
   const updatedProject = {
     ...loyaltyProject,
     ...data,
+    eligibleUsersCount: loyaltyProject.eligibleUsersCount || data.eligibleUsersCount || 0,
     claimingStartAt: claimingDates.start,
     claimingEndAt: claimingDates.end,
     title: data.projectName || loyaltyProject.title || loyaltyProject.projectName,
@@ -286,7 +277,7 @@ export const getLoyaltyProject = async (
   }
 };
 
-export async function getBaseProjectInfo(loyaltyProject: LoyaltyProject, investorId?: number, common?: boolean) {
+export async function getBaseProjectInfo(loyaltyProject: LoyaltyProject, investorId?: number) {
   const partnerProjects: PartnerProject[] = [];
 
   const allTasksDoneStatus = await calculateProjectTasksCount(loyaltyProject.id, investorId);
@@ -308,7 +299,7 @@ export async function getBaseProjectInfo(loyaltyProject: LoyaltyProject, investo
     endAt: loyaltyProject.endAt,
     sortOrder: loyaltyProject.sortOrder,
     status: defineProjectStatus(loyaltyProject, allTasksDoneStatus),
-    rewards: await getProjectRewards(loyaltyProject, common),
+    rewards: await getProjectRewards(loyaltyProject),
     partnerProjects: partnerProjects,
     featured: loyaltyProject.featured,
     visible: loyaltyProject.visible,
@@ -681,7 +672,7 @@ async function getStatus(task: LoyaltyTask, taskProgress?: TaskProgress) {
   return LoyaltyTaskStatus.Active;
 }
 
-export async function getProjectRewards(loyaltyProject: LoyaltyProject, common?: boolean) {
+export async function getProjectRewards(loyaltyProject: LoyaltyProject) {
   const rewards: Rewards = {
     tokens: [],
   };
@@ -707,131 +698,8 @@ export async function getProjectRewards(loyaltyProject: LoyaltyProject, common?:
   return rewards;
 }
 
-function addAQTokens(
-  rewardData: RewardTable[],
-  aqTokens: number,
-  loyaltyProjectTokensEarnRules: LoyaltyProjectTokensEarnRule[],
-): RewardTable[] {
-  if (rewardData.length == 0) {
-    for (let i = 1; i < loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace; i++) {
-      const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, i, aqTokens);
-      rewardData.push({ place: `${i}`, placeRewards: `${aqCount}${constants.defaultAQtoken.symbol}` });
-    }
-  } else {
-    rewardData.forEach((reward) => {
-      const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, parseInt(reward.place), aqTokens);
-      if (aqCount > 0) {
-        reward.placeRewards += !reward.placeRewards.length
-          ? `${aqCount}${constants.defaultAQtoken.symbol}`
-          : ` + ${aqCount}${constants.defaultAQtoken.symbol}`;
-      }
-    });
-    if (loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace > rewardData.length) {
-      for (
-        let i = rewardData.length;
-        i < loyaltyProjectTokensEarnRules[loyaltyProjectTokensEarnRules.length - 1].endPlace;
-        i++
-      ) {
-        const aqCount = getAQTokenRewardByPlace(loyaltyProjectTokensEarnRules, i + 1, aqTokens);
-        rewardData.push({ place: `${i + 1}`, placeRewards: `${aqCount}${constants.defaultAQtoken.symbol}` });
-      }
-    }
-  }
-
-  return rewardData;
-}
-
 // function GroupRewardByPlace(rewards: RewardTable[]) RewardTable[] which groups elements with same placeRewards to one element in format place: startPace-endPlace,
 // for example: [{place: 1, placeRewards: '1 AQ'}, {place: 2, placeRewards: '1 AQ'}, {place: 3, placeRewards: '1 AQ'}] => [{place: 1-3, placeRewards: '1 AQ'}]
-
-function groupRewardByPlace(rewards: RewardTable[]): RewardTable[] {
-  const groupedRewards: RewardTable[] = [];
-  let startPlace = 0;
-  let endPlace = 0;
-  let placeRewards = '';
-  rewards
-    .sort((a, b) => parseInt(a.place) - parseInt(b.place))
-    .forEach((reward) => {
-      if (placeRewards === '') {
-        startPlace = parseInt(reward.place);
-        endPlace = parseInt(reward.place);
-        placeRewards = reward.placeRewards;
-      } else if (placeRewards === reward.placeRewards) {
-        endPlace = parseInt(reward.place);
-      } else {
-        if (startPlace === endPlace) {
-          groupedRewards.push({ place: `${startPlace}`, placeRewards });
-        } else {
-          groupedRewards.push({ place: `${startPlace}-${endPlace}`, placeRewards });
-        }
-        startPlace = parseInt(reward.place);
-        endPlace = parseInt(reward.place);
-        placeRewards = reward.placeRewards;
-      }
-    });
-  groupedRewards.push({ place: `${startPlace}-${endPlace}`, placeRewards });
-  return groupedRewards;
-}
-
-async function getRewardsTable(
-  rewards: LoyaltyProjectScoreboardReward[],
-  loyaltyProject?: LoyaltyProject,
-): Promise<RewardTable[]> {
-  if (loyaltyProject?.projectType === QuestType.Guaranteed) {
-    const rewardTable: RewardTable[] = [];
-    let placeRewards = '';
-
-    for (const reward of rewards) {
-      if (reward.tokens) {
-        placeRewards = reward.tokens.map((v) => `${v.amount}${v.token.symbol}`).join(' + ');
-      }
-
-      if (reward.whitelisting) {
-        if (placeRewards.length > 0) placeRewards += ' + WL';
-        else placeRewards += 'WL';
-      }
-    }
-    rewardTable.push({ place: 'For each', placeRewards });
-    return rewardTable;
-  }
-  const rewardTable: RewardTable[] = [];
-  rewards
-    .sort((a, b) => a.startPlace - b.startPlace)
-    .forEach((reward) => {
-      let place;
-      if (reward.startPlace === reward.endPlace) {
-        place = `${reward.startPlace}`;
-      } else {
-        place = `${reward.startPlace}-${reward.endPlace}`;
-      }
-      let placeRewards = '';
-
-      if (reward.tokens) {
-        placeRewards = reward.tokens.map((v) => `${v.amount}${v.token.symbol}`).join(' + ');
-      }
-
-      if (reward.whitelisting) {
-        if (placeRewards.length > 0) placeRewards += ' + WL';
-        else placeRewards += 'WL';
-      }
-
-      rewardTable.push({ place, placeRewards });
-    });
-  return rewardTable;
-}
-
-const getLuckyDrawThreshold = (loyaltyTasks: LoyaltyTask[]) =>
-  loyaltyTasks.reduce((acc, item) => {
-    if (item.type === LoyaltyTaskType.Daily && (item.body as DailyTaskBody).subTasks) {
-      const taskBody = item.body as DailyTaskBody;
-      const points = taskBody.subTasks.reduce((subTaskAcc, subTask) => subTaskAcc + subTask.points, 0);
-      acc += points;
-    } else {
-      acc += item.points;
-    }
-
-    return acc;
-  }, 0);
 
 function getUniqueTokens(tokens): RewardToken[] {
   const uniqueTokens: { [symbol: string]: RewardToken } = {};
