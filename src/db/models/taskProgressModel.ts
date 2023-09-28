@@ -434,6 +434,15 @@ export class TaskProgressModel {
     });
   }
 
+  getCountByInvestorAndProjectId(investorId, loyaltyProjectId): Promise<number> {
+    return getRepository(TaskProgress).count({
+      where: {
+        investorId,
+        loyaltyProjectId,
+      },
+    });
+  }
+
   getByInvestorAndTaskId(investorId, loyaltyTaskId): Promise<TaskProgress | undefined> {
     return getRepository(TaskProgress).findOne({
       where: {
@@ -568,7 +577,7 @@ export class TaskProgressModel {
   async findUniqueInvestorsIDsByLoyaltyProjectId(loyaltyProjectId: number): Promise<number[]> {
     const manager = getManager();
     const results = await manager.query(GET_UNIQUE_INVESTORS_OF_LOYALTY_PROJECT, [loyaltyProjectId]);
-    return results.map((row: any) => row.investorId);
+    return [...new Set(results.map((row: any) => row.investorId))] as number[];
   }
 }
 

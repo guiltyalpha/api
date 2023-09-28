@@ -9,6 +9,7 @@ import {
 } from '../../../../db/types/interfaces/loyalty/tasks';
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 import { getTasksBody } from '../loyaltyTask';
+import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 export const createTaskProgress = async (
   investorId: number,
@@ -140,4 +141,15 @@ export const addInvitePointsForInviter = async (
   taskProgressModel.save([inviterTaskProgress]);
 
   return true;
+};
+
+export const isFirstCompletedTaskInQuest = async (investorId: number, loyaltyPorjectId: number): Promise<boolean> => {
+  const allTaskProgress = await taskProgressModel.getCountByInvestorAndProjectId(investorId, loyaltyPorjectId);
+  return allTaskProgress === 1;
+};
+
+export const isCompletedAllTasksInQuest = async (investorId: number, loyaltyPorjectId: number): Promise<boolean> => {
+  const allTaskProgress = await taskProgressModel.getCountByInvestorAndProjectId(investorId, loyaltyPorjectId);
+  const allTasksCount = await loyaltyTaskModel.getCount(loyaltyPorjectId);
+  return allTaskProgress === allTasksCount;
 };
