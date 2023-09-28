@@ -24,9 +24,9 @@ export const logger = (name = ''): pino.Logger => {
     return function logWrapper(...args: any[]) {
       const dataDogLogger = new Logger();
       if (dataDogType === 'info') {
-        dataDogLogger.info({ originalUrl: 'pino-info-log' }, { args });
+        dataDogLogger.info({ originalUrl: 'pino-info-log' }, { args, pathToFile, logMessage: args[0] });
       } else {
-        dataDogLogger.warn({ originalUrl: 'pino-error-log' }, { args });
+        dataDogLogger.error({ originalUrl: 'pino-error-log' }, { args, pathToFile, logMessage: args[0] });
       }
       originalLogMethod.apply(logger, args);
     };
