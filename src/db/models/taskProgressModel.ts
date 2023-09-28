@@ -168,7 +168,7 @@ export class TaskProgressModel {
     investorId: number,
     loyaltyTask: LoyaltyTask,
     requestBody: any,
-  ): Promise<IUpdateOrCreateQuizTaskProgress> {
+  ): Promise<TaskProgress> {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
     let taskProgress = await repository.findOne({ investorId, loyaltyTaskId: loyaltyTask.id });
 
@@ -192,7 +192,7 @@ export class TaskProgressModel {
         earnedPoints: completed ? loyaltyTask.points : 0,
         completedAt: completed ? new Date() : null,
       });
-      return { taskProgress, completed };
+      return taskProgress;
     }
 
     if (completed) {
@@ -202,7 +202,7 @@ export class TaskProgressModel {
 
     (taskProgress.json as QuizProgressBody[]).push(bodyItem);
     await repository.save(taskProgress);
-    return { taskProgress, completed };
+    return taskProgress;
   }
 
   async createImageUploadTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, imgSrc: any) {
