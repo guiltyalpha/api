@@ -14,6 +14,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { CheckTaskDto } from '../../../db/types/interfaces/checkTask/checkTask.dto';
 import { checkTask } from '../../services/checkTask/checkTask.service';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { addExperienceOnCompleteTask } from '../../services/experience';
 
 const dataDogLogger = new Logger();
 
@@ -57,6 +58,11 @@ loyaltyTasks.post(
       );
 
       dataDogLogger.info(req, { success });
+      if (success.status && success.loyaltyTask) {
+        addExperienceOnCompleteTask(req['investorId'] as number, success.loyaltyTask.loyaltyProjectId as number);
+      }
+      delete success['loyaltyTask'];
+
       res.send({ success });
     } catch (error) {
       next(error);

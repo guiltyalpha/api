@@ -45,6 +45,10 @@ export const completeLoyaltyTask = async (
   const result = {
     status: false,
     body: {},
+  } as {
+    status: boolean;
+    body: Record<string, string | number | boolean>;
+    loyaltyTask?: LoyaltyTask;
   };
 
   try {
@@ -55,49 +59,18 @@ export const completeLoyaltyTask = async (
     }
 
     const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
+    result.loyaltyTask = loyaltyTask;
     if (!loyaltyTask) {
       return result;
     }
 
     const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
 
-    // TODO: maybe refactored logic with LoyaltyTaskType.Quiz/LoyaltyTaskType.Daily
-    if (completed.status && loyaltyTask.type === LoyaltyTaskType.Daily) {
-      const taskProgress = await taskProgressModel.updateOrCreateDailyTaskProgress(
-        investorId,
-        loyaltyTask,
-        requestBody,
-      );
-      result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
-      result.status = completed.status;
-    } else if (completed.status && loyaltyTask.type === LoyaltyTaskType.Quiz) {
-      const taskProgress = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
-      result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
-      if ((taskProgress?.json as QuizProgressBody[]).length > (loyaltyTask.body as QuizLoyaltyTaskBody).maxAnswers) {
-        result.body = {};
-      }
-      result.status = completed.status;
-    } else if (completed.status) {
+    if (completed.status) {
       await addInvitePointsForInviter(investorId, loyaltyTask, requestBody);
       const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
       result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
       result.status = completed.status;
-    }
-
-    if (completed.status) {
-      const isCompletedAllTasks = await isCompletedAllTasksInQuest(investor.id, loyaltyTask.loyaltyProjectId);
-
-      if (isCompletedAllTasks) {
-        await addExperience(investor.id, {
-          experienceType: 'completeAllTasks',
-        });
-      } else {
-        const isFirstTaskInQuest = await isFirstCompletedTaskInQuest(investor.id, loyaltyTask.loyaltyProjectId);
-        if (isFirstTaskInQuest)
-          await addExperience(investor.id, {
-            experienceType: 'completeFirstTask',
-          });
-      }
     }
 
     return result;
