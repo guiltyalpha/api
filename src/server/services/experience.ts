@@ -3,6 +3,7 @@ import { experienceProgressModel } from '../../db/models/experienceProgress.mode
 import { ExperienceBodyType, ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 import dateFormat from 'dateformat';
 import { Logger } from '../helpers';
+import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress/taskProgress';
 const dataDogLogger = new Logger();
 
 export const addExperience = async (
@@ -84,4 +85,19 @@ export const addExperience = async (
   });
 
   return;
+};
+
+export const addExperienceOnCompleteTask = async (investor, loyaltyProjectId) => {
+  const isCompletedAllTasks = await isCompletedAllTasksInQuest(investor.id, loyaltyProjectId);
+  const isFirstTaskInQuest = await isFirstCompletedTaskInQuest(investor.id, loyaltyProjectId);
+
+  if (isCompletedAllTasks) {
+    await addExperience(investor.id, {
+      experienceType: 'completeAllTasks',
+    });
+  } else if (isFirstTaskInQuest) {
+    await addExperience(investor.id, {
+      experienceType: 'completeFirstTask',
+    });
+  }
 };

@@ -2,6 +2,7 @@ import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { taskProgressModel } from '../../../../db/models';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import {
+  DailyStatus,
   DailyTaskBody,
   DailyTaskProgressBody,
   InviteTaskBody,
@@ -10,6 +11,7 @@ import {
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 import { getTasksBody } from '../loyaltyTask';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
+import { TaskProgressModel } from '../../../../db/models/taskProgressModel';
 
 export const createTaskProgress = async (
   investorId: number,
@@ -18,16 +20,21 @@ export const createTaskProgress = async (
   requestBody,
   language,
 ) => {
-  const taskProgress = new TaskProgress();
-  taskProgress.loyaltyTaskId = loyaltyTask.id;
-  taskProgress.investorId = investorId;
-  taskProgress.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
-  taskProgress.earnedPoints = loyaltyTask.points;
-  taskProgress.json = json;
-
-  taskProgress.completedAt = new Date();
-
-  await taskProgressModel.save([taskProgress]);
+  let taskProgress: TaskProgress;
+  if (loyaltyTask.type === LoyaltyTaskType.Daily) {
+    taskProgress = await taskProgressModel.updateOrCreateDailyTaskProgress(investorId, loyaltyTask, requestBody);
+  } else if (loyaltyTask.type === LoyaltyTaskType.Quiz) {
+    taskProgress = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
+  } else {
+    taskProgress = new TaskProgress();
+    taskProgress.loyaltyTaskId = loyaltyTask.id;
+    taskProgress.investorId = investorId;
+    taskProgress.loyaltyProjectId = loyaltyTask.loyaltyProjectId;
+    taskProgress.earnedPoints = loyaltyTask.points;
+    taskProgress.json = json;
+    taskProgress.completedAt = new Date();
+    await taskProgressModel.save([taskProgress]);
+  }
 
   // eslint-disable-next-line prefer-const
   let { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);

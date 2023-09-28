@@ -9,10 +9,16 @@ export const isDailyLoyaltyTask = async (loyaltyTask: LoyaltyTask, requestBody: 
   if (subTask?.regex) {
     return {
       status: new RegExp(subTask.regex).test(requestBody.answer),
+      json: {
+        subTaskPoints: subTask?.points,
+      },
     };
   }
 
   return {
-    status: false,
+    status: true,
+    json: {
+      subTaskPoints: subTask?.points,
+    },
   };
 };

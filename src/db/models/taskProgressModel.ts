@@ -466,7 +466,7 @@ export class TaskProgressModel {
     return getRepository(TaskProgress).findOne(id);
   }
 
-  save(progresses: TaskProgress[]) {
+  async save(progresses: TaskProgress[]) {
     return getRepository(TaskProgress).save(progresses);
   }
 
