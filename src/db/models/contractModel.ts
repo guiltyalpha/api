@@ -18,6 +18,12 @@ class ContractModel {
     });
   }
 
+  getByConditions(conditions: Partial<Contract>) {
+    return getRepository(Contract).find({
+      where: conditions,
+    });
+  }
+
   getAllWithStandards(standards: string[], investorId: number): Promise<Contract[]> {
     return getRepository(Contract)
       .createQueryBuilder('contract')

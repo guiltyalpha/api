@@ -11,7 +11,7 @@ export const getErc20Hash = async (tokenAddress: string, chainId: string, amount
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     const contract = new ethers.Contract(network.treasuryContract, alphaTreasuryAbi, provider);
-    const messageHash = await contract.getERC20RewardHash(tokenAddress, amount);
+    const messageHash = await contract.getERC20RewardHash(tokenAddress, `${amount}`);
     return messageHash;
   } catch (error) {
     console.log(error);
