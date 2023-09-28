@@ -1,18 +1,17 @@
 import { LoyaltyTask } from '../../../../../db/entity';
-import { taskProgressModel } from '../../../../../db/models';
+import { QuizLoyaltyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 
 export const isQuizLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody) => {
-  const { taskProgress, completed } = await taskProgressModel.updateOrCreateQuizTaskProgress(
-    investorId,
-    loyaltyTask,
-    requestBody,
-  );
+  const isValid = (loyaltyTask.body as QuizLoyaltyTaskBody).answers
+    .map((a) => a.toLowerCase())
+    .includes(requestBody.answer.toLowerCase());
 
-  if (!taskProgress) {
-    return { status: true };
+  if (isValid) {
+    return { status: true, answer: requestBody.answer };
   }
 
   return {
-    status: !taskProgress.completedAt,
+    status: false,
+    answer: requestBody.answer,
   };
 };

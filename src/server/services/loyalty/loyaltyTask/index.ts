@@ -10,7 +10,7 @@ import { getLocalization } from '../../localization';
 import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import { createTaskProgress, validateTaskProgress } from '../taskProgress/taskProgress';
 import { getAdditionalProgramEnd } from './unlimitedFeature';
-import { DailyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
+import { DailyTaskBody, QuizLoyaltyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
@@ -21,6 +21,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { getConfig } from '../../../config';
 import { Logger } from '../../../helpers';
+import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 const dataDogLogger = new Logger();
 
 const $log = logger(__filename);
@@ -51,34 +52,17 @@ export const completeLoyaltyTask = async (
       return result;
     }
 
-    if (
-      loyaltyTask.type !== LoyaltyTaskType.SignUp &&
-      !DISABLE_CAPTCHA &&
-      typeof recaptchaToken !== 'undefined' &&
-      (!recaptchaToken || !(await verifyReCaptcha(recaptchaToken)))
-    ) {
-      throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
-    }
-
-    const taskActive = await isTaskActive(loyaltyTask);
-    if (!taskActive) {
-      return result;
-    }
-
-    const taskAlreadyInDone = await isTaskAlreadyInDone({
-      investorId: investor.id,
-      loyaltyTask,
-      requestBody,
-    });
-
-    if (taskAlreadyInDone) {
-      dataDogLogger.info('loyaltyTask ${loyaltyTaskId} is already done');
-      return result;
-    }
-
     const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
 
-    if (completed.status === true) {
+    // TODO: maybe refactored logic with LoyaltyTaskType.Quiz
+    if (completed.status && loyaltyTask.type === LoyaltyTaskType.Quiz) {
+      const taskProgress = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
+      result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
+      if ((taskProgress?.json as QuizProgressBody[]).length > (loyaltyTask.body as QuizLoyaltyTaskBody).maxAnswers) {
+        result.body = {};
+      }
+      result.status = completed.status;
+    } else if (completed.status) {
       const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
       result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
       result.status = completed.status;
