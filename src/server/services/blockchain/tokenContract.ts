@@ -47,7 +47,7 @@ export const getDecimals = async (contractAddress: string, chainId: string) => {
 
     return result as number;
   } catch (error) {
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching symbol');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching decimals');
   }
 };
 

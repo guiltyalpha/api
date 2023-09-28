@@ -64,21 +64,22 @@ export namespace AdminNotificationsService {
     }
   };
 
-  export const notifyScoreboardWinners = async (loyaltyProject: LoyaltyProject) => {
-    const investors = await taskProgressModel.findUniqueInvestorsIDsByLoyaltyProjectId(loyaltyProject.id);
+  export const notifyScoreboardWinners = async (loyaltyProject: LoyaltyProject, investors: number[]) => {
     const notifications = await Promise.all(
       investors.map(async (investorId) => {
         const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
         const investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);
 
-        const isWinner = rewards.some((reward) =>
-          reward.startPlace &&
-          reward.endPlace &&
-          reward.startPlace <= investorProgress.place &&
-          reward.endPlace >= investorProgress.place
-            ? reward.amount
-            : 0,
-        );
+        const isWinner = rewards.length
+          ? rewards.some((reward) =>
+              reward.startPlace &&
+              reward.endPlace &&
+              +reward.startPlace <= +investorProgress.place &&
+              +reward.endPlace >= +investorProgress.place
+                ? reward.amount
+                : 0,
+            )
+          : true;
 
         return isWinner
           ? await notificationModel.create({
@@ -95,8 +96,7 @@ export namespace AdminNotificationsService {
     return notifyBySocket(notifications.filter(Boolean));
   };
 
-  export const notifyGuaranteedWinners = async (loyaltyProject: LoyaltyProject) => {
-    const investors = await taskProgressModel.findUniqueInvestorsIDsByLoyaltyProjectId(loyaltyProject.id);
+  export const notifyGuaranteedWinners = async (loyaltyProject: LoyaltyProject, investors: number[]) => {
     const notifications = await Promise.all(
       investors.map(async (investorId) => {
         const investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);

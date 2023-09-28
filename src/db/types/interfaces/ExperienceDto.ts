@@ -21,7 +21,10 @@ export type ExperienceTaskType =
   | 'dailyLogin'
   | 'inviteReferral'
   | 'completeFirstTask'
-  | 'completeAllTasks';
+  | 'completeAllTasks'
+  | 'completeScoreboardQuest'
+  | 'completeLuckyDrawQuest'
+  | 'completeGuaranteedQuest';
 
 export type ExperienceBodyType = {
   concurrentReferralPoints?: number;

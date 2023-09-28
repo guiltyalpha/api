@@ -27,6 +27,11 @@ export const addExperience = async (
     'registerWithPhone',
     'registerWithWallet',
     'connect2fa',
+    'completeFirstTask',
+    'completeAllTasks',
+    'completeScoreboardQuest',
+    'completeLuckyDrawQuest',
+    'completeGuaranteedQuest',
   ];
 
   if (!experienceTask) {

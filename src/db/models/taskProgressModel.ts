@@ -161,14 +161,14 @@ export class TaskProgressModel {
       completedAt: new Date(),
     });
 
-    return await newTaskProgress.completedAt;
+    return await newTaskProgress;
   }
 
   async updateOrCreateQuizTaskProgress(
     investorId: number,
     loyaltyTask: LoyaltyTask,
     requestBody: any,
-  ): Promise<IUpdateOrCreateQuizTaskProgress> {
+  ): Promise<TaskProgress> {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
     let taskProgress = await repository.findOne({ investorId, loyaltyTaskId: loyaltyTask.id });
 
@@ -192,7 +192,7 @@ export class TaskProgressModel {
         earnedPoints: completed ? loyaltyTask.points : 0,
         completedAt: completed ? new Date() : null,
       });
-      return { taskProgress, completed };
+      return taskProgress;
     }
 
     if (completed) {
@@ -202,7 +202,7 @@ export class TaskProgressModel {
 
     (taskProgress.json as QuizProgressBody[]).push(bodyItem);
     await repository.save(taskProgress);
-    return { taskProgress, completed };
+    return taskProgress;
   }
 
   async createImageUploadTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, imgSrc: any) {
@@ -577,7 +577,7 @@ export class TaskProgressModel {
   async findUniqueInvestorsIDsByLoyaltyProjectId(loyaltyProjectId: number): Promise<number[]> {
     const manager = getManager();
     const results = await manager.query(GET_UNIQUE_INVESTORS_OF_LOYALTY_PROJECT, [loyaltyProjectId]);
-    return results.map((row: any) => row.investorId);
+    return [...new Set(results.map((row: any) => row.investorId))] as number[];
   }
 }
 

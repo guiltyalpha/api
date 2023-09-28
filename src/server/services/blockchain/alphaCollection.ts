@@ -47,7 +47,7 @@ export const getMessageHash = async (
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     const contract = new ethers.Contract(contractAddress, alphaCollectionAbi, provider);
-    const messageHash = await contract.getMessageHash(to, sender, totalAmount, nonce);
+    const messageHash = await contract.getMessageHash(to, sender, `${totalAmount}`, nonce);
     return messageHash;
   } catch (error) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getMessageHash');

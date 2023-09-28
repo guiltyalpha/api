@@ -303,7 +303,7 @@ const scoringCustomWebhookTasks = async (investorId: number, loyaltyTask: Loyalt
 };
 
 const scoringQuizTask = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
-  const { taskProgress } = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
+  const taskProgress = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
 
   return taskProgress;
 };

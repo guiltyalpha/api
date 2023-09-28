@@ -14,13 +14,12 @@ import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
 import { LoyaltyTaskType } from '../../../../../db/types/interfaces/loyalty';
-import { taskProgressModel, walletUserModel } from '../../../../../db/models';
+import { walletUserModel } from '../../../../../db/models';
 import { isBridgeLoyaltyTaskLiquidityProvider } from './isBridgeLoyaltyTaskLiquidityProvider';
 import { isGitCoinLoyaltyTask } from './isGitCoinLoyaltyTask';
 import { isNftLoyaltyTask } from './nftLoyaltyTask';
 import { isInviteLoyaltyTask } from './isInviteLoyaltyTask';
 import { isImageLoyaltyTask } from './isImageLoyaltyTask';
-import { createTaskProgress } from '../../taskProgress/taskProgress';
 
 export const isTaskCompleted = async (
   investorId: number,
