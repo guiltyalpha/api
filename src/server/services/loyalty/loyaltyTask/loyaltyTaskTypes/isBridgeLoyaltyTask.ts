@@ -4,7 +4,7 @@ import { LoyaltyTask } from '../../../../../db/entity';
 import { BridgeTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
-export const isBridgeLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyTask: LoyaltyTask) => {
+export const isBridgeLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const { bridgeAddress, chainId, methodAbi, tokenAddress, threshold = 0 } = loyaltyTask.body as BridgeTaskBody;
 
   const transaction = await blockchainService.getTransactionsOfContractByMethodABI(

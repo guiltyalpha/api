@@ -2,31 +2,18 @@ import { getRepository } from 'typeorm';
 import { investorModel, taskProgressModel, twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
-import { Investor, LoyaltyProject, LoyaltyTask, TaskProgress } from '../../../../db/entity';
+import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './loyaltyTaskTypes';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
-import { sendMessage } from '../../../../db/helpers/rabbitmq';
 import {
   addInvitePointsForInviter,
-  createTaskProgress,
-  isCompletedAllTasksInQuest,
-  isFirstCompletedTaskInQuest,
-  validateTaskProgress,
+  createTaskProgress
 } from '../taskProgress/taskProgress';
-import { getAdditionalProgramEnd } from './unlimitedFeature';
 import { DailyTaskBody, QuizLoyaltyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
-import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
-import { isTaskAlreadyInDone } from '../questProgress/isTaskAlreadyInDone';
-import { scoringTask } from '../questProgress/scoringTask';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
-import { verifyReCaptcha } from '../../recaptcha';
-import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
-import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { getConfig } from '../../../config';
-import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
-import { addExperience } from '../../experience';
 
 const { DISABLE_CAPTCHA } = getConfig();
 
@@ -46,19 +33,21 @@ export const completeLoyaltyTask = async (
     loyaltyTask?: LoyaltyTask;
   };
 
+  const investor = await investorModel.getByInvestorId(investorId);
+
+  if (!investor) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `user doesn't exist`);
+  }
+
+  const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
+
+  if (!loyaltyTask) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `quest task doesn't exist`);
+  }
+
+  result.loyaltyTask = loyaltyTask;
+
   try {
-    const investor = await investorModel.getByInvestorId(investorId);
-
-    if (!investor) {
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor doesn't exist`);
-    }
-
-    const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
-    result.loyaltyTask = loyaltyTask;
-    if (!loyaltyTask) {
-      return result;
-    }
-
     const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
 
     if (completed.status) {
@@ -70,11 +59,11 @@ export const completeLoyaltyTask = async (
 
     return result;
   } catch (error) {
-    if (error) result.body = error;
     throw error;
   }
 };
 
+// TODO: [pultik] why not move this to the loyaltyTask model?
 const getLoyaltyTask = async (loyaltyTaskId: number) => {
   const loyaltyTask = await getRepository(LoyaltyTask).findOne({
     where: {
@@ -83,26 +72,11 @@ const getLoyaltyTask = async (loyaltyTaskId: number) => {
     relations: ['loyaltyProject'],
   });
 
-  if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyTask doesn't exist`);
+  if (!loyaltyTask) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `quest task doesn't exist`);
+  }
 
   return loyaltyTask;
-};
-
-const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
-  const dateNow = new Date();
-
-  const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
-    where: { id: loyaltyTask.loyaltyProjectId },
-  });
-  const isProjectActive = new Date(loyaltyProject.startAt) < dateNow && dateNow < new Date(loyaltyProject.endAt);
-
-  if (!isProjectActive)
-    return new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyTask ${loyaltyTask.id} isn't active`);
-
-  loyaltyTask.startAt = loyaltyTask.startAt || loyaltyProject.startAt;
-  loyaltyTask.endAt = loyaltyTask.endAt || loyaltyProject.endAt;
-
-  return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
 };
 
 export const getTasksBody = async (
@@ -148,46 +122,12 @@ export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
   return false;
 };
 
-export const enqueueMessage = async (investorId, loyaltyTaskId) => {
-  const oauth = await twitterTokenModel.getByInvestorId(investorId as number);
-  const loyaltyTask: any = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
-
-  const completedTask = await taskProgressModel.getOneByConditionsWithRelations({
-    investorId,
-    loyaltyTaskId: loyaltyTask.id,
-  });
-
-  if (oauth && loyaltyTask) {
-    const message: any = {
-      investorId,
-      taskId: loyaltyTaskId,
-      tweetId: (completedTask?.json as TwitterTaskProgressBody | undefined)?.tweetId,
-      unlimitedEndAt: loyaltyTask.endAt
-        ? loyaltyTask.endAt
-        : getAdditionalProgramEnd(loyaltyTask, loyaltyTask.body.additionalProgram),
-      pointsForBaseTask: loyaltyTask.points,
-      pointsPerLike: loyaltyTask.body.additionalProgram.pointsPerLike,
-      pointsPerReTweet: loyaltyTask.body.additionalProgram.pointsPerReTweet,
-      oauth: {
-        oauthAccessToken: oauth.oauthAccessToken,
-        oauthAccessTokenSecret: oauth.oauthAccessTokenSecret,
-        results: {
-          user_id: oauth.twitterId,
-          screen_name: oauth.twitterUsername,
-        },
-      },
-    };
-
-    await sendMessage(message, process.env.TWITTER_SERVICE_RABBITMQ_QUEUE_NAME);
-    return true;
-  } else {
-    return false;
-  }
-};
-
 export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: number, investorId?: number) => {
   const loyaltyTask = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
-  if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyTask doesn't exist`);
+
+  if (!loyaltyTask) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `quest task doesn't exist`);
+  }
 
   const taskBody = loyaltyTask.body as DailyTaskBody;
 

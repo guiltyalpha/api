@@ -1,5 +1,4 @@
 import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
-import { getAdditionalProgramEnd } from '../loyaltyTask/unlimitedFeature';
 import { taskProgressModel, walletUserModel } from '../../../../db/models';
 import { blockchainService } from '../../blockchain/blockchain';
 import {
@@ -124,16 +123,9 @@ const scoringTwitterUnlimitedQuestTask = async (investorId: number, loyaltyTask:
 
   if ('additionalProgram' in loyaltyTask.body && loyaltyTask.body.additionalProgram) {
     unlimitedEarnedPoints = 0;
-    unlimitedEndAt = getAdditionalProgramEnd(loyaltyTask, loyaltyTask.body.additionalProgram);
+    unlimitedEndAt = new Date();
     unlimitedLikesCount = 0;
     unlimitedReTweetsCount = 0;
-
-    // await firstTweetStatsCheck(
-    //   tweetId,
-    //   loyaltyTask,
-    //   loyaltyTask.body.additionalProgram,
-    //   investorId,
-    // );
   }
 
   const questUnlimitedTask = new TaskProgress();
