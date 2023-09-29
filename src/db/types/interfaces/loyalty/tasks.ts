@@ -1,6 +1,5 @@
 import { AdditionalProgram, PartnerTask } from './index';
 import { Networks, NFTTypes } from '../blockchain.types';
-import { DiscordInviteMetaInfo } from './loyaltyTasks/socialTasks';
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
@@ -74,7 +73,6 @@ export interface JoinDiscordLoyaltyTaskBody {
   inviteLink: string;
   description: string | null;
   serverId?: string;
-  metaInfo?: DiscordInviteMetaInfo;
 }
 
 export interface RoleDiscordLoyaltyTaskBody {
@@ -83,7 +81,6 @@ export interface RoleDiscordLoyaltyTaskBody {
   roleName: string;
   description: string | null;
   inviteLink?: string;
-  metaInfo?: DiscordInviteMetaInfo;
 }
 
 export interface PartnerLoyaltyTaskBody {

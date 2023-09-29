@@ -5,7 +5,6 @@ import { logger } from '../logger';
 import { constants } from '../../config/constants';
 import { discordDisconnectUserService, refreshDiscordAccessToken } from '../discord';
 import { discordTokenModel } from '../../../db/models';
-import { DiscordInviteMetaInfo } from '../../../db/types/interfaces/loyalty/loyaltyTasks/socialTasks';
 
 const { DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET } = getConfig();
 
@@ -14,6 +13,45 @@ const log = logger(__filename);
 interface DiscordGuilds {
   id: string;
   name: string;
+}
+
+interface DiscordInviteMetaInfo {
+  type: number;
+  code: string;
+  inviter: {
+    id: string;
+    username: string;
+    avatar: string;
+    discriminator: string;
+    public_flags: number;
+    flags: number;
+    banner: null;
+    accent_color: null;
+    global_name: string;
+    avatar_decoration: null;
+    banner_color: null;
+  };
+  expires_at: string;
+  guild: {
+    id: string;
+    name: string;
+    splash: null;
+    banner: null;
+    description: null;
+    icon: null;
+    features: [];
+    verification_level: number;
+    vanity_url_code: null;
+    nsfw_level: number;
+    nsfw: false;
+    premium_subscription_count: number;
+  };
+  guild_id: string;
+  channel: {
+    id: string;
+    type: number;
+    name: string;
+  };
 }
 
 class DiscordApiService {
