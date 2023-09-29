@@ -12,6 +12,7 @@ import {
   TokenTaskBody,
   DailyTaskBody,
   DailyTask,
+  InviteTaskBody
 } from '../../../../db/types/interfaces/loyalty/tasks';
 import { NFTTypes } from '../../../../db/types/interfaces/blockchain.types';
 import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
@@ -20,7 +21,6 @@ import { SuggestionTaskProgressBody } from '../../../../db/types/interfaces/task
 import { QuizProgressBody, QuizTypesStatus } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
-import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { EmailTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/email.types';
 import { GitCoinTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/gitCoinTaskProgressBody';
 

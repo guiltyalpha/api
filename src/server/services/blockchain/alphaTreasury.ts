@@ -14,7 +14,6 @@ export const getErc20Hash = async (tokenAddress: string, chainId: string, amount
     const messageHash = await contract.getERC20RewardHash(tokenAddress, `${amount}`);
     return messageHash;
   } catch (error) {
-    console.log(error);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getERC20RewardHash');
   }
 };

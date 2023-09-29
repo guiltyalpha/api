@@ -18,7 +18,6 @@ const logger = new RequestLogger();
 const ignoredRoutes = ['/loyalty-tasks/:loyaltyTaskId/checkTask'];
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
-  console.log(Object.keys(err));
 
   if (ignoredRoutes.includes(req.route.path)) {
     return res.status(400).send({ ...err.body });

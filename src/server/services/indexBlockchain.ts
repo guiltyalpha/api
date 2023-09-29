@@ -21,7 +21,6 @@ export const getTransactions = async (walletAddress, chainId) => {
       throw new Error(response.data.message);
     }
   } catch (error) {
-    console.log('errorQ', error);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching transaction count');
   }
 };

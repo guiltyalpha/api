@@ -155,6 +155,7 @@ class DiscordApiService {
       const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`);
       return data.guild.id;
     } catch (error) {
+      log.error(`getServerIdByInviteLink failed: ${error}`)
       throw new Error(error);
     }
   }

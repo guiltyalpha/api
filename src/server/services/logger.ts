@@ -20,7 +20,6 @@ export class RequestLogger {
   info(request, additionalData?): void {
     const message = this.prepare(request, additionalData)
     this.logger.info(`request: ${request.originalUrl}`, message);
-    console.log('logged request info!')
   }
 
   error(request, additionalData?): void {
@@ -99,7 +98,6 @@ export class Logger {
     const logTraceId = session.get('logTraceId');
 
     this.logger.info(`${message}`, { logTraceId });
-    console.log('logged info!')
   }
 
   error(message): void {

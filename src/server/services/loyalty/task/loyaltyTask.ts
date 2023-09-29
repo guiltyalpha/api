@@ -252,6 +252,8 @@ export const createLoyaltyTask = async (
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyProject doesn't exist`);
 
+  log.info(`loyaltyProject ${loyaltyProject.id} found`);
+
   switch (createTaskDto.type) {
     case LoyaltyTaskType.MentionTwitter:
       createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
@@ -278,7 +280,9 @@ export const createLoyaltyTask = async (
     case LoyaltyTaskType.JoinDiscord:
     case LoyaltyTaskType.RoleDiscord:
       if (createTaskDto.inviteLink) {
+        log.info(`trying to get serverId for ${createTaskDto.type} task`);
         createTaskDto.serverId = await discordApiService.getServerIdByInviteLink(createTaskDto.inviteLink);
+        log.info(`serverId got successfully: ${createTaskDto.serverId}`);
       }
       break;
   }

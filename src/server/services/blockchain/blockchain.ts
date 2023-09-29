@@ -61,7 +61,7 @@ export class BlockchainService {
         const tokenValueInUSD = this.fixNumber(tokenAddress.balance, tokenAddress.decimals) * tokenPrice.raw.usdPrice;
         totalValueInUSD += tokenValueInUSD;
       } catch (e) {
-        console.log('Token Price not found');
+        log.error('Token Price not found');
       }
     }
 

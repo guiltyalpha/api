@@ -102,7 +102,7 @@ export const createLoyaltyRewards = async (
 
     await queryRunner.commitTransaction();
   } catch (error) {
-    console.log('rollbackTransaction', error);
+    log.error(`rollbackTransaction ${error}`);
     await queryRunner.rollbackTransaction();
     throw error;
   } finally {
