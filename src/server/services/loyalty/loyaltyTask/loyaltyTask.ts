@@ -253,44 +253,38 @@ export const createLoyaltyTask = async (
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyProject doesn't exist`);
 
-  if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
-    createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
-  }
+  switch (createTaskDto.type) {
+    case LoyaltyTaskType.MentionTwitter:
+      createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
+      break;
 
-  if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
-    createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
-  }
+    case LoyaltyTaskType.FollowTwitter:
+      createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
+      break;
 
-  if (createTaskDto.type === LoyaltyTaskType.Partner && !createTaskDto.partnerTask.projectLink) {
-    const partnerLoyaltyProject = await loyaltyProjectModel.getById(createTaskDto.partnerTask.projectId);
-    if (!partnerLoyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Partner project does not exist');
-    createTaskDto.partnerTask.projectLink = partnerLoyaltyProject.linkTitle;
-  }
-  if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
-    createTaskDto.points = 0;
-  }
-  if (createTaskDto.type === LoyaltyTaskType.Invite) {
-    createTaskDto.points = 0;
+    case LoyaltyTaskType.Invite:
+      createTaskDto.points = 0;
+
+      if (!createTaskDto.scorePercentage || createTaskDto.scorePercentage > 100) {
+        throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+      }
+      break;
+
+    case LoyaltyTaskType.Token:
+      if (createTaskDto.chainId !== Networks.OKT) {
+        createTaskDto.decimals = await blockchainService.getDecimals(createTaskDto.address, createTaskDto.chainId);
+      }
+      break;
   }
 
   createTaskDto.startAt = createTaskDto.startAt ? new Date(createTaskDto.startAt) : null;
   createTaskDto.endAt = createTaskDto.endAt ? new Date(createTaskDto.endAt) : null;
 
-  if (
-    createTaskDto.type === LoyaltyTaskType.Invite &&
-    createTaskDto.scorePercentage &&
-    createTaskDto.scorePercentage > 100
-  ) {
-    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
-  }
-
-  if (createTaskDto.type === LoyaltyTaskType.Token && createTaskDto.chainId !== Networks.OKT) {
-    createTaskDto.decimals = await blockchainService.getDecimals(createTaskDto.address, createTaskDto.chainId);
-  }
-
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
+
   loyaltyTask.loyaltyProjectId = loyaltyProject.id;
   loyaltyTask.taskProgress = [];
+
   const savedLoyaltyTask = await loyaltyTaskModel.create(loyaltyTask);
 
   return loyaltyTaskModel.getById(savedLoyaltyTask.id);
