@@ -191,10 +191,12 @@ class DiscordApiService {
 
   async getMetaInfoByInviteLink(inviteId: string): Promise<DiscordInviteMetaInfo> {
     try {
+      log.warn(`pultik inside getMetaInfoByInviteLink`);
       const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`);
+      log.warn(`pultik getMetaInfoByInviteLink: ${data}`);
       return data;
     } catch (error) {
-      console.log('error');
+      log.error(`pultik error in getMetaInfoByInviteLink: ${error}`);
       throw new Error(error);
     }
   }
