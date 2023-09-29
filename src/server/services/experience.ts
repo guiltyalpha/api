@@ -63,6 +63,12 @@ export const addExperience = async (
 
     let concurentDailyLoginCount = 0;
     const currentDate = new Date();
+
+    if (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+      dataDogLogger.info(`dailyVisit experience for current day already exists`);
+      return;
+    }
+
     currentDate.setDate(currentDate.getDate() - 1);
 
     while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
