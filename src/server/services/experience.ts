@@ -70,8 +70,8 @@ export const addExperience = async (
       concurentDailyLoginCount++;
     }
 
-    experienceTask.points = experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount]
-      ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount]
+    experienceTask.points = experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1]
+      ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1]
       : experienceTask.points;
     body.concurentDailyLoginCount = concurentDailyLoginCount;
   }
