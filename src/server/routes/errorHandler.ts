@@ -1,5 +1,6 @@
 import { ErrorRequestHandler } from 'express';
 import { JsonWebTokenError } from 'jsonwebtoken';
+import { RequestLogger } from '../services/logger';
 import {
   BadRequestError,
   ForbiddenError,
@@ -12,11 +13,7 @@ import {
   InternalServerErrorKeys,
 } from '../errors';
 
-import { errorToLoggerProps, logger } from '../services/logger';
-import { Logger } from '../helpers/dataDogLogger';
-const dataDogLogger = new Logger();
-
-const log = logger(__filename);
+const logger = new RequestLogger();
 
 const ignoredRoutes = ['/loyalty-tasks/:loyaltyTaskId/checkTask'];
 
@@ -27,7 +24,7 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
     return res.status(400).send({ ...err.body });
   }
   if (err.response && (err.response.status === 429 || err.response.status === 403)) {
-    dataDogLogger.error(req, {
+    logger.error(req, {
       err,
       errorStack: err.stack,
       errorKeys: Object.keys(err),
@@ -36,7 +33,7 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
       response: err.body,
     });
   } else if (isHandledError(err)) {
-    dataDogLogger.warn(req, {
+    logger.warn(req, {
       err,
       errorStack: err.stack,
       errorKeys: Object.keys(err),
@@ -45,7 +42,7 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
       response: err.body,
     });
   } else {
-    dataDogLogger.error(req, {
+    logger.error(req, {
       err,
       errorStack: err.stack,
       errorKeys: Object.keys(err),
@@ -75,8 +72,6 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
   // TODO: ask front end to check if we use message in conditions
   if (err instanceof RateLimitError)
     return res.status(429).send({ message: 'Too many requests', success: 'false', ...err.body });
-
-  log.error({ props: errorToLoggerProps(err) });
 
   err = new InternalServerError(InternalServerErrorKeys.Default);
   return res.status(err.body.statusCode).send({ success: false, ...err.body });

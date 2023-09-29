@@ -21,7 +21,7 @@ import { compressImage, saveImage } from '../../services/image';
 import { ImageMimeType } from '../../../db/types/interfaces/ImageDto';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { createLoyaltyTask, updateAndReplaceLoyaltyTasks } from '../../services/loyalty/loyaltyTask/loyaltyTask';
-import { Logger } from '../../helpers/dataDogLogger';
+import { RequestLogger } from '../../../services/logger';
 import { createToken } from '../../services/loyalty/tokens';
 import { createLoyaltyRewards, updateLoyaltyRewads } from '../../services/loyalty/loyaltyRewards.service';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
@@ -31,7 +31,7 @@ import { Investor } from '../../../db/entity';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { isTelegramBotInvited } from '../../services/socialAuth/telegram';
-const dataDogLogger = new Logger();
+const logger = new RequestLogger();
 
 export const quest = Router();
 
@@ -39,7 +39,7 @@ quest.get('/admin/quest/preview-image', authMiddleware, async (req, res, next) =
   try {
     const config = getConfig();
 
-    dataDogLogger.info(req, { response: config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE });
+    logger.info(req, { response: config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE });
     res.send(config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE);
   } catch (error) {
     next(error);
@@ -53,7 +53,7 @@ quest.get('/admin/quest/getAdminTasksSettings', authMiddleware, async (req, res,
       limit: ADMIN_TASK_LIMIT,
       tgBotLink: TELEGRAM_BOT_TRACKER,
     };
-    dataDogLogger.info(req, { response });
+    logger.info(req, { response });
     res.send(response);
   } catch (error) {
     next(error);
@@ -96,7 +96,7 @@ quest.put(
 
       if (!imageUrl) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Image upload failed');
 
-      dataDogLogger.info(req, { response: { imageUrl } });
+      logger.info(req, { response: { imageUrl } });
       res.send(imageUrl);
     } catch (error) {
       next(error);
@@ -114,7 +114,7 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
 
     const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
-    dataDogLogger.info(req, { response: { loyaltyProject } });
+    logger.info(req, { response: { loyaltyProject } });
     res.send(loyaltyProject);
   } catch (err) {
     next(err);
@@ -140,7 +140,7 @@ quest.put(
 
       const newLoyaltyProject = await updateLoyaltyProject(data, loyaltyProject.linkTitle);
 
-      dataDogLogger.info(req, { response: { newLoyaltyProject } });
+      logger.info(req, { response: { newLoyaltyProject } });
       res.send(newLoyaltyProject);
     } catch (error) {
       next(error);
@@ -160,7 +160,7 @@ quest.delete('/admin/quest/:link', authMiddleware, async (req, res, next) => {
 
     await deleteById(loyaltyProject.id);
 
-    dataDogLogger.info(req, { response: { success: true } });
+    logger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (error) {
     next(error);
@@ -214,7 +214,7 @@ quest.put(
 
       const newLoyaltyProject = await updateLoyaltyProject({ previewImage: imageUrl }, loyaltyProject.linkTitle);
 
-      dataDogLogger.info(req, { response: newLoyaltyProject });
+      logger.info(req, { response: newLoyaltyProject });
       res.send(newLoyaltyProject);
     } catch (error) {
       next(error);
@@ -241,7 +241,7 @@ quest.delete('/admin/quest/:link/preview-image', authMiddleware, async (req, res
       loyaltyProject.linkTitle,
     );
 
-    dataDogLogger.info(req, { newLoyaltyProject });
+    logger.info(req, { newLoyaltyProject });
     res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
@@ -267,7 +267,7 @@ quest.post('/admin/quest/:link/tasks', authMiddleware, async (req, res, next) =>
 
     const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
 
-    dataDogLogger.info(req, { newLoyaltyProject });
+    logger.info(req, { newLoyaltyProject });
     res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
@@ -291,7 +291,7 @@ quest.put('/admin/quest/:link/tasks', authMiddleware, async (req, res, next) => 
 
     const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
 
-    dataDogLogger.info(req, { newLoyaltyProject });
+    logger.info(req, { newLoyaltyProject });
     res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
@@ -305,7 +305,7 @@ quest.post('/admin/quest/:link/token', authMiddleware, async (req, res, next) =>
     const data = req.body as CreateContractDto;
 
     const createdToken = await createToken(data, investorId);
-    dataDogLogger.info(req, { createdToken });
+    logger.info(req, { createdToken });
     res.send({
       success: true,
       response: createdToken,
@@ -329,7 +329,7 @@ quest.post('/admin/quest/:link/rewards', authMiddleware, async (req, res, next) 
     const investor = await investorModel.getByInvestorId(investorId);
     await createLoyaltyRewards(loyaltyProject, rewards, investor as Investor);
 
-    dataDogLogger.info(req, { loyaltyProject });
+    logger.info(req, { loyaltyProject });
     res.send({ success: true });
   } catch (error) {
     next(error);
@@ -350,7 +350,7 @@ quest.put('/admin/quest/:link/rewards', authMiddleware, async (req, res, next) =
     const investor = await investorModel.getByInvestorId(investorId);
     await updateLoyaltyRewads(loyaltyProject, rewards, investor as Investor);
 
-    dataDogLogger.info(req, { loyaltyProject });
+    logger.info(req, { loyaltyProject });
     res.send({ success: true });
   } catch (error) {
     next(error);

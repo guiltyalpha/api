@@ -7,9 +7,9 @@ import {
 } from '@aws-sdk/client-sqs';
 
 import { getConfig } from '../../../config';
-import { logger } from '../../logger';
+import { Logger } from '../../logger';
 
-const log = logger(__filename);
+const log = new Logger();
 
 const {
   ENV,

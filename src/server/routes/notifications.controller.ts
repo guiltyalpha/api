@@ -1,8 +1,8 @@
 import express from 'express';
-import { Logger } from '../helpers';
+import { RequestLogger } from '../services/logger';
 import { NotificationsServerService } from '../services/notifications.service';
 import { authMiddleware } from '../middlewares/authValidating';
-const dataDogLogger = new Logger();
+const logger = new RequestLogger();
 
 export const notifications = express.Router();
 
@@ -22,7 +22,7 @@ notifications.get('/notifications', authMiddleware, async (req, res, next) => {
               pageSize: pageSize as unknown as number,
             },
     });
-    dataDogLogger.info(req, { response: { notifications } });
+    logger.info(req, { response: { notifications } });
     res.send(notifications);
   } catch (err) {
     next(err);
@@ -33,7 +33,7 @@ notifications.post('/notifications', authMiddleware, async (req, res, next) => {
   try {
     const body = req.body as { IDs: number[] };
     const notifications = await NotificationsServerService.viewNotifications(body.IDs);
-    dataDogLogger.info(req, { response: { notifications } });
+    logger.info(req, { response: { notifications } });
     res.send(notifications);
   } catch (err) {
     next(err);

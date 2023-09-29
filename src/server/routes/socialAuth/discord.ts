@@ -8,17 +8,17 @@ import {
   discordLoginService,
 } from '../../services/socialAuth/discord';
 import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
-import { Logger } from '../../helpers/dataDogLogger';
+import { RequestLogger } from '../../services/logger';
 import { inviteTaskSubtractPoints } from '../../services/loyalty/loyaltyTask/loyaltyTask';
 import { addExperience } from '../../services/experience';
-const dataDogLogger = new Logger();
 
+const logger = new RequestLogger();
 export const discord = Router();
 
 discord.get('/login', async (req, res, next) => {
   try {
     const loginObject = await discordLoginService();
-    dataDogLogger.info(req, { response: { loginObject } });
+    logger.info(req, { response: { loginObject } });
     res.send(loginObject);
   } catch (err) {
     next(err);
@@ -30,7 +30,7 @@ discord.post('/token', authMiddleware, async (req, res, next) => {
     const discordOauthDto = await bodyValidator(DiscordEntryDto, req.body);
 
     const results = await discordAccessTokenService(discordOauthDto, req['investorId'] as number);
-    dataDogLogger.info(req, { response: { results } });
+    logger.info(req, { response: { results } });
     if (results && results.id && results.username) {
       await addExperience(req['investorId'] as number, { experienceType: 'connectDiscord' });
     }
@@ -44,7 +44,7 @@ discord.post('/disconnect', authMiddleware, async (req, res, next) => {
   try {
     await inviteTaskSubtractPoints(req['investorId'] as number, 'discord');
     const results = await discordDisconnectUserService(req['investorId'] as number);
-    dataDogLogger.info(req, { response: { results } });
+    logger.info(req, { response: { results } });
     res.send(results);
   } catch (err) {
     next(err);

@@ -1,5 +1,4 @@
 import { getRepository } from 'typeorm';
-import { logger } from '../../logger';
 import { investorModel, taskProgressModel, twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
@@ -26,12 +25,8 @@ import { verifyReCaptcha } from '../../recaptcha';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { getConfig } from '../../../config';
-import { Logger } from '../../../helpers';
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 import { addExperience } from '../../experience';
-const dataDogLogger = new Logger();
-
-const $log = logger(__filename);
 
 const { DISABLE_CAPTCHA } = getConfig();
 
@@ -183,7 +178,6 @@ export const enqueueMessage = async (investorId, loyaltyTaskId) => {
       },
     };
 
-    // dataDogLogger.info('enqueueMessage', { ...message, completedTask });
     await sendMessage(message, process.env.TWITTER_SERVICE_RABBITMQ_QUEUE_NAME);
     return true;
   } else {

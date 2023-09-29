@@ -7,19 +7,15 @@ import {
 import { phoneUserModel } from '../../../db/models/phoneUserModel';
 import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../../errors';
 import bcrypt from 'bcrypt';
-import { logger } from '../../services/logger';
-const log = logger(__filename);
+import { Logger } from '../logger';
+const log = new Logger();
 import { generate2FAEntryResponse, generateEntryResponse, signPhoneToken, verifyPhoneToken } from './jwt';
 import { twilioApiService } from '../apis/twilioApiService';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { phoneHider } from '../../helpers';
-import { validateReferralCode } from '../referral/referralProfile';
-import { taskProgressModel } from '../../../db/models';
 import { verifyReCaptcha } from '../recaptcha';
-import { Logger } from '../../helpers';
 import { getConfig } from '../../config';
-const dataDogLogger = new Logger();
 
 const { DISABLE_CAPTCHA } = getConfig();
 
@@ -54,7 +50,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
       investorId: phoneUser.investorId,
     };
   } catch (error) {
-    log.error(error, `ERROR with sending verification code, phoneUserId: ${phoneUser.id}`);
+    log.error(`ERROR with sending verification code, phoneUserId: ${phoneUser.id}: ${error}`);
   }
 };
 

@@ -6,17 +6,17 @@ import {
   telegramDisconnectUserService,
   telegramLoginService,
 } from '../../services/socialAuth/telegram';
-import { Logger } from '../../helpers/dataDogLogger';
+import { RequestLogger } from '../../services/logger';
 import { inviteTaskSubtractPoints } from '../../services/loyalty/loyaltyTask/loyaltyTask';
 import { addExperience } from '../../services/experience';
-const dataDogLogger = new Logger();
+const logger = new RequestLogger();
 
 export const telegram = Router();
 
 telegram.get('/login', async (req, res, next) => {
   try {
     const loginObject = telegramLoginService();
-    dataDogLogger.info(req, { response: { loginObject } });
+    logger.info(req, { response: { loginObject } });
     res.send(loginObject);
   } catch (err) {
     next(err);
@@ -26,7 +26,7 @@ telegram.get('/login', async (req, res, next) => {
 telegram.post('/validate', authMiddleware, async (req, res, next) => {
   try {
     const results = await telegramAccessTokenService(req.body, req['investorId'] as number);
-    dataDogLogger.info(req, { response: { results } });
+    logger.info(req, { response: { results } });
     if (results && results.id && results.username) {
       await addExperience(req['investorId'] as number, { experienceType: 'connectTelegram' });
     }
@@ -40,7 +40,7 @@ telegram.post('/disconnect', authMiddleware, async (req, res, next) => {
   try {
     await inviteTaskSubtractPoints(req['investorId'] as number, 'telegram');
     const results = await telegramDisconnectUserService(req['investorId'] as number);
-    dataDogLogger.info(req, { response: { results } });
+    logger.info(req, { response: { results } });
     res.send(results);
   } catch (err) {
     next(err);

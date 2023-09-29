@@ -3,8 +3,8 @@ import { authMiddleware } from '../../middlewares/authValidating';
 import { UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { checkLoyaltyTaskExists, deleteById, updateLoyaltyTask } from '../../services/loyalty/loyaltyTask/loyaltyTask';
 import { checkLoyaltyProjectOwnership, getFullByLinkTitle } from '../../services/loyalty/loyaltyProject';
-import { Logger } from '../../helpers/dataDogLogger';
-const dataDogLogger = new Logger();
+import { RequestLogger } from '../../../services/logger';
+const logger = new RequestLogger();
 
 export const task = Router();
 
@@ -26,7 +26,7 @@ task.put('/admin/task/:id', authMiddleware, async (req, res, next) => {
     await updateLoyaltyTask(Number(loyaltyTaskId), data);
 
     const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
-    dataDogLogger.info(req, { response: newLoyaltyProject });
+    logger.info(req, { response: newLoyaltyProject });
     res.send(newLoyaltyProject);
   } catch (error) {
     next(error);
@@ -49,7 +49,7 @@ task.delete('/admin/task/:id', authMiddleware, async (req, res, next) => {
     await deleteById(Number(loyaltyTaskId));
 
     const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
-    dataDogLogger.info(req, { response: newLoyaltyProject });
+    logger.info(req, { response: newLoyaltyProject });
     res.send(newLoyaltyProject);
   } catch (error) {
     next(error);

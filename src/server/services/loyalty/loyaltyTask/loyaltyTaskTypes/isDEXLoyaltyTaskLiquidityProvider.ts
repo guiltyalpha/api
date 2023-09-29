@@ -3,8 +3,8 @@ import { blockchainService } from '../../../blockchain/blockchain';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { DEXTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { NotFoundError, NotFoundErrorKeys } from '../../../../errors/NotFoundError';
-import { Logger } from '../../../../helpers/dataDogLogger';
-const dataDogLogger = new Logger();
+import { RequestLogger } from '../../../../services/logger';
+const logger = new RequestLogger();
 
 export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyTask: LoyaltyTask) => {
   const body = loyaltyTask.body as DEXTaskBody;
@@ -18,7 +18,7 @@ export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyT
   const contractInterface = new Interface(methodAbi);
 
   if (!transaction) {
-    dataDogLogger.info(
+    logger.info(
       { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
       { additionalData: `Transaction not found for wallet ${wallet} in task with ID ${loyaltyTask.id}` },
     );
@@ -32,7 +32,7 @@ export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyT
   );
 
   if (!result) {
-    dataDogLogger.info(
+    logger.info(
       { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
       { additionalData: `Wallet ${wallet} is not a liquidity provider` },
     );

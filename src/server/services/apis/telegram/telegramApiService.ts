@@ -2,12 +2,12 @@ import axios from 'axios';
 
 import { getConfig } from '../../../config';
 import { constants } from '../../../config/constants';
-import { logger } from '../../logger';
+import { Logger } from '../../logger';
 import { InternalServerError, InternalServerErrorKeys } from '../../../errors';
 
 const { TELEGRAM_API_KEY } = getConfig();
 
-const log = logger(__filename);
+const log = new Logger();
 
 class TelegramApiService {
   async checkJoined(user_id: string, group: string) {
@@ -24,7 +24,7 @@ class TelegramApiService {
       } as any);
       return data;
     } catch (error) {
-      log.error(error.response?.data, 'Error telegram custom api get membership');
+      log.error(`Error telegram custom api get membership ${error.response?.data}`);
       throw new InternalServerError(InternalServerErrorKeys.Default, 'Error telegram custom api get membership');
     }
   }

@@ -5,11 +5,11 @@ import { contractModel } from '../../../db/models';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
-import { Logger } from '../../helpers/dataDogLogger';
+import { Logger } from '../logger';
 import { dataToToken } from './tokens';
 import { TokenType } from '../../../db/types/interfaces/loyalty';
 
-const dataDogLogger = new Logger();
+const log = new Logger();
 
 export const createLoyaltyRewards = async (
   loyaltyProject: LoyaltyProject,
@@ -96,7 +96,7 @@ export const createLoyaltyRewards = async (
         loyaltyReward.id = Number(reward.id);
       }
 
-      dataDogLogger.info('createLoyaltyReward', { loyaltyReward });
+      log.info(`createLoyaltyReward ${ loyaltyReward }`);
       await queryRunner.manager.save(LoyaltyReward, loyaltyReward);
     }
 

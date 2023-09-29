@@ -1,5 +1,5 @@
 import { getConfig } from '../config';
-import { logger } from './logger';
+import { Logger } from './logger';
 import { isAddress } from 'web3-utils';
 import { sign, verify } from 'jsonwebtoken';
 
@@ -35,7 +35,7 @@ import { constants } from '../config/constants';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
-const $log = logger(__filename);
+const log = new Logger();
 
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
@@ -45,7 +45,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
   try {
     referrerCode = await getReferrerCode(investor.id);
   } catch (e) {
-    $log.error(`Failed on getInvestorProfileInfo.getReferrerCode for investor ${investorId} => ${e}`);
+    log.error(`Failed on getInvestorProfileInfo.getReferrerCode for investor ${investorId} => ${e}`);
     referrerCode = 'NO-CODE';
   }
 
@@ -71,7 +71,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   try {
     referralInfo = await getReferralProfile(investorId);
   } catch (e) {
-    $log.error(`Failed on getInvestorProfileInfo.getReferralProfile for investor ${investorId} => ${e}`);
+    log.error(`Failed on getInvestorProfileInfo.getReferralProfile for investor ${investorId} => ${e}`);
     referralInfo = {
       referralProfit: 0,
       claimableReferralProfit: 0,

@@ -1,8 +1,8 @@
 import { LoyaltyTask } from '../../../../../db/entity';
 import { blockchainService } from '../../../blockchain/blockchain';
 import { TokenTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
-import { Logger } from '../../../../helpers/dataDogLogger';
-const dataDogLogger = new Logger();
+import { RequestLogger } from '../../../logger';
+const logger = new RequestLogger();
 
 export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask, isNft?: boolean) => {
   const loyaltyTaskBody = loyaltyTask.body as TokenTaskBody;
@@ -18,7 +18,7 @@ export const isTokenLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTas
   };
 
   if (tokenBalance < loyaltyTaskBody.minTokenAmount) {
-    dataDogLogger.info(
+    logger.info(
       { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
       {
         additionalData: `ERC20 tokenBalance: ${tokenBalance}. Token balance is less than required minimum`,

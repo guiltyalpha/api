@@ -2,9 +2,9 @@ import { experienceModel } from '../../db/models/experience.model';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 import { ExperienceBodyType, ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 import dateFormat from 'dateformat';
-import { Logger } from '../helpers';
+import { Logger } from '../services/logger';
 import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress/taskProgress';
-const dataDogLogger = new Logger();
+const log = new Logger();
 
 export const addExperience = async (
   investorId: number,
@@ -36,12 +36,12 @@ export const addExperience = async (
   ];
 
   if (!experienceTask) {
-    dataDogLogger.info(`experienceTask with type ${data.experienceType} not found`);
+    log.info(`experienceTask with type ${data.experienceType} not found`);
     return;
   }
 
   if (uniqueExperienceTypes.includes(experienceTask.type) && experienceProgress) {
-    dataDogLogger.info(`experienceProgress with type ${data.experienceType} already exists`);
+    log.info(`experienceProgress with type ${data.experienceType} already exists`);
     return;
   }
 
@@ -65,7 +65,7 @@ export const addExperience = async (
     const currentDate = new Date();
 
     if (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
-      dataDogLogger.info(`dailyVisit experience for current day already exists`);
+      log.info(`dailyVisit experience for current day already exists`);
       return;
     }
 

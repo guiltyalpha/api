@@ -1,53 +1,118 @@
-import { pino } from 'pino';
-import { Logger } from '../helpers';
+import {getNamespace} from 'cls-hooked';
+import {createLogger, format, transports} from 'winston';
 
-const pinoLogger = pino({
-  level: process.env.ENV === 'local' ? 'debug' : 'trace',
-  enabled: !(process.env.NO_LOGS === 'true'),
-  transport: {
-    target: 'pino-pretty',
-    options: {
-      colorize: true, // --colorize
-      crlf: true, // --crlf
-      levelFirst: true, // --levelFirst
-      timestampKey: 'time', // --timestampKey
-      translateTime: 'yyyy-mm-dd HH:MM:ss', // --translateTime
-      ignore: 'pid,hostname', // --ignore
-    },
-  },
-});
+export class RequestLogger {
+  private logger: any;
 
-export const logger = (name = ''): pino.Logger => {
-  const pathToFile = name ? name.replace(/.+\/src/, '').replace(/.(js|ts)$/, '') : '';
-
-  const logWrapper = (logger: pino.Logger, originalLogMethod: (...args: any[]) => void, dataDogType = 'info') => {
-    return function logWrapper(...args: any[]) {
-      const dataDogLogger = new Logger();
-      if (dataDogType === 'info') {
-        dataDogLogger.info({ originalUrl: 'pino-info-log' }, { args, pathToFile, logMessage: args[0] });
-      } else if (dataDogType === 'warn') {
-        dataDogLogger.warn({ originalUrl: 'pino-warn-log' }, { args, pathToFile, logMessage: args[0] });
-      } else {
-        dataDogLogger.error({ originalUrl: 'pino-error-log' }, { args, pathToFile, logMessage: args[0] });
-      }
-      originalLogMethod.apply(logger, args);
+  constructor() {
+    const httpTransportOptions = {
+      host: 'http-intake.logs.datadoghq.eu',
+      path: `/api/v2/logs?dd-api-key=${process.env.DATADOG_API_KEY}&ddsource=nodejs&service=${process.env.DATADOG_SERVICE_NAME}`,
+      ssl: true,
     };
-  };
 
-  const loggerInstance = pinoLogger.child({
-    path: pathToFile,
-  });
+    this.logger = createLogger({
+      format: format.combine(format.timestamp(), format.json()),
+      transports: [new transports.Http(httpTransportOptions)],
+    });
+  }
 
-  loggerInstance.info = logWrapper(loggerInstance, loggerInstance.info, 'info');
-  loggerInstance.error = logWrapper(loggerInstance, loggerInstance.error, 'error');
-  loggerInstance.fatal = logWrapper(loggerInstance, loggerInstance.fatal, 'error');
-  loggerInstance.warn = logWrapper(loggerInstance, loggerInstance.warn, 'warn');
-  loggerInstance.trace = logWrapper(loggerInstance, loggerInstance.trace, 'warn');
-  loggerInstance.debug = logWrapper(loggerInstance, loggerInstance.debug, 'warn');
+  info(request, additionalData?): void {
+    const message = this.prepare(request, additionalData)
+    this.logger.info(`request: ${request.originalUrl}`, message);
+    console.log('logged request info!')
+  }
 
-  return loggerInstance;
-};
+  error(request, additionalData?): void {
+    const message = this.prepare(request, additionalData)
+    this.logger.error(`error: ${request.originalUrl}`, message);
+  }
 
-export const errorToLoggerProps = (error: Error, obj?: Record<string, any>) => {
-  Object.assign({ error: pino.stdSerializers.err(error) }, obj);
-};
+  warn(request, additionalData?): void {
+    const message = this.prepare(request, additionalData)
+    this.logger.warn(`error: ${request.originalUrl}`, message);
+  }
+
+
+  prepare(request, additionalData?): object {
+    if (additionalData) {
+      additionalData = this.maskObjectValues(additionalData);
+    }
+    const session = getNamespace('cls-session');
+    const logTraceId = session.get('logTraceId');
+
+    return {
+      logTraceId,
+      request: {
+        method: request.method,
+        url: request.originalUrl,
+        query: JSON.stringify(request.query, null, 2),
+        body: JSON.stringify(request.body, null, 2),
+        params: JSON.stringify(request.params, null, 2),
+        userAgent: request.headers ? request.headers['user-agent'] : undefined,
+        remoteAddress: request.ip,
+      },
+      investorId: request.investorId,
+      ...additionalData,
+    };
+  }
+
+  maskObjectValues(obj: Record<string, any>, maskChar = '*', recursionDepth = 1): Record<string, any> {
+    const maskedObj: Record<string, any> = {};
+    const keysToMask = ['password', 'confirmToken', 'token', 'emailToken'];
+
+    for (const key in obj) {
+      const value = obj[key];
+
+      if (keysToMask.includes(key)) {
+        maskedObj[key] = maskChar.repeat(8);
+      } else if (typeof value === 'object' && value !== null && recursionDepth < 10) {
+        maskedObj[key] = this.maskObjectValues(value, maskChar, recursionDepth + 1);
+      } else {
+        maskedObj[key] = value;
+      }
+    }
+
+    return maskedObj;
+  }
+}
+
+
+export class Logger {
+  private logger: any;
+
+  constructor() {
+    const httpTransportOptions = {
+      host: 'http-intake.logs.datadoghq.eu',
+      path: `/api/v2/logs?dd-api-key=${process.env.DATADOG_API_KEY}&ddsource=nodejs&service=${process.env.DATADOG_SERVICE_NAME}`,
+      ssl: true,
+    };
+
+    this.logger = createLogger({
+      format: format.combine(format.timestamp(), format.json()),
+      transports: [new transports.Http(httpTransportOptions), new transports.Console()],
+    });
+  }
+
+  info(message): void {
+    const session = getNamespace('cls-session');
+    const logTraceId = session.get('logTraceId');
+
+    this.logger.info(`${message}`, { logTraceId });
+    console.log('logged info!')
+  }
+
+  error(message): void {
+    const session = getNamespace('cls-session');
+    const logTraceId = session.get('logTraceId');
+
+    this.logger.error(`${message}`, { logTraceId });
+  }
+
+  warn(message): void {
+    const session = getNamespace('cls-session');
+    const logTraceId = session.get('logTraceId');
+
+    this.logger.warn(`${message}`, { logTraceId });
+  }
+}

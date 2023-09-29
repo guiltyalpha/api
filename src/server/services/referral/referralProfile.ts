@@ -1,11 +1,9 @@
 import axios from 'axios';
 import { getConfig } from '../../config';
 import { investorLevelsRuleModel } from '../../../db/models';
-import { logger } from '../logger';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 const config = getConfig();
-const $log = logger(__filename);
 
 export const createReferralProfile = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/createProfile/`, {

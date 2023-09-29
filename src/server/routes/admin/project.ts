@@ -13,10 +13,10 @@ import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../../services/image';
 import { ImageMimeType } from '../../../db/types/interfaces/ImageDto';
 import { getConfig } from '../../config';
-import { Logger } from '../../helpers/dataDogLogger';
+import { RequestLogger } from '../../services/logger';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
-const dataDogLogger = new Logger();
+const logger = new RequestLogger();
 
 export const project = Router();
 
@@ -28,7 +28,7 @@ project.post(
     try {
       const investorId = req['investorId'];
       const partnerProject = await createPartnerProject(req.body, investorId);
-      dataDogLogger.info(req, { response: { partnerProject } });
+      logger.info(req, { response: { partnerProject } });
       res.send({ project: partnerProject });
     } catch (error) {
       next(error);
@@ -47,7 +47,7 @@ project.put(
       const investorId = req['investorId'];
 
       const partnerProject = await updatePartnerProject(req.body, investorId, projectLinkTitle);
-      dataDogLogger.info(req, { project: partnerProject });
+      logger.info(req, { project: partnerProject });
       res.send({ project: partnerProject });
     } catch (error) {
       next(error);
@@ -92,7 +92,7 @@ project.put('/admin/project/:link/logo', authMiddleware, fileUpload('file').sing
     if (!imageUrl) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Image upload failed');
 
     const partnerProject = await updatePartnerProject({ logo: imageUrl }, investorId, projectLinkTitle);
-    dataDogLogger.info(req, { project: partnerProject });
+    logger.info(req, { project: partnerProject });
     res.send({ project: partnerProject });
   } catch (error) {
     next(error);
@@ -112,7 +112,7 @@ project.delete('/admin/project/:link/logo', authMiddleware, async (req, res, nex
       investorId,
       projectLinkTitle,
     );
-    dataDogLogger.info(req, { project: partnerProject });
+    logger.info(req, { project: partnerProject });
     res.send({ project: partnerProject });
   } catch (error) {
     next(error);
