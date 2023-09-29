@@ -21,17 +21,6 @@ const dataDogLogger = new Logger();
 
 export const entry = Router();
 
-// verification flow
-entry.get('/entry/test', async (req, res, next) => {
-  try {
-    console.log('---------------');
-    await addExperience(req['investorId'], { experienceType: 'dailyLogin' });
-    res.send(true);
-  } catch (error) {
-    next(error);
-  }
-});
-
 // registration flow
 entry.post('/entry/registration/:entryType', async (req, res, next) => {
   try {
