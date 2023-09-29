@@ -17,7 +17,7 @@ export const isNftLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyTask,
     wallet,
   };
 
-  if (tokenBalance && tokenBalance < loyaltyTaskBody.minTokenAmount) {
+  if (tokenBalance < loyaltyTaskBody.minTokenAmount) {
     dataDogLogger.info(
       { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
       {
