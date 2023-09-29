@@ -149,6 +149,15 @@ class DiscordApiService {
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guild member info');
     }
   }
+
+  async getServerIdByInviteLink(inviteId: string) {
+    try {
+      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`);
+      return data.guild.id;
+    } catch (error) {
+      throw new Error(error);
+    }
+  }
 }
 
 export const discordApiService = new DiscordApiService();
