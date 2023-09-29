@@ -1,7 +1,8 @@
-import {LoyaltyTask} from '../../../../../db/entity';
-import {Logger} from '../../../logger'
-import {JoinDiscordLoyaltyTaskBody} from '../../../../../db/types/interfaces/loyalty/tasks';
-import {discordApiService} from '../../../apis/discordApiService';
+import { LoyaltyTask } from '../../../../../db/entity';
+import { Logger } from '../../../logger';
+import { JoinDiscordLoyaltyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
+import { discordApiService } from '../../../apis/discordApiService';
+import { getDiscordMetaInfoAndUpdateTaskBody } from '../loyaltyTaskBody';
 
 const log = new Logger();
 
@@ -18,14 +19,9 @@ export const isJoinDiscordLoyaltyTask = async (investorId: number, loyaltyTask: 
     return !!usersGuilds.find((aGuild) => aGuild.id === loyaltyTaskBody.serverId);
   }
 
-  const metaInfo = await discordApiService.getMetaInfoByInviteLink(extractInviteIdFromLink(loyaltyTaskBody.inviteLink));
+  const metaInfo = await getDiscordMetaInfoAndUpdateTaskBody(loyaltyTask);
 
   log.warn(`pultik metaInfo ${metaInfo}`);
 
   return !!usersGuilds.find((aGuild) => aGuild.id === metaInfo.guild.id);
-};
-
-const extractInviteIdFromLink = (inviteLink: string) => {
-  const splinted = inviteLink.split('/');
-  return splinted[splinted.length - 1];
 };
