@@ -147,9 +147,9 @@ class DiscordApiService {
 
   async fetchGuilds(investorId: number, token?: string): Promise<DiscordGuilds[]> {
     try {
-      log.warn(`pultik fetchGuilds started for ${investorId} and ${token}`)
+      log.warn(`pultik fetchGuilds started for ${investorId} and ${token}`);
       const bearer = await discordTokenModel.getBearerToken(investorId);
-      log.warn(`pultik fetchGuilds bearer ${bearer} for ${investorId}`)
+      log.warn(`pultik fetchGuilds bearer ${bearer} for ${investorId}`);
 
       const { data } = await axios.get(constants.discord.getApiUrl + 'users/@me/guilds', {
         headers: {
@@ -157,7 +157,7 @@ class DiscordApiService {
         },
       });
 
-      log.warn(`pultik fetchGuilds data ${data.toString()} for ${investorId}`)
+      log.warn(`pultik fetchGuilds data ${data.toString()} for ${investorId}`);
 
       return data;
     } catch (error) {
@@ -186,16 +186,6 @@ class DiscordApiService {
       }
       log.error(`Error discord api get guild member info ${error.response?.data}`);
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guild member info');
-    }
-  }
-
-  async getMetaInfoByInviteLink(inviteId: string): Promise<DiscordInviteMetaInfo> {
-    try {
-      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`);
-      return data;
-    } catch (error) {
-      console.log('error');
-      throw new Error(error);
     }
   }
 }
