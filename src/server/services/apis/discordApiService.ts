@@ -152,7 +152,9 @@ class DiscordApiService {
 
   async getServerIdByInviteLink(inviteLink: string) {
     try {
-      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteLink.split('/')[-1]}`);
+      const split = inviteLink.split('/')
+      const invite = split[split.length - 1]
+      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${invite}`);
       log.info(`guildMeta: ${JSON.stringify(data)}`);
       return data.guild_id;
     } catch (error) {
