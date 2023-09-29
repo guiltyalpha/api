@@ -3,13 +3,13 @@ import { investorModel, taskProgressModel, twitterTokenModel } from '../../../..
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
-import { isTaskCompleted } from './loyaltyTaskTypes';
+import { isTaskCompleted } from './type';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import {
   addInvitePointsForInviter,
   createTaskProgress
-} from '../taskProgress/taskProgress';
+} from '../taskProgress';
 import { DailyTaskBody, QuizLoyaltyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';

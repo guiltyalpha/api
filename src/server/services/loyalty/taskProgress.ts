@@ -1,18 +1,18 @@
-import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
-import { taskProgressModel } from '../../../../db/models';
-import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
+import { LoyaltyTask, TaskProgress } from '../../../db/entity';
+import { taskProgressModel } from '../../../db/models';
+import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import {
   DailyStatus,
   DailyTaskBody,
   DailyTaskProgressBody,
   InviteTaskBody,
   QuizLoyaltyTaskBody,
-} from '../../../../db/types/interfaces/loyalty/tasks';
-import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
-import { getTasksBody } from '../loyaltyTask';
-import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
-import { TaskProgressModel } from '../../../../db/models/taskProgressModel';
-import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
+} from '../../../db/types/interfaces/loyalty/tasks';
+import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
+import { getTasksBody } from './task';
+import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
+import { TaskProgressModel } from '../../../db/models/taskProgressModel';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 
 export const createTaskProgress = async (
   investorId: number,
