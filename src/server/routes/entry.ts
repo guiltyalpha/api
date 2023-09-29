@@ -21,6 +21,17 @@ const dataDogLogger = new Logger();
 
 export const entry = Router();
 
+// verification flow
+entry.get('/entry/test', async (req, res, next) => {
+  try {
+    console.log('---------------');
+    await addExperience(req['investorId'], { experienceType: 'dailyLogin' });
+    res.send(true);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // registration flow
 entry.post('/entry/registration/:entryType', async (req, res, next) => {
   try {
@@ -186,7 +197,7 @@ entry.post('/entry/login/:entryType', async (req, res, next) => {
 
     const result = await entryLogin(req.params.entryType as EntryTypesEnum, validatedBody);
     dataDogLogger.info(req, { response: { result } });
-    addExperience(req['investorId'], { experienceType: 'dailyLogin' });
+    addExperience(result.investorId, { experienceType: 'dailyLogin' });
 
     res.send(result);
   } catch (error) {
