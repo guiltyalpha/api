@@ -1,4 +1,4 @@
-import { logger } from '../logger';
+import { Logger } from '../logger';
 import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
@@ -17,7 +17,7 @@ import {
 
 import { getTasksBody, isOnboardingTask } from './loyaltyTask';
 import { getAQTokenRewardByPlace } from './loyaltyProjectTokensEarnRuleModel';
-import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
+import { tokensStorageModel } from '../../../db/models';
 import {
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
@@ -38,7 +38,7 @@ import {
 
 import { isClaimed } from './loyaltyProjectClaim';
 import { trendingLoyaltyProjectsModel } from '../../../db/models/tradingLoyaltyProjectsModel';
-import { taskProgressModel } from '../../../db/models/taskProgressModel';
+import { taskProgressModel } from '../../../db/models';
 import { DailyTaskBody, DailyTaskProgressBody, QuizLoyaltyTaskBody } from '../../../db/types/interfaces/loyalty/tasks';
 import {
   CreateLoyaltyProjectDto,
@@ -56,7 +56,7 @@ import { fixNumber } from '../../helpers/common.utils';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getClaimingDates } from '../../../db/helpers/claimingDates';
 
-const log = logger(__filename);
+const log = new Logger();
 
 const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjectId?: number) => {
   const project = new LoyaltyProject();
@@ -90,8 +90,7 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
 };
 
 export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjectId: number) => {
-  const $log = log.child({ traceId: correlator.getId(), method: 'createLoyaltyProject' });
-  $log.trace({ props: { data, partnerProjectId } }, 'createLoyaltyProject');
+  log.info(`createLoyaltyProject: ${{ data, partnerProjectId }}`);
 
   const loyaltyProject = await dataToLoyaltyProject(data, partnerProjectId);
   const savedProject = await loyaltyProjectModel.create(loyaltyProject);
@@ -114,8 +113,7 @@ export const createLoyaltyProject = async (data: CreateLoyaltyProjectDto, partne
 };
 
 export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTitle: string) => {
-  const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyProject' });
-  $log.trace({ props: { data, linkTitle } }, 'updateLoyaltyProject');
+  log.info(`updateLoyaltyProject ${{ data, linkTitle }}`);
 
   const config = getConfig();
 
@@ -224,8 +222,7 @@ export const getLoyaltyProjects = async (
   investorId: number | undefined,
   filterOptions: LoyaltyProjectFilterOptions,
 ): Promise<GetLoyaltyProjectsResponse> => {
-  const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProjects' });
-  $log.trace('getLoyaltyProjects');
+  log.info('getLoyaltyProjects');
 
   const trendingProjectIds = await trendingLoyaltyProjectsModel.getProjectIds();
 
@@ -250,8 +247,7 @@ export const getLoyaltyProject = async (
   investorId: number | undefined,
   language?: string,
 ) => {
-  const $log = log.child({ traceId: correlator.getId(), method: 'getLoyaltyProject' });
-  $log.trace({ props: { linkTitle } }, 'getLoyaltyProject');
+  log.info(`getLoyaltyProject ${{ linkTitle }}`);
 
   let isOwner = false;
 
@@ -281,7 +277,7 @@ export const getLoyaltyProject = async (
     };
     return loyaltyProject;
   } catch (e) {
-    log.error(e, 'ERROR');
+    log.error(`ERROR: ${e}`);
     return null;
   }
 };

@@ -7,12 +7,12 @@ import { twitterApiService } from '../../../services/apis/twitterApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
-import { logger } from '../../logger';
+import { Logger } from '../../logger';
 import * as correlator from 'correlation-id';
 import { getDecimals } from '../../blockchainScanerApis';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
 
-const log = logger(__filename);
+const log = new Logger();
 
 const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
   loyaltyTask.title = data.title;
@@ -241,8 +241,7 @@ export const createLoyaltyTask = async (
   loyaltyProjectLinkTitle: LoyaltyProject['linkTitle'],
   createTaskDto: CreateLoyaltyTaskDto,
 ) => {
-  const $log = log.child({ traceId: correlator.getId(), method: 'createLoyaltyProject' });
-  $log.trace({ props: { loyaltyProjectLinkTitle, createTaskDto } }, 'createLoyaltyProject');
+  log.info(`createLoyaltyProject: ${{ loyaltyProjectLinkTitle, createTaskDto }}`);
 
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyProject doesn't exist`);
@@ -295,8 +294,7 @@ export const createLoyaltyTask = async (
 };
 
 export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], updateTaskDto: UpdateLoyaltyTaskDto) => {
-  const $log = log.child({ traceId: correlator.getId(), method: 'updateLoyaltyTask' });
-  $log.trace({ props: { loyaltyTaskId, updateTaskDto } }, 'updateLoyaltyTask');
+  log.info(`updateLoyaltyTask ${{ loyaltyTaskId, updateTaskDto }}`);
 
   const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
   if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Task does not exist');
@@ -348,7 +346,7 @@ export const updateAndReplaceLoyaltyTasks = async (
       return await createLoyaltyTask(linkTitle, item as CreateLoyaltyTaskDto);
     }),
   );
-  console.log('taskIdsToRemove', taskIdsToRemove);
+  log.info(`taskIdsToRemove: ${taskIdsToRemove}`);
   await Promise.all(taskIdsToRemove.map((id) => loyaltyTaskModel.delete(id)));
 };
 

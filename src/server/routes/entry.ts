@@ -10,12 +10,12 @@ import { EntryTypesEnum } from '../../db/types/interfaces/entry';
 import { ConfirmTokenDto, PhoneVerificationDto } from '../../db/types/interfaces/entry/phoneEntryDto';
 import { RefreshEntryDto } from '../../db/types/interfaces/entry/refreshDto';
 import { EmailVerificationDto } from '../../db/types/interfaces/entry/emailEntryDto';
-import { Logger } from '../helpers/dataDogLogger';
+import { RequestLogger } from '../services/logger';
 import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../errors';
 import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
 import { registrationEmailConfirmEntryService } from '../services/entry/emailEntryService';
 import { entryValidator } from '../helpers/entryValidator';
-const dataDogLogger = new Logger();
+const logger = new RequestLogger();
 
 export const entry = Router();
 
@@ -32,7 +32,7 @@ entry.post('/entry/registration/:entryType', async (req, res, next) => {
     const validatedBody = await entryValidator(req.params.entryType as EntryTypesEnum, req.body, EntryFlowEnum.Create);
 
     const result = await entrySignUp(req.params.entryType as EntryTypesEnum, validatedBody);
-    dataDogLogger.info(req, { response: { result } });
+    logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -46,7 +46,7 @@ entry.post('/entry/verify/email', async (req, res, next) => {
 
     const result = await registrationEmailConfirmEntryService(validatedBody);
 
-    dataDogLogger.info(req, { response: { result } });
+    logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -57,7 +57,7 @@ entry.post('/entry/verify/phone/retry', async (req, res, next) => {
   try {
     const validatedBody = await bodyValidator(ConfirmTokenDto, req.body);
     const result = await sendPhoneVerificationCode(validatedBody);
-    dataDogLogger.info(req, { response: { result } });
+    logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -68,7 +68,7 @@ entry.post('/entry/verify/phone', async (req, res, next) => {
   try {
     const validatedBody = await bodyValidator(PhoneVerificationDto, req.body);
     const result = await verifyPhoneEntryService(validatedBody);
-    dataDogLogger.info(req, { response: { result } });
+    logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -82,7 +82,7 @@ entry.post('/entry/2fa/login', async (req, res, next) => {
     const { investorId } = verify2FAAccessToken(validatedLogin2FADtoData.twoFactorAuthToken);
     if (!investorId) throw new ForbiddenError(ForbiddenErrorKeys.TokenIsNotValid);
     await sendVerificationCode(investorId);
-    dataDogLogger.info(req, { response: { success: true } });
+    logger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (error) {
     next(error);
@@ -95,7 +95,7 @@ entry.post('/entry/2fa/confirm', async (req, res, next) => {
     const { investorId } = verify2FAAccessToken(validatedConfirm2FADtoData.twoFactorAuthToken);
     if (!investorId) throw new ForbiddenError(ForbiddenErrorKeys.TokenIsNotValid);
     const result = await confirmLogin(investorId, validatedConfirm2FADtoData.code);
-    dataDogLogger.info(req, { response: { result } });
+    logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -108,7 +108,7 @@ entry.post('/entry/2fa/retry', async (req, res, next) => {
     const { investorId } = verify2FAAccessToken(validatedLogin2FADtoData.twoFactorAuthToken);
     if (!investorId) throw new ForbiddenError(ForbiddenErrorKeys.TokenIsNotValid);
     await retrySendVerificationCode(investorId);
-    dataDogLogger.info(req, { response: { success: true } });
+    logger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (error) {
     next(error);
@@ -121,7 +121,7 @@ entry.post('/entry/refresh-token', async (req, res, next) => {
     const validatedConfirm2FADtoData = await bodyValidator(RefreshEntryDto, req.body);
 
     const result = await entryRefreshToken(validatedConfirm2FADtoData);
-    dataDogLogger.info(req, { response: { result } });
+    logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -139,7 +139,7 @@ entry.get('/entry/:entryType', async (req, res, next) => {
     }
 
     const result = await getEntryUrl(req.params.entryType as EntryTypesEnum);
-    dataDogLogger.info(req, { response: { result } });
+    logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -159,7 +159,7 @@ entry.post('/entry/login/:entryType', async (req, res, next) => {
     const validatedBody = await entryValidator(req.params.entryType as EntryTypesEnum, req.body, EntryFlowEnum.Login);
 
     const result = await entryLogin(req.params.entryType as EntryTypesEnum, validatedBody);
-    dataDogLogger.info(req, { response: { result } });
+    logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);

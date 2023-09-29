@@ -1,11 +1,11 @@
 import { LoyaltyTask } from '../../../../../db/entity';
 import axios from 'axios';
 import { CustomWebhookTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
-import { Logger } from '../../../../helpers';
+import { RequestLogger } from '../../../../services/logger';
 import { taskProgressModel } from '../../../../../db/models';
 import { CustomWebhookTaskProgressBody } from '../../../../../db/types/interfaces/taskProgress/customWebhook.types';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
-const dataDogLogger = new Logger();
+const logger = new RequestLogger();
 
 export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: LoyaltyTask, investorId) => {
   let taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
@@ -32,11 +32,11 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
     data: request.body,
   };
 
-  await dataDogLogger.info({ originalUrl: 'isCustomWebhookLoyaltyTask axios request' }, { axios: requestParams });
+  await logger.info({ originalUrl: 'isCustomWebhookLoyaltyTask axios request' }, { axios: requestParams });
 
   const response = await axios(requestParams);
 
-  await dataDogLogger.info(
+  await logger.info(
     { originalUrl: 'isCustomWebhookLoyaltyTask axios response' },
     {
       axios: {

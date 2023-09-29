@@ -1,5 +1,5 @@
 import { getRepository } from 'typeorm';
-import { logger } from '../../logger';
+import { Logger } from '../../logger';
 import { taskProgressModel, twitterTokenModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
@@ -21,7 +21,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { getConfig } from '../../../config';
 
-const $log = logger(__filename);
+const log = new Logger();
 
 const { DISABLE_CAPTCHA } = getConfig();
 
@@ -41,7 +41,7 @@ export const completeLoyaltyTask = async (
 
   const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
   if (!loyaltyTask) {
-    $log.error(`can't find loyaltyTask ${loyaltyTaskId}`);
+    log.error(`can't find loyaltyTask ${loyaltyTaskId}`);
     return result;
   }
 
@@ -56,7 +56,7 @@ export const completeLoyaltyTask = async (
 
   const taskActive = await isTaskActive(loyaltyTask);
   if (!taskActive) {
-    $log.error(`loyaltyTask ${loyaltyTaskId} isn't active`);
+    log.error(`loyaltyTask ${loyaltyTaskId} isn't active`);
     return result;
   }
 
@@ -66,7 +66,7 @@ export const completeLoyaltyTask = async (
     requestBody,
   });
   if (taskAlreadyInDone) {
-    $log.error(`loyaltyTask ${loyaltyTaskId} is already done`);
+    log.error(`loyaltyTask ${loyaltyTaskId} is already done`);
     return result;
   }
 
@@ -76,7 +76,7 @@ export const completeLoyaltyTask = async (
     result.status = await isTaskCompleted(investor.id, loyaltyTask, requestBody);
   } catch (e) {
     error = e.message;
-    $log.error(`error while completing loyaltyTask ${loyaltyTaskId}: ${error}`);
+    log.error(`error while completing loyaltyTask ${loyaltyTaskId}: ${error}`);
     throw e;
   }
 
@@ -98,7 +98,7 @@ export const completeLoyaltyTask = async (
       }
     } catch (e) {
       error = e;
-      $log.error(
+      log.error(
         `error while calling ${
           loyaltyTask.type == 'daily' ? 'saveTaskProgress' : 'saveQuestProgress'
         } for loyaltyTask  ${loyaltyTaskId}: ${error}`,

@@ -1,9 +1,9 @@
 import { SNSClient, PublishCommand } from '@aws-sdk/client-sns';
 
 import { getConfig } from '../../../config';
-import { logger } from '../../logger';
+import { Logger } from '../../logger';
 
-const log = logger(__filename);
+const log = new Logger();
 
 export const sendSNSNotification = async (message: string) => {
   const { SNS_ARN, SQS_REGION, ENV } = getConfig();
@@ -14,8 +14,8 @@ export const sendSNSNotification = async (message: string) => {
   };
   try {
     const publishText = await new SNSClient({ region: SQS_REGION }).send(new PublishCommand(params));
-    log.info(publishText, 'SEND SNS MESSAGE');
+    log.info(publishText);
   } catch (error) {
-    log.error(error, 'happen error when try to send message to sns');
+    log.error(error);
   }
 };

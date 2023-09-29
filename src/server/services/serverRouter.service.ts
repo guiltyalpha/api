@@ -1,6 +1,6 @@
-import { logger } from './logger';
+import { Logger } from './logger';
 
-const log = logger(__filename);
+const log = new Logger();
 
 export const isExcludedToValidateRoutePath = (path: string) => {
   log.info(`called Excluded Route Path: ${path}`);

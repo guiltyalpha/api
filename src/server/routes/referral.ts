@@ -4,16 +4,15 @@ import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { AddReferralDto } from '../../db/types/interfaces/ReferralDto';
 import { becomeReferral, getReferralProfile } from '../services/referral/referralProfile';
-import { Logger } from '../helpers/dataDogLogger';
+import { RequestLogger } from '../services/logger';
 import { investorModel, loyaltyProjectModel, taskProgressModel } from '../../db/models';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { InviteTaskBody } from '../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { getConfig } from '../config';
+
 const config = getConfig();
-
-const dataDogLogger = new Logger();
-
+const logger = new RequestLogger();
 export const referral = Router();
 
 referral.post('/referral', authMiddleware, async (req, res, next) => {
@@ -22,7 +21,7 @@ referral.post('/referral', authMiddleware, async (req, res, next) => {
 
     await becomeReferral(validatedAddReferralDtoData.code, req['investorId']);
 
-    dataDogLogger.info(req, { response: { success: true } });
+    logger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (error) {
     next(error);
@@ -68,11 +67,11 @@ referral.post('/questReferral', authMiddleware, async (req, res, next) => {
     }
 
     const referralProfile = await getReferralProfile(inviterTaskProgress.investorId);
-    dataDogLogger.info(req, { inviterTaskProgress, referralProfile, investorId: req['investorId'] });
+    logger.info(req, { inviterTaskProgress, referralProfile, investorId: req['investorId'] });
     await becomeReferral(referralProfile.referralCode, req['investorId']);
 
     const quest = await loyaltyProjectModel.getById(inviterTaskProgress.loyaltyProjectId);
-    dataDogLogger.info(req, { response: { success: true, response: { questLinkTitle: quest?.linkTitle } } });
+    logger.info(req, { response: { success: true, response: { questLinkTitle: quest?.linkTitle } } });
     res.send({ success: true, response: { questLinkTitle: quest?.linkTitle } });
   } catch (error) {
     next(error);

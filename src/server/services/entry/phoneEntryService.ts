@@ -7,8 +7,8 @@ import {
 import { phoneUserModel } from '../../../db/models/phoneUserModel';
 import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../../errors';
 import bcrypt from 'bcrypt';
-import { logger } from '../../services/logger';
-const log = logger(__filename);
+import { Logger } from '../logger';
+const log = new Logger();
 import { generate2FAEntryResponse, generateEntryResponse, signPhoneToken, verifyPhoneToken } from './jwt';
 import { twilioApiService } from '../apis/twilioApiService';
 import { createInvestor } from '../investor';
@@ -49,7 +49,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
       phoneNumber: phoneHider(phoneUser.phone),
     };
   } catch (error) {
-    log.error(error, `ERROR with sending verification code, phoneUserId: ${phoneUser.id}`);
+    log.error(`ERROR with sending verification code, phoneUserId: ${phoneUser.id}: ${error}`);
   }
 };
 

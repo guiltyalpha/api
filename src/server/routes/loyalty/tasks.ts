@@ -7,7 +7,7 @@ import { getConfig } from '../../config';
 import { getOnboardingTasks } from '../../services/loyalty/loyaltyTask/onboardingTasks';
 
 const { APP_SECRET } = getConfig();
-import { Logger } from '../../helpers/dataDogLogger';
+import { RequestLogger } from '../../services/logger';
 import { fileUpload } from '../../middlewares/fileUpload';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
@@ -15,7 +15,7 @@ import { CheckTaskDto } from '../../../db/types/interfaces/checkTask/checkTask.d
 import { checkTask } from '../../services/checkTask/checkTask.service';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
-const dataDogLogger = new Logger();
+const logger = new RequestLogger();
 
 export const loyaltyTasks = Router();
 
@@ -24,7 +24,7 @@ loyaltyTasks.get('/loyalty-tasks/onboarding', async (req, res, next) => {
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const language = req.header('language');
     const result = await getOnboardingTasks(investorId, language);
-    dataDogLogger.info(req, { response: { result } });
+    logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
@@ -55,7 +55,7 @@ loyaltyTasks.post(
         language,
         recaptchaToken,
       );
-      dataDogLogger.info(req, { success });
+      logger.info(req, { success });
       res.send({ success });
     } catch (error) {
       next(error);
@@ -79,7 +79,7 @@ loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/checkTask', async (req, res, ne
       result,
     });
   } catch (e) {
-    dataDogLogger.warn(req, {
+    logger.warn(req, {
       error: e,
     });
     next(e);
@@ -96,7 +96,7 @@ loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req
     if (!subTaskId && subTaskId !== 0) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no subTaskId');
 
     const subTask = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, investorId);
-    dataDogLogger.info(req, { subTask });
+    logger.info(req, { subTask });
     res.send(subTask);
   } catch (error) {
     next(error);
