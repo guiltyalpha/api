@@ -138,6 +138,16 @@ class DiscordApiService {
       throw new Error(error);
     }
   }
+
+  async _getMetaInfoByInviteLink(inviteId: string): Promise<DiscordInviteMetaInfo> {
+    try {
+      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`);
+      return data;
+    } catch (error) {
+      console.log('error');
+      throw new Error(error);
+    }
+  }
 }
 
 export const discordApiService = new DiscordApiService();
