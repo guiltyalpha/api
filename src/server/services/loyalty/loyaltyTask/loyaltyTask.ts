@@ -280,6 +280,7 @@ export const createLoyaltyTask = async (
       if (createTaskDto.inviteLink) {
         createTaskDto.serverId = await discordApiService.getServerIdByInviteLink(createTaskDto.inviteLink);
       }
+      break;
   }
 
   createTaskDto.startAt = createTaskDto.startAt ? new Date(createTaskDto.startAt) : null;
