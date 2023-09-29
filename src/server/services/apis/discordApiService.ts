@@ -161,10 +161,10 @@ class DiscordApiService {
 
       return data;
     } catch (error) {
-      // if (error.response?.status === 401 && !token) {
-      //   const { accessToken } = await refreshDiscordAccessToken(investorId);
-      //   return this.fetchGuilds(investorId, accessToken);
-      // }
+      if (error.response?.status === 401 && !token) {
+        const { accessToken } = await refreshDiscordAccessToken(investorId);
+        return this.fetchGuilds(investorId, accessToken);
+      }
       log.error(`Error discord api get guilds ${error.response?.data}`);
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guilds');
     }
@@ -180,23 +180,24 @@ class DiscordApiService {
       });
       return data.roles;
     } catch (error) {
-      // if (error.response?.status === 401 && !token) {
-      //   const { accessToken } = await refreshDiscordAccessToken(investorId);
-      //   return this.fetchGuildRoles(investorId, guildId, accessToken);
-      // }
+      if (error.response?.status === 401 && !token) {
+        const { accessToken } = await refreshDiscordAccessToken(investorId);
+        return this.fetchGuildRoles(investorId, guildId, accessToken);
+      }
       log.error(`Error discord api get guild member info ${error.response?.data}`);
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guild member info');
     }
   }
 
-  async getMetaInfoByInviteLink(inviteId: string): Promise<DiscordInviteMetaInfo> {
+  async getServerIdByInviteLink(inviteLink: string) {
     try {
-      log.warn(`pultik inside getMetaInfoByInviteLink`);
-      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`);
-      log.warn(`pultik getMetaInfoByInviteLink: ${data}`);
-      return data;
+      const split = inviteLink.split('/')
+      const invite = split[split.length - 1]
+      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${invite}`);
+      log.info(`guildMeta: ${JSON.stringify(data)}`);
+      return data.guild_id;
     } catch (error) {
-      log.error(`pultik error in getMetaInfoByInviteLink: ${error}`);
+      log.error(`getServerIdByInviteLink failed: ${error}`)
       throw new Error(error);
     }
   }

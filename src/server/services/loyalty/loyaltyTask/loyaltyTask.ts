@@ -3,12 +3,12 @@ import { loyaltyProjectModel, taskProgressModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
-import { twitterApiService } from '../../../services/apis/twitterApiService';
+import { twitterApiService } from '../../apis/twitterApiService';
+import { discordApiService } from '../../apis/discordApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { Logger } from '../../logger';
-import * as correlator from 'correlation-id';
 import { getDecimals } from '../../blockchainScanerApis';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
 
@@ -246,44 +246,43 @@ export const createLoyaltyTask = async (
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyProject doesn't exist`);
 
-  if (createTaskDto.type === LoyaltyTaskType.MentionTwitter && !createTaskDto.mentionUserId) {
-    createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
-  }
+  switch (createTaskDto.type) {
+    case LoyaltyTaskType.MentionTwitter:
+      createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.mentionUserName);
+      break;
 
-  if (createTaskDto.type === LoyaltyTaskType.FollowTwitter && !createTaskDto.userId) {
-    createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
-  }
+    case LoyaltyTaskType.FollowTwitter:
+      createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username);
+      break;
 
-  if (createTaskDto.type === LoyaltyTaskType.Partner && !createTaskDto.partnerTask.projectLink) {
-    const partnerLoyaltyProject = await loyaltyProjectModel.getById(createTaskDto.partnerTask.projectId);
-    if (!partnerLoyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Partner project does not exist');
-    createTaskDto.partnerTask.projectLink = partnerLoyaltyProject.linkTitle;
-  }
-  if (createTaskDto.type === LoyaltyTaskType.CompletedOnboarding) {
-    createTaskDto.points = 0;
-  }
-  if (createTaskDto.type === LoyaltyTaskType.Invite) {
-    createTaskDto.points = 0;
+    case LoyaltyTaskType.Invite:
+      createTaskDto.points = 0;
+
+      if (!createTaskDto.scorePercentage || createTaskDto.scorePercentage > 100 || createTaskDto.scorePercentage <= 0) {
+        throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+      }
+      break;
+
+    case LoyaltyTaskType.Token:
+      if (createTaskDto.chainId !== Networks.OKT) {
+        createTaskDto.decimals = await getDecimals(createTaskDto.address, createTaskDto.chainId);
+      }
+      break;
+
+    case LoyaltyTaskType.JoinDiscord:
+    case LoyaltyTaskType.RoleDiscord:
+      // TODO: [pultik] do we need this "if"?  isn't the body invalid without the inviteLink?
+      if (createTaskDto.inviteLink) {
+        log.info(`trying to get serverId for ${createTaskDto.type} task`);
+        // TODO: [pultik] vvv here could be 404/429/whatever. We need to handle this
+        createTaskDto.serverId = await discordApiService.getServerIdByInviteLink(createTaskDto.inviteLink);
+        log.info(`serverId got successfully: ${createTaskDto.serverId}`);
+      }
+      break;
   }
 
   createTaskDto.startAt = createTaskDto.startAt ? new Date(createTaskDto.startAt) : null;
   createTaskDto.endAt = createTaskDto.endAt ? new Date(createTaskDto.endAt) : null;
-
-  if (
-    createTaskDto.type === LoyaltyTaskType.Invite &&
-    createTaskDto.scorePercentage &&
-    createTaskDto.scorePercentage > 100
-  ) {
-    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
-  }
-
-  if (
-    createTaskDto.type === LoyaltyTaskType.Token &&
-    createTaskDto.chainId !== Networks.OKT &&
-    createTaskDto.chainId !== Networks.ZetaTestnet
-  ) {
-    createTaskDto.decimals = await getDecimals(createTaskDto.address, createTaskDto.chainId);
-  }
 
   const loyaltyTask = dataToLoyaltyTask(createTaskDto);
   loyaltyTask.loyaltyProjectId = loyaltyProject.id;
@@ -299,29 +298,45 @@ export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], update
   const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
   if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Task does not exist');
 
-  if (
-    updateTaskDto.type === LoyaltyTaskType.MentionTwitter &&
-    !updateTaskDto.mentionUserId &&
-    updateTaskDto.mentionUserName
-  ) {
-    updateTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.mentionUserName);
+  switch (updateTaskDto.type) {
+    case LoyaltyTaskType.MentionTwitter:
+      if (updateTaskDto.mentionUserName) {
+        updateTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.mentionUserName);
+      }
+      break;
+
+    case LoyaltyTaskType.FollowTwitter:
+      if (updateTaskDto.username) {
+        updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
+      }
+      break;
+
+    // TODO: [pultik] why do we need !updateTaskDto.scorePercentage here? isn't the body invalid without it?
+    case LoyaltyTaskType.Invite:
+      if (!updateTaskDto.scorePercentage || updateTaskDto.scorePercentage > 100 || updateTaskDto.scorePercentage <= 0) {
+        throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+      }
+      break;
+
+    // TODO: [pultik] why don't we handle Token task here?
+
+    case LoyaltyTaskType.JoinDiscord:
+    case LoyaltyTaskType.RoleDiscord:
+      // TODO: [pultik] do we need this "if"?  isn't the body invalid without the inviteLink?
+      if (updateTaskDto.inviteLink) {
+        log.info(`trying to get serverId for ${updateTaskDto.type} task`);
+        // TODO: [pultik] vvv here could be 404/429/whatever. We need to handle this
+        updateTaskDto.serverId = await discordApiService.getServerIdByInviteLink(updateTaskDto.inviteLink);
+        log.info(`serverId got successfully: ${updateTaskDto.serverId}`);
+      }
+      break;
   }
 
-  if (updateTaskDto.type === LoyaltyTaskType.FollowTwitter && !updateTaskDto.userId && updateTaskDto.username) {
-    updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username);
-  }
-  if (updateTaskDto.type && updateTaskDto.type !== loyaltyTask.type && !isBodyValid(updateTaskDto))
+  if (updateTaskDto.type !== loyaltyTask.type || !isBodyValid(updateTaskDto)) {
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
       `body doesn't have required fields with this type`,
     );
-
-  if (
-    updateTaskDto.type === LoyaltyTaskType.Invite &&
-    updateTaskDto.scorePercentage &&
-    updateTaskDto.scorePercentage > 100
-  ) {
-    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 
   const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...loyaltyTask.body, ...updateTaskDto });
