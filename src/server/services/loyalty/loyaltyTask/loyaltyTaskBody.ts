@@ -13,6 +13,7 @@ import {
   DailyTaskBody,
   DailyTask,
   GitCoinTaskBody,
+  JoinDiscordLoyaltyTaskBody,
 } from '../../../../db/types/interfaces/loyalty/tasks';
 import { NFTTypes } from '../../../../db/types/interfaces/blockchain.types';
 import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
@@ -24,6 +25,8 @@ import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskPro
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { EmailTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/email.types';
 import { GitCoinTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/gitCoinTaskProgressBody';
+import { discordApiService } from '../../apis/discordApiService';
+import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 const config = getConfig();
 
@@ -347,3 +350,18 @@ export const gitCoinTaskBody = (body: LoyaltyTaskBody, taskProgress?: TaskProgre
 
 export const getStatusOfSubTask = (subTask: DailyTask) =>
   new Date().getTime() < new Date(subTask.endAt).getTime() ? DailyStatus.Active : DailyStatus.Expired;
+
+export const getDiscordMetaInfoAndUpdateTaskBody = async (loyaltyTask: LoyaltyTask) => {
+  const loyaltyTaskBody = loyaltyTask.body as JoinDiscordLoyaltyTaskBody;
+
+  if (loyaltyTaskBody.metaInfo) return loyaltyTaskBody.metaInfo;
+
+  const extractInviteIdFromLink = (inviteLink: string) => {
+    const splinted = inviteLink.split('/');
+    return splinted[splinted.length - 1];
+  };
+
+  const metaInfo = await discordApiService.getMetaInfoByInviteLink(extractInviteIdFromLink(loyaltyTaskBody.inviteLink));
+  await loyaltyTaskModel.updateBody(loyaltyTask.id, metaInfo);
+  return metaInfo;
+};
