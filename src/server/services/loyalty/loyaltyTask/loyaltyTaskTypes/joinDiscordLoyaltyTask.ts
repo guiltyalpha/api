@@ -12,5 +12,5 @@ export const isJoinDiscordLoyaltyTask = async (investorId: number, loyaltyTask: 
 
   const usersGuilds = await discordApiService.fetchGuilds(investorId);
 
-  return { status: !!usersGuilds.find((aGuild) => aGuild.id === loyaltyTaskBody.serverId) };
+  return !!usersGuilds.find((aGuild) => aGuild.id === loyaltyTaskBody.serverId);
 };

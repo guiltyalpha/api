@@ -7,5 +7,5 @@ export const isRoleDiscordLoyaltyTask = async (investorId: number, loyaltyTask: 
 
   const guildRoles = await discordApiService.fetchGuildRoles(investorId, loyaltyTaskBody.serverId as string);
   const isUserHasRole = !!guildRoles.find((aRoleId) => aRoleId === loyaltyTaskBody.roleId);
-  return { status: isUserHasRole };
+  return isUserHasRole;
 };
