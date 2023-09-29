@@ -32,9 +32,9 @@ const dataToLoyaltyTask = (createTaskDto: CreateLoyaltyTaskDto) => {
 const getTweetId = ({ tweetId, tweetLink }: { tweetId?: string; tweetLink?: string }) => {
   if (tweetId) return tweetId;
   if (tweetLink) {
-    const splitted = tweetLink.split('/');
+    const split = tweetLink.split('/');
 
-    return splitted[splitted.length - 1];
+    return split[split.length - 1];
   }
 
   return '';
@@ -248,7 +248,6 @@ export const createLoyaltyTask = async (
   loyaltyProjectLinkTitle: LoyaltyProject['linkTitle'],
   createTaskDto: CreateLoyaltyTaskDto,
 ) => {
-  log.info(`createLoyaltyProject: ${{ loyaltyProjectLinkTitle, createTaskDto }}`);
 
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyProject doesn't exist`);
@@ -297,7 +296,6 @@ export const createLoyaltyTask = async (
 };
 
 export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], updateTaskDto: UpdateLoyaltyTaskDto) => {
-  log.info(`updateLoyaltyTask ${{ loyaltyTaskId, updateTaskDto }}`);
 
   const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
   if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Task does not exist');
@@ -426,5 +424,5 @@ export const inviteTaskSubtractPoints = async (
   }
 
   inviterTaskProgress.earnedPoints -= totalEarnedInvitePoints;
-  taskProgressModel.save([inviterTaskProgress]);
+  await taskProgressModel.save([inviterTaskProgress]);
 };
