@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
-import { checkLoyaltyTaskExists, deleteById, updateLoyaltyTask } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { checkLoyaltyTaskExists, deleteById, updateLoyaltyTask } from '../../services/loyalty/task/loyaltyTask';
 import { checkLoyaltyProjectOwnership, getFullByLinkTitle } from '../../services/loyalty/loyaltyProject';
 import { RequestLogger } from '../../services/logger';
 const logger = new RequestLogger();

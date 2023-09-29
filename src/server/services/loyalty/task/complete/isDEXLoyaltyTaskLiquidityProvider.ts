@@ -2,8 +2,7 @@ import { Interface } from 'ethers';
 import { blockchainService } from '../../../blockchain/blockchain';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { DEXTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
-import { NotFoundError, NotFoundErrorKeys } from '../../../../errors/NotFoundError';
-import { RequestLogger } from '../../../../services/logger';
+import { RequestLogger } from '../../../logger';
 const logger = new RequestLogger();
 
 export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyTask: LoyaltyTask) => {

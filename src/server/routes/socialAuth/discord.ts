@@ -9,7 +9,7 @@ import {
 } from '../../services/socialAuth/discord';
 import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
 import { RequestLogger } from '../../services/logger';
-import { inviteTaskSubtractPoints } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { inviteTaskSubtractPoints } from '../../services/loyalty/task/loyaltyTask';
 import { addExperience } from '../../services/experience';
 
 const logger = new RequestLogger();

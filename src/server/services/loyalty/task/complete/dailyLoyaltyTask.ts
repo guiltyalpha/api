@@ -1,5 +1,4 @@
-import { LoyaltyTask, TaskProgress } from '../../../../../db/entity';
-import { taskProgressModel } from '../../../../../db/models';
+import { LoyaltyTask } from '../../../../../db/entity';
 import { DailyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../../db/types/interfaces/taskProgress/dailyTask.types';
 

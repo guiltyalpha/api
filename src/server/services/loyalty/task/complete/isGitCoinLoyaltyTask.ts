@@ -1,5 +1,5 @@
-import { LoyaltyTask } from '../../../../../db/entity';
 import axios from 'axios';
+import { LoyaltyTask } from '../../../../../db/entity';
 import { GitCoinTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { getConfig } from '../../../../config';
 

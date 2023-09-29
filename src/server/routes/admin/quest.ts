@@ -20,7 +20,7 @@ import { validate } from 'class-validator';
 import { compressImage, saveImage } from '../../services/image';
 import { ImageMimeType } from '../../../db/types/interfaces/ImageDto';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
-import { createLoyaltyTask, updateAndReplaceLoyaltyTasks } from '../../services/loyalty/loyaltyTask/loyaltyTask';
+import { createLoyaltyTask, updateAndReplaceLoyaltyTasks } from '../../services/loyalty/task/loyaltyTask';
 import { RequestLogger } from '../../services/logger';
 import { createToken } from '../../services/loyalty/tokens';
 import { createLoyaltyRewards, updateLoyaltyRewads } from '../../services/loyalty/loyaltyRewards.service';

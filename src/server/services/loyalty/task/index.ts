@@ -3,7 +3,7 @@ import { investorModel, taskProgressModel, twitterTokenModel } from '../../../..
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
-import { isTaskCompleted } from './type';
+import { isTaskCompleted } from './complete';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
 import {

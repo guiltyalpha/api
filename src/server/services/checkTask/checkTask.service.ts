@@ -1,10 +1,10 @@
 import { LoyaltyTask } from '../../../db/entity';
 import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { CheckTaskDto } from '../../../db/types/interfaces/checkTask/checkTask.dto';
-import { isBridgeLoyaltyTaskLiquidityProvider } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isBridgeLoyaltyTaskLiquidityProvider';
-import { isDEXLoyaltyTaskLiquidityProvider } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isDEXLoyaltyTaskLiquidityProvider';
+import { isBridgeLoyaltyTask } from '../loyalty/task/complete/isBridgeLoyaltyTask';
+import { isDEXLoyaltyTaskLiquidityProvider } from '../loyalty/task/complete/isDEXLoyaltyTaskLiquidityProvider';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
-import { isGitCoinLoyaltyTask } from '../loyalty/loyaltyTask/loyaltyTaskTypes/isGitCoinLoyaltyTask';
+import { isGitCoinLoyaltyTask } from '../loyalty/task/complete/isGitCoinLoyaltyTask';
 
 export const checkTask = async (task: LoyaltyTask, body: CheckTaskDto): Promise<boolean> => {
   switch (task.type) {
@@ -13,7 +13,7 @@ export const checkTask = async (task: LoyaltyTask, body: CheckTaskDto): Promise<
       return result.status;
     }
     case LoyaltyTaskType.Bridge:
-      return await isBridgeLoyaltyTaskLiquidityProvider(body.wallet, task).then((res) => res.status);
+      return await isBridgeLoyaltyTask(body.wallet, task).then((res) => res.status);
     case LoyaltyTaskType.GitCoin: {
       const result = await isGitCoinLoyaltyTask(body.wallet, task);
       return result.status;

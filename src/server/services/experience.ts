@@ -3,7 +3,7 @@ import { experienceProgressModel } from '../../db/models/experienceProgress.mode
 import { ExperienceBodyType, ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 import dateFormat from 'dateformat';
 import { Logger } from '../services/logger';
-import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress/taskProgress';
+import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress';
 const log = new Logger();
 
 export const addExperience = async (

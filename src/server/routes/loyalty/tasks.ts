@@ -1,10 +1,10 @@
 import { Router } from 'express';
 
-import { completeLoyaltyTask, getSubTaskOfQuestTask } from '../../services/loyalty/loyaltyTask';
+import { completeLoyaltyTask, getSubTaskOfQuestTask } from '../../services/loyalty/task';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
-import { getOnboardingTasks } from '../../services/loyalty/loyaltyTask/onboardingTasks';
+import { getOnboardingTasks } from '../../services/loyalty/task/onboardingTasks';
 
 const { APP_SECRET } = getConfig();
 import { RequestLogger } from '../../services/logger';

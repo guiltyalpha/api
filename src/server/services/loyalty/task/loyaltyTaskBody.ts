@@ -12,7 +12,6 @@ import {
   TokenTaskBody,
   DailyTaskBody,
   DailyTask,
-  GitCoinTaskBody,
 } from '../../../../db/types/interfaces/loyalty/tasks';
 import { NFTTypes } from '../../../../db/types/interfaces/blockchain.types';
 import { DailyStatus, DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';

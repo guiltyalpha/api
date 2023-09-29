@@ -7,7 +7,7 @@ import { getLocalization } from '../localization';
 import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { LoyaltyProject, LoyaltyReward, LoyaltyTask, TaskProgress, Contract } from '../../../db/entity';
 
-import { getTasksBody, isOnboardingTask } from './loyaltyTask';
+import { getTasksBody, isOnboardingTask } from './task';
 import { tokensStorageModel } from '../../../db/models/tokensStorageModel';
 import {
   GetLoyaltyProjectsResponse,
