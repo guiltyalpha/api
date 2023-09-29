@@ -281,6 +281,7 @@ export const createLoyaltyTask = async (
     case LoyaltyTaskType.RoleDiscord:
       if (createTaskDto.inviteLink) {
         log.info(`trying to get serverId for ${createTaskDto.type} task`);
+        // TODO: [pultik] vvv here could be 404/429/whatever. We need to handle this
         createTaskDto.serverId = await discordApiService.getServerIdByInviteLink(createTaskDto.inviteLink);
         log.info(`serverId got successfully: ${createTaskDto.serverId}`);
       }
