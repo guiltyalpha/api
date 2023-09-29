@@ -30,9 +30,9 @@ export const addExperience = async (
     'connect2fa',
     'completeFirstTask',
     'completeAllTasks',
-    'completeScoreboardQuest',
-    'completeLuckyDrawQuest',
-    'completeGuaranteedQuest',
+    'winScoreboardQuest',
+    'winLuckyDrawQuest',
+    'winGuaranteedQuest',
   ];
 
   if (!experienceTask) {

@@ -22,9 +22,9 @@ export type ExperienceTaskType =
   | 'inviteReferral'
   | 'completeFirstTask'
   | 'completeAllTasks'
-  | 'completeScoreboardQuest'
-  | 'completeLuckyDrawQuest'
-  | 'completeGuaranteedQuest';
+  | 'winScoreboardQuest'
+  | 'winLuckyDrawQuest'
+  | 'winGuaranteedQuest';
 
 export type ExperienceBodyType = {
   concurrentReferralPoints?: number;
