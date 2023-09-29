@@ -161,10 +161,10 @@ class DiscordApiService {
 
       return data;
     } catch (error) {
-      // if (error.response?.status === 401 && !token) {
-      //   const { accessToken } = await refreshDiscordAccessToken(investorId);
-      //   return this.fetchGuilds(investorId, accessToken);
-      // }
+      if (error.response?.status === 401 && !token) {
+        const { accessToken } = await refreshDiscordAccessToken(investorId);
+        return this.fetchGuilds(investorId, accessToken);
+      }
       log.error(`Error discord api get guilds ${error.response?.data}`);
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guilds');
     }
@@ -180,10 +180,10 @@ class DiscordApiService {
       });
       return data.roles;
     } catch (error) {
-      // if (error.response?.status === 401 && !token) {
-      //   const { accessToken } = await refreshDiscordAccessToken(investorId);
-      //   return this.fetchGuildRoles(investorId, guildId, accessToken);
-      // }
+      if (error.response?.status === 401 && !token) {
+        const { accessToken } = await refreshDiscordAccessToken(investorId);
+        return this.fetchGuildRoles(investorId, guildId, accessToken);
+      }
       log.error(`Error discord api get guild member info ${error.response?.data}`);
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guild member info');
     }
