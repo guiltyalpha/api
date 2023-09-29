@@ -21,7 +21,7 @@ import { compressImage, saveImage } from '../../services/image';
 import { ImageMimeType } from '../../../db/types/interfaces/ImageDto';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { createLoyaltyTask, updateAndReplaceLoyaltyTasks } from '../../services/loyalty/loyaltyTask/loyaltyTask';
-import { RequestLogger } from '../../../services/logger';
+import { RequestLogger } from '../../services/logger';
 import { createToken } from '../../services/loyalty/tokens';
 import { createLoyaltyRewards, updateLoyaltyRewads } from '../../services/loyalty/loyaltyRewards.service';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';

@@ -3,7 +3,7 @@ import { authMiddleware } from '../../middlewares/authValidating';
 import { UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { checkLoyaltyTaskExists, deleteById, updateLoyaltyTask } from '../../services/loyalty/loyaltyTask/loyaltyTask';
 import { checkLoyaltyProjectOwnership, getFullByLinkTitle } from '../../services/loyalty/loyaltyProject';
-import { RequestLogger } from '../../../services/logger';
+import { RequestLogger } from '../../services/logger';
 const logger = new RequestLogger();
 
 export const task = Router();

@@ -1,6 +1,6 @@
 import Moralis from 'moralis';
 import { getConfig } from '../../config';
-import { logger } from '../logger';
+import { Logger } from '../logger';
 import { LogErrors } from '../../helpers/logError.decorator';
 import axios from 'axios';
 import { IEtherscanTx, Networks, NFTTypes } from '../../../db/types/interfaces/blockchain.types';
@@ -12,7 +12,8 @@ import { ethers } from 'ethers';
 import { InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
 import { erc20Abi } from '../../config/abiConstants';
 
-const $logger = logger(__filename);
+const log = new Logger();
+
 import { OktChainService } from './oktScan';
 const oktScan = new OktChainService();
 interface IBaseBlockchainParams {
@@ -40,8 +41,6 @@ interface IGetTokenInfo {
   name: string;
   tokenType?: NFTTypes | null;
 }
-
-const log = logger(__filename);
 
 export class BlockchainService {
   constructor(moralisApiKey?: string) {
@@ -278,7 +277,7 @@ export class BlockchainService {
       const provider = new ethers.JsonRpcProvider(network.rpcUrl);
       return provider.getTransactionReceipt(txHash);
     } catch (error) {
-      $logger.error(error, `BlockchainService => getTransactionsReceipts(${txHash}, ${chainId})`);
+      log.error(`BlockchainService => getTransactionsReceipts(${txHash}, ${chainId}) | ${error}`);
       throw new RateLimitError(RateLimitErrorKeys.RpcNodeLimitIsUsed, 'Rate limit is used, try again later');
     }
   }

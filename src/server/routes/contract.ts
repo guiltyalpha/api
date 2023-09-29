@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { Logger } from '../services/logger';
+import { RequestLogger } from '../services/logger';
 import { contractModel } from '../../db/models';
 import { getCreatorCollections } from '../services/blockchain/alphaDeployer';
 import { constants } from '../config/constants';
