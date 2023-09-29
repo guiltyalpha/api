@@ -9,7 +9,7 @@ export const isNativeHolderLoyaltyTask = async (wallet: string, loyaltyTask: Loy
   const loyaltyTaskBody = loyaltyTask.body as NativeHolderTaskBody;
   const nativeTokenBalance = await blockchainService.getNativeTokenBalance(wallet, loyaltyTaskBody.chainId);
 
-  if (nativeTokenBalance && nativeTokenBalance < loyaltyTaskBody.minValue) {
+  if (nativeTokenBalance < loyaltyTaskBody.minValue) {
     dataDogLogger.info(
       { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
       {

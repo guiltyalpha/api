@@ -9,7 +9,7 @@ export const isValueHolderLoyaltyTask = async (wallet: string, loyaltyTask: Loya
   const loyaltyTaskBody = loyaltyTask.body as ValueHolderTaskBody;
   const usdValue = await blockchainService.getValuesInUsd(wallet, loyaltyTaskBody.chainId);
 
-  if (!(usdValue >= loyaltyTaskBody.minUSDValue)) {
+  if (usdValue < loyaltyTaskBody.minUSDValue) {
     dataDogLogger.info(
       { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
       {

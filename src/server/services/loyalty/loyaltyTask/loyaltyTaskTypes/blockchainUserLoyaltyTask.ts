@@ -10,7 +10,7 @@ export const isBlockchainUserLoyaltyTask = async (wallet: string, loyaltyTask: L
   const loyaltyTaskBody = loyaltyTask.body as BlockchainUserTaskBody;
   const transactionCount = await blockchainService.getTransactionCount(wallet, loyaltyTaskBody.chainId);
 
-  if (!transactionCount || !(transactionCount >= loyaltyTaskBody.minTransactions)) {
+  if (transactionCount < loyaltyTaskBody.minTransactions) {
     dataDogLogger.info(
       { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
       {
