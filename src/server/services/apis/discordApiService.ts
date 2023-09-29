@@ -118,7 +118,7 @@ class DiscordApiService {
         },
       });
 
-      log.warn(`pultik fetchGuilds data ${data.toString()} for ${investorId}`);
+      log.warn(`pultik fetchGuilds data ${JSON.stringify(data)} for ${investorId}`);
 
       return data;
     } catch (error) {
