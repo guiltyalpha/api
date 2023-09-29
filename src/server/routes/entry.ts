@@ -186,7 +186,7 @@ entry.post('/entry/login/:entryType', async (req, res, next) => {
 
     const result = await entryLogin(req.params.entryType as EntryTypesEnum, validatedBody);
     dataDogLogger.info(req, { response: { result } });
-    addExperience(req['investorId'], { experienceType: 'dailyLogin' });
+    addExperience(result.investorId, { experienceType: 'dailyLogin' });
 
     res.send(result);
   } catch (error) {

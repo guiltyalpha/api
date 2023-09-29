@@ -23,9 +23,7 @@ const makeCompleted = async () => {
             async (investorId) =>
               await addExperience(investorId, {
                 experienceType:
-                  loyaltyProject.projectType === QuestType.Scoreboard
-                    ? 'completeScoreboardQuest'
-                    : 'completeGuaranteedQuest',
+                  loyaltyProject.projectType === QuestType.Scoreboard ? 'winScoreboardQuest' : 'winGuaranteedQuest',
               }),
           ),
         );
