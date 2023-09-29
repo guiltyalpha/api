@@ -21,6 +21,8 @@ import { ImageController } from './controllers/admin/image';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { InvestorLevelRuleController } from './controllers/admin/investorLevelsRule';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { MigrationController } from './controllers/admin/migration.controller';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { PartnerController } from './controllers/admin/partners';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { IsRegisteredByLoginMethod } from './controllers/admin/retentionTelegramBot';
@@ -188,206 +190,9 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "Partner": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "title": {"dataType":"string","required":true},
-            "description": {"dataType":"string","required":true},
-            "image": {"dataType":"string","required":true},
-            "link": {"dataType":"string","required":true},
-            "status": {"dataType":"boolean","required":true},
-            "priorityNumber": {"dataType":"double","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "updatedAt": {"dataType":"datetime","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "CreatePartnerDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"string","required":true},
-            "description": {"dataType":"string","required":true},
-            "image": {"dataType":"string","required":true},
-            "link": {"dataType":"string","required":true},
-            "status": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
-            "priorityNumber": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "UpdatePartnerDto": {
-        "dataType": "refObject",
-        "properties": {
-            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "image": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "link": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "status": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
-            "priorityNumber": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "createShortLinkDto": {
-        "dataType": "refObject",
-        "properties": {
-            "shortLink": {"dataType":"string","required":true},
-            "source": {"dataType":"string","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "updateShortLinkDto": {
-        "dataType": "refObject",
-        "properties": {
-            "shortLink": {"dataType":"string"},
-            "source": {"dataType":"string"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TokenStandardDto": {
-        "dataType": "refEnum",
-        "enums": ["erc20","erc721","erc1155"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TokenType": {
-        "dataType": "refEnum",
-        "enums": ["nft","aq","token","whitelist"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "GameSession": {
-        "dataType": "refObject",
-        "properties": {
-            "sessionId": {"dataType":"double","required":true},
-            "creationTime": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "Investor": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "analytics_id": {"dataType":"string","required":true},
-            "username": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
-            "gamesSessions": {"dataType":"array","array":{"dataType":"refObject","ref":"GameSession"},"required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "updatedAt": {"dataType":"datetime","required":true},
-            "twitterTokens": {"ref":"TwitterToken","required":true},
-            "twitterUser": {"ref":"TwitterUser","required":true},
-            "discordUser": {"ref":"DiscordUser","required":true},
-            "discordTokens": {"ref":"DiscordToken","required":true},
-            "telegramUser": {"ref":"TelegramUser","required":true},
-            "tokensStorage": {"ref":"TokensStorage","required":true},
-            "googleUser": {"ref":"GoogleUser","required":true},
-            "emailUser": {"ref":"EmailUser","required":true},
-            "phoneUser": {"ref":"PhoneUser","required":true},
-            "walletUser": {"dataType":"union","subSchemas":[{"ref":"WalletUser"},{"dataType":"enum","enums":[null]}],"required":true},
-            "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
-            "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
-            "partnerProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"PartnerProject"},"required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TwitterToken": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "twitterId": {"dataType":"string","required":true},
-            "twitterUsername": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
-            "oauthAccessToken": {"dataType":"string","required":true},
-            "oauthAccessTokenSecret": {"dataType":"string","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "investor": {"ref":"Investor"},
-            "investorId": {"dataType":"double"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TwitterUser": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "twitterId": {"dataType":"string","required":true},
-            "twitterUsername": {"dataType":"string","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "investor": {"ref":"Investor","required":true},
-            "investorId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "DiscordUser": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "discordId": {"dataType":"string","required":true},
-            "discordUsername": {"dataType":"string","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "investor": {"ref":"Investor","required":true},
-            "investorId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "DiscordToken": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "discordId": {"dataType":"string","required":true},
-            "discordUsername": {"dataType":"string","required":true},
-            "accessToken": {"dataType":"string","required":true},
-            "refreshToken": {"dataType":"string","required":true},
-            "expiredIn": {"dataType":"double","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "updatedAt": {"dataType":"datetime","required":true},
-            "investor": {"ref":"Investor"},
-            "investorId": {"dataType":"double"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TelegramUser": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "telegramId": {"dataType":"string","required":true},
-            "telegramUsername": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
-            "investor": {"ref":"Investor"},
-            "investorId": {"dataType":"double"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TokensStorageHistoryTypes": {
-        "dataType": "refEnum",
-        "enums": ["loyaltyProject","referral","game_bet","game_win","game_cancel"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TokensStorage": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "amount": {"dataType":"double","required":true},
-            "investor": {"ref":"Investor"},
-            "investorId": {"dataType":"double"},
-            "tokensStorageHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TokensStorageHistory"},"required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "QuestType": {
-        "dataType": "refEnum",
-        "enums": ["scoreboard","luckyDraw","guaranteed"],
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyTaskType": {
         "dataType": "refEnum",
-        "enums": ["visitLink","medium","referralLink","quiz","suggestion","email","followTwitter","mentionTwitter","tweetTwitter","reTweetTwitter","reTweetQuoteTwitter","likeTweetTwitter","commentTweetTwitter","checkSpaceTwitter","joinDiscord","roleDiscord","partner","joinTelegram","signUp","watchVideo","completedOnboarding","token","nft","blockchainUser","valueHolder","nativeHolder","daily","customWebhook","dexLiquidityProvider","imageUpload","invite","allBridge","gitCoin"],
+        "enums": ["visitLink","medium","referralLink","quiz","suggestion","email","followTwitter","mentionTwitter","tweetTwitter","reTweetTwitter","reTweetQuoteTwitter","likeTweetTwitter","commentTweetTwitter","checkSpaceTwitter","joinDiscord","roleDiscord","partner","joinTelegram","signUp","watchVideo","completedOnboarding","token","nft","blockchainUser","valueHolder","nativeHolder","daily","customWebhook","dexLiquidityProvider","imageUpload","invite","allBridge"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "VisitLinkLoyaltyTaskBody": {
@@ -737,20 +542,235 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "GitCoinTaskBody": {
+    "LoyaltyTaskBody": {
+        "dataType": "refAlias",
+        "type": {"dataType":"union","subSchemas":[{"ref":"VisitLinkLoyaltyTaskBody"},{"ref":"QuizLoyaltyTaskBody"},{"ref":"ReferralLinkLoyaltyTaskBody"},{"ref":"FollowTwitterLoyaltyTaskBody"},{"ref":"MentionTwitterLoyaltyTaskBody"},{"ref":"TweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetQuoteTwitterLoyaltyTaskBody"},{"ref":"LikeTwitterLoyaltyTaskBody"},{"ref":"CheckSpaceTwitterLoyaltyTaskBody"},{"ref":"SuggestionLoyaltyTaskBody"},{"ref":"EmailLoyaltyTaskBody"},{"ref":"JoinDiscordLoyaltyTaskBody"},{"ref":"RoleDiscordLoyaltyTaskBody"},{"ref":"PartnerLoyaltyTaskBody"},{"ref":"JoinTelegramLoyaltyTaskBody"},{"ref":"SignUpLoyaltyTaskBody"},{"ref":"WatchVideoLoyaltyTaskBody"},{"ref":"CompleteOnboardingLoyaltyTaskBody"},{"ref":"DEXTaskBody"},{"ref":"TokenTaskBody"},{"ref":"NFTTaskBody"},{"ref":"BlockchainUserTaskBody"},{"ref":"ValueHolderTaskBody"},{"ref":"NativeHolderTaskBody"},{"ref":"DailyTaskBody"},{"ref":"CustomWebhookTaskBody"},{"ref":"ImageUploadTaskBody"},{"ref":"BridgeTaskBody"},{"ref":"InviteTaskBody"}],"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "QuestType": {
+        "dataType": "refEnum",
+        "enums": ["scoreboard","luckyDraw","guaranteed"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LoyaltyTask": {
         "dataType": "refObject",
         "properties": {
-            "description": {"dataType":"string","required":true},
-            "threshold": {"dataType":"double","required":true},
-            "gitCoinScorerId": {"dataType":"string"},
-            "gitCoinApiKey": {"dataType":"string"},
+            "id": {"dataType":"double","required":true},
+            "title": {"dataType":"string","required":true},
+            "points": {"dataType":"double","required":true},
+            "localizationId": {"dataType":"string","required":true},
+            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
+            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
+            "type": {"ref":"LoyaltyTaskType","required":true},
+            "body": {"ref":"LoyaltyTaskBody","required":true},
+            "sortOrder": {"dataType":"double","required":true},
+            "required": {"dataType":"boolean","required":true},
+            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
+            "loyaltyProjectId": {"dataType":"double","required":true},
+            "taskProgress": {"dataType":"array","array":{"dataType":"refObject","ref":"TaskProgress"}},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTaskBody": {
-        "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"ref":"VisitLinkLoyaltyTaskBody"},{"ref":"QuizLoyaltyTaskBody"},{"ref":"ReferralLinkLoyaltyTaskBody"},{"ref":"FollowTwitterLoyaltyTaskBody"},{"ref":"MentionTwitterLoyaltyTaskBody"},{"ref":"TweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetTwitterLoyaltyTaskBody"},{"ref":"ReTweetQuoteTwitterLoyaltyTaskBody"},{"ref":"LikeTwitterLoyaltyTaskBody"},{"ref":"CheckSpaceTwitterLoyaltyTaskBody"},{"ref":"SuggestionLoyaltyTaskBody"},{"ref":"EmailLoyaltyTaskBody"},{"ref":"JoinDiscordLoyaltyTaskBody"},{"ref":"RoleDiscordLoyaltyTaskBody"},{"ref":"PartnerLoyaltyTaskBody"},{"ref":"JoinTelegramLoyaltyTaskBody"},{"ref":"SignUpLoyaltyTaskBody"},{"ref":"WatchVideoLoyaltyTaskBody"},{"ref":"CompleteOnboardingLoyaltyTaskBody"},{"ref":"DEXTaskBody"},{"ref":"TokenTaskBody"},{"ref":"NFTTaskBody"},{"ref":"BlockchainUserTaskBody"},{"ref":"ValueHolderTaskBody"},{"ref":"NativeHolderTaskBody"},{"ref":"DailyTaskBody"},{"ref":"CustomWebhookTaskBody"},{"ref":"ImageUploadTaskBody"},{"ref":"BridgeTaskBody"},{"ref":"InviteTaskBody"},{"ref":"GitCoinTaskBody"}],"validators":{}},
+    "TokensStorageHistoryTypes": {
+        "dataType": "refEnum",
+        "enums": ["loyaltyProject","referral","game_bet","game_win","game_cancel"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "GameSession": {
+        "dataType": "refObject",
+        "properties": {
+            "sessionId": {"dataType":"double","required":true},
+            "creationTime": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Investor": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "analytics_id": {"dataType":"string","required":true},
+            "username": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "gamesSessions": {"dataType":"array","array":{"dataType":"refObject","ref":"GameSession"},"required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "updatedAt": {"dataType":"datetime","required":true},
+            "twitterTokens": {"ref":"TwitterToken","required":true},
+            "twitterUser": {"ref":"TwitterUser","required":true},
+            "discordUser": {"ref":"DiscordUser","required":true},
+            "discordTokens": {"ref":"DiscordToken","required":true},
+            "telegramUser": {"ref":"TelegramUser","required":true},
+            "tokensStorage": {"ref":"TokensStorage","required":true},
+            "googleUser": {"ref":"GoogleUser","required":true},
+            "emailUser": {"ref":"EmailUser","required":true},
+            "phoneUser": {"ref":"PhoneUser","required":true},
+            "walletUser": {"dataType":"union","subSchemas":[{"ref":"WalletUser"},{"dataType":"enum","enums":[null]}],"required":true},
+            "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
+            "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
+            "partnerProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"PartnerProject"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TwitterToken": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "twitterId": {"dataType":"string","required":true},
+            "twitterUsername": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "oauthAccessToken": {"dataType":"string","required":true},
+            "oauthAccessTokenSecret": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TwitterUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "twitterId": {"dataType":"string","required":true},
+            "twitterUsername": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "DiscordUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "discordId": {"dataType":"string","required":true},
+            "discordUsername": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "DiscordToken": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "discordId": {"dataType":"string","required":true},
+            "discordUsername": {"dataType":"string","required":true},
+            "accessToken": {"dataType":"string","required":true},
+            "refreshToken": {"dataType":"string","required":true},
+            "expiredIn": {"dataType":"double","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "updatedAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TelegramUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "telegramId": {"dataType":"string","required":true},
+            "telegramUsername": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TokensStorage": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "amount": {"dataType":"double","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+            "tokensStorageHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TokensStorageHistory"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "GoogleUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "googleId": {"dataType":"string","required":true},
+            "googleUsername": {"dataType":"string","required":true},
+            "email": {"dataType":"string","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "EmailUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "email": {"dataType":"string","required":true},
+            "password": {"dataType":"string","required":true},
+            "confirmed": {"dataType":"boolean","required":true},
+            "isResetPasswordVerified": {"dataType":"boolean","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "PhoneUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "phone": {"dataType":"string","required":true},
+            "password": {"dataType":"string","required":true},
+            "confirmed": {"dataType":"boolean","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "WalletUser": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "address": {"dataType":"string","required":true},
+            "isAuth": {"dataType":"boolean","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TwoFactorAuth": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "confirmed": {"dataType":"boolean","required":true},
+            "phoneNumber": {"dataType":"string","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TwoFactorCodeSendHistory": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "LoyaltyProject": {
@@ -781,6 +801,66 @@ const models: TsoaRoute.Models = {
             "trendingLoyaltyProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"TrendingLoyaltyProjects"},"required":true},
             "partnerProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"PartnerProject"},"required":true},
             "luckyDrawProgress": {"dataType":"array","array":{"dataType":"refObject","ref":"LuckyDrawProgress"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "PartnerProject": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "linkTitle": {"dataType":"string","required":true},
+            "name": {"dataType":"string","required":true},
+            "logo": {"dataType":"string","required":true},
+            "verificationIcon": {"dataType":"boolean","required":true},
+            "localizationId": {"dataType":"string"},
+            "shortDescription": {"dataType":"string","required":true},
+            "projectDescription": {"dataType":"string","required":true},
+            "socialDescription": {"dataType":"string","required":true},
+            "investor": {"ref":"Investor"},
+            "investorId": {"dataType":"double"},
+            "loyaltyProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProject"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TokensStorageHistory": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "amount": {"dataType":"double","required":true},
+            "transactionId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "type": {"ref":"TokensStorageHistoryTypes","required":true},
+            "tokenSotrage": {"ref":"TokensStorage"},
+            "tokenSotrageId": {"dataType":"double"},
+            "loyaltyProject": {"ref":"LoyaltyProject"},
+            "loyaltyProjectId": {"dataType":"double"},
+            "createdAt": {"dataType":"datetime","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "TrendingLoyaltyProjects": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
+            "loyaltyProjectId": {"dataType":"double","required":true},
+            "updatedDate": {"dataType":"datetime","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "LuckyDrawProgress": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
+            "loyaltyProjectId": {"dataType":"double","required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"double","required":true},
+            "updatedDate": {"dataType":"datetime","required":true},
+            "createdDate": {"dataType":"datetime","required":true},
         },
         "additionalProperties": false,
     },
@@ -888,37 +968,9 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "GitCoinTaskProgressBody": {
-        "dataType": "refObject",
-        "properties": {
-            "wallet": {"dataType":"string","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgressBody": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"}},{"dataType":"array","array":{"dataType":"refObject","ref":"QuizProgressBody"}},{"ref":"ImageUploadTaskProgressBody"},{"ref":"SuggestionTaskProgressBody"},{"ref":"EmailTaskProgressBody"},{"ref":"TwitterTaskProgressBody"},{"ref":"OnChainTaskProgressBody"},{"ref":"InviteTaskProgressBody"},{"ref":"CustomWebhookTaskProgressBody"},{"ref":"GitCoinTaskProgressBody"}],"validators":{}},
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LoyaltyTask": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "title": {"dataType":"string","required":true},
-            "points": {"dataType":"double","required":true},
-            "localizationId": {"dataType":"string","required":true},
-            "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
-            "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
-            "type": {"ref":"LoyaltyTaskType","required":true},
-            "body": {"ref":"LoyaltyTaskBody","required":true},
-            "sortOrder": {"dataType":"double","required":true},
-            "required": {"dataType":"boolean","required":true},
-            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
-            "loyaltyProjectId": {"dataType":"double","required":true},
-            "taskProgress": {"dataType":"array","array":{"dataType":"refObject","ref":"TaskProgress"}},
-        },
-        "additionalProperties": false,
+        "type": {"dataType":"union","subSchemas":[{"dataType":"array","array":{"dataType":"refObject","ref":"DailyTaskProgressBody"}},{"dataType":"array","array":{"dataType":"refObject","ref":"QuizProgressBody"}},{"ref":"ImageUploadTaskProgressBody"},{"ref":"SuggestionTaskProgressBody"},{"ref":"EmailTaskProgressBody"},{"ref":"TwitterTaskProgressBody"},{"ref":"OnChainTaskProgressBody"},{"ref":"InviteTaskProgressBody"},{"ref":"CustomWebhookTaskProgressBody"}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TaskProgress": {
@@ -940,155 +992,78 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TokensStorageHistory": {
+    "Partner": {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
-            "amount": {"dataType":"double","required":true},
-            "transactionId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
-            "type": {"ref":"TokensStorageHistoryTypes","required":true},
-            "tokenSotrage": {"ref":"TokensStorage"},
-            "tokenSotrageId": {"dataType":"double"},
-            "loyaltyProject": {"ref":"LoyaltyProject"},
-            "loyaltyProjectId": {"dataType":"double"},
+            "title": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
+            "image": {"dataType":"string","required":true},
+            "link": {"dataType":"string","required":true},
+            "status": {"dataType":"boolean","required":true},
+            "priorityNumber": {"dataType":"double","required":true},
             "createdAt": {"dataType":"datetime","required":true},
+            "updatedAt": {"dataType":"datetime","required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TrendingLoyaltyProjects": {
+    "CreatePartnerDto": {
         "dataType": "refObject",
         "properties": {
-            "id": {"dataType":"double","required":true},
-            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
-            "loyaltyProjectId": {"dataType":"double","required":true},
-            "updatedDate": {"dataType":"datetime","required":true},
+            "title": {"dataType":"string","required":true},
+            "description": {"dataType":"string","required":true},
+            "image": {"dataType":"string","required":true},
+            "link": {"dataType":"string","required":true},
+            "status": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
+            "priorityNumber": {"dataType":"double","required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "PartnerProject": {
+    "UpdatePartnerDto": {
         "dataType": "refObject",
         "properties": {
-            "id": {"dataType":"double","required":true},
-            "linkTitle": {"dataType":"string","required":true},
-            "name": {"dataType":"string","required":true},
-            "logo": {"dataType":"string","required":true},
-            "verificationIcon": {"dataType":"boolean","required":true},
-            "localizationId": {"dataType":"string"},
-            "shortDescription": {"dataType":"string","required":true},
-            "projectDescription": {"dataType":"string","required":true},
-            "socialDescription": {"dataType":"string","required":true},
-            "investor": {"ref":"Investor"},
-            "investorId": {"dataType":"double"},
-            "loyaltyProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"LoyaltyProject"},"required":true},
+            "title": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "description": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "image": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "link": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}]},
+            "status": {"dataType":"union","subSchemas":[{"dataType":"boolean"},{"dataType":"enum","enums":[null]}]},
+            "priorityNumber": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "LuckyDrawProgress": {
+    "createShortLinkDto": {
         "dataType": "refObject",
         "properties": {
-            "id": {"dataType":"double","required":true},
-            "loyaltyProject": {"ref":"LoyaltyProject","required":true},
-            "loyaltyProjectId": {"dataType":"double","required":true},
-            "investor": {"ref":"Investor","required":true},
-            "investorId": {"dataType":"double","required":true},
-            "updatedDate": {"dataType":"datetime","required":true},
-            "createdDate": {"dataType":"datetime","required":true},
+            "shortLink": {"dataType":"string","required":true},
+            "source": {"dataType":"string","required":true},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "GoogleUser": {
+    "updateShortLinkDto": {
         "dataType": "refObject",
         "properties": {
-            "id": {"dataType":"double","required":true},
-            "googleId": {"dataType":"string","required":true},
-            "googleUsername": {"dataType":"string","required":true},
-            "email": {"dataType":"string","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "investor": {"ref":"Investor","required":true},
-            "investorId": {"dataType":"double","required":true},
+            "shortLink": {"dataType":"string"},
+            "source": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "EmailUser": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "email": {"dataType":"string","required":true},
-            "password": {"dataType":"string","required":true},
-            "confirmed": {"dataType":"boolean","required":true},
-            "isResetPasswordVerified": {"dataType":"boolean","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "investor": {"ref":"Investor"},
-            "investorId": {"dataType":"double"},
-        },
-        "additionalProperties": false,
+    "TokenType": {
+        "dataType": "refEnum",
+        "enums": ["nft","aq","token","whitelist"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "PhoneUser": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "phone": {"dataType":"string","required":true},
-            "password": {"dataType":"string","required":true},
-            "confirmed": {"dataType":"boolean","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "investor": {"ref":"Investor"},
-            "investorId": {"dataType":"double"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "WalletUser": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "address": {"dataType":"string","required":true},
-            "isAuth": {"dataType":"boolean","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "investor": {"ref":"Investor","required":true},
-            "investorId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TwoFactorAuth": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "confirmed": {"dataType":"boolean","required":true},
-            "phoneNumber": {"dataType":"string","required":true},
-            "investor": {"ref":"Investor","required":true},
-            "investorId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TwoFactorCodeSendHistory": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "investor": {"ref":"Investor","required":true},
-            "investorId": {"dataType":"double","required":true},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "Contract": {
+    "Token": {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
             "name": {"dataType":"string","required":true},
             "symbol": {"dataType":"string","required":true},
             "logo": {"dataType":"string","required":true},
-            "chainId": {"dataType":"string","required":true},
-            "address": {"dataType":"string","required":true},
-            "standard": {"ref":"TokenStandardDto","required":true},
             "type": {"ref":"TokenType","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
@@ -1099,13 +1074,10 @@ const models: TsoaRoute.Models = {
     "CreateTokenDto": {
         "dataType": "refObject",
         "properties": {
-            "investorId": {"dataType":"double"},
-            "chainId": {"dataType":"string"},
-            "name": {"dataType":"string","required":true},
             "symbol": {"dataType":"string","required":true},
+            "name": {"dataType":"string","required":true},
             "logo": {"dataType":"string"},
-            "standard": {"ref":"TokenStandardDto"},
-            "transferable": {"dataType":"boolean"},
+            "investorId": {"dataType":"double"},
             "type": {"ref":"TokenType","required":true},
         },
         "additionalProperties": false,
@@ -1965,10 +1937,8 @@ const models: TsoaRoute.Models = {
             "endPlace": {"dataType":"double","required":true},
             "loyaltyProject": {"ref":"LoyaltyProject","required":true},
             "loyaltyProjectId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
-            "contract": {"ref":"Contract","required":true},
-            "contractId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
-            "verified": {"dataType":"boolean","required":true},
-            "tokenIds": {"dataType":"array","array":{"dataType":"double"},"required":true},
+            "token": {"ref":"Token","required":true},
+            "tokenId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
         },
         "additionalProperties": false,
     },
@@ -1983,7 +1953,7 @@ const models: TsoaRoute.Models = {
             "startPlace": {"dataType":"double"},
             "endPlace": {"dataType":"double"},
             "loyaltyProjectId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
-            "contractId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "tokenId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
             "type": {"ref":"TokenType","required":true},
             "whiteListingName": {"dataType":"string"},
         },
@@ -2763,6 +2733,7 @@ export function RegisterRoutes(app: express.Router) {
             function AmbassadorController_findOne(request: any, response: any, next: any) {
             const args = {
                     contact: {"in":"query","name":"contact","required":true,"dataType":"string"},
+                    method: {"in":"query","name":"method","required":true,"dataType":"string"},
             };
 
             // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
@@ -3033,6 +3004,57 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.createOrReplaceInvestorLevelsRule.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/migration/discord/setServerIds',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(MigrationController)),
+            ...(fetchMiddlewares<RequestHandler>(MigrationController.prototype.setServerIds)),
+
+            function MigrationController_setServerIds(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new MigrationController();
+
+
+              const promise = controller.setServerIds.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/migration/discord/setServerIds/:id',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(MigrationController)),
+            ...(fetchMiddlewares<RequestHandler>(MigrationController.prototype.setServerIdByTaskId)),
+
+            function MigrationController_setServerIdByTaskId(request: any, response: any, next: any) {
+            const args = {
+                    id: {"in":"path","name":"id","required":true,"dataType":"double"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new MigrationController();
+
+
+              const promise = controller.setServerIdByTaskId.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
