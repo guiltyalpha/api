@@ -40,8 +40,6 @@ entry.post('/entry/registration/:entryType', async (req, res, next) => {
       const entryType = (req.params.entryType.charAt(0).toUpperCase() + req.params.entryType.slice(1)) as
         | 'Twitter'
         | 'Google'
-        | 'Email'
-        | 'Phone'
         | 'Wallet'
         | 'Discord';
       const experienceTaskType: ExperienceTaskType = `registerWith${entryType}`;
@@ -65,6 +63,11 @@ entry.post('/entry/verify/email', async (req, res, next) => {
     const result = await registrationEmailConfirmEntryService(validatedBody);
 
     dataDogLogger.info(req, { response: { result } });
+    if (result && 'investorId' in result && result.investorId) {
+      await addExperience(result.investorId, {
+        experienceType: 'registerWithEmail',
+      });
+    }
     res.send(result);
   } catch (error) {
     next(error);
@@ -87,6 +90,11 @@ entry.post('/entry/verify/phone', async (req, res, next) => {
     const validatedBody = await bodyValidator(PhoneVerificationDto, req.body);
     const result = await verifyPhoneEntryService(validatedBody);
     dataDogLogger.info(req, { response: { result } });
+    if (result && 'investorId' in result && result.investorId) {
+      await addExperience(result.investorId, {
+        experienceType: 'registerWithPhone',
+      });
+    }
     res.send(result);
   } catch (error) {
     next(error);

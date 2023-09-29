@@ -118,3 +118,22 @@ chase
 dune
 glance
 ```
+
+## Experience system task types:
+
+'connectTelegram',
+'connectTwitter',
+'connectDiscord',
+'connectWallet',
+'registerWithTwitter',
+'registerWithDiscord',
+'registerWithGoogle',
+'registerWithEmail',
+'registerWithPhone',
+'registerWithWallet',
+'connect2fa',
+'completeFirstTask',
+'completeAllTasks',
+'winScoreboardQuest',
+'winLuckyDrawQuest',
+'winGuaranteedQuest',
