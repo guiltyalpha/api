@@ -300,8 +300,11 @@ export const createLoyaltyTask = async (
   return loyaltyTaskModel.getById(savedLoyaltyTask.id);
 };
 
-export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], updateTaskDto: UpdateLoyaltyTaskDto) => {
-
+export const updateLoyaltyTask = async (
+  loyaltyTaskId: LoyaltyTask['id'],
+  updateTaskDto: UpdateLoyaltyTaskDto,
+) => {
+  log.info(`${loyaltyTaskId} | ${JSON.stringify(updateTaskDto)}`);
   const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
   if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Task does not exist');
 
@@ -379,6 +382,8 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
 
   let isValidBody = true;
   const newBody = bodyMapping(updateTaskDto.type, updateTaskDto);
+
+  log.info(`newBody: ${JSON.stringify(newBody)}`);
 
   Object.keys(newBody).forEach((aKey) => {
     if (newBody[aKey] === undefined) isValidBody = false;
