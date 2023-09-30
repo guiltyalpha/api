@@ -311,7 +311,7 @@ export const updateLoyaltyTask = async (
   if (updateTaskDto.type !== loyaltyTask.type || !isBodyValid(updateTaskDto)) {
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
-      `body doesn't have required fields with this type`,
+      `body of task ${updateTaskDto.id} doesn't have required fields with this type`,
     );
   }
 
@@ -387,6 +387,8 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
 
   Object.keys(newBody).forEach((aKey) => {
     if (newBody[aKey] === undefined) isValidBody = false;
+    log.info(`${newBody[aKey]} for ${aKey}`)
+    log.info(`${isValidBody}`)
   });
 
   return isValidBody;
