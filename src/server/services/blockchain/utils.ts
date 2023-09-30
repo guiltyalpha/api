@@ -45,7 +45,7 @@ export const getDecimals = async (contractAddress: string, chainId: string) => {
     const contract = new ethers.Contract(contractAddress, tokenContractAbi, provider);
     const result = await contract.decimals();
 
-    return result as number;
+    return Number(result);
   } catch (error) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching decimals');
   }
