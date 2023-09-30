@@ -45,9 +45,21 @@ export class RequestLogger {
       request: {
         method: request.method,
         url: request.originalUrl,
-        query: JSON.stringify(request.query, null, 2),
-        body: JSON.stringify(request.body, null, 2),
-        params: JSON.stringify(request.params, null, 2),
+        query: JSON.stringify(request.query, (key, value) =>
+          typeof value === 'bigint'
+            ? value.toString()
+            : value
+        ),
+        body: JSON.stringify(request.body, (key, value) =>
+          typeof value === 'bigint'
+            ? value.toString()
+            : value
+        ),
+        params: JSON.stringify(request.params, (key, value) =>
+          typeof value === 'bigint'
+            ? value.toString()
+            : value
+        ),
         userAgent: request.headers ? request.headers['user-agent'] : undefined,
         remoteAddress: request.ip,
       },
