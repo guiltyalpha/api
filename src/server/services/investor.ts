@@ -26,7 +26,7 @@ import { confirmingVerificationCode } from './2fa';
 
 import { TokensStorageHistoryTypes } from '../../db/types/interfaces/interface-index';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
-import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from './referral/referralProfile';
+import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from './referralProfile';
 import { inviteTaskSubtractPoints } from './loyalty/task/loyaltyTask';
 import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';

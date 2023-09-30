@@ -1,7 +1,7 @@
 import axios from 'axios';
-import { getConfig } from '../../config';
-import { investorLevelsRuleModel } from '../../../db/models';
-import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { getConfig } from '../config';
+import { investorLevelsRuleModel } from '../../db/models';
+import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 
 const config = getConfig();
 

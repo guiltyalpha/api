@@ -1,11 +1,11 @@
 import axios from 'axios';
 import Web3 from 'web3';
 const web3 = new Web3();
-import { alphaDeployerAbi } from '../../config/abiConstants';
+import { alphaDeployerAbi } from '../../../config/abiConstants';
 
-import { constants } from '../../config/constants';
-import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { InternalServerError, InternalServerErrorKeys } from '../../errors';
+import { constants } from '../../../config/constants';
+import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
+import { InternalServerError, InternalServerErrorKeys } from '../../../errors';
 import { ethers } from 'ethers';
 
 export const getHashFromDeployer = async (contractAddress: string, chainId: string, hashBody) => {

@@ -429,15 +429,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X141_RPC_URL: string;
-  //OKT EXPLORER;
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  X42_SCAN_API_KEY: string;
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  X42_RPC_URL: string;
   //BITGERT EXPLORER;
   @Expose()
   @IsString()

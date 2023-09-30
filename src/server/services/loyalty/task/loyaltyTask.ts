@@ -10,7 +10,7 @@ import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interface
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { Logger } from '../../logger';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
-import { blockchainService } from '../../blockchain/blockchain';
+import { getDecimals } from '../../blockchain/utils';
 
 const log = new Logger();
 
@@ -272,9 +272,7 @@ export const createLoyaltyTask = async (
       break;
 
     case LoyaltyTaskType.Token:
-      if (createTaskDto.chainId !== Networks.OKT) {
-        createTaskDto.decimals = await blockchainService.getDecimals(createTaskDto.address, createTaskDto.chainId);
-      }
+      createTaskDto.decimals = await getDecimals(createTaskDto.address, createTaskDto.chainId);
       break;
 
     case LoyaltyTaskType.JoinDiscord:
@@ -334,7 +332,9 @@ export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], update
       }
       break;
 
-    // TODO: [pultik] why don't we handle Token task here? 
+    case LoyaltyTaskType.Token:
+      updateTaskDto.decimals = await getDecimals(updateTaskDto.address, updateTaskDto.chainId);
+      break;
 
     case LoyaltyTaskType.JoinDiscord:
     case LoyaltyTaskType.RoleDiscord:

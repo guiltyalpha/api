@@ -1,8 +1,8 @@
 import { ethers } from 'ethers';
-import { constants } from '../../config/constants';
-import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { InternalServerError, InternalServerErrorKeys } from '../../errors';
-import { alphaTreasuryAbi } from '../../config/abiConstants';
+import { constants } from '../../../config/constants';
+import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
+import { InternalServerError, InternalServerErrorKeys } from '../../../errors';
+import { alphaTreasuryAbi } from '../../../config/abiConstants';
 
 export const getErc20Hash = async (tokenAddress: string, chainId: string, amount: number) => {
   const network = constants.blockchain[chainId];

@@ -1,8 +1,8 @@
-import { ethers } from 'ethers';
-import { constants } from '../../config/constants';
-import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { InternalServerError, InternalServerErrorKeys } from '../../errors';
-import { alphaCollectionAbi } from '../../config/abiConstants';
+import {ethers} from 'ethers';
+import {constants} from '../../../config/constants';
+import {NotFoundError, NotFoundErrorKeys} from '../../../errors/NotFoundError';
+import {InternalServerError, InternalServerErrorKeys} from '../../../errors';
+import {alphaCollectionAbi} from '../../../config/abiConstants';
 
 export const getTotalSupply = async (contractAddress: string, chainId: string) => {
   const network = constants.blockchain[chainId];
@@ -45,8 +45,7 @@ export const getMessageHash = async (
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     const contract = new ethers.Contract(contractAddress, alphaCollectionAbi, provider);
-    const messageHash = await contract.getMessageHash(to, sender, `${totalAmount}`, nonce);
-    return messageHash;
+    return await contract.getMessageHash(to, sender, `${totalAmount}`, nonce);
   } catch (error) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getMessageHash');
   }

@@ -13,7 +13,7 @@ import {
 import { Confirm2FADto } from '../../db/types/interfaces/2fa/ConfirmDto';
 import { DeleteInvestorDto, UpdateInvestorDto } from '../../db/types/interfaces/InvestorDto';
 import { userNameValidating } from '../middlewares/usernameValidating';
-import { getReferralStats } from '../services/referral/referralProfile';
+import { getReferralStats } from '../services/referralProfile';
 import { getInvestorPartnerProjects } from '../services/loyalty/partnerProject';
 import { addExperience } from '../services/experience';
 import { RequestLogger } from '../services/logger';

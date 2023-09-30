@@ -2,7 +2,7 @@ import express from 'express';
 
 import { RequestLogger } from '../services/logger';
 import { contractModel } from '../../db/models';
-import { getCreatorCollections } from '../services/blockchain/alphaDeployer';
+import { getCreatorCollections } from '../services/blockchain/reward/alphaDeployer';
 import { constants } from '../config/constants';
 import { createNftContract, createTokenContract } from '../services/contracts';
 import { fileUpload } from '../middlewares/fileUpload';

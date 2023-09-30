@@ -1,21 +1,19 @@
 import Moralis from 'moralis';
-import { getConfig } from '../../config';
-import { Logger } from '../logger';
-import { LogErrors } from '../../helpers/logError.decorator';
+import {getConfig} from '../../config';
+import {Logger} from '../logger';
+import {LogErrors} from '../../helpers/logError.decorator';
 import axios from 'axios';
-import { IEtherscanTx, Networks, NFTTypes } from '../../../db/types/interfaces/blockchain.types';
-import { constants } from '../../config/constants';
-import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { TokenType } from '../../../db/types/interfaces/loyalty';
-import { TransactionReceipt } from '@ethersproject/abstract-provider';
-import { ethers } from 'ethers';
-import { InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
-import { erc20Abi } from '../../config/abiConstants';
+import {IEtherscanTx, Networks, NFTTypes} from '../../../db/types/interfaces/blockchain.types';
+import {constants} from '../../config/constants';
+import {NotFoundError, NotFoundErrorKeys} from '../../errors/NotFoundError';
+import {TokenType} from '../../../db/types/interfaces/loyalty';
+import {TransactionReceipt} from '@ethersproject/abstract-provider';
+import {ethers} from 'ethers';
+import {InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys} from '../../errors';
+import {erc20Abi} from '../../config/abiConstants';
 
 const log = new Logger();
 
-import { OktChainService } from './oktScan';
-const oktScan = new OktChainService();
 interface IBaseBlockchainParams {
   wallet: string;
   chainId: Networks;
@@ -28,13 +26,6 @@ interface IGetTokenBalanceOfWallet extends IBaseBlockchainParams {
 
 interface IGetTransactionsOfWalletByContractAddressAndFilter extends IBaseBlockchainParams {
   contractAddress: string;
-}
-
-interface IAbiItem {
-  anonymous: boolean;
-  inputs: string[];
-  name: string;
-  type: string;
 }
 
 interface IGetTokenInfo {
@@ -132,19 +123,13 @@ export class BlockchainService {
     tokenType: TokenType.Token | TokenType.Nft,
   ): Promise<IGetTokenInfo> {
     try {
-      let symbol;
+      const network = constants.blockchain[chainId];
+      if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+      const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+      const abi = ['function symbol() view returns (string)'];
 
-      if (chainId === Networks.OKT) {
-        symbol = oktScan.getSymbol(contractAddress, tokenType);
-      } else {
-        const network = constants.blockchain[chainId];
-        if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-        const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-        const abi = ['function symbol() view returns (string)'];
-
-        const contract = new ethers.Contract(contractAddress, abi, provider);
-        symbol = await contract.symbol();
-      }
+      const contract = new ethers.Contract(contractAddress, abi, provider);
+      const symbol = await contract.symbol();
 
       return {
         name: symbol,
@@ -156,17 +141,13 @@ export class BlockchainService {
 
   async getTransactionCount(walletAddress: string, chainId: string): Promise<number> {
     try {
-      if (chainId === Networks.OKT) {
-        return await oktScan.getTransactionCount(walletAddress);
-      } else {
-        const network = constants.blockchain[chainId];
-        if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-        const { rpcUrl } = network;
+      const network = constants.blockchain[chainId];
+      if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+      const { rpcUrl } = network;
 
-        const provider = new ethers.JsonRpcProvider(rpcUrl);
-        const transactionCount = await provider.getTransactionCount(walletAddress);
-        return Number(transactionCount);
-      }
+      const provider = new ethers.JsonRpcProvider(rpcUrl);
+      const transactionCount = await provider.getTransactionCount(walletAddress);
+      return Number(transactionCount);
     } catch (error) {
       throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getTransactionCount');
     }
@@ -174,18 +155,13 @@ export class BlockchainService {
 
   getNativeTokenBalance = async (walletAddress: string, chainId: string): Promise<number> => {
     try {
-      if (chainId === Networks.OKT) {
-        return await oktScan.getNativeTokenBalance(walletAddress);
-      } else {
-        const network = constants.blockchain[chainId];
-        if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-        const { rpcUrl } = network;
+      const network = constants.blockchain[chainId];
+      if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+      const { rpcUrl } = network;
 
-        const provider = new ethers.JsonRpcProvider(rpcUrl);
-        const balanceWei = await provider.getBalance(walletAddress);
-        const balanceEth = Number(balanceWei) / 1000000000000000000;
-        return balanceEth;
-      }
+      const provider = new ethers.JsonRpcProvider(rpcUrl);
+      const balanceWei = await provider.getBalance(walletAddress);
+      return Number(balanceWei) / 10 ** 18;
     } catch (error) {
       throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNativeTokenBalance');
     }
@@ -197,19 +173,15 @@ export class BlockchainService {
     chainId: string,
   ): Promise<number> => {
     try {
-      if (chainId === Networks.OKT) {
-        return await oktScan.getERC20TokenBalance(tokenContractAddress, walletAddress);
-      } else {
-        const network = constants.blockchain[chainId];
-        if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-        const { rpcUrl } = network;
+      const network = constants.blockchain[chainId];
+      if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+      const { rpcUrl } = network;
 
-        const provider = new ethers.JsonRpcProvider(rpcUrl);
-        const contract = new ethers.Contract(tokenContractAddress, erc20Abi, provider);
-        const result = Number(await contract.balanceOf(walletAddress));
-        const decimals = Number(await contract.decimals());
-        return result / 10 ** decimals;
-      }
+      const provider = new ethers.JsonRpcProvider(rpcUrl);
+      const contract = new ethers.Contract(tokenContractAddress, erc20Abi, provider);
+      const result = Number(await contract.balanceOf(walletAddress));
+      const decimals = Number(await contract.decimals());
+      return result / 10 ** decimals;
     } catch (error) {
       throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getERC20TokenBalance');
     }
@@ -221,33 +193,15 @@ export class BlockchainService {
     chainId: string,
   ): Promise<number> => {
     try {
-      if (chainId === Networks.OKT) {
-        return await oktScan.getNFTCount(tokenContractAddress, walletAddress);
-      } else {
-        const network = constants.blockchain[chainId];
-        if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-        const { rpcUrl } = network;
+      const network = constants.blockchain[chainId];
+      if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+      const { rpcUrl } = network;
 
-        const provider = new ethers.JsonRpcProvider(rpcUrl);
-        const contract = new ethers.Contract(tokenContractAddress, erc20Abi, provider);
-        const result = Number(await contract.balanceOf(walletAddress));
-        return result;
-      }
+      const provider = new ethers.JsonRpcProvider(rpcUrl);
+      const contract = new ethers.Contract(tokenContractAddress, erc20Abi, provider);
+      return Number(await contract.balanceOf(walletAddress));
     } catch (error) {
       throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getERC721TokenBalance');
-    }
-  };
-
-  getDecimals = async (contractAddress: string, chainId: string) => {
-    const network = constants.blockchain[chainId];
-    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-    try {
-      const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-      const contract = new ethers.Contract(contractAddress, erc20Abi, provider);
-      const decimals = await contract.decimals();
-      return Number(decimals);
-    } catch (error) {
-      throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching token decimals');
     }
   };
 

@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { AddReferralDto } from '../../db/types/interfaces/ReferralDto';
-import { becomeReferral, getReferralProfile } from '../services/referral/referralProfile';
+import { becomeReferral, getReferralProfile } from '../services/referralProfile';
 import { RequestLogger } from '../services/logger';
 import { investorModel, loyaltyProjectModel, taskProgressModel } from '../../db/models';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';

@@ -4,7 +4,7 @@ import { contractModel } from '../../../db/models';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { CreateTokenRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { getErc20Hash, getMessageHash } from '../blockchain/alphaTreasury';
+import { getErc20Hash, getMessageHash } from '../blockchain/reward/alphaTreasury';
 import { checkLoyaltyProjectOwnership } from '../loyalty/loyaltyProject';
 import { getConfig } from '../../config';
 

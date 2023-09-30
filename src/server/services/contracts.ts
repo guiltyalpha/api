@@ -3,14 +3,14 @@ const web3 = new Web3();
 import { contractModel } from '../../db/models';
 import { getConfig } from '../config';
 import { constants } from '../config/constants';
-import { getHashFromDeployer } from './blockchain/alphaDeployer';
+import { getHashFromDeployer } from './blockchain/reward/alphaDeployer';
 import { compressImage, saveImage } from './image';
 import { plainToClass } from 'class-transformer';
 import { ImageDto, ImageMimeType } from '../../db/types/interfaces/ImageDto';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { CreateContractDto, CreateTokenContractDto, TokenStandardDto } from '../../db/types/interfaces/contractDto';
 import { BadRequestError, BadRequestErrorKeys, ConflictError, ConflictErrorKeys } from '../errors';
-import { getDecimals, getName, getSymbol } from './blockchain/tokenContract';
+import { getDecimals, getName, getSymbol } from './blockchain/utils';
 import { Contract } from '../../db/entity';
 import { TokenType } from '../../db/types/interfaces/loyalty';
 const { APP_HOST, CONTRACT_PRIVATE_KEY } = getConfig();
@@ -79,6 +79,8 @@ export const createNftContract = async (investorId: number, file: any, data: Cre
   };
 };
 
+// TODO: [pultik] I'd recommend to rename it from create to something like insert
+//  since we're not creating a contract itself
 export const createTokenContract = async (investorId: number, dtoData: CreateTokenContractDto) => {
   const data: Partial<Contract> = {
     investorId,

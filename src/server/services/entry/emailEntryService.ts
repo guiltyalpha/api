@@ -14,7 +14,7 @@ import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { googleUserModel } from '../../../db/models/googleUserModel';
-import { validateReferralCode } from '../referral/referralProfile';
+import { validateReferralCode } from '../referralProfile';
 import { taskProgressModel } from '../../../db/models';
 import { verifyReCaptcha } from '../recaptcha';
 const logger = new Logger();

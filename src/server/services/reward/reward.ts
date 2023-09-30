@@ -1,7 +1,7 @@
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { constants } from '../../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { getRewardVerified } from '../blockchain/alphaTreasury';
+import { getRewardVerified } from '../blockchain/reward/alphaTreasury';
 
 export const updateVerified = async (questId: number) => {
   const rewards = await loyaltyRewardModel.getAllByProjectId(questId);

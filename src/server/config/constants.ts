@@ -123,14 +123,6 @@ export const constants = {
       alphaDeployerContract: '',
       treasuryContract: '',
     },
-    [Networks.OKT]: {
-      isCustom: true,
-      scanLink: null,
-      apiKey: getConfig().X7F08_SCAN_API_KEY,
-      rpcUrl: 'https://exchainrpc.okex.org',
-      alphaDeployerContract: '',
-      treasuryContract: '',
-    },
   } as unknown as Record<
     Networks,
     {
