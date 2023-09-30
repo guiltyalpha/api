@@ -308,13 +308,6 @@ export const updateLoyaltyTask = async (
   const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
   if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Task does not exist');
 
-  if (updateTaskDto.type !== loyaltyTask.type || !isBodyValid(updateTaskDto)) {
-    throw new BadRequestError(
-      BadRequestErrorKeys.NotValidDataProvided,
-      `body of task ${updateTaskDto.id} doesn't have required fields with this type`,
-    );
-  }
-
   switch (updateTaskDto.type) {
     case LoyaltyTaskType.MentionTwitter:
       if (updateTaskDto.mentionUserName) {
@@ -349,6 +342,13 @@ export const updateLoyaltyTask = async (
         log.info(`serverId got successfully: ${updateTaskDto.serverId}`);
       }
       break;
+  }
+
+  if (updateTaskDto.type !== loyaltyTask.type || !isBodyValid(updateTaskDto)) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `body of task ${updateTaskDto.id} doesn't have required fields with this type`,
+    );
   }
 
   const updatedLoyaltyTask = loyaltyTaskMapping(loyaltyTask, { ...loyaltyTask, ...loyaltyTask.body, ...updateTaskDto });
