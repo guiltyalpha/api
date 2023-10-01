@@ -11,6 +11,7 @@ import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { Logger } from '../../logger';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
 import { getDecimals } from '../../blockchain/utils';
+import { getRepository } from 'typeorm';
 
 const log = new Logger();
 
@@ -248,7 +249,6 @@ export const createLoyaltyTask = async (
   loyaltyProjectLinkTitle: LoyaltyProject['linkTitle'],
   createTaskDto: CreateLoyaltyTaskDto,
 ) => {
-
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `loyaltyProject doesn't exist`);
 
@@ -300,10 +300,7 @@ export const createLoyaltyTask = async (
   return loyaltyTaskModel.getById(savedLoyaltyTask.id);
 };
 
-export const updateLoyaltyTask = async (
-  loyaltyTaskId: LoyaltyTask['id'],
-  updateTaskDto: UpdateLoyaltyTaskDto,
-) => {
+export const updateLoyaltyTask = async (loyaltyTaskId: LoyaltyTask['id'], updateTaskDto: UpdateLoyaltyTaskDto) => {
   log.info(`${loyaltyTaskId} | ${JSON.stringify(updateTaskDto)}`);
   const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
   if (!loyaltyTask) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Task does not exist');
@@ -387,8 +384,8 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
 
   Object.keys(newBody).forEach((aKey) => {
     if (newBody[aKey] === undefined) isValidBody = false;
-    log.info(`${newBody[aKey]} for ${aKey}`)
-    log.info(`${isValidBody}`)
+    log.info(`${newBody[aKey]} for ${aKey}`);
+    log.info(`${isValidBody}`);
   });
 
   return isValidBody;

@@ -11,8 +11,62 @@ import {
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
 import { getTasksBody } from './task';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
-import { TaskProgressModel } from '../../../db/models/taskProgressModel';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
+
+export const isTaskAlreadyInDone = async ({
+  investorId,
+  loyaltyTask,
+  requestBody,
+}: {
+  investorId: number;
+  loyaltyTask: LoyaltyTask;
+  requestBody?: any;
+}): Promise<boolean> => {
+  switch (loyaltyTask.type) {
+    case LoyaltyTaskType.Quiz:
+      return quizChecker(investorId, loyaltyTask.id, requestBody);
+    case LoyaltyTaskType.Daily:
+      return dailyTaskChecker(investorId, loyaltyTask.id, requestBody);
+    case LoyaltyTaskType.CustomWebhook:
+    case LoyaltyTaskType.Invite:
+      return false;
+    default:
+      return defaultChecker(investorId, loyaltyTask.id);
+  }
+};
+
+const quizChecker = async (investorId: number, loyaltyTaskId: number, requestBody: any) => {
+  const taskProgress = await taskProgressModel.getOneByConditionsWithRelations({ investorId, loyaltyTaskId });
+
+  if (!taskProgress) return false;
+
+  if ((taskProgress.json as QuizProgressBody[]).find((answer) => answer.id === requestBody.id)) {
+    return true;
+  } else return false;
+};
+
+const dailyTaskChecker = async (investorId: number, loyaltyTaskId: number, requestBody: any) => {
+  const taskProgress = await taskProgressModel.getOneByConditionsWithRelations({ investorId, loyaltyTaskId });
+
+  if (!taskProgress) return false;
+
+  if (
+    (taskProgress.json as DailyTaskProgressBody[]).find(
+      (subTask) => subTask.status === DailyStatus.Confirmed && subTask.id === requestBody.id,
+    )
+  ) {
+    return true;
+  } else return false;
+};
+
+const defaultChecker = async (investorId: number, loyaltyTaskId: number) => {
+  const completedTask = await taskProgressModel.getOneByConditionsWithRelations({
+    investorId,
+    loyaltyTaskId,
+  });
+
+  return Boolean(completedTask) || false;
+};
 
 export const createTaskProgress = async (
   investorId: number,

@@ -2,15 +2,20 @@ import { In, getRepository } from 'typeorm';
 import { investorModel, taskProgressModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
-import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
+import { LoyaltyProject, LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './complete';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
-import { addInvitePointsForInviter, createTaskProgress } from '../taskProgress';
+import { addInvitePointsForInviter, createTaskProgress, isTaskAlreadyInDone } from '../taskProgress';
 import { DailyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
 import { getConfig } from '../../../config';
+import { Logger } from '../../logger';
+import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
+import { verifyReCaptcha } from '../../recaptcha';
+import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
+const logger = new Logger();
 
 const { DISABLE_CAPTCHA } = getConfig();
 
@@ -43,6 +48,31 @@ export const completeLoyaltyTask = async (
   }
 
   result.loyaltyTask = loyaltyTask;
+
+  if (
+    loyaltyTask.type !== LoyaltyTaskType.SignUp &&
+    !DISABLE_CAPTCHA &&
+    typeof recaptchaToken !== 'undefined' &&
+    (!recaptchaToken || !(await verifyReCaptcha(recaptchaToken)))
+  ) {
+    throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
+  }
+
+  const taskActive = await isTaskActive(loyaltyTask);
+  if (!taskActive) {
+    return result;
+  }
+
+  const taskAlreadyInDone = await isTaskAlreadyInDone({
+    investorId: investor.id,
+    loyaltyTask,
+    requestBody,
+  });
+
+  if (taskAlreadyInDone) {
+    logger.info('loyaltyTask ${loyaltyTaskId} is already done');
+    return result;
+  }
 
   const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
   const isRequiredTasksCompleted = await isAllRequiredTasksCompleted(investor.id, loyaltyTask.loyaltyProjectId);
@@ -171,4 +201,20 @@ export const isAllRequiredTasksCompleted = async (investorId: number, loyaltyPro
   }
 
   return false;
+};
+
+export const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
+  const dateNow = new Date();
+
+  const loyaltyProject = await getRepository(LoyaltyProject).findOneOrFail({
+    where: { id: loyaltyTask.loyaltyProjectId },
+  });
+  const isProjectActive = new Date(loyaltyProject.startAt) < dateNow && dateNow < new Date(loyaltyProject.endAt);
+
+  if (!isProjectActive) return false;
+
+  loyaltyTask.startAt = loyaltyTask.startAt || loyaltyProject.startAt;
+  loyaltyTask.endAt = loyaltyTask.endAt || loyaltyProject.endAt;
+
+  return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
 };
