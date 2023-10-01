@@ -1,16 +1,13 @@
-import { getRepository } from 'typeorm';
-import { investorModel, taskProgressModel, twitterTokenModel } from '../../../../db/models';
+import { In, getRepository } from 'typeorm';
+import { investorModel, taskProgressModel } from '../../../../db/models';
 import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 import { LoyaltyTask, TaskProgress } from '../../../../db/entity';
 import { isTaskCompleted } from './complete';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
-import {
-  addInvitePointsForInviter,
-  createTaskProgress
-} from '../taskProgress';
-import { DailyTaskBody, QuizLoyaltyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
+import { addInvitePointsForInviter, createTaskProgress } from '../taskProgress';
+import { DailyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
 import { getConfig } from '../../../config';
@@ -47,20 +44,17 @@ export const completeLoyaltyTask = async (
 
   result.loyaltyTask = loyaltyTask;
 
-  try {
-    const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
+  const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
+  const isRequiredTasksCompleted = await isAllRequiredTasksCompleted(investor.id, loyaltyTask.loyaltyProjectId);
 
-    if (completed.status) {
-      await addInvitePointsForInviter(investorId, loyaltyTask, requestBody);
-      const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
-      result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
-      result.status = completed.status;
-    }
-
-    return result;
-  } catch (error) {
-    throw error;
+  if (completed.status && isRequiredTasksCompleted) {
+    await addInvitePointsForInviter(investorId, loyaltyTask, requestBody);
+    const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
+    result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
+    result.status = completed.status;
   }
+
+  return result;
 };
 
 // TODO: [pultik] why not move this to the loyaltyTask model?
@@ -155,4 +149,26 @@ export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: nu
   }
 
   return selectedSubTask;
+};
+
+export const isAllRequiredTasksCompleted = async (investorId: number, loyaltyProjectId: number): Promise<boolean> => {
+  const loyaltyTasks = await loyaltyTaskModel.getByLoyaltyProjectId(loyaltyProjectId);
+
+  if (!loyaltyTasks) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `quest tasks doesn't exist`);
+  }
+  const requiredTasks = loyaltyTasks.filter((task) => task.required);
+
+  const taskProgresses = await taskProgressModel.getByConditionsWithRelations({
+    investorId: investorId,
+    loyaltyTaskId: In(requiredTasks.map((task) => task.id)),
+  });
+
+  await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyProjectId);
+
+  if (taskProgresses.length === requiredTasks.length) {
+    return true;
+  }
+
+  return false;
 };
