@@ -1,5 +1,4 @@
 import { Logger } from '../logger';
-import * as correlator from 'correlation-id';
 import { generateS3Path } from '../generateS3Path';
 
 import { getLocalization } from '../localization';

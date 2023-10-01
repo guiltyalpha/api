@@ -1,5 +1,5 @@
-import {getNamespace} from 'cls-hooked';
-import {createLogger, format, transports} from 'winston';
+import { getNamespace } from 'cls-hooked';
+import { createLogger, format, transports } from 'winston';
 
 export class RequestLogger {
   private logger: any;
@@ -18,20 +18,19 @@ export class RequestLogger {
   }
 
   info(request, additionalData?): void {
-    const message = this.prepare(request, additionalData)
+    const message = this.prepare(request, additionalData);
     this.logger.info(`request: ${request.originalUrl}`, message);
   }
 
   error(request, additionalData?): void {
-    const message = this.prepare(request, additionalData)
+    const message = this.prepare(request, additionalData);
     this.logger.error(`error: ${request.originalUrl}`, message);
   }
 
   warn(request, additionalData?): void {
-    const message = this.prepare(request, additionalData)
+    const message = this.prepare(request, additionalData);
     this.logger.warn(`error: ${request.originalUrl}`, message);
   }
-
 
   prepare(request, additionalData?): object {
     if (additionalData) {
@@ -45,21 +44,9 @@ export class RequestLogger {
       request: {
         method: request.method,
         url: request.originalUrl,
-        query: JSON.stringify(request.query, (key, value) =>
-          typeof value === 'bigint'
-            ? value.toString()
-            : value
-        ),
-        body: JSON.stringify(request.body, (key, value) =>
-          typeof value === 'bigint'
-            ? value.toString()
-            : value
-        ),
-        params: JSON.stringify(request.params, (key, value) =>
-          typeof value === 'bigint'
-            ? value.toString()
-            : value
-        ),
+        query: JSON.stringify(request.query, (key, value) => (typeof value === 'bigint' ? value.toString() : value)),
+        body: JSON.stringify(request.body, (key, value) => (typeof value === 'bigint' ? value.toString() : value)),
+        params: JSON.stringify(request.params, (key, value) => (typeof value === 'bigint' ? value.toString() : value)),
         userAgent: request.headers ? request.headers['user-agent'] : undefined,
         remoteAddress: request.ip,
       },
@@ -87,7 +74,6 @@ export class RequestLogger {
     return maskedObj;
   }
 }
-
 
 export class Logger {
   private logger: any;
