@@ -39,6 +39,7 @@ import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.mod
 import { fixNumber } from '../../helpers/common.utils';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getClaimingDates } from '../../../db/helpers/claimingDates';
+import { TokenStandardDto } from '../../../db/types/interfaces/contractDto';
 
 const log = new Logger();
 
@@ -415,7 +416,7 @@ export async function generateInvestorInfo(
 
   const rewards: LoyaltyReward[] = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
 
-  const rewardsTable = getRewardsPlacementTable(rewards, loyaltyProject.projectType);
+  const { rewardsTable, nftOrder } = getRewardsPlacementTable(rewards, loyaltyProject.projectType);
 
   const investorProgress = await getInvestorProgress(loyaltyProject.id, investorId);
 
@@ -440,6 +441,7 @@ export async function generateInvestorInfo(
       currentPrizePool,
       nextPrizePool,
       rewardsTable,
+      nftOrder,
     },
     luckyDraw: {
       isWinner: await getLuckyDrawIsWinner(loyaltyProject.projectType, loyaltyProject.id, investorId),
@@ -464,7 +466,7 @@ const getInvestorProgress = async (questId: number, investorId?: number) => {
 
 const getRewardsPlacementTable = (rewards: LoyaltyReward[], questType: QuestType) => {
   if (questType !== QuestType.Scoreboard) {
-    return [];
+    return { rewardsTable: [], nftOrder: {} };
   }
 
   const rewardsTable: RewardTable[] = [];
@@ -475,6 +477,9 @@ const getRewardsPlacementTable = (rewards: LoyaltyReward[], questType: QuestType
     }
     return a.endPlace - b.endPlace;
   });
+
+  const nftOrder: Record<number, number> = {};
+  let nftLastOrder = 1;
 
   for (let i = 0; i < sortedRewards.length; i++) {
     const iPrevRewardItem = rewardsTable[i] || {
@@ -488,11 +493,47 @@ const getRewardsPlacementTable = (rewards: LoyaltyReward[], questType: QuestType
       rewards: [...iPrevRewardItem.rewards, sortedRewards[i]],
     };
 
-    rewardsTable[i].placeRewards = `${fixNumber(sortedRewards[i].amount)} ${sortedRewards[i].contract.symbol}`;
+    let iSymbol = sortedRewards[i].contract.symbol;
+
+    if (
+      sortedRewards[i].contract.standard === TokenStandardDto.ERC1155 ||
+      sortedRewards[i].contract.standard === TokenStandardDto.ERC721
+    ) {
+      const existedOrder = nftOrder[sortedRewards[i].contract.id];
+
+      if (existedOrder) {
+        iSymbol += ` #${existedOrder}`;
+      } else {
+        iSymbol += ` #${nftLastOrder}`;
+        nftOrder[sortedRewards[i].contract.id] = nftLastOrder;
+        nftLastOrder += 1;
+      }
+    }
+
+    rewardsTable[i].placeRewards = `${fixNumber(sortedRewards[i].amount)} ${iSymbol}`;
 
     for (let j = i + 1; j < sortedRewards.length; j++) {
       if (rewardsTable[i].startPlace == sortedRewards[j].startPlace) {
-        rewardsTable[i].placeRewards += ` + ${fixNumber(sortedRewards[j].amount)} ${sortedRewards[j].contract.symbol}`;
+        let jSymbol = sortedRewards[j].contract.symbol;
+
+        if (
+          sortedRewards[j].contract.standard === TokenStandardDto.ERC1155 ||
+          sortedRewards[j].contract.standard === TokenStandardDto.ERC721
+        ) {
+          const existedOrder = nftOrder[sortedRewards[j].contract.id];
+
+          if (existedOrder) {
+            jSymbol += ` #${existedOrder}`;
+          } else {
+            jSymbol += ` #${nftLastOrder}`;
+            nftOrder[sortedRewards[j].contract.id] = nftLastOrder;
+            nftLastOrder += 1;
+          }
+        }
+
+        rewardsTable[i].placeRewards += ` + ${fixNumber(sortedRewards[j].amount)} ${jSymbol}`;
+
+        rewardsTable[i].rewards.push(sortedRewards[j]);
 
         sortedRewards[j].startPlace = Number(sortedRewards[i].endPlace) + 1;
       }
@@ -528,7 +569,7 @@ const getRewardsPlacementTable = (rewards: LoyaltyReward[], questType: QuestType
     }
   }
 
-  return result;
+  return { rewardsTable: result, nftOrder };
 };
 
 const getCurrentPrizePool = ({

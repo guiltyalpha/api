@@ -156,6 +156,7 @@ export interface StickyMenuInvestorInfo {
     currentPrizePool: PrizePool;
     nextPrizePool: PrizePool;
     rewardsTable: RewardTable[];
+    nftOrder: Record<number, number>;
   };
   luckyDraw: {
     isWinner: boolean;
