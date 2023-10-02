@@ -12,7 +12,7 @@ import {
 import { Confirm2FADto } from '../../db/types/interfaces/2fa/ConfirmDto';
 import { Connect2FADto } from '../../db/types/interfaces/2fa/Connect2FADto';
 import { RequestLogger } from '../services/logger';
-import { addExperience } from '../services/experience';
+import { addExperience, subtractExperiencePoints } from '../services/experience';
 const logger = new RequestLogger();
 
 export const twoFactorAuth = express.Router();
@@ -64,6 +64,7 @@ twoFactorAuth.post('/2fa/disconnect', authMiddleware, async (req, res, next) => 
 
 twoFactorAuth.post('/2fa/disconnect/confirm', authMiddleware, async (req, res, next) => {
   try {
+    await subtractExperiencePoints(req['investorId'] as number, '2fa');
     const validated2FADtoData = await bodyValidator(Confirm2FADto, req.body);
     await confirmDisconnect2FA(req['investorId'] as number, validated2FADtoData.code);
     logger.info(req, { response: { success: true } });
