@@ -1,16 +1,16 @@
 import Moralis from 'moralis';
-import {getConfig} from '../../config';
-import {Logger} from '../logger';
-import {LogErrors} from '../../helpers/logError.decorator';
+import { getConfig } from '../../config';
+import { Logger } from '../logger';
+import { LogErrors } from '../../helpers/logError.decorator';
 import axios from 'axios';
-import {IEtherscanTx, Networks, NFTTypes} from '../../../db/types/interfaces/blockchain.types';
-import {constants} from '../../config/constants';
-import {NotFoundError, NotFoundErrorKeys} from '../../errors/NotFoundError';
-import {TokenType} from '../../../db/types/interfaces/loyalty';
-import {TransactionReceipt} from '@ethersproject/abstract-provider';
-import {ethers} from 'ethers';
-import {InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys} from '../../errors';
-import {erc20Abi} from '../../config/abiConstants';
+import { IEtherscanTx, Networks, NFTTypes } from '../../../db/types/interfaces/blockchain.types';
+import { constants } from '../../config/constants';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { TokenType } from '../../../db/types/interfaces/loyalty';
+import { TransactionReceipt } from '@ethersproject/abstract-provider';
+import { ethers } from 'ethers';
+import { InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
+import { erc20Abi } from '../../config/abiConstants';
 
 const log = new Logger();
 
