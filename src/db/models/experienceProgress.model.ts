@@ -27,6 +27,34 @@ export class ExperienceProgressModel extends BaseRepositoryService<ExperiencePro
       where: { ...params },
     });
   }
+
+  deleteByParams(params: { experieceTaskId?: number; investorId?: number; type?: ExperienceTaskType }) {
+    const criteria: any = {};
+
+    if (params.experieceTaskId !== undefined) {
+      criteria.experieceTaskId = params.experieceTaskId;
+    }
+
+    if (params.investorId !== undefined) {
+      criteria.investorId = params.investorId;
+    }
+
+    if (params.type !== undefined) {
+      criteria.type = params.type;
+    }
+
+    return getRepository(ExperienceProgress).delete(criteria);
+  }
+
+  async getByInvestorAndTypes(investorId: number, types: ExperienceTaskType[]) {
+    const taskProgresses = await getRepository(ExperienceProgress)
+      .createQueryBuilder('experieceProgress')
+      .where('experieceProgress.type IN (:...types)', { types })
+      .andWhere('taskProgress.investorId = :investorId', { investorId })
+      .getMany();
+
+    return taskProgresses;
+  }
 }
 
 export const experienceProgressModel = new ExperienceProgressModel();
