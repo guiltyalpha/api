@@ -51,6 +51,7 @@ loyaltyProject.get('/loyalty-project/:link/investor', async (req, res, next) => 
     logger.info(req, { response: { loyaltyProject } });
     res.send(loyaltyProject);
   } catch (err) {
+    console.log(err);
     next(err);
   }
 });

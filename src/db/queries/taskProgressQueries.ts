@@ -277,23 +277,35 @@ export const GET_SCOREBOARD_PAGINATE = `
 export const GET_INVESTOR_SCOREBOARD_INFO = `
     SELECT
 	    "place",
-	    "investorAddress",
 	    "earnedPoints"
     FROM (
         SELECT
 		    tp."investorId" AS "investorId",
-		    wu."address" AS "investorAddress",
 		    SUM(tp."earnedPoints") AS "earnedPoints",
             ROW_NUMBER() OVER (
 			    ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
 		    ) AS "place"
         FROM task_progress AS tp
-		    LEFT JOIN investor AS i ON i.id=tp."investorId"
-            LEFT JOIN wallet_user AS wu ON wu."investorId"=tp."investorId"
 	    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints">0
-	    GROUP BY tp."investorId", i."username", wu."address"
+	    GROUP BY tp."investorId"
     ) AS "subQuery"
     WHERE "subQuery"."investorId"=$2
+`;
+
+export const GET_MIN_PLACE_POINTS = `
+    SELECT
+	    MIN("earnedPoints") AS "minPoints"
+    FROM (
+        SELECT
+		    SUM(tp."earnedPoints") AS "earnedPoints",
+            ROW_NUMBER() OVER (
+			    ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+		    ) AS "place"
+        FROM task_progress AS tp
+	    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints" > 0
+	    GROUP BY tp."investorId"
+    ) AS "subQuery"
+    WHERE "place" > $2 AND "place" < $3
 `;
 
 export const getCountAndGroupByProjectIdsQuery = (loyaltyProjectIds: number[], days: number) =>
