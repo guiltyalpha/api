@@ -26,8 +26,6 @@ export const isImageLoyaltyTask = async (requestBody) => {
     mimeType: ImageMimeType.PNG,
   });
 
-  console.log(imgSrc);
-
   return {
     status: true,
     json: {
