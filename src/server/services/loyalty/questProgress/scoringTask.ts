@@ -12,7 +12,7 @@ import {
 } from '../../../../db/types/interfaces/loyalty/tasks';
 import { TwitterTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 import { OnChainTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/onChainTask.type';
-import { ImageMimeType } from '../../../../db/types/interfaces/ImageDto';
+import { ImageDto, ImageMimeType } from '../../../../db/types/interfaces/ImageDto';
 import { saveImage } from '../../image';
 import { customAlphabet } from 'nanoid';
 import { addInvitePointsForInviter } from '../taskProgress/taskProgress';
@@ -30,6 +30,8 @@ import { constants } from '../../../config/constants';
 import { Networks } from '../../../../db/types/interfaces/blockchain.types';
 import { OktChainService } from '../../blockchainScanerApis/okt-scan';
 import { ZetaChainService } from '../../blockchainScanerApis/zetachain-scan';
+import { plainToClass } from 'class-transformer';
+import { validate } from 'class-validator';
 const OktChain = new OktChainService();
 const ZetaChainTestnet = new ZetaChainService();
 
@@ -350,12 +352,25 @@ const scoringQuizTask = async (investorId: number, loyaltyTask: LoyaltyTask, req
 };
 
 const scoringImageUploadTask = async (investorId: number, loyaltyTask: LoyaltyTask, requestBody: any) => {
-  const compressedSize = requestBody.buffer.toString().length;
   const fileName = `imageUploadTask_${requestBody.originalname}_${new Date().getTime()}`;
+
+  const saveImageDto = plainToClass(
+    ImageDto,
+    { ...requestBody, name: fileName, data: requestBody.buffer, mimeType: requestBody.mimetype },
+    {
+      enableImplicitConversion: true,
+      excludeExtraneousValues: true,
+    },
+  );
+
+  const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
+
+  if (validationErrors.length) {
+    throw validationErrors[0];
+  }
+
   const imageUrl = await saveImage({
-    name: fileName,
-    data: compressedSize.buffer,
-    size: compressedSize,
+    ...saveImageDto,
     mimeType: ImageMimeType.PNG,
   });
 
