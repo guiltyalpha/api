@@ -160,6 +160,7 @@ export interface StickyMenuInvestorInfo {
   };
   luckyDraw: {
     isWinner: boolean;
+    eligibleUsersCount: number;
   };
 }
 

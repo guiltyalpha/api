@@ -322,8 +322,8 @@ export const getCountAndGroupByProjectIdsQuery = (loyaltyProjectIds: number[], d
 export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
     SELECT
 	    "subQuery"."loyaltyProjectId" AS "loyaltyProjectId",
-      "subQuery"."investorId" AS "investorId",
-      "subQuery"."earnedPoints" AS "earnedPoints"
+      	"subQuery"."investorId" AS "investorId",
+      	"subQuery"."earnedPoints" AS "earnedPoints"
     FROM (
 	    SELECT
 		    tp."loyaltyProjectId" AS "loyaltyProjectId",
@@ -337,6 +337,20 @@ export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
     ) AS "subQuery"
     WHERE "subQuery"."earnedPoints">=$2
     LIMIT $3
+`;
+
+export const GET_ELIGIBLE_USERS_COUNT = `
+    SELECT
+      	COUNT(DISTINCT "subQuery"."investorId") AS "count"
+    FROM (
+	    SELECT
+		    tp."investorId" AS "investorId",
+		    SUM(tp."earnedPoints") AS "earnedPoints"
+	    FROM task_progress AS tp
+	    WHERE tp."loyaltyProjectId" = $1
+	    GROUP BY tp."investorId"
+    ) AS "subQuery"
+    WHERE "subQuery"."earnedPoints" >= $2
 `;
 
 export const GET_UNIQUE_INVESTORS_OF_LOYALTY_PROJECT = `

@@ -445,6 +445,11 @@ export async function generateInvestorInfo(
     },
     luckyDraw: {
       isWinner: await getLuckyDrawIsWinner(loyaltyProject.projectType, loyaltyProject.id, investorId),
+      eligibleUsersCount: await getLuckyDrawEligibleUsersCount(
+        loyaltyProject.projectType,
+        loyaltyProject.id,
+        loyaltyProject.threshold,
+      ),
     },
   };
 }
@@ -644,6 +649,12 @@ const getLuckyDrawIsWinner = async (questType: QuestType, questId: number, inves
     return false;
   }
   return Boolean(await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(investorId, questId));
+};
+
+const getLuckyDrawEligibleUsersCount = (questType: QuestType, questId: number, threshold?: number | null) => {
+  if (questType !== QuestType.LuckyDraw || !threshold) return 0;
+
+  return taskProgressModel.getLuckyDrawEligibleUsersCount(questId, threshold);
 };
 
 async function getStatus(task: LoyaltyTask, taskProgress?: TaskProgress) {
