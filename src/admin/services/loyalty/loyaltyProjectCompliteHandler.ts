@@ -12,8 +12,8 @@ const makeCompleted = async () => {
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
       if (loyaltyProject.projectType !== QuestType.LuckyDraw) {
-        // loyaltyProject.completed = true;
-        // await loyaltyProjectModel.update(loyaltyProject);
+        loyaltyProject.completed = true;
+        await loyaltyProjectModel.update(loyaltyProject);
         const investors = await taskProgressModel.findUniqueInvestorsIDsByLoyaltyProjectId(loyaltyProject.id);
         if (loyaltyProject.projectType === QuestType.Scoreboard)
           await AdminNotificationsService.notifyScoreboardWinners(loyaltyProject, investors);
