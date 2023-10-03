@@ -32,7 +32,8 @@ notifications.get('/notifications', authMiddleware, async (req, res, next) => {
 notifications.post('/notifications', authMiddleware, async (req, res, next) => {
   try {
     const body = req.body as { IDs: number[] };
-    const notifications = await NotificationsServerService.viewNotifications(body.IDs);
+    const investorId = req['investorId'] as number;
+    const notifications = await NotificationsServerService.viewNotifications(body.IDs, investorId);
     logger.info(req, { response: { notifications } });
     res.send(notifications);
   } catch (err) {

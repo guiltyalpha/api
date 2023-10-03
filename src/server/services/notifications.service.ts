@@ -45,8 +45,9 @@ export namespace NotificationsServerService {
     });
   };
 
-  export const viewNotifications = async (IDs: number[]) => {
-    return Promise.all(IDs.map((id) => notificationModel.update(id, { viewed: true })));
+  export const viewNotifications = async (IDs: number[], investorId: number) => {
+    await Promise.all(IDs.map((id) => notificationModel.update(id, { viewed: true })));
+    return notificationModel.findNotViewedNotificationsByInvestorId(investorId);
   };
 
   export const createNotificationByInvestorIDs = async ({

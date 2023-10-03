@@ -33,6 +33,15 @@ export class NotificationModel extends BaseRepositoryService<NotificationEntity>
       }),
     );
   }
+
+  findNotViewedNotificationsByInvestorId(investorId: number) {
+    return this.repository.find({
+      where: {
+        investorId,
+        viewed: false,
+      },
+    });
+  }
 }
 
 export const notificationModel = new NotificationModel();
