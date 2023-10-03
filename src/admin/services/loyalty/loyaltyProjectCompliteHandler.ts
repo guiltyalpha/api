@@ -15,18 +15,17 @@ const makeCompleted = async () => {
         loyaltyProject.completed = true;
         await loyaltyProjectModel.update(loyaltyProject);
         const investors = await taskProgressModel.findUniqueInvestorsIDsByLoyaltyProjectId(loyaltyProject.id);
-        if (loyaltyProject.projectType === QuestType.Scoreboard)
+        if (loyaltyProject.projectType === QuestType.Scoreboard) {
           await AdminNotificationsService.notifyScoreboardWinners(loyaltyProject, investors);
-        else await AdminNotificationsService.notifyGuaranteedWinners(loyaltyProject, investors);
-        await Promise.all(
-          investors.map(
-            async (investorId) =>
-              await addExperience(investorId, {
-                experienceType:
-                  loyaltyProject.projectType === QuestType.Scoreboard ? 'winScoreboardQuest' : 'winGuaranteedQuest',
-              }),
-          ),
-        );
+          await Promise.all(
+            investors.map(
+              async (investorId) =>
+                await addExperience(investorId, {
+                  experienceType: 'winScoreboardQuest',
+                }),
+            ),
+          );
+        }
       }
     }
   }

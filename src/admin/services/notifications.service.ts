@@ -96,28 +96,6 @@ export namespace AdminNotificationsService {
     return notifyBySocket(notifications.filter(Boolean));
   };
 
-  export const notifyGuaranteedWinners = async (loyaltyProject: LoyaltyProject, investors: number[]) => {
-    const notifications = await Promise.all(
-      investors.map(async (investorId) => {
-        const investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);
-
-        const isWinner = investorProgress.earnedPoints > (loyaltyProject.threshold || 0);
-
-        return isWinner
-          ? await notificationModel.create({
-              title: loyaltyProject.title,
-              payload: {
-                message: 'You are eligible for the main draw!',
-              },
-              investorId: investorId,
-              type: 'guaranteed',
-            })
-          : null;
-      }),
-    );
-    return notifyBySocket(notifications.filter(Boolean));
-  };
-
   const generateTextByPlace = (place: number): string => {
     const lastDigit = place % 10;
     const suffix =

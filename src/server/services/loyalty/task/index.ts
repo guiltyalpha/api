@@ -6,7 +6,13 @@ import { LoyaltyProject, LoyaltyTask, TaskProgress } from '../../../../db/entity
 import { isTaskCompleted } from './complete';
 import { getStatusOfSubTask, loyaltyTaskBodyMapper } from './loyaltyTaskBody';
 import { getLocalization } from '../../localization';
-import { addInvitePointsForInviter, createTaskProgress, isTaskAlreadyInDone } from '../taskProgress';
+import {
+  addInvitePointsForInviter,
+  createTaskProgress,
+  isCompletedAllTasksInQuest,
+  isFirstCompletedTaskInQuest,
+  isTaskAlreadyInDone,
+} from '../taskProgress';
 import { DailyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
@@ -14,7 +20,9 @@ import { getConfig } from '../../../config';
 import { Logger } from '../../logger';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
 import { verifyReCaptcha } from '../../recaptcha';
-import { LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
+import { LoyaltyTaskType, QuestType } from '../../../../db/types/interfaces/loyalty';
+import { NotificationsServerService } from '../../notifications.service';
+import { addExperience } from '../../experience';
 const logger = new Logger();
 
 const { DISABLE_CAPTCHA } = getConfig();
@@ -80,6 +88,28 @@ export const completeLoyaltyTask = async (
   if (completed.status && isRequiredTasksCompleted) {
     await addInvitePointsForInviter(investorId, loyaltyTask, requestBody);
     const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
+    const isCompletedAllTasks = await isCompletedAllTasksInQuest(investor.id, loyaltyTask.loyaltyProjectId);
+
+    if (isCompletedAllTasks) {
+      await addExperience(investor.id, {
+        experienceType: 'completeAllTasks',
+      });
+
+      if (loyaltyTask.loyaltyProject.projectType === QuestType.Guaranteed) {
+        await NotificationsServerService.notifyGuaranteedWinners(loyaltyTask.loyaltyProject, [investor.id]);
+        await addExperience(investorId, {
+          experienceType: 'winGuaranteedQuest',
+        });
+      }
+    } else {
+      const isFirstTaskInQuest = await isFirstCompletedTaskInQuest(investor.id, loyaltyTask.loyaltyProjectId);
+      if (isFirstTaskInQuest) {
+        await addExperience(investor.id, {
+          experienceType: 'completeFirstTask',
+        });
+      }
+    }
+
     result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
     result.status = completed.status;
   }

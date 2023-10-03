@@ -1,8 +1,12 @@
 import { notificationModel } from '../../db/models/Notification.model';
 import { TNotificationTypes } from '../../db/types/interfaces/notifications.types';
-import { investorModel } from '../../db/models';
+import { investorModel, taskProgressModel } from '../../db/models';
 import axios from 'axios';
 import { getConfig } from '../config';
+import { LoyaltyProject, NotificationEntity } from '../../db/entity';
+import { Logger } from './logger';
+
+const log = new Logger();
 
 export namespace NotificationsServerService {
   export interface IGetNotifications {
@@ -48,6 +52,45 @@ export namespace NotificationsServerService {
   export const viewNotifications = async (IDs: number[], investorId: number) => {
     await Promise.all(IDs.map((id) => notificationModel.update(id, { viewed: true })));
     return notificationModel.findNotViewedNotificationsByInvestorId(investorId);
+  };
+
+  export const notifyGuaranteedWinners = async (loyaltyProject: LoyaltyProject, investors: number[]) => {
+    try {
+      const notifications = await Promise.all(
+        investors.map(async (investorId) => {
+          const investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);
+
+          const isWinner = investorProgress.earnedPoints > (loyaltyProject.threshold || 0);
+
+          return isWinner
+            ? await notificationModel.create({
+                title: loyaltyProject.title,
+                payload: {
+                  message: 'You are eligible for the main draw!',
+                },
+                investorId: investorId,
+                type: 'guaranteed',
+              })
+            : null;
+        }),
+      );
+      return notifyBySocket(notifications.filter(Boolean));
+    } catch (e) {
+      console.log('Error on sending notification by socket', e);
+      log.error(`Error on notifyGuaranteedWinners ${e}`);
+    }
+  };
+
+  export const notifyBySocket = async (notifications: NotificationEntity[]): Promise<void> => {
+    const config = getConfig();
+    try {
+      await axios.post(`${config.NOTIFICATION_SERVICE_HOST}/notify`, {
+        notifications,
+      });
+    } catch (e) {
+      console.log('Error on sending notification by socket', e);
+      log.error(`Error on sending notification by socket ${e}`);
+    }
   };
 
   export const createNotificationByInvestorIDs = async ({
