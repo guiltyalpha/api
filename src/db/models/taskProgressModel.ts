@@ -15,7 +15,9 @@ import { TwitterTaskProgressBody } from '../types/interfaces/taskProgress/twitte
 import { InviteTaskProgressBody } from '../types/interfaces/taskProgress/inviteTask.types';
 import {
   GET_EARNED_POINTS,
+  GET_ELIGIBLE_USERS_COUNT,
   GET_INVESTOR_SCOREBOARD_INFO,
+  GET_MIN_PLACE_POINTS,
   GET_PARTICIPANTS,
   GET_PARTICIPATED_PROJECTS_COUNT,
   GET_PARTNER_PROJECT_PARTICIPANTS,
@@ -360,8 +362,15 @@ export class TaskProgressModel {
     return {
       place: res[0]?.place || 0,
       earnedPoints: res[0]?.earnedPoints,
-      wallet: res[0]?.investorAddress || '',
     };
+  }
+
+  async getMinPlacePoints(questId: number, startPlace: number, endPlace: number) {
+    const manager = getManager();
+
+    const res = await manager.query(GET_MIN_PLACE_POINTS, [questId, startPlace, endPlace]);
+
+    return res[0]?.minPoints || 0;
   }
 
   getCountAndGroupByProjectIds(loyaltyProjectIds: number[], days: number) {
@@ -394,6 +403,14 @@ export class TaskProgressModel {
         earnedPoints: number;
       }[]
     >;
+  }
+
+  async getLuckyDrawEligibleUsersCount(loyaltyProjectId: number, threshold: number) {
+    const manager = getManager();
+
+    const res = await manager.query(GET_ELIGIBLE_USERS_COUNT, [loyaltyProjectId, threshold]);
+
+    return Number(res[0]?.count) || 0;
   }
 
   // Base Methods

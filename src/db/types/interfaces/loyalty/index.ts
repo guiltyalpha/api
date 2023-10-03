@@ -125,8 +125,11 @@ export interface QuestShort {
 }
 
 export interface RewardTable {
-  place: string;
-  placeRewards: string;
+  startPlace: number;
+  endPlace: number;
+  rewards: LoyaltyReward[];
+  place?: string;
+  placeRewards?: string;
 }
 
 export type StickyMenuInvestorInfoLuckDrawStatus = 'notEligible' | 'eligible' | 'loser' | 'winner' | 'participant';
@@ -141,15 +144,24 @@ export interface NextPrizePool {
   rewards: string;
 }
 
+export interface PrizePool {
+  rewards: LoyaltyReward[];
+  points: number;
+}
+
 export interface StickyMenuInvestorInfo {
-  rewardsTable: RewardTable[];
-  place: number;
   earnedPoints: number;
-  currentPrizePool: Rewards;
-  nextPrizePool: NextPrizePool | undefined;
-  isClaimed: boolean | undefined;
-  luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
-  guaranteed?: { status: string };
+  scoreboard: {
+    place: number;
+    currentPrizePool: PrizePool;
+    nextPrizePool: PrizePool;
+    rewardsTable: RewardTable[];
+    nftOrder: Record<number, number>;
+  };
+  luckyDraw: {
+    isWinner: boolean;
+    eligibleUsersCount: number;
+  };
 }
 
 export interface GetLoyaltyProject {
