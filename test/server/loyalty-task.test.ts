@@ -26,7 +26,9 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     bearerToken = loginResponse['_body'].accessToken;
   });
 
-  it('onboarding tasks should get status 200', async () => {
+  /* ========== ONBOARDING TASK ==========*/
+
+  it('(onboarding task check) should get status 200', async () => {
     const response = await request(server)
       .get(`/api/loyalty-tasks/onboarding`)
       .set('Authorization', `Bearer ${bearerToken}`);
@@ -51,7 +53,9 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     });
   });
 
-  it('should be return status = false, required tasks are not completed ', async () => {
+  /* ========== REQUIRED TASK ==========*/
+
+  it('(required task check) should return false because required tasks are not completed', async () => {
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[0].id}/completed`)
       .send({
@@ -61,9 +65,7 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     expect(response.body.success.status).toBe(false);
   });
 
-  /* ========== REQUIRED TASK ==========*/
-
-  it('should return status = true, complete required task', async () => {
+  it('(required task check) should return true because this is required task', async () => {
     console.log(loyaltyTasks[1]);
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[1].id}/completed`)
@@ -78,7 +80,7 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
 
   /* ========== ON CHAIN TASKS ==========*/
 
-  it('Hold at least 1 custom ERC 721 token', async () => {
+  it('(onchain | nft task check) Hold at least 1 custom ERC 721 token', async () => {
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[5].id}/completed`)
       .send({
@@ -88,7 +90,7 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     expect(response.body.success.status).toBe(true);
   });
 
-  it('Hold at least 1 custom ERC 20 token', async () => {
+  it('(onchain | token task check) Hold at least 1 custom ERC 20 token', async () => {
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[6].id}/completed`)
       .send({
@@ -98,7 +100,7 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     expect(response.body.success.status).toBe(true);
   });
 
-  it('Make more than 1 transactions', async () => {
+  it('(onchain | blockchainUser task check) Make more than 1 transactions', async () => {
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[7].id}/completed`)
       .send({
@@ -108,7 +110,7 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     expect(response.body.success.status).toBe(true);
   });
 
-  it('Hold more than 0.5 goerli eth', async () => {
+  it('(onchain | nativeHolder task check) Hold more than 0.5 goerli eth', async () => {
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[8].id}/completed`)
       .send({
@@ -118,9 +120,9 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     expect(response.body.success.status).toBe(true);
   });
 
-  /* ============================== */
+  /* ========== REQUIRED TASK ==========*/
 
-  it('should return status = true, all required tasks are completed ', async () => {
+  it('(required task check) should return true because all required tasks are completed', async () => {
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[0].id}/completed`)
       .send({
@@ -129,4 +131,6 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
       .set('Authorization', `Bearer ${bearerToken}`);
     expect(response.body.success.status).toBe(true);
   });
+
+  
 });
