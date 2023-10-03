@@ -107,3 +107,25 @@ export const addExperienceOnCompleteTask = async (investor, loyaltyProjectId) =>
     });
   }
 };
+
+export const subtractExperiencePoints = async (
+  investorId: number,
+  type: 'discord' | 'twitter' | 'telegram' | 'wallet' | '2fa' | 'deleteAccount',
+) => {
+  if (type === 'discord') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'connectDiscord' });
+    await experienceProgressModel.deleteByParams({ investorId, type: 'registerWithDiscord' });
+  } else if (type === 'twitter') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'connectTwitter' });
+    await experienceProgressModel.deleteByParams({ investorId, type: 'registerWithTwitter' });
+  } else if (type === 'telegram') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'connectTelegram' });
+  } else if (type === 'wallet') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'connectWallet' });
+    await experienceProgressModel.deleteByParams({ investorId, type: 'registerWithWallet' });
+  } else if (type === '2fa') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'connect2fa' });
+  } else if (type === 'deleteAccount') {
+    await experienceProgressModel.deleteByParams({ investorId });
+  }
+};

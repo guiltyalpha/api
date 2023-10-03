@@ -10,7 +10,7 @@ import {
 import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
 import { RequestLogger } from '../../services/logger';
 import { inviteTaskSubtractPoints } from '../../services/loyalty/task/loyaltyTask';
-import { addExperience } from '../../services/experience';
+import { addExperience, subtractExperiencePoints } from '../../services/experience';
 
 const logger = new RequestLogger();
 export const discord = Router();
@@ -42,6 +42,7 @@ discord.post('/token', authMiddleware, async (req, res, next) => {
 
 discord.post('/disconnect', authMiddleware, async (req, res, next) => {
   try {
+    await subtractExperiencePoints(req['investorId'] as number, 'discord');
     await inviteTaskSubtractPoints(req['investorId'] as number, 'discord');
     const results = await discordDisconnectUserService(req['investorId'] as number);
     logger.info(req, { response: { results } });

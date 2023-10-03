@@ -163,7 +163,6 @@ export const deleteInvestor = async (investorId: number, deleteToken: string | u
     }
   }
 
-  await inviteTaskSubtractPoints(investorId, 'allTypes');
   await investorModel.delete(investor);
 };
 
