@@ -12,8 +12,22 @@ export const populateLoyaltyTasks = async () => {
       title: 'Task 1 Title',
       points: 100,
       localizationId: 'localizationId1',
-      startAt: new Date(),
-      endAt: new Date(),
+      startAt: null,
+      endAt: null,
+      type: LoyaltyTaskType.VisitLink, // Update to the correct type
+      body: {
+        /* LoyaltyTaskBody properties */
+      },
+      sortOrder: 1,
+      required: false,
+      loyaltyProjectId: loyaltyProjects[0].id, // Reference to the existing LoyaltyProject ID
+    },
+    {
+      title: 'Required task',
+      points: 100,
+      localizationId: 'localizationId1',
+      startAt: null,
+      endAt: null,
       type: LoyaltyTaskType.VisitLink, // Update to the correct type
       body: {
         /* LoyaltyTaskBody properties */
@@ -47,7 +61,7 @@ export const populateLoyaltyTasks = async () => {
         isOnboardingTask: true,
       },
       sortOrder: 3,
-      required: true,
+      required: false,
       loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
     },
     {
@@ -61,7 +75,7 @@ export const populateLoyaltyTasks = async () => {
         isOnboardingTask: true,
       },
       sortOrder: 3,
-      required: true,
+      required: false,
       loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
     },
     {
@@ -85,7 +99,7 @@ export const populateLoyaltyTasks = async () => {
       title: 'nft',
       points: 5,
       localizationId: 'localizationId5',
-      startAt: new Date(),
+      startAt: null,
       endAt: null, // This task doesn't have an end date
       type: LoyaltyTaskType.NFT, // Update to the correct type
       body: {
@@ -103,7 +117,7 @@ export const populateLoyaltyTasks = async () => {
       title: 'blockchainUser',
       points: 5,
       localizationId: 'localizationId5',
-      startAt: new Date(),
+      startAt: null,
       endAt: null, // This task doesn't have an end date
       type: LoyaltyTaskType.BlockchainUser, // Update to the correct type
       body: {
@@ -119,7 +133,7 @@ export const populateLoyaltyTasks = async () => {
       title: 'nativeHolder',
       points: 5,
       localizationId: 'localizationId5',
-      startAt: new Date(),
+      startAt: null,
       endAt: null, // This task doesn't have an end date
       type: LoyaltyTaskType.NativeHolder, // Update to the correct type
       body: {
