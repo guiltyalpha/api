@@ -28,10 +28,6 @@ import {
   getRandomForLuckyDrawQuery,
 } from '../queries/taskProgressQueries';
 
-export interface IUpdateOrCreateQuizTaskProgress {
-  taskProgress: TaskProgress;
-  completed: boolean;
-}
 
 export class TaskProgressModel {
   async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body: InviteTaskProgressBody) {
