@@ -228,7 +228,7 @@ export const SORT_BY_CUSTOM_SORT_ORDER = `
         WHEN (rlp."status"= $2) THEN 50000000000 - (SELECT EXTRACT(EPOCH FROM rlp."endAt"))
         ELSE 50000000000
       END
-    )
+    ), rlp."id"
 `;
 
 export const PAGINATE = `
