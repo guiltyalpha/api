@@ -14,7 +14,7 @@ import { RequestLogger } from '../services/logger';
 import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../errors';
 import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
 import { registrationEmailConfirmEntryService } from '../services/entry/emailEntryService';
-import { entryValidator } from '../helpers/entryValidator';
+import { entryValidator, getUpperCaseEntryType } from '../helpers/entryValidator';
 import { addExperience } from '../services/experience';
 import { ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 const logger = new RequestLogger();
@@ -37,12 +37,8 @@ entry.post('/entry/registration/:entryType', async (req, res, next) => {
     logger.info(req, { response: { result } });
 
     if (result && result.investorId) {
-      const entryType = (req.params.entryType.charAt(0).toUpperCase() + req.params.entryType.slice(1)) as
-        | 'Twitter'
-        | 'Google'
-        | 'Wallet'
-        | 'Discord';
-      const experienceTaskType: ExperienceTaskType = `registerWith${entryType}`;
+      const upperCaseEntryType = getUpperCaseEntryType(req.params.entryType as EntryTypesEnum);
+      const experienceTaskType: ExperienceTaskType = `registerWith${upperCaseEntryType}`;
 
       await addExperience(result.investorId, {
         experienceType: experienceTaskType,
@@ -185,7 +181,14 @@ entry.post('/entry/login/:entryType', async (req, res, next) => {
 
     const result = await entryLogin(req.params.entryType as EntryTypesEnum, validatedBody);
     logger.info(req, { response: { result } });
-    addExperience(result.investorId, { experienceType: 'dailyLogin' });
+
+    if (result.flow === 'create' && result.investorId) {
+      const upperCaseEntryType = getUpperCaseEntryType(req.params.entryType as EntryTypesEnum);
+      const experienceTaskType: ExperienceTaskType = `registerWith${upperCaseEntryType}`;
+      addExperience(result.investorId, { experienceType: experienceTaskType });
+    } else {
+      addExperience(result.investorId, { experienceType: 'dailyLogin' });
+    }
     res.send(result);
   } catch (error) {
     next(error);

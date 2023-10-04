@@ -25,3 +25,13 @@ export const entryValidator = (entryType: EntryTypesEnum, body, flow: EntryFlowE
       throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
   }
 };
+
+export const getUpperCaseEntryType = (entryType: EntryTypesEnum) => {
+  const upperCaseEntryType = (entryType.charAt(0).toUpperCase() + entryType.slice(1)) as
+    | 'Twitter'
+    | 'Google'
+    | 'Wallet'
+    | 'Discord';
+
+  return upperCaseEntryType;
+};
