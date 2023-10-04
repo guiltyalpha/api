@@ -30,6 +30,7 @@ export const BadRequestErrorKeys = Object.freeze({
   ReCaptchaTokenInvalid: 'ReCaptchaTokenInvalid',
   GitCoinUserDoesntExist: 'GitCoinUserDoesntExist',
   CannotFetchTokenNameAndSymbol: 'CannotFetchTokenNameAndSymbol',
+  ImageUploadFileTooLarge: 'ImageUploadFileTooLarge',
 });
 
 export const BadRequestErrorData = {
@@ -156,6 +157,10 @@ export const BadRequestErrorData = {
   CannotFetchTokenNameAndSymbol: {
     errorCode: 1030,
     message: 'Cannot fetch token name and symbol',
+  },
+  ImageUploadFileTooLarge: {
+    errorCode: 1031,
+    message: 'Image upload file too large',
   },
 };
 

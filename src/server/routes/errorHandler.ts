@@ -11,7 +11,9 @@ import {
   ConflictErrorKeys,
   InternalServerError,
   InternalServerErrorKeys,
+  BadRequestErrorKeys,
 } from '../errors';
+import { MulterError } from 'multer';
 
 const logger = new RequestLogger();
 
@@ -20,6 +22,10 @@ const ignoredRoutes = ['/loyalty-tasks/:loyaltyTaskId/checkTask'];
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
   if (ignoredRoutes.includes(req.route.path)) {
     return res.status(400).send({ ...err.body });
+  }
+
+  if (err instanceof MulterError) {
+    err = new BadRequestError(BadRequestErrorKeys.ImageUploadFileTooLarge);
   }
   if (err.response && (err.response.status === 429 || err.response.status === 403)) {
     logger.error(req, {
