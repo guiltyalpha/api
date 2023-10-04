@@ -342,11 +342,11 @@ export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
            AS "subQuery"
   ),
        CTE AS (
-         SELECT random() * (SELECT SUM(bonusLuckyDrawPercentage) FROM levels) R FROM levels
+         SELECT random() * (SELECT SUM(levels."bonusLuckyDrawPercentage") FROM levels) R FROM levels
        )
   SELECT DISTINCT "investorId", SUM(S) AS R, "earnedPoints", "loyaltyProjectId"
   FROM (
-         SELECT "investorId", SUM(bonusLuckyDrawPercentagef) OVER (ORDER BY "investorId") AS S, R, "earnedPoints", "loyaltyProjectId"
+         SELECT "investorId", SUM(levels."bonusLuckyDrawPercentagef") OVER (ORDER BY "investorId") AS S, R, "earnedPoints", "loyaltyProjectId"
          FROM levels CROSS JOIN CTE
        ) Q
   WHERE S >= R
