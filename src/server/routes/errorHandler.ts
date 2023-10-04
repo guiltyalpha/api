@@ -11,11 +11,16 @@ import {
   ConflictErrorKeys,
   InternalServerError,
   InternalServerErrorKeys,
+  BadRequestErrorKeys,
 } from '../errors';
+import { MulterError } from 'multer';
 
 const logger = new RequestLogger();
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
+  if (err instanceof MulterError) {
+    err = new BadRequestError(BadRequestErrorKeys.ImageUploadFileTooLarge);
+  }
   if (isHandledError(err)) {
     logger.warn(req, {
       err,
