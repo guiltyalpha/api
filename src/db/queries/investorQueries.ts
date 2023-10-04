@@ -5,4 +5,14 @@ export namespace InvestorQueries {
     WHERE id IN (${investorIDs.join(',')})
     AND lastActivity >= $1;
   `;
+
+  export const getLevelByInvestorId = (investorId: number) => `
+    SELECT el.level
+    FROM experience_level el
+    WHERE (
+      SELECT SUM(ep.earnedPoints)
+      FROM experience_progress ep
+      WHERE ep.investorId = ${investorId}
+    ) BETWEEN el.pointsFrom AND el.pointsTo
+  `;
 }

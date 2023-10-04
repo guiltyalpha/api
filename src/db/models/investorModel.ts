@@ -1,5 +1,5 @@
 import { getManager, getRepository } from 'typeorm';
-import { Investor } from '../entity';
+import { ExperienceLevel, Investor } from '../entity';
 import { walletUserModel } from './walletUserModel';
 import { GameSession } from '../types/interfaces/investor';
 import { InvestorQueries } from '../queries/investorQueries';
@@ -138,6 +138,11 @@ export class InvestorModel {
 
     const entityManager = getManager();
     return entityManager.query(InvestorQueries.getWithRecentActivity(investorIDs), [currentDate]);
+  }
+
+  getExpLevelById(investorId: number): Promise<ExperienceLevel | null> {
+    const manager = getManager();
+    return manager.query(InvestorQueries.getLevelByInvestorId(investorId));
   }
 }
 
