@@ -1,6 +1,6 @@
 import { Controller, Body, Post, Route, Tags, Security } from 'tsoa';
-import { createExperience } from '../../services/experience';
-import { createExperienceDto } from '../../../db/types/interfaces/ExperienceDto';
+import { createExperience, createExperienceLevel } from '../../services/experience';
+import { createExperienceDto, createExperienceLevelDto } from '../../../db/types/interfaces/ExperienceDto';
 
 @Route('admin/experience')
 @Tags('experience')
@@ -9,5 +9,10 @@ export class ExperienceController extends Controller {
   @Post()
   public async create(@Body() experienceDto: createExperienceDto) {
     return createExperience(experienceDto);
+  }
+
+  @Post('/level')
+  public async createLevel(@Body() experienceLevelDto: createExperienceLevelDto) {
+    return createExperienceLevel(experienceLevelDto);
   }
 }

@@ -99,9 +99,13 @@ export const completeLoyaltyTask = async (
   if (completed.status) {
     const isCompletedAllTasks = await isCompletedAllTasksInQuest(investor.id, loyaltyTask.loyaltyProjectId);
     if (isCompletedAllTasks) {
-      await addExperience(investor.id, {
-        experienceType: 'completeAllTasks',
-      });
+      await addExperience(
+        investor.id,
+        {
+          experienceType: 'completeAllTasks',
+        },
+        loyaltyTask.loyaltyProjectId,
+      );
 
       if (loyaltyTask.loyaltyProject.projectType === QuestType.Guaranteed) {
         await NotificationsServerService.notifyGuaranteedWinners(loyaltyTask.loyaltyProject, [investor.id]);
@@ -112,9 +116,13 @@ export const completeLoyaltyTask = async (
     } else {
       const isFirstTaskInQuest = await isFirstCompletedTaskInQuest(investor.id, loyaltyTask.loyaltyProjectId);
       if (isFirstTaskInQuest) {
-        await addExperience(investor.id, {
-          experienceType: 'completeFirstTask',
-        });
+        await addExperience(
+          investor.id,
+          {
+            experienceType: 'completeFirstTask',
+          },
+          loyaltyTask.loyaltyProjectId,
+        );
       }
     }
   }

@@ -67,7 +67,7 @@ games.post('/games/win', dtoValidationMiddleware(GamesWinDto), async (req, res, 
 
     logger.info(req, { response: { result } });
     await addExperience(req['investorId'], { experienceType: 'winGame' });
-    
+
     res.send(result);
   } catch (error) {
     next(error);

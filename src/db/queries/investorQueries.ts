@@ -7,12 +7,13 @@ export namespace InvestorQueries {
   `;
 
   export const getLevelByInvestorId = (investorId: number) => `
-    SELECT el.level
+    SELECT *
     FROM experience_level el
     WHERE (
-      SELECT SUM(ep.earnedPoints)
+      SELECT SUM(ep."earnedPoints")
       FROM experience_progress ep
-      WHERE ep.investorId = ${investorId}
-    ) BETWEEN el.pointsFrom AND el.pointsTo
+      WHERE ep."investorId" = ${investorId}
+    ) BETWEEN el."pointsFrom" AND el."pointsTo"
+    LIMIT 1;
   `;
 }
