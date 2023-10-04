@@ -5,6 +5,7 @@ import dateFormat from 'dateformat';
 import { Logger } from '../services/logger';
 import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress';
 import { investorModel, taskProgressModel } from '../../db/models';
+import { ExperienceLevel } from '../../db/entity';
 const log = new Logger();
 
 export const addExperience = async (
@@ -18,7 +19,7 @@ export const addExperience = async (
   const body: Record<string, string | number | boolean> = {};
   const experienceTask = await experienceModel.findOneByType(data.experienceType);
   const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
-  const experieceLevel = await investorModel.getExpLevelById(investorId);
+  const experieceLevel: ExperienceLevel = await investorModel.getExpLevelById(investorId);
   const uniqueExperienceTypes: ExperienceTaskType[] = [
     'connectTelegram',
     'connectTwitter',
@@ -38,16 +39,28 @@ export const addExperience = async (
     'winGuaranteedQuest',
   ];
 
+  const questLimitedExperienceTypes: ExperienceTaskType[] = [
+    'winScoreboardQuest',
+    'winLuckyDrawQuest',
+    'winGuaranteedQuest',
+    'completeFirstTask',
+    'completeAllTasks',
+  ];
+
   const uniqueQuestIds = await taskProgressModel.getUniqueQuestIdsSortedByDate(investorId);
   const allowedQuests = uniqueQuestIds.slice(experieceLevel?.questLimit);
 
-  if (questId && !allowedQuests.includes(questId.toString())) {
-    log.info(`questLimit exceeded, questId: ${questId}`);
+  if (!experienceTask) {
+    log.info(`experienceTask with type ${data.experienceType} not found`);
     return;
   }
 
-  if (!experienceTask) {
-    log.info(`experienceTask with type ${data.experienceType} not found`);
+  if (
+    questId &&
+    questLimitedExperienceTypes.includes(experienceTask.type) &&
+    !allowedQuests.includes(questId.toString())
+  ) {
+    log.info(`questLimit exceeded, questId: ${questId}`);
     return;
   }
 
@@ -109,8 +122,13 @@ export const addExperience = async (
   return;
 };
 
-const calculateBonusPoints = (points, experieceLevel) => {
-  const bonusPoints = Math.floor(points * (experieceLevel?.bonusPointsPercent / 100));
+const calculateBonusPoints = (points: number, experieceLevel: ExperienceLevel) => {
+  if (!experieceLevel.bonusPointsPercentage) {
+    return 0;
+  }
+
+  const bonusPoints = experieceLevel?.bonusPointsPercentage * (points / 100.0);
+  console.log('bonusPoints', bonusPoints);
   return bonusPoints;
 };
 

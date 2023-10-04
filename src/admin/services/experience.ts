@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
-import { ExperienceTask } from '../../db/entity';
-import { createExperienceDto } from '../../db/types/interfaces/ExperienceDto';
+import { ExperienceLevel, ExperienceTask } from '../../db/entity';
+import { createExperienceDto, createExperienceLevelDto } from '../../db/types/interfaces/ExperienceDto';
 
 export const createExperience = async (experienceDto: createExperienceDto) => {
   const experienceRepository = getRepository(ExperienceTask);
@@ -11,4 +11,19 @@ export const createExperience = async (experienceDto: createExperienceDto) => {
   experience.body = experienceDto.body;
 
   return await experienceRepository.save(experience);
+};
+
+export const createExperienceLevel = async (experienceLevelDto: createExperienceLevelDto) => {
+  const experienceLevelRepository = getRepository(ExperienceLevel);
+  const experience = new ExperienceLevel();
+
+  experience.name = experienceLevelDto.name;
+  experience.pointsFrom = experienceLevelDto.pointsFrom;
+  experience.pointsTo = experienceLevelDto.pointsTo;
+  experience.bonusLuckyDrawPercentage = experienceLevelDto.bonusLuckyDrawPercentage;
+  experience.bonusPointsPercentage = experienceLevelDto.bonusPointsPercentage;
+  experience.questLimit = experienceLevelDto.questLimit;
+  experience.level = experienceLevelDto.level;
+
+  return await experienceLevelRepository.save(experience);
 };

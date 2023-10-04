@@ -372,6 +372,105 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"ExperienceLevel": {
+				"properties": {
+					"id": {
+						"type": "number",
+						"format": "double"
+					},
+					"name": {
+						"type": "string"
+					},
+					"pointsFrom": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsTo": {
+						"type": "number",
+						"format": "double"
+					},
+					"bonusLuckyDrawPercentage": {
+						"type": "number",
+						"format": "double"
+					},
+					"bonusPointsPercentage": {
+						"type": "number",
+						"format": "double"
+					},
+					"questLimit": {
+						"type": "number",
+						"format": "double"
+					},
+					"level": {
+						"type": "number",
+						"format": "double"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"pointsFrom",
+					"pointsTo",
+					"bonusLuckyDrawPercentage",
+					"bonusPointsPercentage",
+					"questLimit",
+					"level",
+					"createdAt",
+					"updatedAt"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"createExperienceLevelDto": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"pointsFrom": {
+						"type": "number",
+						"format": "double"
+					},
+					"pointsTo": {
+						"type": "number",
+						"format": "double"
+					},
+					"bonusLuckyDrawPercentage": {
+						"type": "number",
+						"format": "double"
+					},
+					"bonusPointsPercentage": {
+						"type": "number",
+						"format": "double"
+					},
+					"questLimit": {
+						"type": "number",
+						"format": "double"
+					},
+					"level": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"name",
+					"pointsFrom",
+					"pointsTo",
+					"bonusLuckyDrawPercentage",
+					"bonusPointsPercentage",
+					"questLimit",
+					"level"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"InvestorLevelsRule": {
 				"properties": {
 					"id": {
@@ -7948,6 +8047,42 @@
 						"application/json": {
 							"schema": {
 								"$ref": "#/components/schemas/createExperienceDto"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/admin/experience/level": {
+			"post": {
+				"operationId": "CreateLevel",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ExperienceLevel"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"experience"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/createExperienceLevelDto"
 							}
 						}
 					}

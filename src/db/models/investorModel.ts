@@ -140,9 +140,10 @@ export class InvestorModel {
     return entityManager.query(InvestorQueries.getWithRecentActivity(investorIDs), [currentDate]);
   }
 
-  getExpLevelById(investorId: number): Promise<ExperienceLevel | null> {
+  async getExpLevelById(investorId: number): Promise<ExperienceLevel> {
     const manager = getManager();
-    return manager.query(InvestorQueries.getLevelByInvestorId(investorId));
+    const results: ExperienceLevel[] = await manager.query(InvestorQueries.getLevelByInvestorId(investorId));
+    return results[0];
   }
 }
 
