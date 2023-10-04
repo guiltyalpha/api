@@ -28,6 +28,7 @@ export const BadRequestErrorKeys = Object.freeze({
   NotValidParameter: 'NotValidParameter',
   RedundantInvite: 'RedundantInvite',
   ReCaptchaTokenInvalid: 'ReCaptchaTokenInvalid',
+  ImageUploadFileTooLarge: 'ImageUploadFileTooLarge',
 });
 
 export const BadRequestErrorData = {
@@ -146,6 +147,10 @@ export const BadRequestErrorData = {
   ReCaptchaTokenInvalid: {
     errorCode: 1028,
     message: 'ReCaptcha Token',
+  },
+  ImageUploadFileTooLarge: {
+    errorCode: 1031,
+    message: 'Image upload file too large',
   },
 };
 
