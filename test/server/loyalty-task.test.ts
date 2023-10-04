@@ -3,14 +3,17 @@ import { server } from '../../src/server/app';
 import { dbConnection } from '../testDb';
 import { getRepository } from 'typeorm';
 import { EmailUser } from '../../src/db/entity';
+import { loyaltyTaskModel } from '../../src/db/models/loyaltyTaskModel';
 
 describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
   let bearerToken;
+  let loyaltyTasks;
   beforeAll(async () => {
     await dbConnection();
 
     const emailUserRepository = getRepository(EmailUser);
     const emailUser = await emailUserRepository.findOne({});
+    loyaltyTasks = await loyaltyTaskModel.getAll();
 
     const loginResponse = await request(server)
       .post('/api/entry/login/email')
@@ -23,7 +26,9 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     bearerToken = loginResponse['_body'].accessToken;
   });
 
-  it('onboarding tasks should get status 200', async () => {
+  /* ========== ONBOARDING TASK ==========*/
+
+  it('(onboarding task check) should get status 200', async () => {
     const response = await request(server)
       .get(`/api/loyalty-tasks/onboarding`)
       .set('Authorization', `Bearer ${bearerToken}`);
@@ -47,4 +52,85 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
       expect(task).toHaveProperty('status');
     });
   });
+
+  /* ========== REQUIRED TASK ==========*/
+
+  it('(required task check) should return false because required tasks are not completed', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[0].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(false);
+  });
+
+  it('(required task check) should return true because this is required task', async () => {
+    console.log(loyaltyTasks[1]);
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[1].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+
+    console.log(response.body);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  /* ========== ON CHAIN TASKS ==========*/
+
+  it('(onchain | nft task check) Hold at least 1 custom ERC 721 token', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[5].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(onchain | token task check) Hold at least 1 custom ERC 20 token', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[6].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(onchain | blockchainUser task check) Make more than 1 transactions', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[7].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(onchain | nativeHolder task check) Hold more than 0.5 goerli eth', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[8].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  /* ========== REQUIRED TASK ==========*/
+
+  it('(required task check) should return true because all required tasks are completed', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[0].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  
 });

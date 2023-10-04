@@ -15,7 +15,7 @@ jest.mock('../../src/server/services/apis/sendGridApiService.ts', () => {
   };
 });
 
-jest.mock('../../src/server/services/referral/referralProfile', () => {
+jest.mock('../../src/server/services/referralProfile', () => {
   return {
     validateReferralCode(code: string) {
       return true;
