@@ -91,8 +91,13 @@ export const completeLoyaltyTask = async (
   if (completed.status && isRequiredTasksCompleted) {
     await addInvitePointsForInviter(investorId, loyaltyTask, requestBody);
     const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
-    const isCompletedAllTasks = await isCompletedAllTasksInQuest(investor.id, loyaltyTask.loyaltyProjectId);
 
+    result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
+    result.status = completed.status;
+  }
+
+  if (completed.status) {
+    const isCompletedAllTasks = await isCompletedAllTasksInQuest(investor.id, loyaltyTask.loyaltyProjectId);
     if (isCompletedAllTasks) {
       await addExperience(investor.id, {
         experienceType: 'completeAllTasks',
@@ -112,11 +117,7 @@ export const completeLoyaltyTask = async (
         });
       }
     }
-
-    result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
-    result.status = completed.status;
   }
-
   return result;
 };
 
