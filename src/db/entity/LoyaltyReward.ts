@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 't
 
 import { LoyaltyProject } from './LoyaltyProject';
 import { Contract } from './Contract';
+import { Investor } from './Investor';
 
 @Entity()
 export class LoyaltyReward {
@@ -30,6 +31,11 @@ export class LoyaltyReward {
   loyaltyProject!: LoyaltyProject;
   @Column({ nullable: true })
   loyaltyProjectId!: number | null;
+
+  @ManyToOne(() => Investor, { nullable: true, onDelete: 'CASCADE' })
+  investor!: Investor;
+  @Column({ nullable: true })
+  investorId!: number | null;
 
   @ManyToOne(() => Contract, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()

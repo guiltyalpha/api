@@ -38,7 +38,10 @@ export const createTokenRewards = async (investorId: number, data: CreateTokenRe
     loyaltyReward.verified = false;
     loyaltyReward.description = '';
 
-    const newLoyaltyReward = await loyaltyRewardModel.create(loyaltyReward);
+    const newLoyaltyReward = await loyaltyRewardModel.create({
+      ...loyaltyReward,
+      investorId,
+    });
 
     rewardIds.push(newLoyaltyReward.id);
   }

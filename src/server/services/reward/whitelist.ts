@@ -43,5 +43,6 @@ export const createWhitelistReward = async (investorId: number, data: CreateWhit
     loyaltyProjectId: data.loyaltyProjectId,
     contractId: contract.id,
     verified: true,
+    investorId,
   });
 };

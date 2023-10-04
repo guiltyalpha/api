@@ -97,6 +97,7 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
       loyaltyProjectId: data.loyaltyProjectId,
       contractId: data.contractId,
       tokenIds: nftIds.slice(lastNftIndex, newLastNftIndex),
+      investorId,
     });
 
     lastNftIndex = newLastNftIndex;
