@@ -28,7 +28,6 @@ import {
   getRandomForLuckyDrawQuery,
 } from '../queries/taskProgressQueries';
 
-
 export class TaskProgressModel {
   async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body: InviteTaskProgressBody) {
     const repository: Repository<TaskProgress> = getRepository(TaskProgress);
@@ -591,6 +590,27 @@ export class TaskProgressModel {
     const manager = getManager();
     const results = await manager.query(GET_UNIQUE_INVESTORS_OF_LOYALTY_PROJECT, [loyaltyProjectId]);
     return [...new Set(results.map((row: any) => row.investorId))] as number[];
+  }
+
+  async getUniqueQuestIdsSortedByDate(investorId: number) {
+    const uniqueIds = {};
+    const currDate = new Date();
+    const today = new Date(currDate.getFullYear(), currDate.getMonth(), currDate.getDate(), 0, 0, 0);
+    const taskProgresses = getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .where('taskProgress.investorId = :investorId', { investorId })
+      .andWhere('taskProgress.createdDate >= :today', { today })
+      .orderBy('taskProgress.createdDate', 'ASC')
+      // .distinctOn(['taskProgress.loyaltyProjectId'])
+      .getMany();
+
+    for (const taskProgress of await taskProgresses) {
+      if (!uniqueIds[taskProgress.loyaltyProjectId]) {
+        uniqueIds[taskProgress.loyaltyProjectId] = true;
+      }
+    }
+
+    return Object.keys(uniqueIds);
   }
 }
 
