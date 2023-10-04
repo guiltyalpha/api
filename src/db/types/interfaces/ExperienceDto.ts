@@ -5,6 +5,16 @@ export class createExperienceDto {
   type!: ExperienceTaskType;
 }
 
+export class createExperienceLevelDto {
+  name!: string;
+  pointsFrom!: number;
+  pointsTo!: number;
+  bonusLuckyDrawPercentage!: number;
+  bonusPointsPercentage!: number;
+  questLimit!: number;
+  level!: number;
+}
+
 export type ExperienceTaskType =
   | 'connectTelegram'
   | 'connectTwitter'

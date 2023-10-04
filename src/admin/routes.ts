@@ -196,6 +196,37 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ExperienceLevel": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "name": {"dataType":"string","required":true},
+            "pointsFrom": {"dataType":"double","required":true},
+            "pointsTo": {"dataType":"double","required":true},
+            "bonusLuckyDrawPercentage": {"dataType":"double","required":true},
+            "bonusPointsPercentage": {"dataType":"double","required":true},
+            "questLimit": {"dataType":"double","required":true},
+            "level": {"dataType":"double","required":true},
+            "createdAt": {"dataType":"datetime","required":true},
+            "updatedAt": {"dataType":"datetime","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "createExperienceLevelDto": {
+        "dataType": "refObject",
+        "properties": {
+            "name": {"dataType":"string","required":true},
+            "pointsFrom": {"dataType":"double","required":true},
+            "pointsTo": {"dataType":"double","required":true},
+            "bonusLuckyDrawPercentage": {"dataType":"double","required":true},
+            "bonusPointsPercentage": {"dataType":"double","required":true},
+            "questLimit": {"dataType":"double","required":true},
+            "level": {"dataType":"double","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "InvestorLevelsRule": {
         "dataType": "refObject",
         "properties": {
@@ -3004,6 +3035,32 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.create.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.post('/admin/experience/level',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(ExperienceController)),
+            ...(fetchMiddlewares<RequestHandler>(ExperienceController.prototype.createLevel)),
+
+            function ExperienceController_createLevel(request: any, response: any, next: any) {
+            const args = {
+                    experienceLevelDto: {"in":"body","name":"experienceLevelDto","required":true,"ref":"createExperienceLevelDto"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new ExperienceController();
+
+
+              const promise = controller.createLevel.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

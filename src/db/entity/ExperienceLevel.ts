@@ -17,10 +17,19 @@ export class ExperienceLevel {
   pointsTo!: number;
 
   @Column('numeric', {
-    nullable: true,
     default: 0,
   })
-  bonusLuckyDrawPercentage!: number | null;
+  bonusLuckyDrawPercentage!: number;
+
+  @Column('numeric', {
+    default: 0,
+  })
+  bonusPointsPercentage!: number;
+
+  @Column('numeric', {
+    default: 0,
+  })
+  questLimit!: number;
 
   @Column('numeric', {
     unique: true,

@@ -4,6 +4,8 @@ import { ExperienceBodyType, ExperienceTaskType } from '../../db/types/interface
 import dateFormat from 'dateformat';
 import { Logger } from '../services/logger';
 import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress';
+import { investorModel, taskProgressModel } from '../../db/models';
+import { ExperienceLevel } from '../../db/entity';
 const log = new Logger();
 
 export const addExperience = async (
@@ -12,10 +14,12 @@ export const addExperience = async (
     experienceType: ExperienceTaskType;
     body?: ExperienceBodyType;
   },
+  questId?: number,
 ) => {
   const body: Record<string, string | number | boolean> = {};
   const experienceTask = await experienceModel.findOneByType(data.experienceType);
   const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
+  const experieceLevel: ExperienceLevel = await investorModel.getExpLevelById(investorId);
   const uniqueExperienceTypes: ExperienceTaskType[] = [
     'connectTelegram',
     'connectTwitter',
@@ -30,8 +34,28 @@ export const addExperience = async (
     'connect2fa',
   ];
 
+  const questLimitedExperienceTypes: ExperienceTaskType[] = [
+    'winScoreboardQuest',
+    'winLuckyDrawQuest',
+    'winGuaranteedQuest',
+    'completeFirstTask',
+    'completeAllTasks',
+  ];
+
+  const uniqueQuestIds = await taskProgressModel.getUniqueQuestIdsSortedByDate(investorId);
+  const allowedQuests = uniqueQuestIds.slice(experieceLevel?.questLimit);
+
   if (!experienceTask) {
     log.info(`experienceTask with type ${data.experienceType} not found`);
+    return;
+  }
+
+  if (
+    questId &&
+    questLimitedExperienceTypes.includes(experienceTask.type) &&
+    !allowedQuests.includes(questId.toString())
+  ) {
+    log.info(`questLimit exceeded, questId: ${questId}`);
     return;
   }
 
@@ -42,8 +66,9 @@ export const addExperience = async (
 
   if (experienceTask.type == 'inviteReferral' && experienceProgress && experienceTask.body) {
     experienceTask.points = experienceTask.body.concurrentReferralPoints
-      ? (experienceTask.body.concurrentReferralPoints as number)
-      : experienceTask.points;
+      ? (experienceTask.body.concurrentReferralPoints as number) +
+        calculateBonusPoints(experienceTask.body.concurrentReferralPoints as number, experieceLevel)
+      : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
   }
 
   if (
@@ -72,8 +97,12 @@ export const addExperience = async (
     }
 
     experienceTask.points = experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1]
-      ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1]
-      : experienceTask.points;
+      ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1] +
+        calculateBonusPoints(
+          experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1],
+          experieceLevel,
+        )
+      : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
     body.concurentDailyLoginCount = concurentDailyLoginCount;
   }
 
@@ -81,11 +110,21 @@ export const addExperience = async (
     experienceTaskId: experienceTask.id,
     investorId,
     type: data.experienceType,
-    earnedPoints: experienceTask.points,
+    earnedPoints: experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel),
     body,
   });
 
   return;
+};
+
+const calculateBonusPoints = (points: number, experieceLevel: ExperienceLevel) => {
+  if (!experieceLevel.bonusPointsPercentage) {
+    return 0;
+  }
+
+  const bonusPoints = experieceLevel?.bonusPointsPercentage * (points / 100.0);
+  console.log('bonusPoints', bonusPoints);
+  return bonusPoints;
 };
 
 export const addExperienceOnCompleteTask = async (investor, loyaltyProjectId) => {
@@ -93,13 +132,21 @@ export const addExperienceOnCompleteTask = async (investor, loyaltyProjectId) =>
   const isFirstTaskInQuest = await isFirstCompletedTaskInQuest(investor.id, loyaltyProjectId);
 
   if (isCompletedAllTasks) {
-    await addExperience(investor.id, {
-      experienceType: 'completeAllTasks',
-    });
+    await addExperience(
+      investor.id,
+      {
+        experienceType: 'completeAllTasks',
+      },
+      loyaltyProjectId,
+    );
   } else if (isFirstTaskInQuest) {
-    await addExperience(investor.id, {
-      experienceType: 'completeFirstTask',
-    });
+    await addExperience(
+      investor.id,
+      {
+        experienceType: 'completeFirstTask',
+      },
+      loyaltyProjectId,
+    );
   }
 };
 
