@@ -120,6 +120,18 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     expect(response.body.success.status).toBe(true);
   });
 
+  /* ========== ALREADY COMPLETED TASKS ==========*/
+
+  it('(onchain | nft task check) status should be false, because already completed', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[5].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(false);
+  });
+
   /* ========== REQUIRED TASK ==========*/
 
   it('(required task check) should return true because all required tasks are completed', async () => {
@@ -132,5 +144,89 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     expect(response.body.success.status).toBe(true);
   });
 
-  
+  /* ========== TWITTER TASK ==========*/
+
+  it('(twitter | checkSpaceTwitter) should return true', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[9].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(twitter | commentTweetTwitter) should return true', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[10].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(twitter | likeTweetTwitter) should return true', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[11].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(twitter | reTweetQuoteTwitter) should return true', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[12].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(twitter | reTweetTwitter) should return true', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[13].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(twitter | tweetTwitter) should return true', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[14].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(twitter | mentionTwitter) should return true', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[15].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(twitter | followTwitter) should return true', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[16].id}/completed`)
+      .send({
+        reCaptchaToken: '',
+      })
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  /* ========== DISCORD TASK ==========*/
+  /* ========== TELEGRAM TASK ==========*/
+
 });
