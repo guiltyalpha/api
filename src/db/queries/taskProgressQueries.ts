@@ -305,7 +305,7 @@ export const GET_MIN_PLACE_POINTS = `
 	    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints" > 0
 	    GROUP BY tp."investorId"
     ) AS "subQuery"
-    WHERE "place" > $2 AND "place" < $3
+    WHERE "place" >= $2 AND "place" <= $3
 `;
 
 export const getCountAndGroupByProjectIdsQuery = (loyaltyProjectIds: number[], days: number) =>
