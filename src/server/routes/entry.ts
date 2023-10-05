@@ -36,14 +36,14 @@ entry.post('/entry/registration/:entryType', async (req, res, next) => {
     const result = await entrySignUp(req.params.entryType as EntryTypesEnum, validatedBody);
     logger.info(req, { response: { result } });
 
-    if (result && result.investorId) {
+    if (result && result.flow === 'create' && result.investorId) {
       const upperCaseEntryType = getUpperCaseEntryType(req.params.entryType as EntryTypesEnum);
       const experienceTaskType: ExperienceTaskType = `registerWith${upperCaseEntryType}`;
-
-      await addExperience(result.investorId, {
-        experienceType: experienceTaskType,
-      });
+      addExperience(result.investorId, { experienceType: experienceTaskType });
+    } else if (result && result.investorId) {
+      addExperience(result.investorId, { experienceType: 'dailyLogin' });
     }
+
     res.send(result);
   } catch (error) {
     next(error);
