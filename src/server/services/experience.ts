@@ -118,12 +118,11 @@ export const addExperience = async (
 };
 
 const calculateBonusPoints = (points: number, experieceLevel: ExperienceLevel) => {
-  if (!experieceLevel.bonusPointsPercentage) {
+  if (!experieceLevel || !experieceLevel.bonusPointsPercentage) {
     return 0;
   }
 
   const bonusPoints = experieceLevel?.bonusPointsPercentage * (points / 100.0);
-  console.log('bonusPoints', bonusPoints);
   return bonusPoints;
 };
 
