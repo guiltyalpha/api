@@ -31,6 +31,7 @@ export const BadRequestErrorKeys = Object.freeze({
   GitCoinUserDoesntExist: 'GitCoinUserDoesntExist',
   CannotFetchTokenNameAndSymbol: 'CannotFetchTokenNameAndSymbol',
   ImageUploadFileTooLarge: 'ImageUploadFileTooLarge',
+  InsufficientTokenAmount: 'InsufficientTokenAmount',
 });
 
 export const BadRequestErrorData = {
@@ -161,6 +162,10 @@ export const BadRequestErrorData = {
   ImageUploadFileTooLarge: {
     errorCode: 1031,
     message: 'Image upload file too large',
+  },
+  InsufficientTokenAmount: {
+    errorCode: 1032,
+    message: 'Insufficient tokens amount',
   },
 };
 

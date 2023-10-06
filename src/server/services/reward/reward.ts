@@ -1,10 +1,11 @@
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
-import { constants } from '../../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getRewardVerified } from '../blockchain/reward/alphaTreasury';
 
 export const updateVerified = async (questId: number) => {
   const rewards = await loyaltyRewardModel.getAllByProjectId(questId);
+  if (!rewards.length) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Quest rewards not found');
+
   const groupedRewards: Record<string, number[]> = {};
 
   for (const reward of rewards) {
@@ -18,10 +19,8 @@ export const updateVerified = async (questId: number) => {
   const result: Record<string, { rewardId: number; isVerified: boolean }[]> = {};
   for (const chainId of Object.keys(groupedRewards)) {
     result[chainId] = [];
-    const treasuryContract = constants.blockchain[chainId].treasuryContract;
-    if (!treasuryContract) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'treasuryContract not found');
 
-    const verifiedRewards = await getRewardVerified(treasuryContract, chainId, groupedRewards[chainId]);
+    const verifiedRewards = await getRewardVerified(chainId, groupedRewards[chainId]);
     for (let i = 0; i < groupedRewards[chainId].length; i++) {
       const isVerified = verifiedRewards[i];
       const rewardId = groupedRewards[chainId][i];

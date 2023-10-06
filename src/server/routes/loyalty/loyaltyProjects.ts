@@ -3,11 +3,16 @@ import { Router } from 'express';
 import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject, generateInvestorInfo } from '../../services/loyalty/loyaltyProject';
-import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
 import { RequestLogger } from '../../services/logger';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { authMiddleware } from '../../middlewares/authValidating';
+import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
+import { ClaimDto } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
+import { claimReward } from '../../services/loyalty/loyaltyProjectClaim';
+
 const logger = new RequestLogger();
 export const loyaltyProject = Router();
 
@@ -77,18 +82,23 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
   }
 });
 
-loyaltyProject.post('/loyalty-project/:link/claim', async (req, res, next) => {
-  try {
-    const projectLinkTitle = req.params.link;
-    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
+loyaltyProject.post(
+  '/loyalty-project/:link/claim',
+  authMiddleware,
+  dtoValidationMiddleware(ClaimDto),
+  async (req, res, next) => {
+    try {
+      const projectLinkTitle = req.params.link;
+      if (!projectLinkTitle) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'No link title');
 
-    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    if (!investorId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no investor');
+      const result = await claimReward(projectLinkTitle, req['investorId'], req.body.rewardId);
 
-    const claimed = await claimAQTokens(projectLinkTitle, investorId);
-    logger.info(req, { response: { success: claimed } });
-    res.send({ success: claimed });
-  } catch (err) {
-    next(err);
-  }
-});
+      logger.info(req, {
+        response: { data: result ? { ...result, treasurySignature_: '*******' } : null, success: Boolean(result) },
+      });
+      res.send({ data: result, success: Boolean(result) });
+    } catch (err) {
+      next(err);
+    }
+  },
+);

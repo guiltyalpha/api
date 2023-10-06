@@ -40,11 +40,11 @@ class LoyaltyRewardModel {
       .getMany();
   }
 
-  getAllByProjectId(projectId: number) {
+  getAllByProjectId(projectId: number, filterVerified?: boolean) {
     return getRepository(LoyaltyReward)
       .createQueryBuilder('loyaltyReward')
       .leftJoinAndSelect('loyaltyReward.contract', 'contract')
-      .where({ loyaltyProjectId: projectId })
+      .where(filterVerified ? { loyaltyProjectId: projectId, verified: true } : { loyaltyProjectId: projectId })
       .getMany();
   }
 

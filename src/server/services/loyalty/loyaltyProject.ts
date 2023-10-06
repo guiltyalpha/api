@@ -414,16 +414,14 @@ export async function generateInvestorInfo(
 ): Promise<StickyMenuInvestorInfo> {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(projectLinkTitle);
 
-  const rewards: LoyaltyReward[] = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
+  const rewards: LoyaltyReward[] = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id, true);
 
-  const filteredRewards = rewards.filter((item) => item.verified);
-
-  const { rewardsTable, nftOrder } = getRewardsPlacementTable(filteredRewards, loyaltyProject.projectType);
+  const { rewardsTable, nftOrder } = getRewardsPlacementTable(rewards, loyaltyProject.projectType);
 
   const investorProgress = await getInvestorProgress(loyaltyProject.id, investorId);
 
   const currentPrizePool = getCurrentPrizePool({
-    rewards: filteredRewards,
+    rewards: rewards,
     investorPlace: investorProgress.place,
     earnedPoints: investorProgress.earnedPoints,
     questType: loyaltyProject.projectType,
@@ -456,7 +454,7 @@ export async function generateInvestorInfo(
   };
 }
 
-const getInvestorProgress = async (questId: number, investorId?: number) => {
+export const getInvestorProgress = async (questId: number, investorId?: number) => {
   let investorProgress: {
     place: number;
     earnedPoints: number;

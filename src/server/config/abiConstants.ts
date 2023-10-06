@@ -138,97 +138,85 @@ const alphaCollectionAbi = [
   },
 ];
 
-const alphaDeployerAbi = `
-[
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "userId_",
-        "type": "uint256"
-      }
-    ],
-    "name": "getCreatorCollections",
-    "outputs": [
-      {
-        "components": [
-          {
-            "internalType": "uint256",
-            "name": "collectionId",
-            "type": "uint256"
-          },
-          {
-            "internalType": "address",
-            "name": "collectionAddress",
-            "type": "address"
-          }
-        ],
-        "internalType": "struct AlphaDeployer.Collection[]",
-        "name": "",
-        "type": "tuple[]"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "userId_",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint256",
-        "name": "collectionId_",
-        "type": "uint256"
-      },
-      {
-        "internalType": "string",
-        "name": "name_",
-        "type": "string"
-      },
-      {
-        "internalType": "string",
-        "name": "symbol_",
-        "type": "string"
-      },
-      {
-        "internalType": "string",
-        "name": "baseUri_",
-        "type": "string"
-      },
-      {
-        "internalType": "bool",
-        "name": "transferable_",
-        "type": "bool"
-      }
-    ],
-    "name": "getMessageHash",
-    "outputs": [
-      {
-        "internalType": "bytes32",
-        "name": "",
-        "type": "bytes32"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  }
-]
-`;
-
-const alphaTreasuryAbi = [
+const alphaDeployerAbi = [
   {
     inputs: [
-      { internalType: 'address', name: 'token_', type: 'address' },
-      { internalType: 'uint256', name: 'amount_', type: 'uint256' },
+      {
+        internalType: 'uint256',
+        name: 'userId_',
+        type: 'uint256',
+      },
     ],
-    name: 'getERC20Hash',
-    outputs: [{ internalType: 'bytes32', name: '', type: 'bytes32' }],
+    name: 'getCreatorCollections',
+    outputs: [
+      {
+        components: [
+          {
+            internalType: 'uint256',
+            name: 'collectionId',
+            type: 'uint256',
+          },
+          {
+            internalType: 'address',
+            name: 'collectionAddress',
+            type: 'address',
+          },
+        ],
+        internalType: 'struct AlphaDeployer.Collection[]',
+        name: '',
+        type: 'tuple[]',
+      },
+    ],
     stateMutability: 'view',
     type: 'function',
   },
+  {
+    inputs: [
+      {
+        internalType: 'uint256',
+        name: 'userId_',
+        type: 'uint256',
+      },
+      {
+        internalType: 'uint256',
+        name: 'collectionId_',
+        type: 'uint256',
+      },
+      {
+        internalType: 'string',
+        name: 'name_',
+        type: 'string',
+      },
+      {
+        internalType: 'string',
+        name: 'symbol_',
+        type: 'string',
+      },
+      {
+        internalType: 'string',
+        name: 'baseUri_',
+        type: 'string',
+      },
+      {
+        internalType: 'bool',
+        name: 'transferable_',
+        type: 'bool',
+      },
+    ],
+    name: 'getMessageHash',
+    outputs: [
+      {
+        internalType: 'bytes32',
+        name: '',
+        type: 'bytes32',
+      },
+    ],
+    stateMutability: 'view',
+    type: 'function',
+  },
+];
+
+const alphaTreasuryAbi = [
   {
     inputs: [
       {
@@ -245,6 +233,93 @@ const alphaTreasuryAbi = [
         type: 'bool[]',
       },
     ],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'uint256', name: 'questId_', type: 'uint256' },
+      { internalType: 'address', name: 'token_', type: 'address' },
+    ],
+    name: 'getQuestERC20Rewards',
+    outputs: [{ internalType: 'uint256', name: '', type: 'uint256' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'uint256', name: 'questId_', type: 'uint256' },
+      { internalType: 'address', name: 'token_', type: 'address' },
+    ],
+    name: 'getQuestERC721Rewards',
+    outputs: [{ internalType: 'uint256[]', name: '', type: 'uint256[]' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'uint256', name: 'questId_', type: 'uint256' },
+      { internalType: 'address', name: 'token_', type: 'address' },
+    ],
+    name: 'getQuestERC1155Rewards',
+    outputs: [
+      {
+        components: [
+          { internalType: 'uint256', name: 'tokenId', type: 'uint256' },
+          { internalType: 'uint256', name: 'amount', type: 'uint256' },
+        ],
+        internalType: 'struct AlphaTreasury.ERC1155Reward[]',
+        name: '',
+        type: 'tuple[]',
+      },
+    ],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: 'token_', type: 'address' },
+      { internalType: 'uint256', name: 'amount_', type: 'uint256' },
+    ],
+    name: 'getERC20Hash',
+    outputs: [{ internalType: 'bytes32', name: '', type: 'bytes32' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: 'token_', type: 'address' },
+      { internalType: 'uint256[]', name: 'tokenIds_', type: 'uint256[]' },
+    ],
+    name: 'getERC721Hash',
+    outputs: [{ internalType: 'bytes32', name: '', type: 'bytes32' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'address', name: 'token_', type: 'address' },
+      { internalType: 'uint256[]', name: 'tokenIds_', type: 'uint256[]' },
+      {
+        internalType: 'uint256[]',
+        name: 'tokenAmounts_',
+        type: 'uint256[]',
+      },
+    ],
+    name: 'getERC1155Hash',
+    outputs: [{ internalType: 'bytes32', name: '', type: 'bytes32' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'uint256', name: 'questId_', type: 'uint256' },
+      { internalType: 'uint256', name: 'rewardId_', type: 'uint256' },
+      { internalType: 'uint256', name: 'userId_', type: 'uint256' },
+      { internalType: 'bytes32', name: 'rewardHash_', type: 'bytes32' },
+    ],
+    name: 'getClaimHash',
+    outputs: [{ internalType: 'bytes32', name: '', type: 'bytes32' }],
     stateMutability: 'view',
     type: 'function',
   },

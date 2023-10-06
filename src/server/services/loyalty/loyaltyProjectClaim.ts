@@ -1,99 +1,197 @@
-import { taskProgressModel, tokensStorageModel } from '../../../db/models';
+import { LoyaltyReward } from '../../../db/entity';
 import { loyaltyProjectModel } from '../../../db/models';
-import { updateReferralProfile } from '../referralProfile';
-import { updateTokensStorage } from '../tokenStorage';
-import { tokensStorageHistoryModel } from '../../../db/models';
-import { TokensStorageHistoryTypes } from '../../../db/types/interfaces/interface-index';
-
-import { QuestType } from '../../../db/types/interfaces/loyalty';
-import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
-import { LoyaltyProject, LoyaltyReward } from '../../../db/entity';
-import { claimGuaranteedRewards } from './guaranteed.service';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
+import { onChainTransactionsHistoryModel } from '../../../db/models/onChainTransactionsHistoryModel';
+import { TokenStandardDto } from '../../../db/types/interfaces/contractDto';
+import { QuestType } from '../../../db/types/interfaces/loyalty';
+import { getConfig } from '../../config';
+import {
+  BadRequestError,
+  BadRequestErrorKeys,
+  ConflictError,
+  ConflictErrorKeys,
+  ForbiddenError,
+  ForbiddenErrorKeys,
+} from '../../errors';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import {
+  getClaimHash,
+  getERC1155Hash,
+  getErc20Hash,
+  getErc721Hash,
+  getQuestERC1155Rewards,
+  getQuestErc20Rewards,
+  getQuestErc721Rewards,
+} from '../blockchain/reward/alphaTreasury';
+import { getInvestorProgress } from './loyaltyProject';
+import Web3 from 'web3';
 
-export const claimAQTokens = async (loyaltyProjectsLinkTitle: string, investorId: number) => {
-  const loyaltyProject = await loyaltyProjectModel.getByLinkTitleShort(loyaltyProjectsLinkTitle);
+const web3 = new Web3();
 
-  const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
-  const aqRewards = rewards.filter((reward) => reward.contract.type === 'aq');
+const { CONTRACT_PRIVATE_KEY } = getConfig();
 
-  if (loyaltyProject.projectType === QuestType.LuckyDraw) {
-    const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
-    const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
-    if (!alreadyClaimed) {
-      await claimLuckyDrawRewards(loyaltyProject, investorId, aqRewards);
-    }
-    return true;
-  } else if (loyaltyProject.projectType === QuestType.Guaranteed) {
-    const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
-    const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
-    if (!alreadyClaimed) {
-      await claimGuaranteedRewards(loyaltyProject, investorId, aqRewards);
-    }
-    return true;
+export const claimReward = async (questLinkTitle: string, investorId: number, rewardId: number) => {
+  const quest = await loyaltyProjectModel.getByLinkTitleShort(questLinkTitle);
+  if (!quest) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Quest not found');
+
+  if (
+    (!quest.claimingEndAt && !quest.endAt) ||
+    new Date(quest.claimingStartAt || quest.endAt).getTime() > new Date().getTime() ||
+    (quest.claimingEndAt && new Date(quest.claimingEndAt).getTime() < new Date().getTime())
+  )
+    throw new ForbiddenError(ForbiddenErrorKeys.NotClaimingPeriod);
+
+  const transaction = await onChainTransactionsHistoryModel.findOneByRewardIdAndInvestorId(rewardId, investorId);
+  if (transaction?.transactionHash) throw new ConflictError(ConflictErrorKeys.TransactionAlreadyExists);
+
+  const reward = await loyaltyRewardModel.getById(rewardId, ['contract']);
+  if (!reward) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Reward not found');
+
+  const { place, earnedPoints } = await getInvestorProgress(quest.id, investorId);
+
+  if (quest.projectType === QuestType.Scoreboard) {
+    if (place > reward.endPlace || place < reward.startPlace) throw new ForbiddenError(ForbiddenErrorKeys.NotAWinner);
+    return claim(reward, investorId, transaction?.id);
   } else {
-    await claimScoreBoard(loyaltyProject, aqRewards, investorId);
-
-    return true;
+    if (!quest.threshold || earnedPoints < quest.threshold) throw new ForbiddenError(ForbiddenErrorKeys.NotAWinner);
+    return claim(reward, investorId, transaction?.id);
   }
 };
 
-const claimScoreBoard = async (loyaltyProject: LoyaltyProject, aqRewards: LoyaltyReward[], investorId) => {
-  const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
-  const alreadyClaimed = await isClaimed(tokenStorage.id, loyaltyProject.id);
-
-  const investorProgress = await taskProgressModel.getInvestorScoreboardInfo(loyaltyProject.id, investorId);
-  if (!alreadyClaimed && aqRewards.length > 0) {
-    for (const reward of aqRewards) {
-      if (reward.startPlace <= investorProgress.place && reward.endPlace >= investorProgress.place) {
-        await updateReferralProfile(investorId, reward.amount)
-          .then(() => updateTokensStorage(investorId, reward.amount))
-          .then((tokenStorage) =>
-            tokensStorageHistoryModel.updateTokensHistory({
-              tokenAmount: reward.amount,
-              tokenStorageId: tokenStorage.id,
-              type: TokensStorageHistoryTypes.loyaltyProject,
-              loyaltyProjectId: loyaltyProject.id,
-            }),
-          );
-        return true;
-      }
-    }
+const claim = (reward: LoyaltyReward, investorId: number, transactionId?: number) => {
+  if (
+    reward.contract?.standard &&
+    [TokenStandardDto.ERC1155, TokenStandardDto.ERC721].includes(reward.contract.standard)
+  ) {
+    return claimNftReward(reward, investorId, transactionId);
   }
-  return true;
+  if (reward.contract?.standard === TokenStandardDto.ERC20) {
+    return claimTokenReward(reward, investorId, transactionId);
+  }
+  return null;
 };
 
-const claimLuckyDrawRewards = async (
-  loyaltyProject: LoyaltyProject,
-  investorId: number,
-  aqRewards: LoyaltyReward[],
-) => {
-  const luckyDrawProgress = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(
+const claimNftReward = async (reward: LoyaltyReward, investorId: number, transactionId?: number) => {
+  if (!reward.contract?.address || !reward.contract?.chainId || !reward.contract?.standard || !reward.loyaltyProjectId)
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Reward not found');
+
+  const isErc721 = reward.contract.standard === TokenStandardDto.ERC721;
+
+  const getQuestRewards = isErc721 ? getQuestErc721Rewards : getQuestERC1155Rewards;
+
+  const existedContractTokens = await getQuestRewards(
+    reward.contract.address,
+    reward.contract.chainId,
+    reward.loyaltyProjectId,
+  );
+
+  const existedDbTokens = reward.tokenIds.filter((item) => existedContractTokens.includes(item));
+
+  if (existedDbTokens.length < reward.amount) throw new BadRequestError(BadRequestErrorKeys.InsufficientTokenAmount);
+
+  const tokensToClaim: number[] = [];
+  const tokenAmounts: number[] = [];
+
+  for (let i = 0; i < reward.amount; i++) {
+    const tokenIndex = getRandomInt(existedDbTokens.length);
+    tokensToClaim.push(existedDbTokens[tokenIndex]);
+    tokenAmounts.push(1);
+    existedDbTokens.splice(tokenIndex, 1);
+  }
+
+  if (transactionId) {
+    await onChainTransactionsHistoryModel.update(transactionId, {
+      amount: reward.amount,
+      loyaltyRewardId: reward.id,
+      investorId,
+      tokenIds: tokensToClaim,
+    });
+  } else {
+    await onChainTransactionsHistoryModel.create({
+      amount: reward.amount,
+      loyaltyRewardId: reward.id,
+      investorId,
+      tokenIds: tokensToClaim,
+    });
+  }
+
+  const getRewardHash = isErc721 ? getErc721Hash : getERC1155Hash;
+
+  const rewardHash = await getRewardHash(reward.contract.address, reward.contract.chainId, tokensToClaim, tokenAmounts);
+
+  const claimHash = await getClaimHash(
+    reward.contract.chainId,
+    reward.loyaltyProjectId,
+    reward.id,
     investorId,
-    loyaltyProject.id,
+    rewardHash,
   );
-  if (!luckyDrawProgress) {
-    return false;
-  }
 
-  await Promise.all(
-    aqRewards.map(async (reward) => {
-      await updateReferralProfile(investorId, reward.amount)
-        .then(() => updateTokensStorage(investorId, reward.amount))
-        .then((tokenStorage) =>
-          tokensStorageHistoryModel.updateTokensHistory({
-            tokenAmount: reward.amount,
-            tokenStorageId: tokenStorage.id,
-            type: TokensStorageHistoryTypes.loyaltyProject,
-            loyaltyProjectId: loyaltyProject.id,
-          }),
-        );
-    }),
-  );
-  return true;
+  const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
+
+  const { signature } = signer.sign(claimHash);
+
+  return {
+    questId_: reward.loyaltyProjectId,
+    rewardId_: reward.id,
+    userId_: investorId,
+    token_: reward.contract.address,
+    tokenIds_: tokensToClaim,
+    tokenAmounts_: tokenAmounts,
+    treasurySignature_: signature,
+  };
 };
 
-export const isClaimed = async (tokenStorageId: number, loyaltyProjectId: number) => {
-  const storage = await tokensStorageHistoryModel.getByLoyaltyProjectId(tokenStorageId, loyaltyProjectId);
-  return storage.length > 0;
+const claimTokenReward = async (reward: LoyaltyReward, investorId: number, transactionId?: number) => {
+  if (!reward.contract?.address || !reward.contract?.chainId || !reward.contract?.standard || !reward.loyaltyProjectId)
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Reward not found');
+
+  const existedContractTokens = await getQuestErc20Rewards(
+    reward.contract.address,
+    reward.contract.chainId,
+    reward.loyaltyProjectId,
+  );
+
+  if (existedContractTokens < reward.amount) throw new BadRequestError(BadRequestErrorKeys.InsufficientTokenAmount);
+
+  if (transactionId) {
+    await onChainTransactionsHistoryModel.update(transactionId, {
+      amount: reward.amount,
+      loyaltyRewardId: reward.id,
+      investorId,
+    });
+  } else {
+    await onChainTransactionsHistoryModel.create({
+      amount: reward.amount,
+      loyaltyRewardId: reward.id,
+      investorId,
+    });
+  }
+
+  const rewardHash = await getErc20Hash(reward.contract.address, reward.contract.chainId, reward.amount);
+
+  const claimHash = await getClaimHash(
+    reward.contract.chainId,
+    reward.loyaltyProjectId,
+    reward.id,
+    investorId,
+    rewardHash,
+  );
+
+  const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
+
+  const { signature } = signer.sign(claimHash);
+
+  return {
+    questId_: reward.loyaltyProjectId,
+    rewardId_: reward.id,
+    userId_: investorId,
+    token_: reward.contract.address,
+    amount: reward.amount,
+    treasurySignature_: signature,
+  };
+};
+
+const getRandomInt = (max: number) => {
+  return Math.floor(Math.random() * max);
 };
