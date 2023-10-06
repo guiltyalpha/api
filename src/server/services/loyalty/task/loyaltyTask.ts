@@ -9,9 +9,7 @@ import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { Logger } from '../../logger';
-import { Networks } from '../../../../db/types/interfaces/blockchain.types';
-import { getDecimals } from '../../blockchain/utils';
-import { getRepository } from 'typeorm';
+import { getDecimals } from '../../blockchain/erc20';
 
 const log = new Logger();
 

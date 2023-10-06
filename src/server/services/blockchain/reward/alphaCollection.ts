@@ -1,8 +1,8 @@
-import {ethers} from 'ethers';
-import {constants} from '../../../config/constants';
-import {NotFoundError, NotFoundErrorKeys} from '../../../errors/NotFoundError';
-import {InternalServerError, InternalServerErrorKeys} from '../../../errors';
-import {alphaCollectionAbi} from '../../../config/abiConstants';
+import { ethers } from 'ethers';
+import { constants } from '../../../config/constants';
+import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
+import { InternalServerError, InternalServerErrorKeys } from '../../../errors';
+import { alphaCollectionAbi } from '../../../config/abiConstants';
 
 export const getTotalSupply = async (contractAddress: string, chainId: string) => {
   const network = constants.blockchain[chainId];

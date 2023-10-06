@@ -104,7 +104,7 @@ export const constants = {
     [Networks.Goerli]: {
       scanLink: 'https://api-goerli.etherscan.io/',
       apiKey: getConfig().X1_SCAN_API_KEY,
-      rpcUrl: 'https://rpc.notadegen.com/eth/goerli',
+      rpcUrl: 'https://ethereum-goerli.publicnode.com',
       alphaDeployerContract: getConfig().X5_DEPLOYER,
       treasuryContract: getConfig().X5_TREASURY,
     },
