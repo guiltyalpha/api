@@ -10,7 +10,9 @@ import {
   ConflictErrorKeys,
   InternalServerError,
   InternalServerErrorKeys,
+  BadRequestErrorKeys,
 } from '../errors';
+import { MulterError } from 'multer';
 
 import { errorToLoggerProps, logger } from '../services/logger';
 import { Logger } from '../helpers/dataDogLogger';
@@ -19,6 +21,9 @@ const dataDogLogger = new Logger();
 const log = logger(__filename);
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
+  if (err instanceof MulterError) {
+    err = new BadRequestError(BadRequestErrorKeys.ImageUploadFileTooLarge);
+  }
   if (isHandledError(err)) {
     dataDogLogger.warn(req, {
       err,
