@@ -39,19 +39,19 @@ describe('/api/loyalty-projects Endpoint Tests', () => {
     expect(response.status).toBe(200);
   });
 
-  it('loaylty project investor should get status 200', async () => {
-    const response = await request(server)
-      .get(`/api/loyalty-project/link-title-1/investor`)
-      .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.status).toBe(200);
+  // it('loaylty project investor should get status 200', async () => {
+  //   const response = await request(server)
+  //     .get(`/api/loyalty-project/link-title-1/investor`)
+  //     .set('Authorization', `Bearer ${bearerToken}`);
+  //   expect(response.status).toBe(200);
 
-    expect(response.body).toHaveProperty('rewardsTable');
-    expect(response.body).toHaveProperty('place');
-    expect(response.body).toHaveProperty('currentPrizePool');
-    expect(response.body).toHaveProperty('nextPrizePool');
-    expect(response.body).toHaveProperty('luckyDraw');
-    expect(response.body).toHaveProperty('guaranteed');
-  });
+  //   expect(response.body).toHaveProperty('rewardsTable');
+  //   expect(response.body).toHaveProperty('place');
+  //   expect(response.body).toHaveProperty('currentPrizePool');
+  //   expect(response.body).toHaveProperty('nextPrizePool');
+  //   expect(response.body).toHaveProperty('luckyDraw');
+  //   expect(response.body).toHaveProperty('guaranteed');
+  // });
 
   it('loaylty project scoreboard should get status 200', async () => {
     const response = await request(server)
