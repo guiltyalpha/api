@@ -14,13 +14,11 @@ export const populateLoyaltyTasks = async () => {
       localizationId: 'localizationId1',
       startAt: null,
       endAt: null,
-      type: LoyaltyTaskType.VisitLink, // Update to the correct type
-      body: {
-        /* LoyaltyTaskBody properties */
-      },
+      type: LoyaltyTaskType.VisitLink,
+      body: {},
       sortOrder: 1,
       required: false,
-      loyaltyProjectId: loyaltyProjects[0].id, // Reference to the existing LoyaltyProject ID
+      loyaltyProjectId: loyaltyProjects[0].id,
     },
     {
       title: 'Required task',
@@ -28,24 +26,20 @@ export const populateLoyaltyTasks = async () => {
       localizationId: 'localizationId1',
       startAt: null,
       endAt: null,
-      type: LoyaltyTaskType.VisitLink, // Update to the correct type
-      body: {
-        /* LoyaltyTaskBody properties */
-      },
+      type: LoyaltyTaskType.VisitLink,
+      body: {},
       sortOrder: 1,
       required: true,
-      loyaltyProjectId: loyaltyProjects[0].id, // Reference to the existing LoyaltyProject ID
+      loyaltyProjectId: loyaltyProjects[0].id,
     },
     {
       title: 'Task 2 Title',
       points: 200,
-      localizationId: null, // This task doesn't have a localization ID
-      startAt: null, // This task doesn't have a start date
+      localizationId: null,
+      startAt: null,
       endAt: new Date(),
-      type: LoyaltyTaskType.ImageUpload, // Update to the correct type
-      body: {
-        /* Different LoyaltyTaskBody properties */
-      },
+      type: LoyaltyTaskType.ImageUpload,
+      body: {},
       sortOrder: 2,
       required: false,
       loyaltyProjectId: loyaltyProjects[1].id,
@@ -55,36 +49,36 @@ export const populateLoyaltyTasks = async () => {
       points: 50,
       localizationId: 'localizationId3',
       startAt: new Date(),
-      endAt: null, // This task doesn't have an end date
-      type: LoyaltyTaskType.TweetTwitter, // Update to the correct type
+      endAt: null,
+      type: LoyaltyTaskType.TweetTwitter,
       body: {
         isOnboardingTask: true,
       },
       sortOrder: 3,
       required: false,
-      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+      loyaltyProjectId: loyaltyProjects[2].id,
     },
     {
       title: 'Task 4 Title',
       points: 50,
       localizationId: 'localizationId5',
       startAt: new Date(),
-      endAt: null, // This task doesn't have an end date
-      type: LoyaltyTaskType.TweetTwitter, // Update to the correct type
+      endAt: null,
+      type: LoyaltyTaskType.TweetTwitter,
       body: {
         isOnboardingTask: true,
       },
       sortOrder: 3,
       required: false,
-      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+      loyaltyProjectId: loyaltyProjects[2].id,
     },
     {
       title: 'token',
       points: 5,
       localizationId: 'localizationId5',
       startAt: new Date(),
-      endAt: null, // This task doesn't have an end date
-      type: LoyaltyTaskType.Token, // Update to the correct type
+      endAt: null,
+      type: LoyaltyTaskType.Token,
       body: {
         address: '0x1a4f8db9c94e1b64381637d759492e3cf3ca5a0b',
         chainId: '0x5',
@@ -93,15 +87,15 @@ export const populateLoyaltyTasks = async () => {
       },
       sortOrder: 3,
       required: true,
-      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+      loyaltyProjectId: loyaltyProjects[2].id,
     },
     {
       title: 'nft',
       points: 5,
       localizationId: 'localizationId5',
       startAt: null,
-      endAt: null, // This task doesn't have an end date
-      type: LoyaltyTaskType.NFT, // Update to the correct type
+      endAt: null,
+      type: LoyaltyTaskType.NFT,
       body: {
         address: '0x32d346f28b1b193b5addd6d6c2e399b7623f5b9d',
         chainId: '0x5',
@@ -111,15 +105,15 @@ export const populateLoyaltyTasks = async () => {
       },
       sortOrder: 3,
       required: true,
-      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+      loyaltyProjectId: loyaltyProjects[2].id,
     },
     {
       title: 'blockchainUser',
       points: 5,
       localizationId: 'localizationId5',
       startAt: null,
-      endAt: null, // This task doesn't have an end date
-      type: LoyaltyTaskType.BlockchainUser, // Update to the correct type
+      endAt: null,
+      type: LoyaltyTaskType.BlockchainUser,
       body: {
         chainId: '0x5',
         description: '<p>Make more than 1 transactions in Ethereum blockchain and get your points!</p>',
@@ -127,15 +121,15 @@ export const populateLoyaltyTasks = async () => {
       },
       sortOrder: 3,
       required: true,
-      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+      loyaltyProjectId: loyaltyProjects[2].id,
     },
     {
       title: 'nativeHolder',
       points: 5,
       localizationId: 'localizationId5',
       startAt: null,
-      endAt: null, // This task doesn't have an end date
-      type: LoyaltyTaskType.NativeHolder, // Update to the correct type
+      endAt: null,
+      type: LoyaltyTaskType.NativeHolder,
       body: {
         chainId: '0x5',
         minValue: 0.1,
@@ -143,7 +137,7 @@ export const populateLoyaltyTasks = async () => {
       },
       sortOrder: 3,
       required: true,
-      loyaltyProjectId: loyaltyProjects[2].id, // This task refers to another LoyaltyProject
+      loyaltyProjectId: loyaltyProjects[2].id,
     },
     {
       title: 'checkSpaceTwitter',
@@ -237,6 +231,71 @@ export const populateLoyaltyTasks = async () => {
       endAt: null,
       type: LoyaltyTaskType.FollowTwitter,
       body: {},
+      sortOrder: 3,
+      required: false,
+      loyaltyProjectId: loyaltyProjects[2].id,
+    },
+    {
+      title: 'joinDiscord',
+      points: 5,
+      localizationId: 'joinDiscord',
+      startAt: null,
+      endAt: null,
+      type: LoyaltyTaskType.JoinDiscord,
+      body: {
+        serverId: '1158313063515160678',
+        inviteLink: 'https://discord.gg/WrfeNzCa',
+        description: 'Join our project on Discord and get your points!',
+      },
+      sortOrder: 3,
+      required: false,
+      loyaltyProjectId: loyaltyProjects[2].id,
+    },
+    {
+      title: 'joinDiscord',
+      points: 5,
+      localizationId: 'joinDiscord',
+      startAt: null,
+      endAt: null,
+      type: LoyaltyTaskType.JoinDiscord,
+      body: {
+        serverId: '858516330432299008',
+        inviteLink: 'https://discord.gg/NkyvEjgh',
+        description: 'Join our project on Discord and get your points!',
+      },
+      sortOrder: 3,
+      required: false,
+      loyaltyProjectId: loyaltyProjects[2].id,
+    },
+    {
+      title: 'roleDiscord',
+      points: 5,
+      localizationId: 'roleDiscord',
+      startAt: null,
+      endAt: null,
+      type: LoyaltyTaskType.RoleDiscord,
+      body: {
+        roleId: '1158313554768842832',
+        roleName: 'test-role',
+        serverId: '1158313063515160678',
+        description: 'DIcrord Task',
+      },
+      sortOrder: 3,
+      required: false,
+      loyaltyProjectId: loyaltyProjects[2].id,
+    },
+    {
+      title: 'joinTelegram',
+      points: 5,
+      localizationId: 'joinTelegram',
+      startAt: null,
+      endAt: null,
+      type: LoyaltyTaskType.JoinTelegram,
+      body: {
+        chatId: '-1001936460012',
+        inviteLink: 'https://t.me/testalphakairat',
+        description: 'Become a part of our Telegram community and get your points!',
+      },
       sortOrder: 3,
       required: false,
       loyaltyProjectId: loyaltyProjects[2].id,
