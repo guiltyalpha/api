@@ -416,12 +416,14 @@ export async function generateInvestorInfo(
 
   const rewards: LoyaltyReward[] = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
 
-  const { rewardsTable, nftOrder } = getRewardsPlacementTable(rewards, loyaltyProject.projectType);
+  const filteredRewards = rewards.filter((item) => item.verified);
+
+  const { rewardsTable, nftOrder } = getRewardsPlacementTable(filteredRewards, loyaltyProject.projectType);
 
   const investorProgress = await getInvestorProgress(loyaltyProject.id, investorId);
 
   const currentPrizePool = getCurrentPrizePool({
-    rewards,
+    rewards: filteredRewards,
     investorPlace: investorProgress.place,
     earnedPoints: investorProgress.earnedPoints,
     questType: loyaltyProject.projectType,

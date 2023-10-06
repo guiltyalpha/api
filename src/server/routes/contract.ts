@@ -4,7 +4,7 @@ import { RequestLogger } from '../services/logger';
 import { contractModel } from '../../db/models';
 import { getCreatorCollections } from '../services/blockchain/reward/alphaDeployer';
 import { constants } from '../config/constants';
-import { createNftContract, createTokenContract } from '../services/contracts';
+import { createNftContract, insertTokenContract } from '../services/contracts';
 import { fileUpload } from '../middlewares/fileUpload';
 import { bodyValidator } from '../helpers';
 import { CreateContractDto, CreateTokenContractDto } from '../../db/types/interfaces/contractDto';
@@ -31,11 +31,9 @@ contract.get('/contracts/verify', async (req, res, next) => {
     const result = {};
     for (const chainId of Object.keys(constants.blockchain)) {
       const alphaDeployer = constants.blockchain[chainId].alphaDeployerContract;
-      if (alphaDeployer.length == 0) {
+      if (!alphaDeployer) {
         continue;
       }
-
-      if (!alphaDeployer) throw new Error('alphaDeployer is undefined');
 
       const creatorCollections = await getCreatorCollections(alphaDeployer, chainId, req['investorId']);
 
@@ -56,7 +54,7 @@ contract.post(
   dtoValidationMiddleware(CreateTokenContractDto),
   async (req, res, next) => {
     try {
-      const result = await createTokenContract(req['investorId'], req.body);
+      const result = await insertTokenContract(req['investorId'], req.body);
       res.send(result);
     } catch (error) {
       next(error);
