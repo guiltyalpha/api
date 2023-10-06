@@ -2,6 +2,7 @@ import { ethers } from 'ethers';
 import { constants } from '../../config/constants';
 import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { erc20Abi } from '../../config/abiConstants';
 
 export const getName = async (contractAddress: string, chainId: string) => {
   const network = constants.blockchain[chainId];
@@ -10,7 +11,7 @@ export const getName = async (contractAddress: string, chainId: string) => {
 
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-    const contract = new ethers.Contract(contractAddress, tokenContractAbi, provider);
+    const contract = new ethers.Contract(contractAddress, erc20Abi, provider);
     const result = await contract.name();
 
     return result as string;
@@ -26,7 +27,7 @@ export const getSymbol = async (contractAddress: string, chainId: string) => {
 
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-    const contract = new ethers.Contract(contractAddress, tokenContractAbi, provider);
+    const contract = new ethers.Contract(contractAddress, erc20Abi, provider);
     const result = await contract.symbol();
 
     return result as string;
@@ -42,7 +43,7 @@ export const getDecimals = async (contractAddress: string, chainId: string) => {
 
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-    const contract = new ethers.Contract(contractAddress, tokenContractAbi, provider);
+    const contract = new ethers.Contract(contractAddress, erc20Abi, provider);
     const result = await contract.decimals();
 
     return Number(result);
@@ -50,33 +51,3 @@ export const getDecimals = async (contractAddress: string, chainId: string) => {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching decimals');
   }
 };
-
-const tokenContractAbi = [
-  {
-    constant: true,
-    inputs: [],
-    name: 'name',
-    outputs: [{ name: '', type: 'string' }],
-    payable: false,
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    constant: true,
-    inputs: [],
-    name: 'symbol',
-    outputs: [{ name: '', type: 'string' }],
-    payable: false,
-    stateMutability: 'view',
-    type: 'function',
-  },
-  {
-    constant: true,
-    inputs: [],
-    name: 'decimals',
-    outputs: [{ name: '', type: 'uint256' }],
-    payable: false,
-    stateMutability: 'view',
-    type: 'function',
-  },
-];

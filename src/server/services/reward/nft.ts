@@ -12,30 +12,38 @@ import { CreateNftRewardDto } from '../../../db/types/interfaces/loyalty/reward'
 import { nftModel } from '../../../db/models/nftModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { getMessageHash as getCollectionMessageHash } from '../blockchain/reward/alphaCollection';
-import { getMessageHash as getTreasuryMessageHash } from '../blockchain/reward/alphaTreasury';
+import { getAdditionHash as getTreasuryAdditionHash } from '../blockchain/reward/alphaTreasury';
 import { Networks } from '../../../db/types/interfaces/blockchain.types';
+import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 const { CONTRACT_PRIVATE_KEY } = getConfig();
 
 export const createNft = async (investorId: number, file: any, data: CreateNftRewardDto) => {
-  if (!file) throw new NotFoundError(NotFoundErrorKeys.NotFound, "File doesn't exist");
-  const saveImageDto = plainToClass(
-    ImageDto,
-    { ...file, name: file.originalname, data: file.buffer, mimeType: file.mimetype },
-    {
-      enableImplicitConversion: true,
-      excludeExtraneousValues: true,
-    },
-  );
+  if (!file && !data.image) throw new NotFoundError(NotFoundErrorKeys.NotFound, "File doesn't exist");
+  let imageUrl: string = data.image || '';
 
-  const compressedBuffer = await compressImage(saveImageDto.data, 345);
-  const compressedSize = compressedBuffer.toString().length;
+  if (file) {
+    const saveImageDto = plainToClass(
+      ImageDto,
+      { ...file, name: file.originalname, data: file.buffer, mimeType: file.mimetype },
+      {
+        enableImplicitConversion: true,
+        excludeExtraneousValues: true,
+      },
+    );
 
-  const imageUrl = await saveImage({
-    ...saveImageDto,
-    size: compressedSize,
-    data: compressedBuffer,
-    mimeType: ImageMimeType.PNG,
-  });
+    const compressedBuffer = await compressImage(saveImageDto.data, 345);
+    const compressedSize = compressedBuffer.toString().length;
+
+    imageUrl =
+      (await saveImage({
+        ...saveImageDto,
+        size: compressedSize,
+        data: compressedBuffer,
+        mimeType: ImageMimeType.PNG,
+      })) || '';
+  }
+
+  if (!imageUrl) throw new InternalServerError(InternalServerErrorKeys.Default, "Couldn't save image");
 
   const treasuryContract = constants.blockchain[Networks.Goerli].treasuryContract;
   const contract = await contractModel.getById(data.contractId);
@@ -114,7 +122,7 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
     nonce,
   );
 
-  const treasuryMessageHash = await getTreasuryMessageHash(
+  const treasuryMessageHash = await getTreasuryAdditionHash(
     contract.chainId,
     data.loyaltyProjectId,
     collectionMessageHash,

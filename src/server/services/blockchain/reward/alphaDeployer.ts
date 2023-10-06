@@ -1,6 +1,3 @@
-import axios from 'axios';
-import Web3 from 'web3';
-const web3 = new Web3();
 import { alphaDeployerAbi } from '../../../config/abiConstants';
 
 import { constants } from '../../../config/constants';

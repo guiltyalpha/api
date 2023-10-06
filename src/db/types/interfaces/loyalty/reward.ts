@@ -59,6 +59,11 @@ export class CreateNftRewardDto {
   @IsOptional()
   @IsNumber()
   loyaltyProjectId!: number;
+
+  @Expose()
+  @IsOptional()
+  @IsString()
+  image?: string;
 }
 
 export class CreateWhitelistRewardDto {

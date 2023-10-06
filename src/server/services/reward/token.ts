@@ -4,7 +4,7 @@ import { contractModel } from '../../../db/models';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { CreateTokenRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { getErc20Hash, getMessageHash } from '../blockchain/reward/alphaTreasury';
+import { getErc20Hash, getAdditionHash } from '../blockchain/reward/alphaTreasury';
 import { checkLoyaltyProjectOwnership } from '../loyalty/loyaltyProject';
 import { getConfig } from '../../config';
 
@@ -50,7 +50,7 @@ export const createTokenRewards = async (investorId: number, data: CreateTokenRe
 
   const tokenHash = await getErc20Hash(contract.address, contract.chainId, totalAmountWithDecimals);
 
-  const treasuryHash = await getMessageHash(contract.chainId, data.loyaltyProjectId, tokenHash, rewardIds);
+  const treasuryHash = await getAdditionHash(contract.chainId, data.loyaltyProjectId, tokenHash, rewardIds);
 
   const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
 

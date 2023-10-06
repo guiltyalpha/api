@@ -11,20 +11,20 @@ export const getErc20Hash = async (tokenAddress: string, chainId: string, amount
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     const contract = new ethers.Contract(network.treasuryContract, alphaTreasuryAbi, provider);
-    const messageHash = await contract.getERC20RewardHash(tokenAddress, `${amount}`);
+    const messageHash = await contract.getERC20Hash(tokenAddress, `${amount}`);
     return messageHash;
   } catch (error) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getERC20RewardHash');
   }
 };
 
-export const getMessageHash = async (chainId: string, questId: number, mintNFTsHash: string, rewardIds: number[]) => {
+export const getAdditionHash = async (chainId: string, questId: number, rewardHash: string, rewardIds: number[]) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     const contract = new ethers.Contract(network.treasuryContract, alphaTreasuryAbi, provider);
-    const messageHash = await contract.getVerificationHash(questId, rewardIds, mintNFTsHash);
+    const messageHash = await contract.getAdditionHash(questId, rewardIds, rewardHash);
     return messageHash;
   } catch (error) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getVerificationHash');
