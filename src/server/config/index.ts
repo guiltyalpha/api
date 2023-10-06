@@ -342,7 +342,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X1_SCAN: string;
-
   @Expose()
   @IsString()
   @IsNotEmpty()
@@ -447,6 +446,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X1B59_RPC_URL: string;
+  //GOERLI
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X5_RPC_URL: string;
 
   // GOERLI
   @Expose()
