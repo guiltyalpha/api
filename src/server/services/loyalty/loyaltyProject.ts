@@ -40,6 +40,7 @@ import { fixNumber } from '../../helpers/common.utils';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getClaimingDates } from '../../../db/helpers/claimingDates';
 import { TokenStandardDto } from '../../../db/types/interfaces/contractDto';
+import { nftModel } from '../../../db/models/nftModel';
 
 const log = new Logger();
 
@@ -416,7 +417,7 @@ export async function generateInvestorInfo(
 
   const rewards: LoyaltyReward[] = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id, true);
 
-  const { rewardsTable, nftOrder } = getRewardsPlacementTable(rewards, loyaltyProject.projectType);
+  const { rewardsTable, nftOrder } = await getRewardsPlacementTable(rewards, loyaltyProject.projectType);
 
   const investorProgress = await getInvestorProgress(loyaltyProject.id, investorId);
 
@@ -469,7 +470,7 @@ export const getInvestorProgress = async (questId: number, investorId?: number) 
   return investorProgress;
 };
 
-const getRewardsPlacementTable = (rewards: LoyaltyReward[], questType: QuestType) => {
+const getRewardsPlacementTable = async (rewards: LoyaltyReward[], questType: QuestType) => {
   if (questType !== QuestType.Scoreboard) {
     return { rewardsTable: [], nftOrder: {} };
   }
@@ -483,7 +484,7 @@ const getRewardsPlacementTable = (rewards: LoyaltyReward[], questType: QuestType
     return a.endPlace - b.endPlace;
   });
 
-  const nftOrder: Record<number, number> = {};
+  const nftOrder: Record<string, number> = {};
   let nftLastOrder = 1;
 
   for (let i = 0; i < sortedRewards.length; i++) {
@@ -491,56 +492,128 @@ const getRewardsPlacementTable = (rewards: LoyaltyReward[], questType: QuestType
       rewards: [],
     };
 
+    const iSortedReward = sortedRewards[i];
+
     rewardsTable[i] = {
       ...iPrevRewardItem,
-      startPlace: sortedRewards[i].startPlace,
-      endPlace: sortedRewards[i].endPlace,
-      rewards: [...iPrevRewardItem.rewards, sortedRewards[i]],
+      startPlace: iSortedReward.startPlace,
+      endPlace: iSortedReward.endPlace,
+      rewards: [...iPrevRewardItem.rewards, iSortedReward],
     };
 
-    let iSymbol = sortedRewards[i].contract.symbol;
+    let iSymbol = iSortedReward.contract.symbol;
+
+    let iNftImage: string | null = null;
 
     if (
-      sortedRewards[i].contract.standard === TokenStandardDto.ERC1155 ||
-      sortedRewards[i].contract.standard === TokenStandardDto.ERC721
+      iSortedReward.contract.standard === TokenStandardDto.ERC1155 ||
+      iSortedReward.contract.standard === TokenStandardDto.ERC721
     ) {
-      const existedOrder = nftOrder[sortedRewards[i].contract.id];
+      iSymbol = iSortedReward.amount > 1 ? 'NFTs' : 'NFT';
+
+      const iNftMetadata = await nftModel.getByParams({
+        contractId: iSortedReward.contract.id,
+        nftId: iSortedReward.tokenIds?.[0],
+      });
+
+      iNftImage = iNftMetadata?.image || null;
+
+      const existedOrder = nftOrder[`${iSortedReward.contract.id} ${iNftMetadata?.image}`];
 
       if (existedOrder) {
         iSymbol += ` #${existedOrder}`;
       } else {
         iSymbol += ` #${nftLastOrder}`;
-        nftOrder[sortedRewards[i].contract.id] = nftLastOrder;
+        nftOrder[`${iSortedReward.contract.id} ${iNftMetadata?.image}`] = nftLastOrder;
         nftLastOrder += 1;
       }
     }
 
-    rewardsTable[i].placeRewards = `${fixNumber(sortedRewards[i].amount)} ${iSymbol}`;
+    const iTableString = `${fixNumber(iSortedReward.amount)} ${iSymbol}`;
+
+    rewardsTable[i].placeRewards = iTableString;
+
+    const existedRewards: Record<
+      string,
+      {
+        amount: number;
+        symbol: string;
+        rewardTableString: string;
+        withPlus: boolean;
+      }
+    > = {};
+
+    existedRewards[`${iSortedReward.contract.id} ${iNftImage}`] = {
+      amount: iSortedReward.amount,
+      symbol: iSymbol,
+      rewardTableString: iTableString,
+      withPlus: false,
+    };
 
     for (let j = i + 1; j < sortedRewards.length; j++) {
-      if (rewardsTable[i].startPlace == sortedRewards[j].startPlace) {
-        let jSymbol = sortedRewards[j].contract.symbol;
+      const jSortedReward = sortedRewards[j];
+
+      if (rewardsTable[i].startPlace == jSortedReward.startPlace) {
+        let jSymbol = jSortedReward.contract.symbol;
+
+        let jNftImage: string | null = null;
 
         if (
-          sortedRewards[j].contract.standard === TokenStandardDto.ERC1155 ||
-          sortedRewards[j].contract.standard === TokenStandardDto.ERC721
+          jSortedReward.contract.standard === TokenStandardDto.ERC1155 ||
+          jSortedReward.contract.standard === TokenStandardDto.ERC721
         ) {
-          const existedOrder = nftOrder[sortedRewards[j].contract.id];
+          jSymbol = jSortedReward.amount > 1 ? 'NFTs' : 'NFT';
+
+          const jNftMetadata = await nftModel.getByParams({
+            contractId: jSortedReward.contract.id,
+            nftId: jSortedReward.tokenIds?.[0],
+          });
+
+          jNftImage = jNftMetadata?.image || null;
+
+          const existedOrder = nftOrder[`${jSortedReward.contract.id} ${jNftMetadata?.image}`];
 
           if (existedOrder) {
             jSymbol += ` #${existedOrder}`;
           } else {
             jSymbol += ` #${nftLastOrder}`;
-            nftOrder[sortedRewards[j].contract.id] = nftLastOrder;
+            nftOrder[`${jSortedReward.contract.id} ${jNftMetadata?.image}`] = nftLastOrder;
             nftLastOrder += 1;
           }
         }
 
-        rewardsTable[i].placeRewards += ` + ${fixNumber(sortedRewards[j].amount)} ${jSymbol}`;
+        const existedReward = existedRewards[`${jSortedReward.contract.id} ${jNftImage}`];
 
-        rewardsTable[i].rewards.push(sortedRewards[j]);
+        if (existedReward && rewardsTable[i].placeRewards) {
+          const newAmount = existedReward.amount + jSortedReward.amount;
 
-        sortedRewards[j].startPlace = Number(sortedRewards[i].endPlace) + 1;
+          const jRewardTableString = existedReward.withPlus
+            ? ` + ${fixNumber(newAmount)} ${existedReward.symbol}`
+            : `${fixNumber(newAmount)} ${existedReward.symbol}`;
+
+          rewardsTable[i].placeRewards = rewardsTable[i].placeRewards?.replace(
+            existedReward.rewardTableString,
+            jRewardTableString,
+          );
+
+          existedReward.amount = newAmount;
+          existedReward.rewardTableString = jRewardTableString;
+        } else {
+          const jRewardTableString = ` + ${fixNumber(jSortedReward.amount)} ${jSymbol}`;
+
+          rewardsTable[i].placeRewards += jRewardTableString;
+
+          existedRewards[`${jSortedReward.contract.id} ${jNftImage}`] = {
+            amount: jSortedReward.amount,
+            symbol: jSymbol,
+            rewardTableString: jRewardTableString,
+            withPlus: true,
+          };
+        }
+
+        rewardsTable[i].rewards.push(jSortedReward);
+
+        jSortedReward.startPlace = Number(iSortedReward.endPlace) + 1;
       }
     }
   }
