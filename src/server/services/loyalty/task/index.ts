@@ -12,8 +12,9 @@ import {
   isCompletedAllTasksInQuest,
   isFirstCompletedTaskInQuest,
   isTaskAlreadyInDone,
+  validateTaskProgress,
 } from '../taskProgress';
-import { DailyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
+import { DailyTaskBody, QuizLoyaltyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
 import { getConfig } from '../../../config';
@@ -23,6 +24,7 @@ import { verifyReCaptcha } from '../../recaptcha';
 import { LoyaltyTaskType, QuestType } from '../../../../db/types/interfaces/loyalty';
 import { NotificationsServerService } from '../../notifications.service';
 import { addExperience } from '../../experience';
+import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
 const logger = new Logger();
 
 const { DISABLE_CAPTCHA } = getConfig();
@@ -94,6 +96,26 @@ export const completeLoyaltyTask = async (
 
     result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
     result.status = completed.status;
+  }
+
+  if (completed.status === false && loyaltyTask.type === LoyaltyTaskType.Quiz) {
+    const taskProgress = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
+    if ((taskProgress?.json as QuizProgressBody[]).length > (loyaltyTask.body as QuizLoyaltyTaskBody).maxAnswers) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        'You have reached max attempts for this task',
+      );
+    }
+
+    //TODO: validateTaskProgress rename, just responsible for quest
+    const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
+
+    if (!isValid && body) {
+      result.body = body;
+    } else {
+      result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
+      result.status = completed.status;
+    }
   }
 
   if (completed.status) {
