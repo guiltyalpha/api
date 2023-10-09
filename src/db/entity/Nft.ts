@@ -30,7 +30,7 @@ export class Nft {
   })
   name!: string;
 
-  @ManyToOne(() => Contract, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => Contract, { nullable: false, onDelete: 'CASCADE', cascade: true })
   @JoinColumn()
   contract?: Contract;
   @Column({ nullable: false })
