@@ -32,7 +32,7 @@ export class LoyaltyReward {
   @Column({ nullable: true })
   loyaltyProjectId!: number | null;
 
-  @ManyToOne(() => Investor, { nullable: true, onDelete: 'CASCADE' })
+  @ManyToOne(() => Investor, { nullable: true, cascade: false })
   investor!: Investor;
   @Column({ nullable: true })
   investorId!: number | null;
