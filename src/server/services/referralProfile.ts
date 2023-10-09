@@ -53,6 +53,13 @@ export const becomeReferral = async (referrerCode, investorId: string) => {
   return response.data;
 };
 
+export const getInvestorIdByCode = async (referralCode: string) => {
+  const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getInvestorIDByReferralCode/`, {
+    referral_code: referralCode,
+  });
+  return response.data.investor_id;
+};
+
 export const getReferralStats = async (investorId: number) => {
   const response = await axios.post(`${config.REFERRAL_SERVICE_HOST}/getReferralStats/`, {
     investor_id: investorId,
