@@ -5650,6 +5650,14 @@
 						"format": "double",
 						"nullable": true
 					},
+					"investor": {
+						"$ref": "#/components/schemas/Investor"
+					},
+					"investorId": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
 					"contract": {
 						"$ref": "#/components/schemas/Contract"
 					},
@@ -5678,6 +5686,8 @@
 					"endPlace",
 					"loyaltyProject",
 					"loyaltyProjectId",
+					"investor",
+					"investorId",
 					"contract",
 					"contractId",
 					"verified",

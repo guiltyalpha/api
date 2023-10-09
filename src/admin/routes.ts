@@ -2069,6 +2069,8 @@ const models: TsoaRoute.Models = {
             "endPlace": {"dataType":"double","required":true},
             "loyaltyProject": {"ref":"LoyaltyProject","required":true},
             "loyaltyProjectId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
+            "investor": {"ref":"Investor","required":true},
+            "investorId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
             "contract": {"ref":"Contract","required":true},
             "contractId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
             "verified": {"dataType":"boolean","required":true},

@@ -1,3 +1,5 @@
+import { BadRequestError, BadRequestErrorKeys } from '../../server/errors';
+
 export const addOneMonth = (date: Date) => {
   const inputDate = new Date(date);
   const day = inputDate.getDate();
@@ -35,6 +37,24 @@ export const getClaimingDates = ({
     start: Date;
     end: Date;
   } = { start: questEndAt, end: addOneMonth(questEndAt) };
+
+  if (claimingDates.start && new Date(claimingDates.start).getTime() < new Date(questEndAt).getTime()) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `claimingStartAt can't be less than questEndAt`,
+    );
+  }
+
+  if (
+    claimingDates.start &&
+    claimingDates.end &&
+    new Date(claimingDates.start).getTime() > new Date(claimingDates.end).getTime()
+  ) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `claimingEndAt can't be less than claimingStartAt`,
+    );
+  }
 
   if (claimingDates.start && new Date(claimingDates.start).getTime() >= new Date(questEndAt).getTime()) {
     result.start = claimingDates.start;
