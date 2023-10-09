@@ -99,7 +99,7 @@ export const createTaskProgress = async (
 
   // eslint-disable-next-line prefer-const
   let { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
-  if (isValid) {
+  if (isValid && body) {
     body = await getTasksBody(loyaltyTask, investorId, taskProgress, language);
     if (body && body['webhookDetails']) {
       delete body['webhookDetails'];
