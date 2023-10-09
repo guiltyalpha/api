@@ -53,7 +53,7 @@ export class Contract {
   @Column({ type: 'varchar', enum: TokenType })
   type!: TokenType;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE', cascade: true })
+  @ManyToOne(() => Investor, { nullable: false})
   @JoinColumn()
   investor!: Investor;
   @Column({ nullable: true })
