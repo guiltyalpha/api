@@ -477,7 +477,7 @@ const getRewardsPlacementTable = async (rewards: LoyaltyReward[], questType: Que
 
   const rewardsTable: RewardTable[] = [];
 
-  const sortedRewards = [...rewards].sort(function (a, b) {
+  const sortedRewards = JSON.parse(JSON.stringify(rewards)).sort(function (a, b) {
     if (a.endPlace == b.endPlace) {
       return a.startPlace - b.startPlace;
     }

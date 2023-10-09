@@ -113,7 +113,7 @@ export const getQuestErc721Rewards = async (
   tokenAddress: string,
   chainId: string,
   questId: number,
-): Promise<number[]> => {
+): Promise<bigint[]> => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   try {
@@ -130,7 +130,7 @@ export const getQuestERC1155Rewards = async (
   tokenAddress: string,
   chainId: string,
   questId: number,
-): Promise<number[]> => {
+): Promise<bigint[]> => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   try {

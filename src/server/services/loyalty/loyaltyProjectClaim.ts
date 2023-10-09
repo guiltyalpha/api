@@ -85,7 +85,7 @@ const claimNftReward = async (reward: LoyaltyReward, investorId: number, transac
     reward.loyaltyProjectId,
   );
 
-  const existedDbTokens = reward.tokenIds.filter((item) => existedContractTokens.includes(item));
+  const existedDbTokens = reward.tokenIds.filter((item) => existedContractTokens.includes(BigInt(item)));
 
   if (existedDbTokens.length < reward.amount) throw new BadRequestError(BadRequestErrorKeys.InsufficientTokenAmount);
 
@@ -187,7 +187,7 @@ const claimTokenReward = async (reward: LoyaltyReward, investorId: number, trans
     rewardId_: reward.id,
     userId_: investorId,
     token_: reward.contract.address,
-    amount: reward.amount,
+    amount_: reward.amount,
     treasurySignature_: signature,
   };
 };
