@@ -34,6 +34,7 @@ import { NotificationEntity } from './Notification.entity';
 import { ExperienceTask } from './ExperienceTask';
 import { ExperienceLevel } from './ExperienceLevel';
 import { ExperienceProgress } from './ExperienceProgress';
+import { OnchainTransactionsHistory } from './OnchainTransactionHistory';
 
 export const entities = [
   EmailSubscription,
@@ -72,6 +73,7 @@ export const entities = [
   ExperienceTask,
   ExperienceLevel,
   ExperienceProgress,
+  OnchainTransactionsHistory,
 ];
 
 export {
@@ -111,4 +113,5 @@ export {
   ExperienceTask,
   ExperienceLevel,
   ExperienceProgress,
+  OnchainTransactionsHistory,
 };

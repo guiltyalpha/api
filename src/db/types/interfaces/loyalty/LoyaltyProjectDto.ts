@@ -171,3 +171,8 @@ export class UpdateLoyaltyProjectDto {
   @IsString()
   preview_img?: string;
 }
+
+export class ClaimDto {
+  @IsNumber()
+  rewardId: number;
+}

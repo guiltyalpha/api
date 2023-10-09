@@ -2,6 +2,8 @@ export const ForbiddenErrorKeys = Object.freeze({
   TokenExpired: 'TokenExpired',
   TokenIsNotValid: 'TokenIsNotValid',
   NotCorrectCredentials: 'NotCorrectCredentials',
+  NotClaimingPeriod: 'NotClaimingPeriod',
+  NotAWinner: 'NotAWinner',
 });
 
 const ForbiddenErrorData = {
@@ -16,6 +18,14 @@ const ForbiddenErrorData = {
   NotCorrectCredentials: {
     errorCode: 2001,
     message: 'Bad login or password',
+  },
+  NotClaimingPeriod: {
+    errorCode: 2002,
+    message: 'Claiming period not started or expired',
+  },
+  NotAWinner: {
+    errorCode: 2003,
+    message: 'You are not a winner',
   },
 };
 
