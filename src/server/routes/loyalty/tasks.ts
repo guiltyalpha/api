@@ -40,6 +40,7 @@ loyaltyTasks.post(
       const loyaltyTaskId = Number(req.params.loyaltyTaskId);
 
       const language = req.header('language');
+      // TODO: [Kairat] Exception is being caught locally
       if (!loyaltyTaskId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no loyaltyTaskId');
 
       const recaptchaToken: string | null = req.body.reCaptchaToken || null;
@@ -94,6 +95,7 @@ loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req
     const loyaltyTaskId = Number(req.params.loyaltyTaskId);
     const subTaskId = Number(req.params.subTaskId);
 
+    // TODO: [Kairat] Exception is being caught locally
     if (!loyaltyTaskId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no loyaltyTaskId');
     if (!subTaskId && subTaskId !== 0) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no subTaskId');
 

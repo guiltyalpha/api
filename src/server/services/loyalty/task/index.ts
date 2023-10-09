@@ -68,6 +68,7 @@ export const completeLoyaltyTask = async (
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
+  // TODO: [Kairat] Вопрос к код-стайлу - иногда иф без пробела после связанной операции на получение, иногда - с
   const taskActive = await isTaskActive(loyaltyTask);
   if (!taskActive) {
     return result;
@@ -80,10 +81,15 @@ export const completeLoyaltyTask = async (
   });
 
   if (taskAlreadyInDone) {
-    logger.info('loyaltyTask ${loyaltyTaskId} is already done');
+    // TODO: [Kairat] тут нужен логгинг? было бы хорошо продумать, когда/где он реально нужен, а когда - нет.
+    //  лучше всего всё это решить не логгингом а возвращением конкретных ошибок для каждого конкретного кейса
+    //  (в рамках этого файла оно +- так и работает, тут вопросов минимум, но в целом весь complete модуль и
+    //  связанную логику во всех файлах я не просматривал
+    logger.info(`loyaltyTask ${loyaltyTaskId} is already done`);
     return result;
   }
 
+  // TODO: [Kairat] почему именно такой порядок? сначала проверка выполнения таски, а потом isRequiredTasksCompleted?
   const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
   let isRequiredTasksCompleted = true;
   if (!loyaltyTask.required) {
@@ -98,7 +104,7 @@ export const completeLoyaltyTask = async (
     result.status = completed.status;
   }
 
-  if (completed.status === false && loyaltyTask.type === LoyaltyTaskType.Quiz) {
+  if (!completed.status && loyaltyTask.type === LoyaltyTaskType.Quiz) {
     const taskProgress = await taskProgressModel.updateOrCreateQuizTaskProgress(investorId, loyaltyTask, requestBody);
     if ((taskProgress?.json as QuizProgressBody[]).length > (loyaltyTask.body as QuizLoyaltyTaskBody).maxAnswers) {
       throw new BadRequestError(
@@ -151,7 +157,7 @@ export const completeLoyaltyTask = async (
   return result;
 };
 
-// TODO: [pultik] why not move this to the loyaltyTask model?
+// TODO: [Kairat] why not move this to the loyaltyTask model?
 const getLoyaltyTask = async (loyaltyTaskId: number) => {
   const loyaltyTask = await getRepository(LoyaltyTask).findOne({
     where: {
@@ -202,6 +208,7 @@ export const getTasksBody = async (
   return loyaltyTaskBodyMapper(loyaltyTask, investorId, taskProgress);
 };
 
+// TODO: [Kairat] why not move this to the loyaltyTask model?
 export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
   if ('isOnboardingTask' in loyaltyTask.body) {
     return loyaltyTask.body.isOnboardingTask;
@@ -227,6 +234,9 @@ export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: nu
     status: getStatusOfSubTask(selectedSubTask),
   };
 
+  // TODO: [Kairat] почему инвестора может не быть? судя по тому где этот метод вызывается - не может такого быть
+  // TODO: [Kairat] соответственно: why not move this to the loyaltyTask model? (ко всему методу в целом, не только
+  //  к этому блоку)
   if (investorId) {
     const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
 
@@ -260,11 +270,7 @@ export const isAllRequiredTasksCompleted = async (investorId: number, loyaltyPro
 
   await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyProjectId);
 
-  if (taskProgresses.length === requiredTasks.length) {
-    return true;
-  }
-
-  return false;
+  return taskProgresses.length === requiredTasks.length;
 };
 
 export const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
