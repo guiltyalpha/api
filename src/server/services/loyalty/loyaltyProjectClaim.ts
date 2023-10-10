@@ -4,6 +4,7 @@ import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { onChainTransactionsHistoryModel } from '../../../db/models/onChainTransactionsHistoryModel';
 import { TokenStandardDto } from '../../../db/types/interfaces/contractDto';
 import { QuestType } from '../../../db/types/interfaces/loyalty';
+import { ClaimConfirmDto } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { getConfig } from '../../config';
 import {
   BadRequestError,
@@ -25,10 +26,30 @@ import {
 } from '../blockchain/reward/alphaTreasury';
 import { getInvestorProgress } from './loyaltyProject';
 import Web3 from 'web3';
+import { OnchainTransactionsHistory } from '../../../db/entity/OnchainTransactionHistory';
 
 const web3 = new Web3();
 
 const { CONTRACT_PRIVATE_KEY } = getConfig();
+
+export const confirmRewardClaiming = async (
+  questLinkTitle: string,
+  investorId: number,
+  { rewardId, transactionHash }: ClaimConfirmDto,
+) => {
+  const reward = await loyaltyRewardModel.getById(rewardId, ['loyaltyProject']);
+  if (!reward) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Reward not found');
+
+  if (reward.loyaltyProject.linkTitle !== questLinkTitle)
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Quest not found');
+
+  const historyItem = await onChainTransactionsHistoryModel.findOneByRewardIdAndInvestorId(rewardId, investorId);
+  if (!historyItem) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Onchain transaction not found');
+
+  await onChainTransactionsHistoryModel.updateTransactionHash(rewardId, investorId, transactionHash);
+
+  return { ...historyItem, transactionHash } as OnchainTransactionsHistory;
+};
 
 export const claimReward = async (questLinkTitle: string, investorId: number, rewardId: number) => {
   const quest = await loyaltyProjectModel.getByLinkTitleShort(questLinkTitle);

@@ -176,3 +176,11 @@ export class ClaimDto {
   @IsNumber()
   rewardId: number;
 }
+
+export class ClaimConfirmDto {
+  @IsNumber()
+  rewardId: number;
+
+  @IsString()
+  transactionHash: string;
+}
