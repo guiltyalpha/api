@@ -19,7 +19,7 @@ export class LoyaltyTaskModel {
   }
 
   async getById(id: number) {
-    return getRepository(LoyaltyTask).findOne(id);
+    return getRepository(LoyaltyTask).findOneOrFail({ id });
   }
 
   async update(loyaltyTask: LoyaltyTask) {

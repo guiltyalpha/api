@@ -43,6 +43,9 @@ export class LoyaltyTask {
   sortOrder: number;
 
   @Column('boolean', { default: false })
+  isOnboarding!: boolean;
+
+  @Column('boolean', { default: false })
   required: boolean;
 
   @ManyToOne(() => LoyaltyProject, { nullable: false, onDelete: 'CASCADE' })

@@ -98,7 +98,7 @@ export const createTaskProgress = async (
   }
 
   // eslint-disable-next-line prefer-const
-  let { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
+  let { isValid, body } = await validateQuizTask(taskProgress, loyaltyTask, requestBody);
   if (isValid && body) {
     body = await getTasksBody(loyaltyTask, investorId, taskProgress, language);
     if (body && body['webhookDetails']) {
@@ -109,7 +109,7 @@ export const createTaskProgress = async (
   return taskProgress;
 };
 
-export const validateTaskProgress = async (taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
+export const validateQuizTask = async (taskProgress: TaskProgress, loyaltyTask: LoyaltyTask, requestBody: any) => {
   if (loyaltyTask.type === LoyaltyTaskType.Quiz) {
     const taskBody = loyaltyTask.body as QuizLoyaltyTaskBody;
     let body: any = {

@@ -6,7 +6,7 @@ import { getLocalization } from '../localization';
 import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { LoyaltyProject, LoyaltyReward, LoyaltyTask, TaskProgress } from '../../../db/entity';
 
-import { getTasksBody, isOnboardingTask } from './task';
+import { getTasksBody } from './task';
 import {
   GetLoyaltyProjectsResponse,
   LoyaltyProjectFilterOptions,
@@ -381,7 +381,7 @@ export async function mappingLoyaltyTasks({
 }): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
     actualLoyaltyTasks.map(async (aTask) => {
-      const title = isOnboardingTask(aTask)
+      const title = aTask.isOnboarding
         ? await getLocalization(aTask.localizationId, language, 'title').then((data) => {
             if (data) return data;
             else return aTask.title;
@@ -401,7 +401,7 @@ export async function mappingLoyaltyTasks({
         type: aTask.type,
         sortOrder: aTask.sortOrder,
         required: aTask.required,
-        isOnboardingTask: isOnboardingTask(aTask),
+        isOnboardingTask: aTask.isOnboarding,
         body: await getTasksBody(aTask, investorId, taskProgress, language),
         status: await getStatus(aTask, taskProgress),
       };
