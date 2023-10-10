@@ -1,4 +1,4 @@
-import { getRepository } from 'typeorm';
+import { In, getRepository } from 'typeorm';
 import { OnchainTransactionsHistory } from '../entity';
 import { BaseRepositoryService } from './BaseRepository';
 
@@ -9,6 +9,10 @@ export class OnChainTransactionsHistoryModel extends BaseRepositoryService<Oncha
 
   findOneByRewardIdAndInvestorId(rewardId: number, investorId: number) {
     return getRepository(OnchainTransactionsHistory).findOne({ investorId, loyaltyRewardId: rewardId });
+  }
+
+  getAllInvestorTransactionsByRewardIds(rewardIds: number[], investorId: number) {
+    return getRepository(OnchainTransactionsHistory).find({ loyaltyRewardId: In(rewardIds), investorId });
   }
 
   updateTransactionHash(rewardId: number, investorId: number, transactionHash: string) {

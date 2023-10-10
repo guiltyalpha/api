@@ -10,8 +10,8 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
-import { ClaimDto } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
-import { claimReward } from '../../services/loyalty/loyaltyProjectClaim';
+import { ClaimConfirmDto, ClaimDto } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
+import { claimReward, confirmRewardClaiming } from '../../services/loyalty/loyaltyProjectClaim';
 
 const logger = new RequestLogger();
 export const loyaltyProject = Router();
@@ -101,4 +101,25 @@ loyaltyProject.post(
       next(err);
     }
   },
+
+  loyaltyProject.post(
+    '/loyalty-project/:link/claim/confirm',
+    authMiddleware,
+    dtoValidationMiddleware(ClaimConfirmDto),
+    async (req, res, next) => {
+      try {
+        const projectLinkTitle = req.params.link;
+        if (!projectLinkTitle) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'No link title');
+
+        const result = await confirmRewardClaiming(projectLinkTitle, req['investorId'], req.body as ClaimConfirmDto);
+
+        logger.info(req, {
+          response: result,
+        });
+        res.send(result);
+      } catch (error) {
+        next(error);
+      }
+    },
+  ),
 );

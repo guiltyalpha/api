@@ -41,6 +41,7 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getClaimingDates } from '../../../db/helpers/claimingDates';
 import { TokenStandardDto } from '../../../db/types/interfaces/contractDto';
 import { nftModel } from '../../../db/models/nftModel';
+import { onChainTransactionsHistoryModel } from '../../../db/models/onChainTransactionsHistoryModel';
 
 const log = new Logger();
 
@@ -436,8 +437,11 @@ export async function generateInvestorInfo(
     questType: loyaltyProject.projectType,
   });
 
+  const claimingTransactions = await getClaimingTransactions(rewards, investorId);
+
   return {
     earnedPoints: investorProgress.earnedPoints,
+    claimingTransactions,
     scoreboard: {
       place: investorProgress.place,
       currentPrizePool,
@@ -729,6 +733,23 @@ const getLuckyDrawEligibleUsersCount = (questType: QuestType, questId: number, t
   if (questType !== QuestType.LuckyDraw || !threshold) return 0;
 
   return taskProgressModel.getLuckyDrawEligibleUsersCount(questId, threshold);
+};
+
+const getClaimingTransactions = async (rewards: LoyaltyReward[], investorId?: number) => {
+  if (!investorId) return {};
+
+  const rewardIds = rewards.map((item) => item.id);
+
+  const transactions = await onChainTransactionsHistoryModel.getAllInvestorTransactionsByRewardIds(
+    rewardIds,
+    investorId,
+  );
+
+  return transactions.reduce((acc, item) => {
+    if (!item.transactionHash) return acc;
+
+    return { ...acc, [item.loyaltyRewardId]: item.transactionHash };
+  }, {} as Record<number, string>);
 };
 
 async function getStatus(task: LoyaltyTask, taskProgress?: TaskProgress) {
