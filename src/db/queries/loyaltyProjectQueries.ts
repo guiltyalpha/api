@@ -371,7 +371,8 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
                           ? `,
                       						'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
                       						'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)`
-                          : ''
+                          : `,
+											'maxAnswers', (lt."body" ->> 'maxAnswers')::int`
                       }
 										)
 								END
@@ -955,7 +956,8 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
                         ? `,
                     					'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
                     					'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)`
-                        : ''
+                        : `,
+										'maxAnswers', (lt."body" ->> 'maxAnswers')::int`
                     }
 									)
 							END
