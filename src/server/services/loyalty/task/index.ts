@@ -46,19 +46,16 @@ export const completeLoyaltyTask = async (
   };
 
   const investor = await investorModel.getByInvestorId(investorId);
-
   if (!investor) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, `user doesn't exist`);
   }
 
   const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
-
   if (!loyaltyTask) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, `quest task doesn't exist`);
   }
 
   result.loyaltyTask = loyaltyTask;
-
   if (
     loyaltyTask.type !== LoyaltyTaskType.SignUp &&
     !DISABLE_CAPTCHA &&
@@ -68,7 +65,6 @@ export const completeLoyaltyTask = async (
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
-  // TODO: [Kairat] Вопрос к код-стайлу - иногда иф без пробела после связанной операции на получение, иногда - с
   const taskActive = await isTaskActive(loyaltyTask);
   if (!taskActive) {
     return result;
@@ -172,7 +168,7 @@ export const getTasksBody = async (
         if (localizedData) loyaltyTask.body.description = localizedData;
       }
     }
-    if (loyaltyTask.isOnboarding) {
+    if ('isOnboardingTask' in loyaltyTask.body) {
       if ('videoId' in loyaltyTask.body && loyaltyTask.body.videoId) {
         const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'videoId');
         if (localizedField) loyaltyTask.body.videoId = localizedField;

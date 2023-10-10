@@ -381,12 +381,13 @@ export async function mappingLoyaltyTasks({
 }): Promise<LoyaltyTaskDashboard[]> {
   return Promise.all(
     actualLoyaltyTasks.map(async (aTask) => {
-      const title = aTask.isOnboarding
-        ? await getLocalization(aTask.localizationId, language, 'title').then((data) => {
-            if (data) return data;
-            else return aTask.title;
-          })
-        : aTask.title;
+      const title =
+        'isOnboardingTask' in aTask.body
+          ? await getLocalization(aTask.localizationId, language, 'title').then((data) => {
+              if (data) return data;
+              else return aTask.title;
+            })
+          : aTask.title;
       const taskProgress = await taskProgressModel.getOneByConditionsWithRelations({
         investorId,
         loyaltyTaskId: aTask.id,
@@ -401,7 +402,7 @@ export async function mappingLoyaltyTasks({
         type: aTask.type,
         sortOrder: aTask.sortOrder,
         required: aTask.required,
-        isOnboardingTask: aTask.isOnboarding,
+        isOnboardingTask: !!('isOnboardingTask' in aTask.body),
         body: await getTasksBody(aTask, investorId, taskProgress, language),
         status: await getStatus(aTask, taskProgress),
       };

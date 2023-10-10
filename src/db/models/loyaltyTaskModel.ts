@@ -45,6 +45,7 @@ export class LoyaltyTaskModel {
       relations: ['loyaltyProject'],
     });
   }
+
   async getByLoyaltyLinkTitle(linkTitle: string) {
     return getRepository(LoyaltyTask).find({
       where: {
