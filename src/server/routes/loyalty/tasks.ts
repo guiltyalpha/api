@@ -37,12 +37,7 @@ loyaltyTasks.post(
   fileUpload('image').single('imgSrc'),
   async (req, res, next) => {
     try {
-      const loyaltyTaskId = Number(req.params.loyaltyTaskId);
-
       const language = req.header('language');
-      // TODO: [Kairat] Exception is being caught locally
-      if (!loyaltyTaskId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no loyaltyTaskId');
-
       const recaptchaToken: string | null = req.body.reCaptchaToken || null;
 
       delete req.body.reCaptchaToken;
@@ -51,7 +46,7 @@ loyaltyTasks.post(
 
       const success = await completeLoyaltyTask(
         req['investorId'] as number,
-        loyaltyTaskId,
+        Number(req.params.loyaltyTaskId),
         body,
         language,
         recaptchaToken,
@@ -91,13 +86,9 @@ loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/checkTask', async (req, res, ne
 
 loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req, res, next) => {
   try {
-    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    const investorId = req['investorId'];
     const loyaltyTaskId = Number(req.params.loyaltyTaskId);
     const subTaskId = Number(req.params.subTaskId);
-
-    // TODO: [Kairat] Exception is being caught locally
-    if (!loyaltyTaskId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no loyaltyTaskId');
-    if (!subTaskId && subTaskId !== 0) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no subTaskId');
 
     const subTask = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, investorId);
     logger.info(req, { subTask });

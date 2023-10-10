@@ -12,14 +12,14 @@ import {
   isCompletedAllTasksInQuest,
   isFirstCompletedTaskInQuest,
   isTaskAlreadyInDone,
-  validateTaskProgress,
+  validateQuizTask,
 } from '../taskProgress';
 import { DailyTaskBody, QuizLoyaltyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
 import { getConfig } from '../../../config';
 import { Logger } from '../../logger';
-import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
+import { BadRequestError, BadRequestErrorKeys, UnauthorizedError, UnauthorizedErrorKeys } from '../../../errors';
 import { verifyReCaptcha } from '../../recaptcha';
 import { LoyaltyTaskType, QuestType } from '../../../../db/types/interfaces/loyalty';
 import { NotificationsServerService } from '../../notifications.service';
@@ -46,19 +46,16 @@ export const completeLoyaltyTask = async (
   };
 
   const investor = await investorModel.getByInvestorId(investorId);
-
   if (!investor) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, `user doesn't exist`);
   }
 
-  const loyaltyTask = await getLoyaltyTask(loyaltyTaskId);
-
+  const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
   if (!loyaltyTask) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, `quest task doesn't exist`);
   }
 
   result.loyaltyTask = loyaltyTask;
-
   if (
     loyaltyTask.type !== LoyaltyTaskType.SignUp &&
     !DISABLE_CAPTCHA &&
@@ -68,7 +65,6 @@ export const completeLoyaltyTask = async (
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
-  // TODO: [Kairat] Вопрос к код-стайлу - иногда иф без пробела после связанной операции на получение, иногда - с
   const taskActive = await isTaskActive(loyaltyTask);
   if (!taskActive) {
     return result;
@@ -89,11 +85,14 @@ export const completeLoyaltyTask = async (
     return result;
   }
 
-  // TODO: [Kairat] почему именно такой порядок? сначала проверка выполнения таски, а потом isRequiredTasksCompleted?
-  const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
   let isRequiredTasksCompleted = true;
   if (!loyaltyTask.required) {
     isRequiredTasksCompleted = await isAllRequiredTasksCompleted(investor.id, loyaltyTask.loyaltyProjectId);
+  }
+
+  let completed: { status: boolean; json?: Record<string, any> } = { status: false };
+  if (isRequiredTasksCompleted) {
+    completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
   }
 
   if (completed.status && isRequiredTasksCompleted) {
@@ -113,8 +112,7 @@ export const completeLoyaltyTask = async (
       );
     }
 
-    //TODO: validateTaskProgress rename, just responsible for quest
-    const { isValid, body } = await validateTaskProgress(taskProgress, loyaltyTask, requestBody);
+    const { isValid, body } = await validateQuizTask(taskProgress, loyaltyTask, requestBody);
 
     if (!isValid && body) {
       result.body = body;
@@ -157,22 +155,6 @@ export const completeLoyaltyTask = async (
   return result;
 };
 
-// TODO: [Kairat] why not move this to the loyaltyTask model?
-const getLoyaltyTask = async (loyaltyTaskId: number) => {
-  const loyaltyTask = await getRepository(LoyaltyTask).findOne({
-    where: {
-      id: loyaltyTaskId,
-    },
-    relations: ['loyaltyProject'],
-  });
-
-  if (!loyaltyTask) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound, `quest task doesn't exist`);
-  }
-
-  return loyaltyTask;
-};
-
 export const getTasksBody = async (
   loyaltyTask: LoyaltyTask,
   investorId: number | undefined,
@@ -186,7 +168,7 @@ export const getTasksBody = async (
         if (localizedData) loyaltyTask.body.description = localizedData;
       }
     }
-    if (isOnboardingTask(loyaltyTask)) {
+    if ('isOnboardingTask' in loyaltyTask.body) {
       if ('videoId' in loyaltyTask.body && loyaltyTask.body.videoId) {
         const localizedField = await getLocalization(loyaltyTask.localizationId, language, 'videoId');
         if (localizedField) loyaltyTask.body.videoId = localizedField;
@@ -208,20 +190,15 @@ export const getTasksBody = async (
   return loyaltyTaskBodyMapper(loyaltyTask, investorId, taskProgress);
 };
 
-// TODO: [Kairat] why not move this to the loyaltyTask model?
-export const isOnboardingTask = (loyaltyTask: LoyaltyTask) => {
-  if ('isOnboardingTask' in loyaltyTask.body) {
-    return loyaltyTask.body.isOnboardingTask;
-  }
-
-  return false;
-};
-
 export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: number, investorId?: number) => {
   const loyaltyTask = await loyaltyTaskModel.getByLoyaltyTaskId(loyaltyTaskId);
 
   if (!loyaltyTask) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, `quest task doesn't exist`);
+  }
+
+  if (!investorId) {
+    throw new UnauthorizedError(UnauthorizedErrorKeys.WrongToken, `Wrong token or token is not provided`);
   }
 
   const taskBody = loyaltyTask.body as DailyTaskBody;
@@ -234,22 +211,17 @@ export const getSubTaskOfQuestTask = async (loyaltyTaskId: number, subTaskId: nu
     status: getStatusOfSubTask(selectedSubTask),
   };
 
-  // TODO: [Kairat] почему инвестора может не быть? судя по тому где этот метод вызывается - не может такого быть
-  // TODO: [Kairat] соответственно: why not move this to the loyaltyTask model? (ко всему методу в целом, не только
-  //  к этому блоку)
-  if (investorId) {
-    const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
+  const taskProgress = await taskProgressModel.getByInvestorAndTaskId(investorId, loyaltyTask.id);
 
-    if (!taskProgress) return selectedSubTask;
+  if (!taskProgress) return selectedSubTask;
 
-    const completedSubTask = (taskProgress?.json as DailyTaskProgressBody[]).find((item) => item.id === subTaskId);
+  const completedSubTask = (taskProgress?.json as DailyTaskProgressBody[]).find((item) => item.id === subTaskId);
 
-    if (completedSubTask) {
-      selectedSubTask = {
-        ...selectedSubTask,
-        ...completedSubTask,
-      };
-    }
+  if (completedSubTask) {
+    selectedSubTask = {
+      ...selectedSubTask,
+      ...completedSubTask,
+    };
   }
 
   return selectedSubTask;

@@ -19,7 +19,12 @@ export class LoyaltyTaskModel {
   }
 
   async getById(id: number) {
-    return getRepository(LoyaltyTask).findOne(id);
+    return getRepository(LoyaltyTask).findOneOrFail(
+      { id },
+      {
+        relations: ['loyaltyProject'],
+      },
+    );
   }
 
   async update(loyaltyTask: LoyaltyTask) {
@@ -40,6 +45,7 @@ export class LoyaltyTaskModel {
       relations: ['loyaltyProject'],
     });
   }
+
   async getByLoyaltyLinkTitle(linkTitle: string) {
     return getRepository(LoyaltyTask).find({
       where: {
