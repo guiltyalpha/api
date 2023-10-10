@@ -25,7 +25,6 @@ import { LoyaltyTaskType, QuestType } from '../../../../db/types/interfaces/loya
 import { NotificationsServerService } from '../../notifications.service';
 import { addExperience } from '../../experience';
 import { QuizProgressBody } from '../../../../db/types/interfaces/taskProgress/quiz.types';
-import { AuthenticationError } from '../../../../admin/errors';
 const logger = new Logger();
 
 const { DISABLE_CAPTCHA } = getConfig();
@@ -90,11 +89,14 @@ export const completeLoyaltyTask = async (
     return result;
   }
 
-  const completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
-
   let isRequiredTasksCompleted = true;
   if (!loyaltyTask.required) {
     isRequiredTasksCompleted = await isAllRequiredTasksCompleted(investor.id, loyaltyTask.loyaltyProjectId);
+  }
+
+  let completed: { status: boolean; json?: Record<string, any> } = { status: false };
+  if (isRequiredTasksCompleted) {
+    completed = await isTaskCompleted(investor.id, loyaltyTask, requestBody, language);
   }
 
   if (completed.status && isRequiredTasksCompleted) {
