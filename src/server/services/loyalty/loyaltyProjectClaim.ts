@@ -168,7 +168,11 @@ const claimTokenReward = async (reward: LoyaltyReward, investorId: number, trans
     });
   }
 
-  const rewardHash = await getErc20Hash(reward.contract.address, reward.contract.chainId, reward.amount);
+  const rewardHash = await getErc20Hash(
+    reward.contract.address,
+    reward.contract.chainId,
+    reward.amount * 10 ** (reward.contract.decimals || 0),
+  );
 
   const claimHash = await getClaimHash(
     reward.contract.chainId,
