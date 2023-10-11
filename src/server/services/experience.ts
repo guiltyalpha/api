@@ -43,18 +43,14 @@ export const addExperience = async (
   ];
 
   const uniqueQuestIds = await taskProgressModel.getUniqueQuestIdsSortedByDate(investorId);
-  const allowedQuests = uniqueQuestIds.slice(experieceLevel?.questLimit);
+  const allowedQuests = uniqueQuestIds.slice(0, Number(experieceLevel?.questLimit));
 
   if (!experienceTask) {
     log.info(`experienceTask with type ${data.experienceType} not found`);
     return;
   }
 
-  if (
-    questId &&
-    questLimitedExperienceTypes.includes(experienceTask.type) &&
-    !allowedQuests.includes(questId.toString())
-  ) {
+  if (questId && questLimitedExperienceTypes.includes(experienceTask.type) && !allowedQuests.includes(questId)) {
     log.info(`questLimit exceeded, questId: ${questId}`);
     return;
   }
