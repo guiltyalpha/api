@@ -64,8 +64,6 @@ export const getClaimingDates = ({
     result.end = claimingDates.end;
   }
 
-  console.log(result);
-
   if (result.start.getTime() > result.end.getTime()) {
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
