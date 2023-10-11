@@ -74,7 +74,10 @@ export const completeLoyaltyTask = async (
 
   const taskActive = await isTaskActive(loyaltyTask);
   if (!taskActive) {
-    return result;
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `loyaltyTask ${loyaltyTask.id} or quest is not active`,
+    );
   }
 
   const taskAlreadyInDone = await isTaskAlreadyInDone({
