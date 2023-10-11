@@ -593,10 +593,10 @@ export class TaskProgressModel {
   }
 
   async getUniqueQuestIdsSortedByDate(investorId: number) {
-    const uniqueIds = {};
+    const uniqueIds: number[] = [];
     const currDate = new Date();
     const today = new Date(currDate.getFullYear(), currDate.getMonth(), currDate.getDate(), 0, 0, 0);
-    const taskProgresses = getRepository(TaskProgress)
+    const taskProgresses = await getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
       .where('taskProgress.investorId = :investorId', { investorId })
       .andWhere('taskProgress.createdDate >= :today', { today })
@@ -604,13 +604,13 @@ export class TaskProgressModel {
       // .distinctOn(['taskProgress.loyaltyProjectId'])
       .getMany();
 
-    for (const taskProgress of await taskProgresses) {
+    for (const taskProgress of taskProgresses) {
       if (!uniqueIds[taskProgress.loyaltyProjectId]) {
-        uniqueIds[taskProgress.loyaltyProjectId] = true;
+        uniqueIds.push(taskProgress.loyaltyProjectId);
       }
     }
 
-    return Object.keys(uniqueIds);
+    return uniqueIds;
   }
 }
 
