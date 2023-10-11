@@ -10,10 +10,9 @@ const { APP_SECRET } = getConfig();
 import { RequestLogger } from '../../services/logger';
 import { fileUpload } from '../../middlewares/fileUpload';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
-import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { CheckTaskDto } from '../../../db/types/interfaces/checkTask/checkTask.dto';
 import { checkTask } from '../../services/checkTask/checkTask.service';
-import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { CompletedTaskResponce } from '../../../db/types/interfaces/loyalty/tasks';
 
 const logger = new RequestLogger();
 
@@ -44,16 +43,16 @@ loyaltyTasks.post(
 
       const body = req.file || req.body;
 
-      const success = await completeLoyaltyTask(
+      const success: CompletedTaskResponce = await completeLoyaltyTask(
         req['investorId'] as number,
         Number(req.params.loyaltyTaskId),
         body,
         language,
         recaptchaToken,
       );
-      logger.info(req, { success });
       delete success['loyaltyTask'];
 
+      logger.info(req, { success });
       res.send({ success });
     } catch (error) {
       next(error);
@@ -62,25 +61,15 @@ loyaltyTasks.post(
 );
 
 loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/checkTask', async (req, res, next) => {
-  const task = await loyaltyTaskModel.getByLoyaltyTaskId(+req.params.loyaltyTaskId);
-
-  if (!task)
-    throw new BadRequestError(
-      BadRequestErrorKeys.TaskWasNotFound,
-      `Task with id ${req.params.loyaltyTaskId} was not found`,
-    );
   try {
+    const task = await loyaltyTaskModel.getByLoyaltyTaskId(+req.params.loyaltyTaskId);
     const body = req.body as CheckTaskDto;
     const result = await checkTask(task, body);
-    res.send({
-      status: 200,
-      result,
-    });
-  } catch (e) {
-    logger.warn(req, {
-      error: e,
-    });
-    next(e);
+
+    logger.info(req, { status: 200, result });
+    res.send({ status: 200, result });
+  } catch (error) {
+    next(error);
   }
 });
 
@@ -91,6 +80,7 @@ loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req
     const subTaskId = Number(req.params.subTaskId);
 
     const subTask = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, investorId);
+
     logger.info(req, { subTask });
     res.send(subTask);
   } catch (error) {
