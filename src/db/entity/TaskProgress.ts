@@ -6,6 +6,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
   CreateDateColumn,
+  Unique,
 } from 'typeorm';
 import { Investor } from './Investor';
 import { LoyaltyProject } from './LoyaltyProject';
@@ -13,6 +14,7 @@ import { TaskProgressBody } from '../types/interfaces/taskProgress';
 import { LoyaltyTask } from './LoyaltyTask';
 
 @Entity()
+@Unique(['investorId', 'loyaltyProjectId', 'loyaltyTaskId'])
 export class TaskProgress {
   @PrimaryGeneratedColumn()
   id!: number;
