@@ -17,7 +17,7 @@ import { fileUpload } from '../../middlewares/fileUpload';
 import { plainToClass } from 'class-transformer';
 import { ImageDto } from '../../../db/types/interfaces/ImageDto';
 import { validate } from 'class-validator';
-import { compressImage, saveImage } from '../../services/image';
+import { saveImage } from '../../services/image';
 import { ImageMimeType } from '../../../db/types/interfaces/ImageDto';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { createLoyaltyTask, updateAndReplaceLoyaltyTasks } from '../../services/loyalty/task/loyaltyTask';
@@ -83,14 +83,10 @@ quest.put(
         throw validationErrors[0];
       }
 
-      const compressedBuffer = await compressImage(saveImageDto.data, 345);
-
-      const compressedSize = compressedBuffer.toString().length;
-
       const imageUrl = await saveImage({
         ...saveImageDto,
-        size: compressedSize,
-        data: compressedBuffer,
+        size: saveImageDto.size,
+        data: saveImageDto.data,
         mimeType: ImageMimeType.PNG,
       });
 
@@ -199,14 +195,10 @@ quest.put(
         throw validationErrors[0];
       }
 
-      const compressedBuffer = await compressImage(saveImageDto.data, 345);
-
-      const compressedSize = compressedBuffer.toString().length;
-
       const imageUrl = await saveImage({
         ...saveImageDto,
-        size: compressedSize,
-        data: compressedBuffer,
+        size: saveImageDto.size,
+        data: saveImageDto.data,
         mimeType: ImageMimeType.PNG,
       });
 
