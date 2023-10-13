@@ -1,9 +1,14 @@
-import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
+import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security, Query } from 'tsoa';
 import { ambassadorModel } from '../../../db/models/ambassador.model';
 import { InternalServerError, InternalServerErrorKeys } from '../../../server/errors';
 import { CreateAmbassadorDto } from '../../../db/types/interfaces/ambassador.types';
 import { bodyValidator } from '../../helpers/bodyValidator';
-import { createAmbassador, deleteAmbassador, updateAmbassador } from '../../services/ambassador.service';
+import {
+  createAmbassador,
+  deleteAmbassador,
+  findOneAmbassador,
+  updateAmbassador,
+} from '../../services/ambassador.service';
 
 @Route('admin/ambassador')
 @Tags('ambassador')
@@ -16,6 +21,11 @@ export class AmbassadorController extends Controller {
     } catch (e) {
       throw new InternalServerError(InternalServerErrorKeys.Default, 'Error on getting All Ambassadors');
     }
+  }
+
+  @Get('find')
+  public findOne(@Query() contact: string, @Query() method: string) {
+    return findOneAmbassador(contact, method);
   }
 
   @Post()

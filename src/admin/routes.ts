@@ -466,7 +466,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "Networks": {
         "dataType": "refEnum",
-        "enums": ["0x1","0x89","0x38","0xa86a","0xa4b1","0xa","0x141","0x42","0x5","0x7f08","0x1b59"],
+        "enums": ["0x1","0x89","0x38","0xa86a","0xa4b1","0xa","0x141","0x5","0x7f08","0x1b59"],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "DEXTaskBody": {
@@ -2855,6 +2855,33 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.getAll.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/ambassador/find',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(AmbassadorController)),
+            ...(fetchMiddlewares<RequestHandler>(AmbassadorController.prototype.findOne)),
+
+            function AmbassadorController_findOne(request: any, response: any, next: any) {
+            const args = {
+                    contact: {"in":"query","name":"contact","required":true,"dataType":"string"},
+                    method: {"in":"query","name":"method","required":true,"dataType":"string"},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new AmbassadorController();
+
+
+              const promise = controller.findOne.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);

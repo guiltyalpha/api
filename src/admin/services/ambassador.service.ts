@@ -48,3 +48,7 @@ export const deleteAmbassador = async (id: number) => {
   if (!isIdExist) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Ambassador with id ${id} was not found`);
   return ambassadorModel.delete(id);
 };
+
+export const findOneAmbassador = async (contact: string, method: string) => {
+  return ambassadorModel.findByContactAndMethod(contact, method);
+};
