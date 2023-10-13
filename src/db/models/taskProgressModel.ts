@@ -27,6 +27,7 @@ import {
   getCountAndGroupByProjectIdsQuery,
   getRandomForLuckyDrawQuery,
 } from '../queries/taskProgressQueries';
+import { ConflictError, ConflictErrorKeys } from '../../server/errors';
 
 export class TaskProgressModel {
   async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body: InviteTaskProgressBody) {
@@ -127,6 +128,16 @@ export class TaskProgressModel {
     if (!subTask) return null;
 
     if (taskProgress) {
+      const isDailySubTaskDuplicate: boolean = (taskProgress.json as DailyTaskProgressBody[]).filter((obj) => {
+        return obj.id === requestBody.id;
+      }).length
+        ? true
+        : false;
+
+      if (isDailySubTaskDuplicate) {
+        throw new ConflictError(ConflictErrorKeys.ConflictError, 'You have already completed this daily task');
+      }
+
       if (loyaltyTask.type === LoyaltyTaskType.Daily) {
         (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
         (taskProgress.json as DailyTaskProgressBody[]).push({

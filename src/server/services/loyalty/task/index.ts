@@ -100,9 +100,8 @@ export const completeLoyaltyTask = async (
   }
 
   if (completed.status && isRequiredTasksCompleted) {
-    await addInvitePointsForInviter(investorId, loyaltyTask, requestBody);
     const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
-
+    await addInvitePointsForInviter(investorId, loyaltyTask, requestBody);
     result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
     result.status = completed.status;
   }
