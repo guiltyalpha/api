@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { getPartnerProject } from '../../services/loyalty/partnerProject';
-import { Logger } from '../../helpers/dataDogLogger';
+import { RequestLogger } from '../../services/logger';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-const dataDogLogger = new Logger();
+
+const logger = new RequestLogger();
 export const partnerProject = Router();
 
 partnerProject.get('/partner-projects/:link', async (req, res, next) => {
@@ -12,7 +13,7 @@ partnerProject.get('/partner-projects/:link', async (req, res, next) => {
     if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
 
     const project = await getPartnerProject(projectLinkTitle, language);
-    dataDogLogger.info(req, { response: { project } });
+    logger.info(req, { response: { project } });
     res.send({ project });
   } catch (error) {
     next(error);

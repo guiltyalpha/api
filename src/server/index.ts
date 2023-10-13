@@ -1,9 +1,9 @@
 import { getConfig } from './config';
-import { logger } from './services/logger';
+import { Logger } from './services/logger';
 import { initDBConnection } from '../db/initDBConnection';
 import { server } from './app';
 
-const log = logger(__filename);
+const log = new Logger();
 
 (async () => {
   const config = getConfig();
@@ -30,12 +30,12 @@ const log = logger(__filename);
   });
 
   process.on('uncaughtException', (err) => {
-    log.error(err, `Uncaught Exception: ${err.message}`);
+    log.error(`Uncaught Exception: ${err.message}`);
     process.exit(1);
   });
 
   process.on('unhandledRejection', (reason, p) => {
-    log.fatal(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
-    p.catch((error) => log.error(error, 'unhandled error'));
+    log.error(`Possibly Unhandled Rejection at: Promise  ${p}, reason: ${reason}`);
+    p.catch((error) => log.error(error));
   });
 })();

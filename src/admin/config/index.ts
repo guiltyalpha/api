@@ -245,6 +245,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   SCRAPERAPI_KEY!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  NOTIFICATION_SERVICE_HOST!: string;
 }
 
 export const getConfig = (): ConfigDto => {

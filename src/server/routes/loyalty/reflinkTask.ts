@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getRepository } from 'typeorm';
-import { completeLoyaltyTask } from '../../services/loyalty/loyaltyTask';
+import { completeLoyaltyTask } from '../../services/loyalty/task';
 import { decryptRefLink } from '../../services/crypto';
 import { Investor, LoyaltyTask } from '../../../db/entity';
 import { getConfig } from '../../config';

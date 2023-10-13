@@ -1,11 +1,10 @@
 import { getRepository } from 'typeorm';
 import { Localization } from '../../db/entity';
-import { logger } from './logger';
+import { Logger } from './logger';
 
-const log = logger(__filename);
+const log = new Logger();
 export const getLocalization = async (objId: string, language?: string, fieldType?: string) => {
-  const $log = log.child({ traceId: objId, method: 'getLocalization' });
-  $log.trace('getLocalization');
+  log.warn('getLocalization');
   if (language != 'en' && language != undefined) {
     return await getRepository(Localization)
       .findOne({

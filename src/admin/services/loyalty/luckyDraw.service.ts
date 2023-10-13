@@ -1,6 +1,7 @@
 import { loyaltyProjectModel, taskProgressModel } from '../../../db/models';
 import { QuestType } from '../../../db/types/interfaces/loyalty';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
+import { AdminNotificationsService } from '../notifications.service';
 
 export const addWinnersToLuckyDraw = async () => {
   const projects = await loyaltyProjectModel.getProjectsByType(QuestType.LuckyDraw);
@@ -29,10 +30,19 @@ export const addWinnersToLuckyDraw = async () => {
           countOfLuckyDrawProgress.map((luckyDrawProgress) => luckyDrawProgress.investorId),
         );
 
-        winners.map(async (winner) => {
-          if (winner.earnedPoints >= threshold) {
-            await luckyDrawProgressModel.add(winner.loyaltyProjectId, winner.investorId);
-          }
+        await Promise.all(
+          winners.map(async (winner) => {
+            if (winner.earnedPoints >= threshold)
+              return await luckyDrawProgressModel.add(winner.loyaltyProjectId, winner.investorId);
+          }),
+        );
+        await AdminNotificationsService.createAndNotify({
+          type: 'luckyDraw',
+          title: `${project.title}:`,
+          message: 'You are eligible for the main draw!',
+          payload: {
+            userIDs: winners.map((w) => w.investorId),
+          },
         });
         await loyaltyProjectModel.setCompleted(project.id);
       }

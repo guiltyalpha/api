@@ -1,5 +1,6 @@
 import { ErrorRequestHandler } from 'express';
 import { JsonWebTokenError } from 'jsonwebtoken';
+import { RequestLogger } from '../services/logger';
 import {
   BadRequestError,
   ForbiddenError,
@@ -14,30 +15,43 @@ import {
 } from '../errors';
 import { MulterError } from 'multer';
 
-import { errorToLoggerProps, logger } from '../services/logger';
-import { Logger } from '../helpers/dataDogLogger';
-const dataDogLogger = new Logger();
+const logger = new RequestLogger();
 
-const log = logger(__filename);
+const ignoredRoutes = ['/loyalty-tasks/:loyaltyTaskId/checkTask'];
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
+  if (ignoredRoutes.includes(req.route.path)) {
+    return res.status(400).send({ ...err.body });
+  }
+
   if (err instanceof MulterError) {
     err = new BadRequestError(BadRequestErrorKeys.ImageUploadFileTooLarge);
   }
-  if (isHandledError(err)) {
-    dataDogLogger.warn(req, {
+  if (err.response && (err.response.status === 429 || err.response.status === 403)) {
+    logger.error(req, {
       err,
       errorStack: err.stack,
       errorKeys: Object.keys(err),
       countErrorKeys: Object.keys(err).length,
       typeofError: typeof err,
+      response: err.body,
     });
-  } else {
-    dataDogLogger.error(req, {
+  } else if (isHandledError(err)) {
+    logger.warn(req, {
       err,
       errorStack: err.stack,
       errorKeys: Object.keys(err),
       countErrorKeys: Object.keys(err).length,
+      typeofError: typeof err,
+      response: err.body,
+    });
+  } else {
+    logger.error(req, {
+      err,
+      errorStack: err.stack,
+      errorKeys: Object.keys(err),
+      countErrorKeys: Object.keys(err).length,
+      response: err.body,
     });
   }
 
@@ -62,8 +76,6 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
   // TODO: ask front end to check if we use message in conditions
   if (err instanceof RateLimitError)
     return res.status(429).send({ message: 'Too many requests', success: 'false', ...err.body });
-
-  log.error({ props: errorToLoggerProps(err) });
 
   err = new InternalServerError(InternalServerErrorKeys.Default);
   return res.status(err.body.statusCode).send({ success: false, ...err.body });

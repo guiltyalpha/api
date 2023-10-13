@@ -1,7 +1,7 @@
 import * as bcrypt from 'bcrypt';
 import { emailUserModel } from '../../../db/models/emailUserModel';
 import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../../errors';
-import { logger } from '../logger';
+import { Logger } from '../logger';
 import { sendGridApiService } from '../apis/sendGridApiService';
 import { getConfig } from '../../config';
 import {
@@ -14,15 +14,14 @@ import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { googleUserModel } from '../../../db/models/googleUserModel';
-import { validateReferralCode } from '../referral/referralProfile';
+import { validateReferralCode } from '../referralProfile';
 import { taskProgressModel } from '../../../db/models';
 import { verifyReCaptcha } from '../recaptcha';
-import { Logger } from '../../helpers';
-const dataDogLogger = new Logger();
+const logger = new Logger();
 
 const { FRONTEND_DOMAIN, DISABLE_CAPTCHA } = getConfig();
 
-const log = logger(__filename);
+const log = new Logger();
 
 export const registrationEmailEntryService = async (emailEntryDto: EmailRegistrationDto) => {
   let emailUser = await emailUserModel.getByEmail(emailEntryDto.email);
@@ -53,7 +52,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
   const isValidInviteCode = await taskProgressModel.getByInviteCode(emailEntryDto.referralCode);
 
   if (emailEntryDto.referralCode && !isValidReferralCode && !isValidInviteCode) {
-    dataDogLogger.warn(`Wrong referral code`, emailEntryDto);
+    logger.warn(`Wrong referral code ${emailEntryDto}`);
   }
 
   const emailSignToken = signEmailToken(emailUser.id);
@@ -70,9 +69,10 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
     return {
       flow: 'create',
       email: emailEntryDto.email,
+      investorId: emailUser.investorId,
     };
   } catch (error) {
-    log.error(error, `ERROR with sending verification email, investor: ${emailUser.id}`);
+    log.error(`ERROR with sending verification email, investor: ${emailUser.id}: ${error}`);
   }
 };
 

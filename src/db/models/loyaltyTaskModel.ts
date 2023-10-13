@@ -3,8 +3,8 @@ import { getRepository } from 'typeorm';
 import { LoyaltyTask } from '../../db/entity';
 
 export class LoyaltyTaskModel {
-  getByLoyaltyTaskId(loyaltyTaskId: number): Promise<LoyaltyTask | undefined> {
-    return getRepository(LoyaltyTask).findOne({
+  getByLoyaltyTaskId(loyaltyTaskId: number): Promise<LoyaltyTask> {
+    return getRepository(LoyaltyTask).findOneOrFail({
       where: { id: loyaltyTaskId },
       relations: ['loyaltyProject'],
     });
@@ -19,7 +19,12 @@ export class LoyaltyTaskModel {
   }
 
   async getById(id: number) {
-    return getRepository(LoyaltyTask).findOne(id);
+    return getRepository(LoyaltyTask).findOneOrFail(
+      { id },
+      {
+        relations: ['loyaltyProject'],
+      },
+    );
   }
 
   async update(loyaltyTask: LoyaltyTask) {
@@ -40,6 +45,7 @@ export class LoyaltyTaskModel {
       relations: ['loyaltyProject'],
     });
   }
+
   async getByLoyaltyLinkTitle(linkTitle: string) {
     return getRepository(LoyaltyTask).find({
       where: {

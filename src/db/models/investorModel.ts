@@ -1,7 +1,8 @@
-import { getRepository } from 'typeorm';
-import { Investor } from '../entity';
+import { getManager, getRepository } from 'typeorm';
+import { ExperienceLevel, Investor } from '../entity';
 import { walletUserModel } from './walletUserModel';
 import { GameSession } from '../types/interfaces/investor';
+import { InvestorQueries } from '../queries/investorQueries';
 
 interface CreateInvestorData {
   username: string;
@@ -120,6 +121,29 @@ export class InvestorModel {
 
   delete(investor: Investor) {
     return getRepository(Investor).remove(investor);
+  }
+
+  updateLastActivity(id: number) {
+    return getRepository(Investor).update(
+      {
+        id,
+      },
+      { lastActivity: new Date() },
+    );
+  }
+
+  getWithRecentActivity(investorIDs): Promise<Investor[]> {
+    const currentDate = new Date();
+    currentDate.setDate(currentDate.getDate() - 14);
+
+    const entityManager = getManager();
+    return entityManager.query(InvestorQueries.getWithRecentActivity(investorIDs), [currentDate]);
+  }
+
+  async getExpLevelById(investorId: number): Promise<ExperienceLevel> {
+    const manager = getManager();
+    const results: ExperienceLevel[] = await manager.query(InvestorQueries.getLevelByInvestorId(investorId));
+    return results[0];
   }
 }
 

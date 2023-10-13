@@ -1,5 +1,5 @@
 import { getConfig } from '../config';
-import { logger } from './logger';
+import { Logger } from './logger';
 import { isAddress } from 'web3-utils';
 import { sign, verify } from 'jsonwebtoken';
 
@@ -26,8 +26,8 @@ import { confirmingVerificationCode } from './2fa';
 
 import { TokensStorageHistoryTypes } from '../../db/types/interfaces/interface-index';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
-import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from './referral/referralProfile';
-import { inviteTaskSubtractPoints } from './loyalty/loyaltyTask/loyaltyTask';
+import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from './referralProfile';
+import { inviteTaskSubtractPoints } from './loyalty/task/loyaltyTask';
 import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 import { verifyMessage } from 'ethers';
@@ -35,7 +35,7 @@ import { constants } from '../config/constants';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
-const $log = logger(__filename);
+const log = new Logger();
 
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
@@ -45,7 +45,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
   try {
     referrerCode = await getReferrerCode(investor.id);
   } catch (e) {
-    $log.error(`Failed on getInvestorProfileInfo.getReferrerCode for investor ${investorId} => ${e}`);
+    log.error(`Failed on getInvestorProfileInfo.getReferrerCode for investor ${investorId} => ${e}`);
     referrerCode = 'NO-CODE';
   }
 
@@ -71,7 +71,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   try {
     referralInfo = await getReferralProfile(investorId);
   } catch (e) {
-    $log.error(`Failed on getInvestorProfileInfo.getReferralProfile for investor ${investorId} => ${e}`);
+    log.error(`Failed on getInvestorProfileInfo.getReferralProfile for investor ${investorId} => ${e}`);
     referralInfo = {
       referralProfit: 0,
       claimableReferralProfit: 0,
@@ -163,7 +163,6 @@ export const deleteInvestor = async (investorId: number, deleteToken: string | u
     }
   }
 
-  await inviteTaskSubtractPoints(investorId, 'allTypes');
   await investorModel.delete(investor);
 };
 

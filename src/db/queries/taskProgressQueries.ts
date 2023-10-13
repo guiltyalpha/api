@@ -277,23 +277,35 @@ export const GET_SCOREBOARD_PAGINATE = `
 export const GET_INVESTOR_SCOREBOARD_INFO = `
     SELECT
 	    "place",
-	    "investorAddress",
 	    "earnedPoints"
     FROM (
         SELECT
 		    tp."investorId" AS "investorId",
-		    wu."address" AS "investorAddress",
 		    SUM(tp."earnedPoints") AS "earnedPoints",
             ROW_NUMBER() OVER (
 			    ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
 		    ) AS "place"
         FROM task_progress AS tp
-		    LEFT JOIN investor AS i ON i.id=tp."investorId"
-            LEFT JOIN wallet_user AS wu ON wu."investorId"=tp."investorId"
 	    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints">0
-	    GROUP BY tp."investorId", i."username", wu."address"
+	    GROUP BY tp."investorId"
     ) AS "subQuery"
     WHERE "subQuery"."investorId"=$2
+`;
+
+export const GET_MIN_PLACE_POINTS = `
+    SELECT
+	    MIN("earnedPoints") AS "minPoints"
+    FROM (
+        SELECT
+		    SUM(tp."earnedPoints") AS "earnedPoints",
+            ROW_NUMBER() OVER (
+			    ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+		    ) AS "place"
+        FROM task_progress AS tp
+	    WHERE tp."loyaltyProjectId"=$1 AND tp."earnedPoints" > 0
+	    GROUP BY tp."investorId"
+    ) AS "subQuery"
+    WHERE "place" >= $2 AND "place" <= $3
 `;
 
 export const getCountAndGroupByProjectIdsQuery = (loyaltyProjectIds: number[], days: number) =>
@@ -308,21 +320,57 @@ export const getCountAndGroupByProjectIdsQuery = (loyaltyProjectIds: number[], d
   `;
 
 export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
+  WITH levels AS (
+    SELECT "subQuery"."loyaltyProjectId" AS "loyaltyProjectId",
+           "subQuery"."investorId"       AS "investorId",
+           "subQuery"."bonusLuckyDrawPercentage"            AS "bonusLuckyDrawPercentage",
+           "subQuery"."earnedPoints"    AS "earnedPoints"
+    FROM (SELECT tp."loyaltyProjectId" AS "loyaltyProjectId",
+                 tp."investorId"       AS "investorId",
+                 el."bonusLuckyDrawPercentage" AS "bonusLuckyDrawPercentage",
+                 SUM(tp."earnedPoints") AS "earnedPoints"
+          FROM task_progress AS tp
+                 JOIN (SELECT ep."investorId"        AS "investorId",
+                              SUM(ep."earnedPoints") AS "earnedPoints"
+                       FROM "experience_progress" AS ep
+                       GROUP BY ep."investorId") AS ep_sum ON tp."investorId" = ep_sum."investorId"
+                 JOIN "experience_level" AS el
+                      ON ep_sum."earnedPoints" >= el."pointsFrom" AND ep_sum."earnedPoints" <= el."pointsTo"
+          WHERE tp."loyaltyProjectId" = $1
+          ${excludedInvestorIds.length ? `AND tp."investorId" NOT IN (${excludedInvestorIds})` : ''}
+          GROUP BY tp."loyaltyProjectId", tp."investorId", el."bonusLuckyDrawPercentage")
+           AS "subQuery"
+  ),
+       CTE AS (
+         SELECT random() * (SELECT SUM(levels."bonusLuckyDrawPercentage") FROM levels) R FROM levels
+       )
+  SELECT DISTINCT "investorId", SUM(S) AS R, "earnedPoints", "loyaltyProjectId"
+  FROM (
+         SELECT "investorId", SUM(levels."bonusLuckyDrawPercentage") OVER (ORDER BY "investorId") AS S, R, "earnedPoints", "loyaltyProjectId"
+         FROM levels CROSS JOIN CTE
+       ) Q
+  WHERE S >= R
+  GROUP BY "investorId", R, "earnedPoints", "loyaltyProjectId"
+  HAVING SUM("earnedPoints") >= $2
+  LIMIT $3;
+`;
+
+export const GET_ELIGIBLE_USERS_COUNT = `
     SELECT
-	    "subQuery"."loyaltyProjectId" AS "loyaltyProjectId",
-      "subQuery"."investorId" AS "investorId",
-      "subQuery"."earnedPoints" AS "earnedPoints"
+      	COUNT(DISTINCT "subQuery"."investorId") AS "count"
     FROM (
 	    SELECT
-		    tp."loyaltyProjectId" AS "loyaltyProjectId",
 		    tp."investorId" AS "investorId",
 		    SUM(tp."earnedPoints") AS "earnedPoints"
 	    FROM task_progress AS tp
-	    WHERE tp."loyaltyProjectId"=$1
-		    ${excludedInvestorIds.length ? `AND tp."investorId" NOT IN (${excludedInvestorIds})` : ''}
-	    GROUP BY tp."investorId", tp."loyaltyProjectId"
-	    ORDER BY RANDOM()
+	    WHERE tp."loyaltyProjectId" = $1
+	    GROUP BY tp."investorId"
     ) AS "subQuery"
-    WHERE "subQuery"."earnedPoints">=$2
-    LIMIT $3
+    WHERE "subQuery"."earnedPoints" >= $2
 `;
+
+export const GET_UNIQUE_INVESTORS_OF_LOYALTY_PROJECT = `
+    SELECT DISTINCT "investorId"
+    FROM "task_progress"
+    WHERE "loyaltyProjectId" = $1
+  `;

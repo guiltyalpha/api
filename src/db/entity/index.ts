@@ -20,7 +20,7 @@ import { TwoFactorAuth } from './TwoFactorAuth';
 import { TwoFactorCodeSendHistory } from './TwoFactorCodeSendHistory';
 import { PartnerProject } from './PartnerProject';
 import { EmailUser } from './EmailUser';
-import { Token } from './Token';
+import { Contract } from './Contract';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
 import { PhoneUser } from './PhoneUser';
 import { TaskProgress } from './TaskProgress';
@@ -28,7 +28,13 @@ import { WalletUser } from './WalletUser';
 import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 import { LoyaltyReward } from './LoyaltyReward';
 import { Advertisement } from './Advertisement';
+import { Nft } from './Nft';
 import { Ambassador } from './Ambassador.entity';
+import { NotificationEntity } from './Notification.entity';
+import { ExperienceTask } from './ExperienceTask';
+import { ExperienceLevel } from './ExperienceLevel';
+import { ExperienceProgress } from './ExperienceProgress';
+import { OnchainTransactionsHistory } from './OnchainTransactionHistory';
 
 export const entities = [
   EmailSubscription,
@@ -53,7 +59,7 @@ export const entities = [
   TwoFactorCodeSendHistory,
   PartnerProject,
   EmailUser,
-  Token,
+  Contract,
   TrendingLoyaltyProjects,
   PhoneUser,
   TaskProgress,
@@ -61,7 +67,13 @@ export const entities = [
   LuckyDrawProgress,
   LoyaltyReward,
   Advertisement,
+  Nft,
   Ambassador,
+  NotificationEntity,
+  ExperienceTask,
+  ExperienceLevel,
+  ExperienceProgress,
+  OnchainTransactionsHistory,
 ];
 
 export {
@@ -87,7 +99,7 @@ export {
   TwoFactorCodeSendHistory,
   PartnerProject,
   EmailUser,
-  Token,
+  Contract,
   TrendingLoyaltyProjects,
   PhoneUser,
   TaskProgress,
@@ -95,5 +107,11 @@ export {
   LuckyDrawProgress,
   LoyaltyReward,
   Advertisement,
+  Nft,
   Ambassador,
+  NotificationEntity,
+  ExperienceTask,
+  ExperienceLevel,
+  ExperienceProgress,
+  OnchainTransactionsHistory,
 };

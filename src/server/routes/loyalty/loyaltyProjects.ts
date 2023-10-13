@@ -3,12 +3,17 @@ import { Router } from 'express';
 import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
 import { getLoyaltyProjects, getLoyaltyProject, generateInvestorInfo } from '../../services/loyalty/loyaltyProject';
-import { claimAQTokens } from '../../services/loyalty/loyaltyProjectClaim';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
-import { Logger } from '../../helpers/dataDogLogger';
+import { RequestLogger } from '../../services/logger';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-const dataDogLogger = new Logger();
+import { authMiddleware } from '../../middlewares/authValidating';
+import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
+import { ClaimConfirmDto, ClaimDto } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
+import { claimReward, confirmRewardClaiming } from '../../services/loyalty/loyaltyProjectClaim';
+
+const logger = new RequestLogger();
 export const loyaltyProject = Router();
 
 const { APP_SECRET } = getConfig();
@@ -19,7 +24,7 @@ loyaltyProject.get('/loyalty-projects', async (req, res, next) => {
 
     const filterOptions = getFilterOptions(req.query);
     const loyaltyProjects = await getLoyaltyProjects(investorId, filterOptions);
-    dataDogLogger.info(req, { response: { loyaltyProjects } });
+    logger.info(req, { response: { loyaltyProjects } });
     res.send(loyaltyProjects);
   } catch (err) {
     next(err);
@@ -34,7 +39,7 @@ loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language);
-    dataDogLogger.info(req, { response: { loyaltyProject } });
+    logger.info(req, { response: { loyaltyProject } });
     res.send(loyaltyProject);
   } catch (err) {
     next(err);
@@ -48,9 +53,10 @@ loyaltyProject.get('/loyalty-project/:link/investor', async (req, res, next) => 
 
     const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
     const loyaltyProject = await generateInvestorInfo(projectLinkTitle, investorId);
-    dataDogLogger.info(req, { response: { loyaltyProject } });
+    logger.info(req, { response: { loyaltyProject } });
     res.send(loyaltyProject);
   } catch (err) {
+    console.log(err);
     next(err);
   }
 });
@@ -69,25 +75,51 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
       page || 1,
       pageSize || 25,
     );
-    dataDogLogger.info(req, { response: { loyaltyProjectsScoreboard } });
+    logger.info(req, { response: { loyaltyProjectsScoreboard } });
     res.send(loyaltyProjectsScoreboard);
   } catch (err) {
     next(err);
   }
 });
 
-loyaltyProject.post('/loyalty-project/:link/claim', async (req, res, next) => {
-  try {
-    const projectLinkTitle = req.params.link;
-    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
+loyaltyProject.post(
+  '/loyalty-project/:link/claim',
+  authMiddleware,
+  dtoValidationMiddleware(ClaimDto),
+  async (req, res, next) => {
+    try {
+      const projectLinkTitle = req.params.link;
+      if (!projectLinkTitle) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'No link title');
 
-    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
-    if (!investorId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no investor');
+      const result = await claimReward(projectLinkTitle, req['investorId'], req.body.rewardId);
 
-    const claimed = await claimAQTokens(projectLinkTitle, investorId);
-    dataDogLogger.info(req, { response: { success: claimed } });
-    res.send({ success: claimed });
-  } catch (err) {
-    next(err);
-  }
-});
+      logger.info(req, {
+        response: { data: result ? { ...result, treasurySignature_: '*******' } : null, success: Boolean(result) },
+      });
+      res.send({ data: result, success: Boolean(result) });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  loyaltyProject.post(
+    '/loyalty-project/:link/claim/confirm',
+    authMiddleware,
+    dtoValidationMiddleware(ClaimConfirmDto),
+    async (req, res, next) => {
+      try {
+        const projectLinkTitle = req.params.link;
+        if (!projectLinkTitle) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'No link title');
+
+        const result = await confirmRewardClaiming(projectLinkTitle, req['investorId'], req.body as ClaimConfirmDto);
+
+        logger.info(req, {
+          response: result,
+        });
+        res.send(result);
+      } catch (error) {
+        next(error);
+      }
+    },
+  ),
+);

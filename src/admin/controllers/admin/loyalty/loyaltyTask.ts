@@ -1,16 +1,11 @@
 import { Controller, Path, Body, Get, Post, Put, Delete, Route, Tags, Security } from 'tsoa';
-import {
-  createLoyaltyTask,
-  deleteLoyaltyTask,
-  getLoyaltyTask,
-  getLoyaltyTasks,
-  updateLoyaltyTask,
-} from '../../../services/loyalty/loyaltyTask';
+import { createLoyaltyTask, getLoyaltyTasks, updateLoyaltyTask } from '../../../services/loyalty/loyaltyTask';
 
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
 import { saveLocalization } from '../../../services/localization';
 import { CreateLocalizationDto } from '../../../../db/types/interfaces/LozalizationDto';
 import { plainToClass } from 'class-transformer';
+import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 @Route('admin/loyalty-project/:projectId/loyalty-task')
 @Tags('loyalty-task')
@@ -28,7 +23,7 @@ export class LoyaltyTaskController extends Controller {
    */
   @Get('{loyaltyTaskId}')
   public getProjectById(@Path() projectId: number, @Path() loyaltyTaskId: number) {
-    return getLoyaltyTask(projectId, loyaltyTaskId);
+    return loyaltyTaskModel.getById(loyaltyTaskId);
   }
 
   /**
@@ -67,7 +62,7 @@ export class LoyaltyTaskController extends Controller {
    */
   @Delete('{loyaltyTaskId}')
   public async deleteLoyaltyTask(@Path() projectId: number, @Path() loyaltyTaskId: number) {
-    await deleteLoyaltyTask(projectId, loyaltyTaskId);
+    await loyaltyTaskModel.delete(loyaltyTaskId);
 
     return { success: true };
   }

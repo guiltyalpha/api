@@ -2,7 +2,7 @@ import { URLSearchParams } from 'url';
 import axios from 'axios';
 
 import { constants } from '../../config/constants';
-import { logger } from '../logger';
+import { Logger } from '../logger';
 import { getConfig } from '../../config';
 import { discordTokenModel } from '../../../db/models';
 import { discordDisconnectUserService, refreshDiscordAccessToken } from '../socialAuth/discord';
@@ -12,50 +12,11 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } =
   getConfig();
 
-const log = logger(__filename);
+const log = new Logger();
 
 interface DiscordGuilds {
   id: string;
   name: string;
-}
-
-interface DiscordInviteMetaInfo {
-  type: number;
-  code: string;
-  inviter: {
-    id: string;
-    username: string;
-    avatar: string;
-    discriminator: string;
-    public_flags: number;
-    flags: number;
-    banner: null;
-    accent_color: null;
-    global_name: string;
-    avatar_decoration: null;
-    banner_color: null;
-  };
-  expires_at: string;
-  guild: {
-    id: string;
-    name: string;
-    splash: null;
-    banner: null;
-    description: null;
-    icon: null;
-    features: [];
-    verification_level: number;
-    vanity_url_code: null;
-    nsfw_level: number;
-    nsfw: false;
-    premium_subscription_count: number;
-  };
-  guild_id: string;
-  channel: {
-    id: string;
-    type: number;
-    name: string;
-  };
 }
 
 class DiscordApiService {
@@ -68,13 +29,8 @@ class DiscordApiService {
       });
       return data;
     } catch (error) {
-      log.error(error.response?.data, 'Error discord api get userInfo');
-      if (error.response?.status === 401 && investorId) {
-        const { accessToken } = await refreshDiscordAccessToken(investorId);
-        return this.fetchUserInfo(accessToken);
-      }
-
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get userInfo');
+      log.error(`discordApiService.fetchUserInfo error: ${error.response?.data}`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.fetchUserInfo error');
     }
   }
 
@@ -110,8 +66,8 @@ class DiscordApiService {
         expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
       };
     } catch (error) {
-      log.error(error.response?.data, 'Error discord api get oauth token');
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get oauth token');
+      log.error(`discordApiService.fetchAccessTokenAndUser error: ${error.response?.data}`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.fetchAccessTokenAndUser error');
     }
   }
 
@@ -140,14 +96,16 @@ class DiscordApiService {
       };
     } catch (error) {
       await discordDisconnectUserService(investorId);
-      log.error(error.response?.data, 'Error discord api get oauth token');
-      throw new BadRequestError(BadRequestErrorKeys.DiscordRefreshToken);
+      log.error(`discordApiService.refreshAccessTokenAndUser error: ${error.response?.data}`);
+      throw new BadRequestError(BadRequestErrorKeys.DiscordRefreshToken, 'discordApiService.refreshAccessTokenAndUser error');
     }
   }
 
   async fetchGuilds(investorId: number, token?: string): Promise<DiscordGuilds[]> {
     try {
+      log.warn(`pultik fetchGuilds started for ${investorId} and ${token}`);
       const bearer = await discordTokenModel.getBearerToken(investorId);
+      log.warn(`pultik fetchGuilds bearer ${bearer} for ${investorId}`);
 
       const { data } = await axios.get(constants.discord.getApiUrl + 'users/@me/guilds', {
         headers: {
@@ -155,15 +113,12 @@ class DiscordApiService {
         },
       });
 
+      log.warn(`pultik fetchGuilds data ${JSON.stringify(data)} for ${investorId}`);
+
       return data;
     } catch (error) {
-      log.error(error.response?.data, 'Error discord api get guilds');
-      if (error.response?.status === 401 && !token) {
-        const { accessToken } = await refreshDiscordAccessToken(investorId);
-        return this.fetchGuilds(investorId, accessToken);
-      }
-
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guilds');
+      log.error(`discordApiService.fetchGuilds error: ${error.response?.data}`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.fetchGuilds error');
     }
   }
 
@@ -177,22 +132,21 @@ class DiscordApiService {
       });
       return data.roles;
     } catch (error) {
-      if (error.response?.status === 401 && !token) {
-        const { accessToken } = await refreshDiscordAccessToken(investorId);
-        return this.fetchGuildRoles(investorId, guildId, accessToken);
-      }
-      log.error(error.response?.data, 'Error discord api get guild member info');
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Error discord api get guild member info');
+      log.error(`discordApiService.fetchGuildRoles error: ${error.response?.data}`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.fetchGuildRoles error');
     }
   }
 
-  async getMetaInfoByInviteLink(inviteId: string): Promise<DiscordInviteMetaInfo> {
+  async getServerIdByInviteLink(inviteLink: string) {
     try {
-      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${inviteId}`);
-      return data;
+      const split = inviteLink.split('/')
+      const invite = split[split.length - 1]
+      const { data } = await axios.get(constants.discord.getApiUrl + `invite/${invite}`);
+      log.info(`guildMeta: ${JSON.stringify(data)}`);
+      return data.guild_id;
     } catch (error) {
-      console.log('error');
-      throw new Error(error);
+      log.error(`discordApiService.getServerIdByInviteLink error: ${error}`)
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.getServerIdByInviteLink error');
     }
   }
 }

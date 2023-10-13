@@ -1,13 +1,13 @@
-import { constants } from '../../config/constants';
-import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
-import { twitterApiRequests } from '../apis/twitterApiRequests';
-import { logger } from '../../services/logger';
 import axios from 'axios';
+import { constants } from '../../config/constants';
+import { twitterTokenModel } from '../../../db/models';
+import { twitterApiRequests } from './twitterApiRequests';
+import { Logger } from '../logger';
 import { getConfig } from '../../config';
 import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
-const log = logger(__filename);
+const log = new Logger();
 const { TWITTER_APP_BEARER_TOKEN, SCRAPERAPI_KEY } = getConfig();
 
 class TwitterApiService {
@@ -33,7 +33,7 @@ class TwitterApiService {
         return { username: aUser.username };
       });
     } catch (error) {
-      log.error(error, 'Error twitter api get friends');
+      log.error(`Error twitter api get friends: ${error}`);
       throw error;
     }
   }
@@ -44,7 +44,7 @@ class TwitterApiService {
       const result = await twitterApiRequests.fetchFollowers(oauthAccessToken, oauthAccessTokenSecret, twitterId);
       return result.data.map((aUser) => aUser.id);
     } catch (error) {
-      log.error(error, 'Error twitter api get Followers Ids');
+      log.error(`Error twitter api get Followers Ids: ${error}`);
       throw error;
     }
   }
@@ -64,7 +64,7 @@ class TwitterApiService {
           mentionTwitterUserIds: aTweet.user_mentions.map((anUser) => anUser.user_id),
         }));
     } catch (error) {
-      log.error(error, 'Error twitter api get mentions');
+      log.error(`Error twitter api get mentions: ${error}`);
       throw error;
     }
   }
@@ -85,7 +85,7 @@ class TwitterApiService {
           };
         });
     } catch (error) {
-      log.error(error, 'Error twitter api get quote re tweets');
+      log.error(`Error twitter api get quote re tweets: ${error}`);
       throw error;
     }
   }

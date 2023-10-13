@@ -28,7 +28,10 @@ export const BadRequestErrorKeys = Object.freeze({
   NotValidParameter: 'NotValidParameter',
   RedundantInvite: 'RedundantInvite',
   ReCaptchaTokenInvalid: 'ReCaptchaTokenInvalid',
+  GitCoinUserDoesntExist: 'GitCoinUserDoesntExist',
+  CannotFetchTokenNameAndSymbol: 'CannotFetchTokenNameAndSymbol',
   ImageUploadFileTooLarge: 'ImageUploadFileTooLarge',
+  InsufficientTokenAmount: 'InsufficientTokenAmount',
 });
 
 export const BadRequestErrorData = {
@@ -148,9 +151,21 @@ export const BadRequestErrorData = {
     errorCode: 1028,
     message: 'ReCaptcha Token',
   },
+  GitCoinUserDoesntExist: {
+    errorCode: 1029,
+    message: 'GitCoin User Doesnt Exist',
+  },
+  CannotFetchTokenNameAndSymbol: {
+    errorCode: 1030,
+    message: 'Cannot fetch token name and symbol',
+  },
   ImageUploadFileTooLarge: {
     errorCode: 1031,
     message: 'Image upload file too large',
+  },
+  InsufficientTokenAmount: {
+    errorCode: 1032,
+    message: 'Insufficient tokens amount',
   },
 };
 

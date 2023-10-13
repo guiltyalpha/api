@@ -1,9 +1,9 @@
 import { getRepository } from 'typeorm';
-import { Investor, Token } from '../../src/db/entity';
+import { Investor, Contract } from '../../src/db/entity';
 import { TokenType } from '../../src/db/types/interfaces/loyalty';
 
 export const populateTokens = async () => {
-  const tokenRepository = getRepository(Token);
+  const tokenRepository = getRepository(Contract);
   const investorRepository = getRepository(Investor);
   const investors = await investorRepository.find({});
 
@@ -35,7 +35,7 @@ export const populateTokens = async () => {
   ];
 
   for (const token of tokens) {
-    const tokenInstance = tokenRepository.create(token as Token);
+    const tokenInstance = await tokenRepository.create(token as Contract);
     await tokenRepository.save(tokenInstance);
   }
 };

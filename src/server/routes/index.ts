@@ -1,15 +1,12 @@
 import * as express from 'express';
 import bodyParser from 'body-parser';
 import cors from 'cors';
-import * as correlator from 'correlation-id';
-
-import { logger } from '../services/logger';
 
 import { errorRequestHandler } from './errorHandler';
 import { email } from './email';
 import { abiFunctions } from './abi';
 import { getRepository } from 'typeorm';
-import { ShortLink } from '../../db/entity/ShortLink';
+import { ShortLink } from '../../db/entity';
 import { partners } from './partner';
 import { loyaltyEvent } from './loyaltyEvent';
 import { socials } from './socialAuth';
@@ -24,10 +21,10 @@ import { resetPassword } from './resetPassword';
 import { partnerProject } from './loyalty/partnerProjects';
 import { token } from './token';
 import { twitter } from './twitter';
-import { quest as questAdminPanel } from './admin/loyalty/quest';
-import { task } from './admin/loyalty/task';
-import { project as loyaltyPartnerProject } from './admin/loyalty/project';
-import { Logger } from '../helpers';
+import { quest as questAdminPanel } from './admin/quest';
+import { task } from './admin/task';
+import { project as loyaltyPartnerProject } from './admin/project';
+import { RequestLogger } from '../services/logger';
 import { v4 as uuidv4 } from 'uuid';
 import { createNamespace } from 'cls-hooked';
 import { verifyAccessToken } from '../services/entry/jwt';
@@ -35,13 +32,14 @@ import { isExcludedToValidateRoutePath } from '../services/serverRouter.service'
 import { games } from './games';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { advertisement } from './advertisement';
+import { contract } from './contract';
+import { reward } from './admin/reward';
 import { ambassadorRouter } from './ambassador';
+import { notifications } from './notifications.controller';
 
 const session = createNamespace('cls-session');
 
-const dataDogLogger = new Logger();
-
-const log = logger(__filename);
+const logger = new RequestLogger();
 
 export const router = express.Router();
 
@@ -59,7 +57,7 @@ router.use((req, _res, next) => {
     session.run(() => {
       const logTraceId = uuidv4();
       session.set('logTraceId', logTraceId);
-      dataDogLogger.info(req, { logTraceId });
+      logger.info(req, { logTraceId });
       next();
     });
   } catch (err) {
@@ -72,20 +70,6 @@ router.get('/healthcheck', async (req, res) => {
 });
 
 const api = express.Router();
-
-router.use((req, res, next) => {
-  correlator.withId(() => {
-    const $log = log.child({
-      traceId: correlator.getId(),
-      method: req.method,
-      path: req.path,
-      queries: req.query,
-      body: req.body,
-    });
-    $log.trace('new request');
-    next();
-  });
-});
 
 router.get('/:redirect', async (req, res, next) => {
   try {
@@ -108,6 +92,8 @@ router.get('/:redirect', async (req, res, next) => {
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
+api.use(reward);
+api.use(contract);
 api.use(entry);
 api.use(investor);
 api.use(partners);
@@ -129,4 +115,5 @@ api.use(task);
 api.use(games);
 api.use(advertisement);
 api.use(ambassadorRouter);
+api.use(notifications);
 router.use(errorRequestHandler);

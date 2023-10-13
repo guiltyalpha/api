@@ -1,5 +1,6 @@
 import { AdditionalProgram, PartnerTask } from './index';
 import { Networks, NFTTypes } from '../blockchain.types';
+import { LoyaltyTask } from '../../../entity';
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
@@ -76,7 +77,7 @@ export interface JoinDiscordLoyaltyTaskBody {
 }
 
 export interface RoleDiscordLoyaltyTaskBody {
-  serverId: string;
+  serverId?: string;
   roleId: string;
   roleName: string;
   description: string | null;
@@ -238,4 +239,17 @@ export interface BridgeTaskBody {
   methodAbi: any[];
   tokenAddress: string;
   threshold?: number;
+}
+
+export interface GitCoinTaskBody {
+  description: string;
+  threshold: number;
+  gitCoinScorerId?: string;
+  gitCoinApiKey?: string;
+}
+
+export interface CompletedTaskResponce {
+  status: boolean;
+  body: Record<string, string | number | boolean>;
+  loyaltyTask?: LoyaltyTask;
 }

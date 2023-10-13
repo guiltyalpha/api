@@ -11,11 +11,12 @@ export const COMPILE_REWARDS = `
 	   	 		ELSE CEIL(SUM(lr."amount"))
 			 END) AS "amount"
 		FROM "loyalty_reward" AS lr
-			LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
+			LEFT JOIN "contract" AS t ON lr."contractId"=t."id"
 			LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
+		WHERE lr."verified"=TRUE
 		GROUP BY
 			lr."loyaltyProjectId",
-			lr."tokenId",
+			lr."contractId",
 			t."symbol",
 			t."logo",
 			t."type",
@@ -370,7 +371,8 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
                           ? `,
                       						'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
                       						'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)`
-                          : ''
+                          : `,
+											'maxAnswers', (lt."body" ->> 'maxAnswers')::int`
                       }
 										)
 								END
@@ -487,6 +489,20 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 									)
 								END
 							)
+          WHEN (lt."type" = $30) THEN
+              (
+                CASE
+                  WHEN (tp IS NULL) THEN
+                    jsonb_build_object(
+                      'description', lt."body" ->> 'description',
+                      'partnerProjectLink', lt."body" -> 'partnerTask' ->> 'projectLink'
+                      )
+                  ELSE jsonb_build_object(
+                    'description', lt."body" ->> 'description',
+                    'completedAt', tp."completedAt"
+                    )
+                  END
+                )
 						WHEN (
 							lt."type" = $12 OR
 							lt."type" = $13 OR
@@ -683,12 +699,12 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 		   	 		ELSE CEIL(SUM(lr."amount"))
 				 END) AS "amount"
 			FROM "loyalty_reward" AS lr
-				LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
+				LEFT JOIN "contract" AS t ON lr."contractId"=t."id"
 				LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
-			WHERE lp."linkTitle"=$1
+			WHERE lp."linkTitle"=$1 AND lr."verified"=TRUE
 			GROUP BY
 				lr."loyaltyProjectId",
-				lr."tokenId",
+				lr."contractId",
 				t."symbol",
 				t."logo",
 				lp."projectType"
@@ -749,6 +765,8 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 				lp."socialDescription" AS "socialDescription",
 		   		lp."preview_img" AS "preview_img",
 		   		lp."sortOrder" AS "sortOrder",
+				lp."eligibleUsersCount" AS "eligibleUsersCount",
+				lp."threshold" AS "threshold",
 		        lp."visible" AS "visible",
 				lp."featured" AS "featured",
 				(SELECT COUNT(DISTINCT tp."investorId")::int FROM "task_progress" AS tp WHERE tp."loyaltyProjectId"=lp."id") AS "participants",
@@ -778,6 +796,8 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 		   	rlp."socialDescription",
 		   	rlp."loyaltyTasks",
 			rlp."preview_img",
+			rlp."eligibleUsersCount",
+			rlp."threshold",
 			rlp."participants"
 		FROM "resultLoyaltyProject" AS rlp
 `;
@@ -936,7 +956,8 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
                         ? `,
                     					'maxAnswers', (lt."body" ->> 'maxAnswers')::int,
                     					'answers', COALESCE((lt."body" ->> 'answers')::jsonb, '[]'::jsonb)`
-                        : ''
+                        : `,
+										'maxAnswers', (lt."body" ->> 'maxAnswers')::int`
                     }
 									)
 							END
@@ -1053,6 +1074,20 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 								)
 							END
 						)
+          WHEN (lt."type" = $30) THEN
+            (
+              CASE
+                WHEN (tp IS NULL) THEN
+                  jsonb_build_object(
+                    'description', lt."body" ->> 'description',
+                    'partnerProjectLink', lt."body" -> 'partnerTask' ->> 'projectLink'
+                    )
+                ELSE jsonb_build_object(
+                  'description', lt."body" ->> 'description',
+                  'completedAt', tp."completedAt"
+                  )
+                END
+              )
 					WHEN (
 						lt."type" = $12 OR
 						lt."type" = $13 OR
@@ -1291,12 +1326,12 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	   	 		ELSE CEIL(SUM(lr."amount"))
 			 END) AS "amount"
 		FROM "loyalty_reward" AS lr
-			LEFT JOIN "token" AS t ON lr."tokenId"=t."id"
+			LEFT JOIN "contract" AS t ON lr."contractId"=t."id"
 			LEFT JOIN "loyalty_project" AS lp ON lr."loyaltyProjectId"=lp."id"
-		WHERE lp."linkTitle"=$1
+		WHERE lp."linkTitle"=$1 AND lr."verified"=TRUE
 		GROUP BY
 			lr."loyaltyProjectId",
-			lr."tokenId",
+			lr."contractId",
 			t."symbol",
 			t."logo",
 			lp."projectType"
@@ -1318,6 +1353,7 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	"resultLoyaltyProject" AS (
 	   	SELECT
 	   		lp."id" AS "id",
+			lp."completed" AS "completed",
 	   		jsonb_agg(
 				jsonb_build_object(
 	   				'logo', pp."logo",
@@ -1356,6 +1392,8 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 			lp."socialDescription" AS "socialDescription",
 	   		lp."preview_img" AS "preview_img",
 	   		lp."sortOrder" AS "sortOrder",
+			lp."eligibleUsersCount" AS "eligibleUsersCount",
+			lp."threshold" AS "threshold",
 	        lp."visible" AS "visible",
 			lp."featured" AS "featured",
 			(SELECT COUNT(DISTINCT tp."investorId")::int FROM "task_progress" AS tp WHERE tp."loyaltyProjectId"=lp."id") AS "participants",
@@ -1369,6 +1407,8 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	   	GROUP BY lp."id", rr."rewards", "loyaltyTasks"."loyaltyTasks"
 	)
 	  SELECT
+	  	rlp."id",
+		rlp."completed",
 		rlp."linkTitle",
 		rlp."title",
 	   	rlp."partnerProjects",
@@ -1383,6 +1423,8 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	   	rlp."socialDescription",
 	   	rlp."loyaltyTasks",
 		rlp."preview_img",
+		rlp."eligibleUsersCount",
+		rlp."threshold",
 		rlp."participants"
 	FROM "resultLoyaltyProject" AS rlp
 `;

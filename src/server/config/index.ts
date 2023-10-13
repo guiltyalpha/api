@@ -342,7 +342,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X1_SCAN: string;
-
   @Expose()
   @IsString()
   @IsNotEmpty()
@@ -429,15 +428,6 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X141_RPC_URL: string;
-  //OKT EXPLORER;
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  X42_SCAN_API_KEY: string;
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
-  X42_RPC_URL: string;
   //BITGERT EXPLORER;
   @Expose()
   @IsString()
@@ -456,6 +446,22 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X1B59_RPC_URL: string;
+  //GOERLI
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X5_RPC_URL: string;
+
+  // GOERLI
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X5_DEPLOYER: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X5_TREASURY: string;
 
   @Expose()
   @IsString()
@@ -466,6 +472,26 @@ class ConfigDto {
   @IsString()
   @IsOptional()
   DISABLE_CAPTCHA: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  CONTRACT_PRIVATE_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  GIT_COIN_SCORE_ID: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  GIT_COIN_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  NOTIFICATION_SERVICE_HOST!: string;
 }
 
 export const getConfig = (): ConfigDto => {

@@ -1,6 +1,6 @@
 import { LoyaltyProject, LoyaltyReward } from '../../../db/entity';
 import { tokensStorageHistoryModel } from '../../../db/models';
-import { updateReferralProfile } from '../referral/referralProfile';
+import { updateReferralProfile } from '../referralProfile';
 import { updateTokensStorage } from '../tokenStorage';
 import { TokensStorageHistoryTypes } from '../../../db/types/interfaces/interface-index';
 
