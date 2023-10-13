@@ -14,12 +14,23 @@ import {
   isTaskAlreadyInDone,
   validateQuizTask,
 } from '../taskProgress';
-import { DailyTaskBody, QuizLoyaltyTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
+import {
+  CompletedTaskResponce,
+  DailyTaskBody,
+  QuizLoyaltyTaskBody,
+} from '../../../../db/types/interfaces/loyalty/tasks';
 import { DailyTaskProgressBody } from '../../../../db/types/interfaces/taskProgress/dailyTask.types';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
 import { getConfig } from '../../../config';
 import { Logger } from '../../logger';
-import { BadRequestError, BadRequestErrorKeys, UnauthorizedError, UnauthorizedErrorKeys } from '../../../errors';
+import {
+  BadRequestError,
+  BadRequestErrorKeys,
+  ConflictError,
+  ConflictErrorKeys,
+  UnauthorizedError,
+  UnauthorizedErrorKeys,
+} from '../../../errors';
 import { verifyReCaptcha } from '../../recaptcha';
 import { LoyaltyTaskType, QuestType } from '../../../../db/types/interfaces/loyalty';
 import { NotificationsServerService } from '../../notifications.service';
@@ -39,11 +50,7 @@ export const completeLoyaltyTask = async (
   const result = {
     status: false,
     body: {},
-  } as {
-    status: boolean;
-    body: Record<string, string | number | boolean>;
-    loyaltyTask?: LoyaltyTask;
-  };
+  } as CompletedTaskResponce;
 
   const investor = await investorModel.getByInvestorId(investorId);
   if (!investor) {
@@ -67,7 +74,10 @@ export const completeLoyaltyTask = async (
 
   const taskActive = await isTaskActive(loyaltyTask);
   if (!taskActive) {
-    return result;
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `loyaltyTask ${loyaltyTask.id} or quest is not active`,
+    );
   }
 
   const taskAlreadyInDone = await isTaskAlreadyInDone({
@@ -75,14 +85,8 @@ export const completeLoyaltyTask = async (
     loyaltyTask,
     requestBody,
   });
-
   if (taskAlreadyInDone) {
-    // TODO: [Kairat] тут нужен логгинг? было бы хорошо продумать, когда/где он реально нужен, а когда - нет.
-    //  лучше всего всё это решить не логгингом а возвращением конкретных ошибок для каждого конкретного кейса
-    //  (в рамках этого файла оно +- так и работает, тут вопросов минимум, но в целом весь complete модуль и
-    //  связанную логику во всех файлах я не просматривал
-    logger.info(`loyaltyTask ${loyaltyTaskId} is already done`);
-    return result;
+    throw new ConflictError(ConflictErrorKeys.ConflictError, `loyaltyTask ${loyaltyTaskId} is already done`);
   }
 
   let isRequiredTasksCompleted = true;
@@ -96,9 +100,8 @@ export const completeLoyaltyTask = async (
   }
 
   if (completed.status && isRequiredTasksCompleted) {
-    await addInvitePointsForInviter(investorId, loyaltyTask, requestBody);
     const taskProgress = await createTaskProgress(investorId, loyaltyTask, completed.json, requestBody, language);
-
+    await addInvitePointsForInviter(investorId, loyaltyTask, requestBody);
     result.body = await getTasksBody(loyaltyTask, investor.id, taskProgress, language);
     result.status = completed.status;
   }

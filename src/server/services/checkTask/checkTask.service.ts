@@ -21,6 +21,6 @@ export const checkTask = async (task: LoyaltyTask, body: CheckTaskDto): Promise<
   }
   throw new BadRequestError(
     BadRequestErrorKeys.NotValidParameter,
-    `Task with id ${task.id} doesnt implemented for checking`,
+    `Task with id ${task.id} doesn't implemented for checking`,
   );
 };

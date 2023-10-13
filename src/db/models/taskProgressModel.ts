@@ -27,6 +27,7 @@ import {
   getCountAndGroupByProjectIdsQuery,
   getRandomForLuckyDrawQuery,
 } from '../queries/taskProgressQueries';
+import { ConflictError, ConflictErrorKeys } from '../../server/errors';
 
 export class TaskProgressModel {
   async findOrCreateInviteTaskProgress(investorId: number, loyaltyTask: LoyaltyTask, body: InviteTaskProgressBody) {
@@ -127,6 +128,16 @@ export class TaskProgressModel {
     if (!subTask) return null;
 
     if (taskProgress) {
+      const isDailySubTaskDuplicate: boolean = (taskProgress.json as DailyTaskProgressBody[]).filter((obj) => {
+        return obj.id === requestBody.id;
+      }).length
+        ? true
+        : false;
+
+      if (isDailySubTaskDuplicate) {
+        throw new ConflictError(ConflictErrorKeys.ConflictError, 'You have already completed this daily task');
+      }
+
       if (loyaltyTask.type === LoyaltyTaskType.Daily) {
         (requestBody as DailyTaskProgressBody).status = DailyStatus.Confirmed;
         (taskProgress.json as DailyTaskProgressBody[]).push({
@@ -593,10 +604,10 @@ export class TaskProgressModel {
   }
 
   async getUniqueQuestIdsSortedByDate(investorId: number) {
-    const uniqueIds = {};
+    const uniqueIds: number[] = [];
     const currDate = new Date();
     const today = new Date(currDate.getFullYear(), currDate.getMonth(), currDate.getDate(), 0, 0, 0);
-    const taskProgresses = getRepository(TaskProgress)
+    const taskProgresses = await getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
       .where('taskProgress.investorId = :investorId', { investorId })
       .andWhere('taskProgress.createdDate >= :today', { today })
@@ -604,13 +615,13 @@ export class TaskProgressModel {
       // .distinctOn(['taskProgress.loyaltyProjectId'])
       .getMany();
 
-    for (const taskProgress of await taskProgresses) {
+    for (const taskProgress of taskProgresses) {
       if (!uniqueIds[taskProgress.loyaltyProjectId]) {
-        uniqueIds[taskProgress.loyaltyProjectId] = true;
+        uniqueIds.push(taskProgress.loyaltyProjectId);
       }
     }
 
-    return Object.keys(uniqueIds);
+    return uniqueIds;
   }
 }
 

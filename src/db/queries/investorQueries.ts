@@ -7,13 +7,17 @@ export namespace InvestorQueries {
   `;
 
   export const getLevelByInvestorId = (investorId: number) => `
-    SELECT *
-    FROM experience_level el
-    WHERE (
-      SELECT SUM(ep."earnedPoints")
+    WITH EarnedPoints AS (
+      SELECT SUM(ep."earnedPoints") AS totalPoints
       FROM experience_progress ep
       WHERE ep."investorId" = ${investorId}
-    ) BETWEEN el."pointsFrom" AND el."pointsTo"
+    )
+    
+    SELECT el.*
+    FROM experience_level el
+    LEFT JOIN EarnedPoints ep ON ep.totalPoints BETWEEN el."pointsFrom" AND el."pointsTo"
+    WHERE ep.totalPoints IS NOT NULL
+      OR el."pointsTo" = (SELECT MIN("pointsTo") FROM experience_level)
     LIMIT 1;
   `;
 }

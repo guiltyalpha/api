@@ -24,11 +24,11 @@ export class OnchainTransactionsHistory {
   @Column({ nullable: false })
   loyaltyRewardId!: number;
 
-  @ManyToOne(() => Investor, { nullable: false })
+  @ManyToOne(() => Investor, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn()
   investor!: Investor;
-  @Column({ nullable: false })
-  investorId!: number;
+  @Column({ nullable: true })
+  investorId?: number | null;
 
   @Column('jsonb', { nullable: false, default: [], unique: false })
   tokenIds?: number[];

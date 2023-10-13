@@ -59,16 +59,16 @@ export const getClaimingDates = ({
   if (claimingDates.start && new Date(claimingDates.start).getTime() >= new Date(questEndAt).getTime()) {
     result.start = claimingDates.start;
   }
+
   if (claimingDates.end && new Date(claimingDates.end).getTime() > new Date(result.start).getTime()) {
     result.end = claimingDates.end;
   }
 
-  if (oldClaimingDates?.start && new Date(oldClaimingDates.start).getTime() >= new Date(questEndAt).getTime()) {
-    result.start = oldClaimingDates.start;
-  }
-
-  if (oldClaimingDates?.end && new Date(oldClaimingDates.end).getTime() >= new Date(result.start).getTime()) {
-    result.end = oldClaimingDates.end;
+  if (result.start.getTime() > result.end.getTime()) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `claimingStartAt can't be greater than claimingEndAt`,
+    );
   }
 
   return result;

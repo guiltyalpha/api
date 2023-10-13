@@ -108,7 +108,11 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[5].id}/completed`)
       .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success.status).toBe(false);
+    expect(response.body.success).toBe('false');
+    expect(response.body).toHaveProperty('name');
+    expect(response.body).toHaveProperty('errorCode');
+    expect(response.body).toHaveProperty('statusCode');
+    expect(response.body).toHaveProperty('message');
   });
 
   /* ========== REQUIRED TASK ==========*/
@@ -191,7 +195,7 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[18].id}/completed`)
       .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success).toBe(false);
+    expect(response.body.success.status).toBe(false);
   });
 
   it('(discord | roleDiscord) should return true', async () => {
