@@ -8,7 +8,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { TwitterUser } from './TwitterUser';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
 import { DiscordUser } from './DiscordUser';
