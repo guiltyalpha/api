@@ -389,7 +389,7 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
   return isValidBody;
 };
 
-export const inviteTaskSubtractPoints = async (
+export const subtractInviteTaskPoints = async (
   invitedInvestorId: number,
   type: 'discord' | 'twitter' | 'telegram' | 'wallet' | 'allTypes',
 ) => {

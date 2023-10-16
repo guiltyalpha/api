@@ -27,7 +27,7 @@ import { confirmingVerificationCode } from './2fa';
 import { TokensStorageHistoryTypes } from '../../db/types/interfaces/interface-index';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
 import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from './referralProfile';
-import { inviteTaskSubtractPoints } from './loyalty/task/loyaltyTask';
+import { subtractInviteTaskPoints } from './loyalty/task/loyaltyTask';
 import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 import { verifyMessage } from 'ethers';
@@ -256,7 +256,7 @@ const updateInvestorWallet = async ({
         throw new BadRequestError(BadRequestErrorKeys.WalletAlreadyUsed);
 
       if (investor.username && !investorWithSameWallet.username) {
-        await inviteTaskSubtractPoints(investor.id, 'wallet');
+        await subtractInviteTaskPoints(investor.id, 'wallet');
         const questOnChainTasks = await taskProgressModel.getByConditionsWithRelations(
           {
             investorId: investor.id,
@@ -282,7 +282,7 @@ const updateInvestorWallet = async ({
     }
 
     if (investor.walletUser) {
-      await inviteTaskSubtractPoints(investor.id, 'wallet');
+      await subtractInviteTaskPoints(investor.id, 'wallet');
       const questOnChainTasks = await taskProgressModel.getByConditionsWithRelations(
         {
           investorId: investor.id,
@@ -311,7 +311,7 @@ const updateInvestorWallet = async ({
     }
   }
   if (investor.walletUser && (wallet === null || wallet === '')) {
-    await inviteTaskSubtractPoints(investor.id, 'wallet');
+    await subtractInviteTaskPoints(investor.id, 'wallet');
     const questOnChainTasks = await taskProgressModel.getByConditionsWithRelations(
       {
         investorId: investor.id,
