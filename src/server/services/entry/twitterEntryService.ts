@@ -1,5 +1,4 @@
 import { twitterTokenModel } from '../../../db/models/twitterTokenModel';
-import { twitterUserModel } from '../../../db/models/twitterUserModel';
 import { TwitterEntryDto } from '../../../db/types/interfaces/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
@@ -10,7 +9,8 @@ import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   const twitterOathData = await twitterApiService.fetchAuthData(twitterEntryDto);
 
-  const existedTwitterUser = await twitterUserModel.getByTwitterId(twitterOathData.results.user_id);
+  const existedTwitterUser = await twitterTokenModel.getByTwitterId(twitterOathData.results.user_id);
+
   if (existedTwitterUser) {
     if (existedTwitterUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
@@ -35,13 +35,8 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   }
 
   const investor = await createInvestor();
-  const twitterUser = await twitterUserModel.create({
-    investorId: investor.id,
-    twitterId: twitterOathData.results.user_id,
-    twitterUsername: twitterOathData.results.screen_name,
-  });
 
-  await twitterTokenModel.create({
+  const twitterToken = await twitterTokenModel.create({
     investorId: investor.id,
     twitterId: twitterOathData.results.user_id,
     twitterUsername: twitterOathData.results.screen_name,
@@ -49,5 +44,5 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
     oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
   });
 
-  return generateEntryResponse(twitterUser.investorId, EntryFlowEnum.Create, twitterUser.twitterUsername);
+  return generateEntryResponse(twitterToken.investorId, EntryFlowEnum.Create, twitterToken.twitterUsername);
 };

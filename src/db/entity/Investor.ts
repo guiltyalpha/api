@@ -53,9 +53,6 @@ export class Investor {
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;
 
-  @OneToOne(() => TwitterUser, (tu) => tu.investor, { onDelete: 'CASCADE' })
-  twitterUser!: TwitterUser;
-
   @OneToOne(() => DiscordUser, (du) => du.investor, { onDelete: 'CASCADE' })
   discordUser!: DiscordUser;
 
