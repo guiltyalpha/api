@@ -2,12 +2,12 @@ import { Twilio } from 'twilio';
 
 import { getConfig } from '../../config';
 
-const { TWILIO_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE } = getConfig();
+const { TWILIO_ACCOUNT_SID, TWILIO_KEY_SID, TWILIO_AUTH_TOKEN_SECRET, TWILIO_VERIFY_SERVICE } = getConfig();
 
 class TwilioApiService {
   private client: InstanceType<typeof Twilio>;
   constructor() {
-    this.client = new Twilio(TWILIO_SID, TWILIO_AUTH_TOKEN);
+    this.client = new Twilio(TWILIO_KEY_SID, TWILIO_AUTH_TOKEN_SECRET, { accountSid: TWILIO_ACCOUNT_SID });
   }
 
   sendCode(phoneNumber: string) {
