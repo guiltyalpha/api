@@ -5,7 +5,6 @@ import { Partner } from './Partner';
 import { LoyaltyEvent } from './LoyaltyEvent';
 import { LoyaltyProject } from './LoyaltyProject';
 import { LoyaltyTask } from './LoyaltyTask';
-import { TwitterUser } from './TwitterUser';
 import { DiscordUser } from './DiscordUser';
 import { TelegramUser } from './TelegramUser';
 import { Localization } from './Localization';
@@ -45,7 +44,6 @@ export const entities = [
   LoyaltyProject,
   LoyaltyTask,
   Localization,
-  TwitterUser,
   TwitterToken,
   DiscordUser,
   DiscordToken,
@@ -85,7 +83,6 @@ export {
   LoyaltyProject,
   LoyaltyTask,
   Localization,
-  TwitterUser,
   TwitterToken,
   DiscordUser,
   DiscordToken,

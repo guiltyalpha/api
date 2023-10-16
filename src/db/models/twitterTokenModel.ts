@@ -41,5 +41,12 @@ class TwitterTokenModel {
       twitterId: twitterTokenData.twitterId,
     };
   }
+
+  getByTwitterId(twitterId: string) {
+    return getRepository(TwitterToken).findOne({
+      where: { twitterId },
+      relations: ['investor', 'investor.twoFactorAuth'],
+    });
+  }
 }
 export const twitterTokenModel = new TwitterTokenModel();

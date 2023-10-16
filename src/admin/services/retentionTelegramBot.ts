@@ -1,8 +1,8 @@
 import { getRepository } from 'typeorm';
-import { TwitterUser, GoogleUser } from '../../db/entity';
+import { GoogleUser, TwitterToken } from '../../db/entity';
 
 export const getTwitterUser = (username: string) => {
-  return getRepository(TwitterUser).findOne({ where: { twitterUsername: username } });
+  return getRepository(TwitterToken).findOne({ where: { twitterUsername: username } });
 };
 
 export const getGoogleUser = (username: string) => {

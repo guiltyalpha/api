@@ -8,7 +8,6 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { TwitterUser } from './TwitterUser';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
 import { DiscordUser } from './DiscordUser';
@@ -52,9 +51,6 @@ export class Investor {
 
   @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
   twitterTokens!: TwitterToken;
-
-  @OneToOne(() => TwitterUser, (tu) => tu.investor, { onDelete: 'CASCADE' })
-  twitterUser!: TwitterUser;
 
   @OneToOne(() => DiscordUser, (du) => du.investor, { onDelete: 'CASCADE' })
   discordUser!: DiscordUser;

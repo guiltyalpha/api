@@ -17,7 +17,7 @@ import { getReferralStats } from '../services/referralProfile';
 import { getInvestorPartnerProjects } from '../services/loyalty/partnerProject';
 import { addExperience, subtractExperiencePoints } from '../services/experience';
 import { RequestLogger } from '../services/logger';
-import { inviteTaskSubtractPoints } from '../services/loyalty/task/loyaltyTask';
+import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
 const logger = new RequestLogger();
 
 export const investor = Router();
@@ -95,7 +95,7 @@ investor.put('/investor', authMiddleware, userNameValidating, async (req, res, n
 investor.delete('/investor', authMiddleware, async (req, res, next) => {
   try {
     await subtractExperiencePoints(req['investorId'], 'deleteAccount');
-    await inviteTaskSubtractPoints(req['investorId'], 'allTypes');
+    await subtractInviteTaskPoints(req['investorId'], 'allTypes');
     const validatedInvestorDtoData = await bodyValidator(DeleteInvestorDto, req.body);
     await deleteInvestor(req['investorId'], validatedInvestorDtoData.deleteToken);
     logger.info(req, { response: { success: true } });

@@ -10,8 +10,8 @@ export class TwitterToken {
   @Column('varchar')
   twitterId!: string;
 
-  @Column('varchar', { nullable: true })
-  twitterUsername!: string | null;
+  @Column('varchar', { nullable: false })
+  twitterUsername!: string;
 
   @Column('varchar')
   oauthAccessToken!: string;
@@ -24,7 +24,7 @@ export class TwitterToken {
 
   @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
-  investor?: Investor;
+  investor!: Investor;
   @Column({ nullable: false })
-  investorId?: number;
+  investorId!: number;
 }
