@@ -74,24 +74,6 @@ investor.get('/investor/partner-projects', authMiddleware, async (req, res, next
   }
 });
 
-investor.put('/investor', authMiddleware, userNameValidating, async (req, res, next) => {
-  try {
-    const validatedInvestorDtoData = await bodyValidator(UpdateInvestorDto, req.body);
-
-    await updateInvestor(req['investorId'], validatedInvestorDtoData);
-    logger.info(req, { response: { success: true } });
-
-    if (validatedInvestorDtoData.wallet && validatedInvestorDtoData.signature) {
-      await addExperience(req['investorId'], {
-        experienceType: 'connectWallet',
-      });
-    }
-    res.send({ success: true });
-  } catch (error) {
-    next(error);
-  }
-});
-
 investor.delete('/investor', authMiddleware, async (req, res, next) => {
   try {
     await subtractExperiencePoints(req['investorId'], 'deleteAccount');
