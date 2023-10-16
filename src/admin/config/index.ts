@@ -204,12 +204,17 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TWILIO_SID!: string;
+  TWILIO_KEY_SID!: string;
 
   @Expose()
   @IsString()
   @IsNotEmpty()
-  TWILIO_AUTH_TOKEN!: string;
+  TWILIO_ACCOUNT_SID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TWILIO_AUTH_TOKEN_SECRET!: string;
 
   @Expose()
   @IsString()
