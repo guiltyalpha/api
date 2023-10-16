@@ -3,7 +3,6 @@ import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { sendVerificationCode } from '../services/2fa';
 import {
-  updateInvestor,
   claimReferralProfit,
   deleteInvestor,
   deletingInvestorWith2FA,
@@ -11,11 +10,10 @@ import {
   getInvestorProfileInfo,
 } from '../services/investor';
 import { Confirm2FADto } from '../../db/types/interfaces/2fa/ConfirmDto';
-import { DeleteInvestorDto, UpdateInvestorDto } from '../../db/types/interfaces/InvestorDto';
-import { userNameValidating } from '../middlewares/usernameValidating';
+import { DeleteInvestorDto } from '../../db/types/interfaces/InvestorDto';
 import { getReferralStats } from '../services/referralProfile';
 import { getInvestorPartnerProjects } from '../services/loyalty/partnerProject';
-import { addExperience, subtractExperiencePoints } from '../services/experience';
+import { subtractExperiencePoints } from '../services/experience';
 import { RequestLogger } from '../services/logger';
 import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
 const logger = new RequestLogger();

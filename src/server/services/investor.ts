@@ -14,11 +14,7 @@ import {
   walletUserModel,
 } from '../../db/models/';
 
-import {
-  ResponseInvestorAnalyticsInfoDto,
-  ResponseInvestorProfileDto,
-  UpdateInvestorDto,
-} from '../../db/types/interfaces/InvestorDto';
+import { ResponseInvestorAnalyticsInfoDto, ResponseInvestorProfileDto } from '../../db/types/interfaces/InvestorDto';
 
 import { BadRequestError, BadRequestErrorKeys, UnauthorizedError, UnauthorizedErrorKeys } from '../errors';
 import { phoneHider } from '../helpers';
@@ -112,29 +108,6 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   };
 };
 
-export const updateInvestor = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {
-  const investor = await investorModel.getByInvestorIdOrFail(investorId);
-
-  if (updatedInvestorDto.username) {
-    const usernameIsUnique = await isUsernameUnique(updatedInvestorDto.username);
-    if (!usernameIsUnique) throw new BadRequestError(BadRequestErrorKeys.EmailAlreadyExist);
-  }
-
-  const walletUser = await updateInvestorWallet({
-    wallet: updatedInvestorDto.wallet ? updatedInvestorDto.wallet?.toLocaleLowerCase() : updatedInvestorDto.wallet,
-    signature: updatedInvestorDto.signature,
-    investor,
-  });
-
-  const updatedInvestor: Investor = {
-    ...investor,
-    username: updatedInvestorDto.username || investor.username,
-    walletUser,
-  } as Investor;
-
-  await investorModel.update(updatedInvestor);
-};
-
 export const createInvestor = async () => {
   const username = await generateUniqueRandomUsername();
   const investor = await investorModel.create({ username });
@@ -206,7 +179,7 @@ const generateUniqueRandomUsername = async () => {
   return name;
 };
 
-const isUsernameUnique = async (username: string) => {
+export const isUsernameUnique = async (username: string) => {
   const record = await investorModel.getByUsername(username);
   return !record;
 };
@@ -232,7 +205,7 @@ const defineCurrentLevel = (
   return levels[levels.findIndex((level) => level.tokensFrom > tokenAmount) - 1] || levels[levels.length - 1];
 };
 
-const updateInvestorWallet = async ({
+export const updateInvestorWallet = async ({
   wallet,
   signature,
   investor,

@@ -6,7 +6,7 @@ import { addExperience, subtractExperiencePoints } from '../../services/experien
 import { userNameValidating } from '../../middlewares/usernameValidating';
 import { bodyValidator } from '../../helpers';
 import { UpdateInvestorDto } from '../../../db/types/interfaces/InvestorDto';
-import { updateInvestor } from '../../services/investor';
+import { connectWallet, disconnectWallet } from '../../services/socialAuth/wallet';
 const logger = new RequestLogger();
 
 export const wallet = Router();
@@ -15,7 +15,7 @@ wallet.post('/connect', authMiddleware, userNameValidating, async (req, res, nex
   try {
     const validatedInvestorDtoData = await bodyValidator(UpdateInvestorDto, req.body);
 
-    await updateInvestor(req['investorId'], validatedInvestorDtoData);
+    await connectWallet(req['investorId'], validatedInvestorDtoData);
     logger.info(req, { response: { success: true } });
 
     if (validatedInvestorDtoData.wallet && validatedInvestorDtoData.signature) {
@@ -31,7 +31,7 @@ wallet.post('/connect', authMiddleware, userNameValidating, async (req, res, nex
 
 wallet.post('/disconnect', authMiddleware, async (req, res, next) => {
   try {
-    await updateInvestor(req['investorId'], {});
+    await disconnectWallet(req['investorId']);
     await subtractExperiencePoints(req['investorId'], 'wallet');
     res.send({ success: true });
   } catch (error) {
