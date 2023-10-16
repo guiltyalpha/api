@@ -78,9 +78,11 @@ class ConfigDto {
 
   GOOGLE_CALLBACK_URL!: string;
 
-  TWILIO_SID!: string;
+  TWILIO_KEY_SID!: string;
 
-  TWILIO_AUTH_TOKEN!: string;
+  TWILIO_ACCOUNT_SID!: string;
+
+  TWILIO_AUTH_TOKEN_SECRET!: string;
 
   TWILIO_VERIFY_SERVICE!: string;
 
