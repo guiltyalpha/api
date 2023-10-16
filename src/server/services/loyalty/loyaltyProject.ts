@@ -111,7 +111,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
   const claimingDates = getClaimingDates({
     claimingDates: { start: data.claimingStartAt, end: data.claimingEndAt },
     oldClaimingDates: { start: loyaltyProject.claimingStartAt, end: loyaltyProject.claimingEndAt },
-    questEndAt: data.endAt || loyaltyProject.endAt,
+    questEndAt: new Date(data.endAt || loyaltyProject.endAt),
   });
 
   const updatedProject = {
