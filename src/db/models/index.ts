@@ -1,5 +1,5 @@
 export { discordTokenModel } from './discordTokenModel';
-export { twitterTokenModel } from './twitterTokenModel';
+export { twitterUserModel } from './twitterUserModel';
 export { investorModel } from './investorModel';
 export { tokensStorageHistoryModel } from './tokensStorageHistoryModel';
 export { investorLevelsRuleModel } from './investorLevelsRuleModel';

@@ -6,6 +6,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { Investor } from '../../../db/entity';
 import { UpdateInvestorDto } from '../../../db/types/interfaces/InvestorDto';
 import { isUsernameUnique, updateInvestorWallet } from '../investor';
+import { countLoginConnections } from '.';
 
 export const connectWallet = async (investorId: number, updatedInvestorDto: UpdateInvestorDto) => {
   const investor = await investorModel.getByInvestorIdOrFail(investorId);
@@ -31,6 +32,10 @@ export const connectWallet = async (investorId: number, updatedInvestorDto: Upda
 };
 
 export const disconnectWallet = async (investorId: number) => {
+  const countConnections = await countLoginConnections(investorId);
+  if (countConnections === 1) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'You cannot disable the only login method');
+  }
   const walletUser = await walletUserModel.getByInvestorId(investorId);
 
   if (!walletUser) {

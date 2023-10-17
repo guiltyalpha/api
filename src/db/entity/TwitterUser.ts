@@ -3,7 +3,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGenerate
 import { Investor } from './Investor';
 
 @Entity()
-export class TwitterToken {
+export class TwitterUser {
   @PrimaryGeneratedColumn()
   id!: number;
 

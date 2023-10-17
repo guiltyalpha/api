@@ -12,7 +12,7 @@ import { TokensStorage } from './TokensStorage';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { LoyaltyProjectTokensEarnRule } from './LoyaltyProjectTokensEarnRule';
 import { InvestorLevelsRule } from './InvestorLevelsRule';
-import { TwitterToken } from './TwitterTokens';
+import { TwitterUser } from './TwitterUser';
 import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
 import { TwoFactorAuth } from './TwoFactorAuth';
@@ -44,7 +44,7 @@ export const entities = [
   LoyaltyProject,
   LoyaltyTask,
   Localization,
-  TwitterToken,
+  TwitterUser,
   DiscordUser,
   DiscordToken,
   TelegramUser,
@@ -83,7 +83,7 @@ export {
   LoyaltyProject,
   LoyaltyTask,
   Localization,
-  TwitterToken,
+  TwitterUser,
   DiscordUser,
   DiscordToken,
   TelegramUser,

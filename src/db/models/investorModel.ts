@@ -45,7 +45,7 @@ export class InvestorModel {
   getInvestorProfileInfo(investorId: number) {
     return getRepository(Investor)
       .createQueryBuilder('investor')
-      .leftJoinAndSelect('investor.twitterTokens', 'twitterTokens')
+      .leftJoinAndSelect('investor.twitterUsers', 'twitterUsers')
       .leftJoinAndSelect('investor.discordTokens', 'discordTokens')
       .leftJoinAndSelect('investor.telegramUser', 'telegramUser')
       .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')

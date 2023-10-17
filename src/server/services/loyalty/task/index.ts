@@ -15,7 +15,7 @@ import {
   validateQuizTask,
 } from '../taskProgress';
 import {
-  CompletedTaskResponce,
+  CompletedTaskResponse,
   DailyTaskBody,
   QuizLoyaltyTaskBody,
 } from '../../../../db/types/interfaces/loyalty/tasks';
@@ -50,7 +50,7 @@ export const completeLoyaltyTask = async (
   const result = {
     status: false,
     body: {},
-  } as CompletedTaskResponce;
+  } as CompletedTaskResponse;
 
   const investor = await investorModel.getByInvestorId(investorId);
   if (!investor) {
