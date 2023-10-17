@@ -1,10 +1,11 @@
-import { ConflictError, ConflictErrorKeys } from '../../errors';
-import { taskProgressModel, twitterTokenModel } from '../../../db/models';
+import { BadRequestError, BadRequestErrorKeys, ConflictError, ConflictErrorKeys } from '../../errors';
+import { taskProgressModel, twitterTokenModel, walletUserModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../../db/types/interfaces/entry/twitterDto';
 import { twitterApiService } from '../../services/apis/twitterApiService';
 import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { In, Raw } from 'typeorm';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { countLoginConnections } from '.';
 
 export const twitterGetLoginUrlService = () => {
   return twitterApiService.fetchAuthUrl();
@@ -38,6 +39,11 @@ export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: Twitter
 };
 
 export const twitterDisconnectUserService = async (investorId: number) => {
+  const countConnections = await countLoginConnections(investorId);
+  if (countConnections === 1) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'You cannot disable the only login method');
+  }
+
   const twitterToken = await twitterTokenModel.getByInvestorId(investorId);
 
   if (!twitterToken)

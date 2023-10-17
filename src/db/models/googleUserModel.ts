@@ -27,6 +27,10 @@ class GoogleUserModel {
       where: { email },
     });
   }
+
+  getByInvestorId(investorId: number) {
+    return getRepository(GoogleUser).findOne({ investorId });
+  }
 }
 
 export const googleUserModel = new GoogleUserModel();
