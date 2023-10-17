@@ -1,13 +1,13 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyProject } from '../../../db/entity/LoyaltyProject';
-import { TwitterToken } from '../../../db/entity/TwitterTokens';
 import { DiscordToken } from '../../../db/entity/DiscordTokens';
 import { decryptData } from '../../helpers/crypto';
 import { taskProgressModel } from '../../../db/models';
 import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { SuggestionTaskProgressBody } from '../../../db/types/interfaces/taskProgress/suggestion.types';
 import { EmailTaskProgressBody } from '../../../db/types/interfaces/taskProgress/email.types';
+import { TwitterUser } from '../../../db/entity';
 
 export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
   const taskProgresses = await taskProgressModel.getByConditionsWithRelations({ loyaltyProjectId: id }, [
@@ -55,7 +55,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
         isWalletEncoded = taskProgress.investor.walletUser.address.split(':').length > 1;
       }
 
-      const twitterToken = await getRepository(TwitterToken).findOne({
+      const twitterToken = await getRepository(TwitterUser).findOne({
         where: { investorId: taskProgress.investorId },
       });
       const discordToken = await getRepository(DiscordToken).findOne({

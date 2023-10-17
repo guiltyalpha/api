@@ -1,9 +1,9 @@
-import { twitterTokenModel, walletUserModel } from '../../../db/models';
+import { twitterUserModel, walletUserModel } from '../../../db/models';
 import { googleUserModel } from '../../../db/models/googleUserModel';
 
 export const countLoginConnections = async (investorId: number) => {
   const [twitterUser, walletUser, googleUser] = await Promise.all([
-    await twitterTokenModel.getByInvestorId(investorId),
+    await twitterUserModel.getByInvestorId(investorId),
     await walletUserModel.getByInvestorId(investorId),
     await googleUserModel.getByInvestorId(investorId),
   ]);
