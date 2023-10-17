@@ -12,7 +12,7 @@ import { fileUpload } from '../../middlewares/fileUpload';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { CheckTaskDto } from '../../../db/types/interfaces/checkTask/checkTask.dto';
 import { checkTask } from '../../services/checkTask/checkTask.service';
-import { CompletedTaskResponce } from '../../../db/types/interfaces/loyalty/tasks';
+import { CompletedTaskResponse } from '../../../db/types/interfaces/loyalty/tasks';
 
 const logger = new RequestLogger();
 
@@ -43,7 +43,7 @@ loyaltyTasks.post(
 
       const body = req.file || req.body;
 
-      const success: CompletedTaskResponce = await completeLoyaltyTask(
+      const success: CompletedTaskResponse = await completeLoyaltyTask(
         req['investorId'] as number,
         Number(req.params.loyaltyTaskId),
         body,

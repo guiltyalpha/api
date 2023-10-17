@@ -248,7 +248,7 @@ export interface GitCoinTaskBody {
   gitCoinApiKey?: string;
 }
 
-export interface CompletedTaskResponce {
+export interface CompletedTaskResponse {
   status: boolean;
   body: Record<string, string | number | boolean>;
   loyaltyTask?: LoyaltyTask;
