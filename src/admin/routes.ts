@@ -674,8 +674,7 @@ const models: TsoaRoute.Models = {
             "gamesSessions": {"dataType":"array","array":{"dataType":"refObject","ref":"GameSession"},"required":true},
             "createdAt": {"dataType":"datetime","required":true},
             "updatedAt": {"dataType":"datetime","required":true},
-            "twitterTokens": {"ref":"TwitterToken","required":true},
-            "twitterUser": {"ref":"TwitterUser","required":true},
+            "twitterUsers": {"ref":"TwitterUser","required":true},
             "discordUser": {"ref":"DiscordUser","required":true},
             "discordTokens": {"ref":"DiscordToken","required":true},
             "telegramUser": {"ref":"TelegramUser","required":true},
@@ -692,27 +691,14 @@ const models: TsoaRoute.Models = {
         "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "TwitterToken": {
-        "dataType": "refObject",
-        "properties": {
-            "id": {"dataType":"double","required":true},
-            "twitterId": {"dataType":"string","required":true},
-            "twitterUsername": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
-            "oauthAccessToken": {"dataType":"string","required":true},
-            "oauthAccessTokenSecret": {"dataType":"string","required":true},
-            "createdAt": {"dataType":"datetime","required":true},
-            "investor": {"ref":"Investor"},
-            "investorId": {"dataType":"double"},
-        },
-        "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TwitterUser": {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
             "twitterId": {"dataType":"string","required":true},
             "twitterUsername": {"dataType":"string","required":true},
+            "oauthAccessToken": {"dataType":"string","required":true},
+            "oauthAccessTokenSecret": {"dataType":"string","required":true},
             "createdAt": {"dataType":"datetime","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},
@@ -822,7 +808,6 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "address": {"dataType":"string","required":true},
-            "isAuth": {"dataType":"boolean","required":true},
             "createdAt": {"dataType":"datetime","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},

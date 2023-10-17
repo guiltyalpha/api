@@ -55,7 +55,7 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
         isWalletEncoded = taskProgress.investor.walletUser.address.split(':').length > 1;
       }
 
-      const twitterToken = await getRepository(TwitterUser).findOne({
+      const twitterUser = await getRepository(TwitterUser).findOne({
         where: { investorId: taskProgress.investorId },
       });
       const discordToken = await getRepository(DiscordToken).findOne({
@@ -73,8 +73,8 @@ export const getLoyaltyProjectProgresses = async (id: LoyaltyProject['id']) => {
         lastCompletedAt: taskProgress.completedAt?.getTime() || taskProgress.createdDate.getTime(),
       };
 
-      if (twitterToken) {
-        investors[taskProgress.investorId]['Twitter'] = twitterToken.twitterUsername || twitterToken.twitterId;
+      if (twitterUser) {
+        investors[taskProgress.investorId]['Twitter'] = twitterUser.twitterUsername || twitterUser.twitterId;
       }
 
       if (discordToken) {
