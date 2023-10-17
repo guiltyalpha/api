@@ -188,11 +188,12 @@ export type webhookDetails = {
   path: string;
   userInput: {
     keyOptions: {
-      text: string;
-      email: string;
-      phone: string;
+      text: string | string[];
+      email: string | string[];
+      phone: string | string[];
+      wallet: string | string[];
     };
-    inputOptions: ('text' | 'email' | 'phone')[];
+    inputOptions: ('text' | 'email' | 'phone' | 'wallet')[];
     isPathPart: boolean;
     isBodyPart: boolean;
   };
@@ -200,7 +201,8 @@ export type webhookDetails = {
   body: any;
   successfulResponseOptions: {
     key: string;
-    value: any;
+    value?: any;
+    checkExists?: boolean;
   }[];
   failureResponseOptions: {
     key: string;

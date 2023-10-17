@@ -2,22 +2,27 @@ import { LoyaltyTask } from '../../../../../db/entity';
 import axios from 'axios';
 import { CustomWebhookTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { RequestLogger } from '../../../logger';
-import { taskProgressModel } from '../../../../../db/models';
+import { taskProgressModel, walletUserModel } from '../../../../../db/models';
 import { CustomWebhookTaskProgressBody } from '../../../../../db/types/interfaces/taskProgress/customWebhook.types';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 const logger = new RequestLogger();
 
-export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: LoyaltyTask, investorId) => {
+export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: LoyaltyTask, investorId: number) => {
   const loyaltyTaskBody = loyaltyTask.body as CustomWebhookTaskBody;
   const request = loyaltyTaskBody.webhookDetails;
 
   const input = request.userInput;
+
+  if (input.inputOptions.includes('wallet')) {
+    requestedBody.wallet = (await walletUserModel.getByInvestorId(investorId))?.address || '';
+  }
+
   const requestKey = Object.keys(requestedBody).filter((key) => {
-    return ['text', 'email', 'phone'].includes(key);
+    return ['text', 'email', 'phone', 'wallet'].includes(key);
   })[0];
 
   if (input.isBodyPart) {
-    request.body[input.keyOptions[requestKey]] = requestedBody[requestKey];
+    request.body = getBody(input.keyOptions[requestKey], { ...request.body }, requestedBody[requestKey]);
   } else if (input.isPathPart) {
     request.path += `${input.keyOptions[requestKey]}=${requestedBody[requestKey]}&`;
   }
@@ -70,7 +75,7 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
   };
 };
 
-function getNestedValue(data, key) {
+function getNestedValue(data: any, key: string) {
   const keys = key.split('.');
   let nestedData = data;
 
@@ -84,15 +89,38 @@ function getNestedValue(data, key) {
   return nestedData;
 }
 
-function checkAllOptionsMatch(response, options) {
+function checkAllOptionsMatch(
+  response: any,
+  options: {
+    key: string;
+    value?: any;
+    checkExists?: boolean | undefined;
+  }[],
+) {
   for (const option of options) {
-    const { key, value } = option;
-    const isMatch = getNestedValue(response.data, key) === value;
+    const { key, value, checkExists } = option;
+    const isMatch = checkExists ? !!getNestedValue(response.data, key) : getNestedValue(response.data, key) === value;
 
-    if (isMatch) {
-      return true;
+    if (!isMatch) {
+      return false;
     }
   }
 
-  return false;
+  return true;
 }
+
+const getBody = (keyOptions: string[] | string, body: any, value: any) => {
+  if (typeof keyOptions === 'string') {
+    body[keyOptions] = value;
+    return body;
+  }
+
+  if (keyOptions.length === 1) {
+    body[keyOptions[0]] = value;
+    return body;
+  }
+
+  body[keyOptions[0]] = getBody(keyOptions.slice(1), body?.[keyOptions[0]] || {}, value);
+
+  return body;
+};
