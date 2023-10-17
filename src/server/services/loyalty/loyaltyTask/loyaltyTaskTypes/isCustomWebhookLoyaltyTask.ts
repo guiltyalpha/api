@@ -86,7 +86,7 @@ export const isCustomWebhookLoyaltyTask = async (requestedBody, loyaltyTask: Loy
   return successMatch;
 };
 
-function getNestedValue(data, key) {
+function getNestedValue(data: any, key: string) {
   const keys = key.split('.');
   let nestedData = data;
 
@@ -100,17 +100,24 @@ function getNestedValue(data, key) {
   return nestedData;
 }
 
-function checkAllOptionsMatch(response, options) {
+function checkAllOptionsMatch(
+  response: any,
+  options: {
+    key: string;
+    value?: any;
+    checkExists?: boolean | undefined;
+  }[],
+) {
   for (const option of options) {
-    const { key, value } = option;
-    const isMatch = getNestedValue(response.data, key) === value;
+    const { key, value, checkExists } = option;
+    const isMatch = checkExists ? !!getNestedValue(response.data, key) : getNestedValue(response.data, key) === value;
 
-    if (isMatch) {
-      return true;
+    if (!isMatch) {
+      return false;
     }
   }
 
-  return false;
+  return true;
 }
 
 const getBody = (keyOptions: string[] | string, body: any, value: any) => {

@@ -200,7 +200,8 @@ export type webhookDetails = {
   body: any;
   successfulResponseOptions: {
     key: string;
-    value: any;
+    value?: any;
+    checkExists?: boolean;
   }[];
   failureResponseOptions: {
     key: string;
