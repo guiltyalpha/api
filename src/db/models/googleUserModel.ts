@@ -31,6 +31,10 @@ class GoogleUserModel {
   getByInvestorId(investorId: number) {
     return getRepository(GoogleUser).findOne({ investorId });
   }
+
+  deleteByInvestorId(investorId: number) {
+    return getRepository(GoogleUser).delete({ investorId });
+  }
 }
 
 export const googleUserModel = new GoogleUserModel();

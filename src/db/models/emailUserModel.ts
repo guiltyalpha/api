@@ -57,6 +57,10 @@ class EmailUserModel {
     return getRepository(EmailUser).save(emailUser);
   }
 
+  deleteByInvestorId(investorId: number) {
+    return getRepository(EmailUser).delete({ investorId });
+  }
+
   async deleteAll() {
     return getRepository(EmailUser).delete({});
   }
