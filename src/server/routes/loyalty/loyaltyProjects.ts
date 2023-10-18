@@ -12,6 +12,7 @@ import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { ClaimConfirmDto, ClaimDto } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { claimReward, confirmRewardClaiming } from '../../services/loyalty/loyaltyProjectClaim';
+import { claimAQTokens } from '../../services/loyalty/claimAqTokens';
 
 const logger = new RequestLogger();
 export const loyaltyProject = Router();
@@ -123,3 +124,19 @@ loyaltyProject.post(
     },
   ),
 );
+
+loyaltyProject.post('/loyalty-project/:link/claim/aq', async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
+
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    if (!investorId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no investor');
+
+    const claimed = await claimAQTokens(projectLinkTitle, investorId);
+    logger.info(req, { response: { success: claimed } });
+    res.send({ success: claimed });
+  } catch (err) {
+    next(err);
+  }
+});
