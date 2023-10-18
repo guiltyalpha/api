@@ -1,4 +1,4 @@
-import { getManager, getRepository } from 'typeorm';
+import { FindConditions, ObjectLiteral, getManager, getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
 import {
   createBaseRequest,
@@ -278,6 +278,19 @@ class LoyaltyProjectModel {
         completed: true,
       },
     );
+  }
+
+  getByConditionsWithRelations(
+    conditions?: string | ObjectLiteral | FindConditions<LoyaltyProject> | FindConditions<LoyaltyProject>[],
+    relations?: string[],
+  ) {
+    return getRepository(LoyaltyProject).find({
+      where: conditions,
+      relations,
+      order: {
+        id: 'ASC',
+      },
+    });
   }
 }
 
