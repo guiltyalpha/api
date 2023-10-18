@@ -94,7 +94,7 @@ export const loginPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
     if (isPasswordMatch && existedPhoneUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
         existedPhoneUser.investorId,
-        '', // TODO: username not exist, refactor generate function
+        '',
         existedPhoneUser.investor.twoFactorAuth.phoneNumber,
       );
     }
