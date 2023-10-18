@@ -151,6 +151,7 @@ export const deleteInvestor = async (investorId: number, deleteToken: string | u
   await phoneUserModel.deleteByInvestorId(investorId);
   await telegramUserModel.deleteByInvestorId(investorId);
   await twitterUserModel.deleteByInvestorId(investorId);
+  await walletUserModel.deleteByInvestorId(investorId);
 
   await taskProgressModel.getByConditionsWithRelations(
     {
