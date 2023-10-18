@@ -13,6 +13,11 @@ import {
   tokensStorageModel,
   twitterUserModel,
   walletUserModel,
+  googleUserModel,
+  discordUserModel,
+  emailUserModel,
+  phoneUserModel,
+  telegramUserModel,
 } from '../../db/models/';
 
 import { ResponseInvestorAnalyticsInfoDto, ResponseInvestorProfileDto } from '../../db/types/interfaces/InvestorDto';
@@ -29,11 +34,6 @@ import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 import { verifyMessage } from 'ethers';
 import { constants } from '../config/constants';
-import { googleUserModel } from '../../db/models/googleUserModel';
-import { discordUserModel } from '../../db/models/discordUserModel';
-import { emailUserModel } from '../../db/models/emailUserModel';
-import { phoneUserModel } from '../../db/models/phoneUserModel';
-import { telegramUserModel } from '../../db/models/telegramUserModel';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
