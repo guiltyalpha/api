@@ -33,6 +33,10 @@ class TwitterUserModel {
     return getRepository(TwitterUser).remove(twitterUser);
   }
 
+  deleteByInvestorId(investorId: number) {
+    return getRepository(TwitterUser).delete({ investorId });
+  }
+
   async getCredentials(investorId: number) {
     const twitterUserData = await this.getByInvestorIdOrFail(investorId);
     return {

@@ -11,7 +11,13 @@ import {
   investorModel,
   taskProgressModel,
   tokensStorageModel,
+  twitterUserModel,
   walletUserModel,
+  googleUserModel,
+  discordUserModel,
+  emailUserModel,
+  phoneUserModel,
+  telegramUserModel,
 } from '../../db/models/';
 
 import { ResponseInvestorAnalyticsInfoDto, ResponseInvestorProfileDto } from '../../db/types/interfaces/InvestorDto';
@@ -119,24 +125,43 @@ export const createInvestor = async () => {
 
 export const deleteInvestor = async (investorId: number, deleteToken: string | undefined) => {
   const investor = await investorModel.getByInvestorIdOrFailWithRelations(investorId, ['twoFactorAuth']);
-  if (investor.twoFactorAuth?.confirmed) {
-    if (!deleteToken) {
-      throw new BadRequestError(BadRequestErrorKeys.UserHasTwoFactorAuth);
-    }
-    try {
+
+  try {
+    if (investor.twoFactorAuth?.confirmed) {
+      if (!deleteToken) {
+        throw new BadRequestError(BadRequestErrorKeys.UserHasTwoFactorAuth);
+      }
       const { investorId: decryptedInvestorId } = verify(
         deleteToken,
         `remove_${investor.twoFactorAuth.phoneNumber}`,
       ) as {
         investorId: number;
       };
-      if (decryptedInvestorId !== investor.id) throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
-    } catch (error) {
-      throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
+      if (decryptedInvestorId !== investor.id) {
+        throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
+      }
     }
+  } catch (error) {
+    throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
   }
 
-  await investorModel.delete(investor);
+  await discordUserModel.deleteByInvestorId(investorId);
+  await emailUserModel.deleteByInvestorId(investorId);
+  await googleUserModel.deleteByInvestorId(investorId);
+  await phoneUserModel.deleteByInvestorId(investorId);
+  await telegramUserModel.deleteByInvestorId(investorId);
+  await twitterUserModel.deleteByInvestorId(investorId);
+  await walletUserModel.deleteByInvestorId(investorId);
+
+  await taskProgressModel.getByConditionsWithRelations(
+    {
+      investorId,
+      loyaltyProject: {
+        endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
+      },
+    },
+    ['loyaltyProject'],
+  );
 };
 
 export const deletingInvestorWith2FA = async (investorId: number, code: string) => {

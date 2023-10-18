@@ -39,6 +39,10 @@ class TelegramUserModel {
 
     return getRepository(TelegramUser).save(telegramUser);
   }
+
+  deleteByInvestorId(investorId: number) {
+    return getRepository(TelegramUser).delete({ investorId });
+  }
 }
 
 export const telegramUserModel = new TelegramUserModel();

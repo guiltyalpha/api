@@ -42,6 +42,10 @@ class PhoneUserModel {
     }
   }
 
+  deleteByInvestorId(investorId: number) {
+    return getRepository(PhoneUser).delete({ investorId });
+  }
+
   async deleteAll() {
     return await getRepository(PhoneUser).delete({});
   }
