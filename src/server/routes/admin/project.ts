@@ -20,7 +20,7 @@ project.post('/admin/project', authMiddleware, fileUpload('file').single('logo')
     const investorId = req['investorId'];
     const logo = req.file;
 
-    const validatedDtoData = await bodyValidator(CreatePartnerProjectDto, data);
+    const validatedDtoData = await bodyValidator(CreatePartnerProjectDto, data, true);
 
     const partnerProject = await createPartnerProject(validatedDtoData, logo, investorId);
     logger.info(req, { response: { partnerProject } });
