@@ -212,6 +212,15 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         scorePercentage: data.scorePercentage,
       };
+    case LoyaltyTaskType.OnChainEvent:
+      return {
+        description: data.description,
+        minValue: data.minValue,
+        maxValue: data.maxValue,
+        eventName: data.eventName,
+        contractAddress: data.contractAddress,
+        chainId: data.chainId,
+      };
     case LoyaltyTaskType.Bridge:
       return {
         bridgeAddress: data.bridgeAddress,

@@ -72,22 +72,22 @@ export const completeLoyaltyTask = async (
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
-  const taskActive = await isTaskActive(loyaltyTask);
-  if (!taskActive) {
-    throw new BadRequestError(
-      BadRequestErrorKeys.NotValidDataProvided,
-      `loyaltyTask ${loyaltyTask.id} or quest is not active`,
-    );
-  }
+  // const taskActive = await isTaskActive(loyaltyTask);
+  // if (!taskActive) {
+  //   throw new BadRequestError(
+  //     BadRequestErrorKeys.NotValidDataProvided,
+  //     `loyaltyTask ${loyaltyTask.id} or quest is not active`,
+  //   );
+  // }
 
-  const taskAlreadyInDone = await isTaskAlreadyInDone({
-    investorId: investor.id,
-    loyaltyTask,
-    requestBody,
-  });
-  if (taskAlreadyInDone) {
-    throw new ConflictError(ConflictErrorKeys.ConflictError, `loyaltyTask ${loyaltyTaskId} is already done`);
-  }
+  // const taskAlreadyInDone = await isTaskAlreadyInDone({
+  //   investorId: investor.id,
+  //   loyaltyTask,
+  //   requestBody,
+  // });
+  // if (taskAlreadyInDone) {
+  //   throw new ConflictError(ConflictErrorKeys.ConflictError, `loyaltyTask ${loyaltyTaskId} is already done`);
+  // }
 
   let isRequiredTasksCompleted = true;
   if (!loyaltyTask.required) {

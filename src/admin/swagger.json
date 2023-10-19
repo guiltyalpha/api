@@ -577,7 +577,8 @@
 					"imageUpload",
 					"invite",
 					"allBridge",
-					"gitCoin"
+					"gitCoin",
+					"onChainEvent"
 				],
 				"type": "string"
 			},
@@ -1533,6 +1534,40 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"OnChainEventLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"minValue": {
+						"type": "number",
+						"format": "double"
+					},
+					"maxValue": {
+						"type": "number",
+						"format": "double"
+					},
+					"eventName": {
+						"type": "string"
+					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"chainId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"description",
+					"minValue",
+					"maxValue",
+					"eventName",
+					"contractAddress",
+					"chainId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1627,6 +1662,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/GitCoinTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/OnChainEventLoyaltyTaskBody"
 					}
 				]
 			},
@@ -5339,6 +5377,82 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.OnChainEvent": {
+				"enum": [
+					"onChainEvent"
+				],
+				"type": "string"
+			},
+			"CreateOnChainEventTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.OnChainEvent"
+					},
+					"description": {
+						"type": "string"
+					},
+					"minValue": {
+						"type": "number",
+						"format": "double"
+					},
+					"maxValue": {
+						"type": "number",
+						"format": "double"
+					},
+					"eventName": {
+						"type": "string"
+					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"chainId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"minValue",
+					"maxValue",
+					"eventName",
+					"contractAddress",
+					"chainId"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -5436,6 +5550,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateBridgeTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/CreateOnChainEventTaskDTO"
 					}
 				]
 			},
@@ -7361,6 +7478,59 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateOnChainEventTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"description": {
+						"type": "string"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.Invite"
+					},
+					"scorePercentage": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"description",
+					"type",
+					"scorePercentage"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"allOf": [
 					{
@@ -7460,6 +7630,9 @@
 							},
 							{
 								"$ref": "#/components/schemas/UpdateBridgeTaskDTO"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateOnChainEventTaskDTO"
 							}
 						]
 					},
@@ -11283,6 +11456,67 @@
 													"title",
 													"id",
 													"threshold",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"chainId": {
+														"type": "string"
+													},
+													"contractAddress": {
+														"type": "string"
+													},
+													"eventName": {
+														"type": "string"
+													},
+													"maxValue": {
+														"type": "number",
+														"format": "double"
+													},
+													"minValue": {
+														"type": "number",
+														"format": "double"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"chainId",
+													"contractAddress",
+													"eventName",
+													"maxValue",
+													"minValue",
 													"description"
 												],
 												"type": "object"
