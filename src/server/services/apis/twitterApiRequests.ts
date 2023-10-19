@@ -102,5 +102,22 @@ class TwitterApiRequests {
       getFollowers();
     });
   }
+
+  fetchTwitterIdByUsername(
+    oauthAccessToken: string,
+    oauthAccessTokenSecret: string,
+    username: string,
+  ): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const url = `https://api.twitter.com/2/users/by/username/${username}`;
+
+      this.oauthConsumer.get(url, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
+        if (error || !data) return reject(error);
+
+        const userId: string = JSON.parse(data as string).data.id;
+        resolve(userId);
+      });
+    });
+  }
 }
 export const twitterApiRequests = new TwitterApiRequests();
