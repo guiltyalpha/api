@@ -100,14 +100,12 @@ class TwitterApiService {
 
       const data = response.data;
 
-      if (!data.data || !data.data.id) {
-        throw new NotFoundError(NotFoundErrorKeys.NotFound, `Cannot find user ${username} with the Twitter API`);
-      }
+      log.info(`Received response on fetchTwitterIdByUsername for username ${username} => ${data}`)
 
       return data.data.id;
     } catch (error) {
-      console.error(error);
-      throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching Twitter user ID');
+      log.error(`Failed on fetchTwitterIdByUsername for username ${username} => ${error}`);
+      throw error;
     }
   }
 }
