@@ -27,7 +27,7 @@ task.put('/admin/loyalty/task/:id', authMiddleware, async (req, res, next) => {
       loyaltyProjectId: loyaltyTask.loyaltyProjectId,
     });
 
-    await updateLoyaltyTask(Number(loyaltyTaskId), data);
+    await updateLoyaltyTask(Number(loyaltyTaskId), data, +investorId);
 
     const newLoyaltyProject = await getFullByLinkTitle(loyaltyProject.linkTitle);
     logger.info(req, { response: newLoyaltyProject });

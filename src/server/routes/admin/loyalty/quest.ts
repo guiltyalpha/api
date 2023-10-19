@@ -267,7 +267,7 @@ quest.post('/admin/loyalty/quest/:link/tasks', authMiddleware, async (req, res, 
     });
 
     for (const taskData of data) {
-      await createLoyaltyTask(loyaltyProject.linkTitle, taskData);
+      await createLoyaltyTask(loyaltyProject.linkTitle, taskData, investorId);
     }
 
     const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
@@ -292,7 +292,7 @@ quest.put('/admin/loyalty/quest/:link/tasks', authMiddleware, async (req, res, n
       loyaltyProjectLinkTitle: projectLinkTitle,
     });
 
-    await updateAndReplaceLoyaltyTasks(loyaltyProject.linkTitle, data);
+    await updateAndReplaceLoyaltyTasks(loyaltyProject.linkTitle, data, investorId);
 
     const newLoyaltyProject = await updateLoyaltyProject({}, loyaltyProject.linkTitle);
 
