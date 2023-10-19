@@ -95,6 +95,7 @@ class TwitterApiService {
       const twitterUser = await twitterUserModel.getByInvestorId(+investorId);
 
       if (twitterUser) {
+        log.info('Investor is associated with a twitterUser, a request has been initiated using the user`s tokens');
         return await twitterApiRequests.fetchTwitterIdByUsername(
           twitterUser.oauthAccessToken,
           twitterUser.oauthAccessTokenSecret,
@@ -102,6 +103,7 @@ class TwitterApiService {
         );
       }
 
+      log.info('The request has been initiated using the application`s bearer token');
       const response = await axios.get(`https://api.twitter.com/2/users/by/username/${username}`, {
         headers: {
           Authorization: `Bearer ${TWITTER_APP_BEARER_TOKEN}`,
