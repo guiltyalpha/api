@@ -20,8 +20,7 @@ class TwitterApiService {
 
       return data.data.id;
     } catch (error) {
-      console.error(error);
-      throw new Error('Error fetching Twitter user ID');
+      throw new Error(`Error fetching Twitter user ID, error: ${error}`);
     }
   }
 }
