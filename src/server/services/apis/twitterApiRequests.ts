@@ -103,7 +103,6 @@ class TwitterApiRequests {
     });
   }
 
-<<<<<<< HEAD
   fetchTimeline(
     oauthAccessToken: string,
     oauthAccessTokenSecret: string,
@@ -288,7 +287,6 @@ class TwitterApiRequests {
       );
     });
   }
-=======
   fetchTwitterIdByUsername(
     oauthAccessToken: string,
     oauthAccessTokenSecret: string,
@@ -305,7 +303,6 @@ class TwitterApiRequests {
       });
     });
   }
->>>>>>> 5c618982 (Use user tokens if twitter user exists)
 }
 
 export const twitterApiRequests = new TwitterApiRequests();

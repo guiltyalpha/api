@@ -116,8 +116,13 @@ class TwitterApiService {
 
       return data.data.id;
     } catch (error) {
+<<<<<<< HEAD
       log.error(`Failed on fetchTwitterIdByUsername for username ${username} => ${error}`);
       throw error;
+=======
+      console.error(error);
+      throw new InternalServerError(InternalServerErrorKeys.Default, `Error fetching Twitter user ID, error: ${error}`);
+>>>>>>> 4a7f2689 (Fixed arguments order and added additional logs)
     }
   }
 }
