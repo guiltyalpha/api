@@ -1089,13 +1089,15 @@
 					"successfulResponseOptions": {
 						"items": {
 							"properties": {
+								"checkExists": {
+									"type": "boolean"
+								},
 								"value": {},
 								"key": {
 									"type": "string"
 								}
 							},
 							"required": [
-								"value",
 								"key"
 							],
 							"type": "object"
@@ -1118,24 +1120,69 @@
 									"enum": [
 										"text",
 										"email",
-										"phone"
+										"phone",
+										"wallet"
 									]
 								},
 								"type": "array"
 							},
 							"keyOptions": {
 								"properties": {
+									"wallet": {
+										"anyOf": [
+											{
+												"type": "string"
+											},
+											{
+												"items": {
+													"type": "string"
+												},
+												"type": "array"
+											}
+										]
+									},
 									"phone": {
-										"type": "string"
+										"anyOf": [
+											{
+												"type": "string"
+											},
+											{
+												"items": {
+													"type": "string"
+												},
+												"type": "array"
+											}
+										]
 									},
 									"email": {
-										"type": "string"
+										"anyOf": [
+											{
+												"type": "string"
+											},
+											{
+												"items": {
+													"type": "string"
+												},
+												"type": "array"
+											}
+										]
 									},
 									"text": {
-										"type": "string"
+										"anyOf": [
+											{
+												"type": "string"
+											},
+											{
+												"items": {
+													"type": "string"
+												},
+												"type": "array"
+											}
+										]
 									}
 								},
 								"required": [
+									"wallet",
 									"phone",
 									"email",
 									"text"
