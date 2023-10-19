@@ -9,11 +9,16 @@ export interface VisitLinkLoyaltyTaskBody {
 
 export interface OnChainEventLoyaltyTaskBody {
   description: string;
-  minValue: number;
-  maxValue: number;
-  eventName: string;
   contractAddress: string;
   chainId: string;
+  eventName: string;
+  conditions: {
+    fieldName: string;
+    condition: {
+      $gt: number;
+      $lt: number;
+    };
+  }[];
 }
 
 export interface ReferralLinkLoyaltyTaskBody {

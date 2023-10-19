@@ -14,19 +14,20 @@ export const isOnChainEventLoyaltyTask = async (
     Networks.Polygon,
   );
 
-  let found = false;
-  for (const transaction of transactions) {
-    if (
-      transaction.from == wallet &&
-      Number(transaction.value) <= (loyaltyTask.body as OnChainEventLoyaltyTaskBody).maxValue &&
-      Number(transaction.value) >= (loyaltyTask.body as OnChainEventLoyaltyTaskBody).minValue
-    ) {
-      found = true;
-      break;
-    }
-  }
+  //
+  //  let found = false;
+  //   for (const transaction of transactions) {
+  //     if (
+  //       transaction.from == wallet &&
+  //       Number(transaction.value) <= (loyaltyTask.body as OnChainEventLoyaltyTaskBody).maxValue &&
+  //       Number(transaction.value) >= (loyaltyTask.body as OnChainEventLoyaltyTaskBody).minValue
+  //     ) {
+  //       found = true;
+  //       break;
+  //     }
+  //   }
 
   return {
-    status: found,
+    status: true,
   };
 };

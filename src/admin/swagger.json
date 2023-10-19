@@ -1539,31 +1539,54 @@
 					"description": {
 						"type": "string"
 					},
-					"minValue": {
-						"type": "number",
-						"format": "double"
-					},
-					"maxValue": {
-						"type": "number",
-						"format": "double"
-					},
-					"eventName": {
-						"type": "string"
-					},
 					"contractAddress": {
 						"type": "string"
 					},
 					"chainId": {
 						"type": "string"
+					},
+					"eventName": {
+						"type": "string"
+					},
+					"conditions": {
+						"items": {
+							"properties": {
+								"condition": {
+									"properties": {
+										"$lt": {
+											"type": "number",
+											"format": "double"
+										},
+										"$gt": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"$lt",
+										"$gt"
+									],
+									"type": "object"
+								},
+								"fieldName": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"condition",
+								"fieldName"
+							],
+							"type": "object"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
 					"description",
-					"minValue",
-					"maxValue",
-					"eventName",
 					"contractAddress",
-					"chainId"
+					"chainId",
+					"eventName",
+					"conditions"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5421,16 +5444,37 @@
 					"description": {
 						"type": "string"
 					},
-					"minValue": {
-						"type": "number",
-						"format": "double"
-					},
-					"maxValue": {
-						"type": "number",
-						"format": "double"
-					},
-					"eventName": {
-						"type": "string"
+					"conditions": {
+						"items": {
+							"properties": {
+								"condition": {
+									"properties": {
+										"$lt": {
+											"type": "number",
+											"format": "double"
+										},
+										"$gt": {
+											"type": "number",
+											"format": "double"
+										}
+									},
+									"required": [
+										"$lt",
+										"$gt"
+									],
+									"type": "object"
+								},
+								"fieldName": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"condition",
+								"fieldName"
+							],
+							"type": "object"
+						},
+						"type": "array"
 					},
 					"contractAddress": {
 						"type": "string"
@@ -5444,9 +5488,7 @@
 					"points",
 					"type",
 					"description",
-					"minValue",
-					"maxValue",
-					"eventName",
+					"conditions",
 					"contractAddress",
 					"chainId"
 				],
@@ -11484,22 +11526,46 @@
 														"type": "number",
 														"format": "double"
 													},
+													"conditions": {
+														"items": {
+															"properties": {
+																"condition": {
+																	"properties": {
+																		"$lt": {
+																			"type": "number",
+																			"format": "double"
+																		},
+																		"$gt": {
+																			"type": "number",
+																			"format": "double"
+																		}
+																	},
+																	"required": [
+																		"$lt",
+																		"$gt"
+																	],
+																	"type": "object"
+																},
+																"fieldName": {
+																	"type": "string"
+																}
+															},
+															"required": [
+																"condition",
+																"fieldName"
+															],
+															"type": "object"
+														},
+														"type": "array"
+													},
+													"eventName": {
+														"type": "string"
+													},
 													"chainId": {
 														"type": "string"
 													},
 													"contractAddress": {
 														"type": "string"
-													},
-													"eventName": {
-														"type": "string"
-													},
-													"maxValue": {
-														"type": "number",
-														"format": "double"
-													},
-													"minValue": {
-														"type": "number",
-														"format": "double"
 													},
 													"description": {
 														"type": "string"
@@ -11512,11 +11578,10 @@
 													"points",
 													"title",
 													"id",
+													"conditions",
+													"eventName",
 													"chainId",
 													"contractAddress",
-													"eventName",
-													"maxValue",
-													"minValue",
 													"description"
 												],
 												"type": "object"
