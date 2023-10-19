@@ -42,7 +42,7 @@ export const createPartnerProject = async (data: CreatePartnerProjectDto, logo: 
 
   let imageUrl = data.logo;
 
-  if (!imageUrl) {
+  if (!imageUrl && logo) {
     const saveImageDto = plainToClass(
       ImageDto,
       { ...logo, name: logo.originalname, data: logo.buffer, mimeType: logo.mimetype },
@@ -75,7 +75,7 @@ export const updatePartnerProject = async (
 
   let imageUrl = data.logo;
 
-  if (!imageUrl) {
+  if (!imageUrl && logo) {
     const saveImageDto = plainToClass(
       ImageDto,
       { ...logo, name: logo.originalname, data: logo.buffer, mimeType: logo.mimetype },
