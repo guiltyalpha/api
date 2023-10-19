@@ -90,7 +90,7 @@ class TwitterApiService {
     }
   }
 
-  async fetchTwitterIdByUsername(investorId: string, username: string) {
+  async fetchTwitterIdByUsername(username: string, investorId = 0) {
     try {
       const twitterUser = await twitterTokenModel.getByInvestorId(+investorId);
 
