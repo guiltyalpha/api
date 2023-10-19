@@ -103,6 +103,7 @@ class TwitterApiRequests {
     });
   }
 
+<<<<<<< HEAD
   fetchTimeline(
     oauthAccessToken: string,
     oauthAccessTokenSecret: string,
@@ -287,6 +288,24 @@ class TwitterApiRequests {
       );
     });
   }
+=======
+  fetchTwitterIdByUsername(
+    oauthAccessToken: string,
+    oauthAccessTokenSecret: string,
+    username: string,
+  ): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const url = `https://api.twitter.com/2/users/by/username/${username}`;
+
+      this.oauthConsumer.get(url, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
+        if (error || !data) return reject(error);
+
+        const userId: string = JSON.parse(data as string).data.id;
+        resolve(userId);
+      });
+    });
+  }
+>>>>>>> 5c618982 (Use user tokens if twitter user exists)
 }
 
 export const twitterApiRequests = new TwitterApiRequests();
