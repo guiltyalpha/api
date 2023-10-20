@@ -11,7 +11,10 @@ twitter.get('/twitter/check-username', async (req, res, next) => {
   try {
     if (!req.query.username) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Invalid username');
 
-    const userId = await twitterApiService.fetchTwitterIdByUsername(req['investorId'], Number(req.query.username));
+    const userId = await twitterApiService.fetchTwitterIdByUsername(
+      req.query.username as string,
+      Number(req['investorId']),
+    );
 
     if (!userId) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Invalid username');
 

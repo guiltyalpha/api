@@ -119,7 +119,7 @@ class TwitterApiService {
       return data.data.id;
     } catch (error) {
       console.error(error);
-      throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching Twitter user ID');
+      throw new InternalServerError(InternalServerErrorKeys.Default, `Error fetching Twitter user ID, error: ${error}`);
     }
   }
 }
