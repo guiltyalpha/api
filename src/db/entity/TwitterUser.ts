@@ -2,7 +2,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGenerate
 
 import { Investor } from './Investor';
 
-@Entity('twitter_user')
+@Entity()
 export class TwitterUser {
   @PrimaryGeneratedColumn()
   id!: number;
@@ -10,10 +10,14 @@ export class TwitterUser {
   @Column('varchar')
   twitterId!: string;
 
-  @Column('varchar', {
-    nullable: true,
-  })
+  @Column('varchar', { nullable: false })
   twitterUsername!: string;
+
+  @Column('varchar')
+  oauthAccessToken!: string;
+
+  @Column('varchar')
+  oauthAccessTokenSecret!: string;
 
   @CreateDateColumn()
   createdAt!: Date;

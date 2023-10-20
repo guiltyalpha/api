@@ -8,7 +8,7 @@ import {
 } from '../../services/socialAuth/twitter';
 import { TwitterEntryDto } from '../../../db/types/interfaces/entry/twitterDto';
 import { RequestLogger } from '../../services/logger';
-import { inviteTaskSubtractPoints } from '../../services/loyalty/task/loyaltyTask';
+import { subtractInviteTaskPoints } from '../../services/loyalty/task/loyaltyTask';
 import { addExperience, subtractExperiencePoints } from '../../services/experience';
 const logger = new RequestLogger();
 
@@ -43,7 +43,7 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
 twitter.post('/disconnect', authMiddleware, async (req, res, next) => {
   try {
     await subtractExperiencePoints(req['investorId'] as number, 'twitter');
-    await inviteTaskSubtractPoints(req['investorId'] as number, 'twitter');
+    await subtractInviteTaskPoints(req['investorId'] as number, 'twitter');
     const results = await twitterDisconnectUserService(req['investorId']);
     logger.info(req, { response: { results } });
     res.send(results);

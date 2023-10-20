@@ -17,6 +17,7 @@ export interface QuizLoyaltyTaskBody {
   answers: Array<string>;
   languages: Array<string>;
   maxAnswers: number;
+  regex?: string;
 }
 
 export interface FollowTwitterLoyaltyTaskBody {
@@ -225,6 +226,7 @@ export interface InviteTaskBody {
   inviteCount: number;
   scorePercentage: number;
   invitedInvestorIds: number[];
+  username?: string;
 }
 
 export interface DEXTaskBody {
@@ -250,7 +252,7 @@ export interface GitCoinTaskBody {
   gitCoinApiKey?: string;
 }
 
-export interface CompletedTaskResponce {
+export interface CompletedTaskResponse {
   status: boolean;
   body: Record<string, string | number | boolean>;
   loyaltyTask?: LoyaltyTask;

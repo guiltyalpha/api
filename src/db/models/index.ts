@@ -1,5 +1,5 @@
 export { discordTokenModel } from './discordTokenModel';
-export { twitterTokenModel } from './twitterTokenModel';
+export { twitterUserModel } from './twitterUserModel';
 export { investorModel } from './investorModel';
 export { tokensStorageHistoryModel } from './tokensStorageHistoryModel';
 export { investorLevelsRuleModel } from './investorLevelsRuleModel';
@@ -10,3 +10,8 @@ export { partnerProjectModel } from './partnerProjectModel';
 export { contractModel } from './contractModel';
 export { loyaltyProjectTokensEarnRuleModel } from './loyaltyProjectTokensEarnRuleModel';
 export { walletUserModel } from './walletUserModel';
+export { googleUserModel } from './googleUserModel';
+export { discordUserModel } from './discordUserModel';
+export { emailUserModel } from './emailUserModel';
+export { phoneUserModel } from './phoneUserModel';
+export { telegramUserModel } from './telegramUserModel';

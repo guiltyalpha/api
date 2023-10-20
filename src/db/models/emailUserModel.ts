@@ -26,10 +26,6 @@ class EmailUserModel {
     });
   }
 
-  setIsResetPasswordVerified(id: number, status: boolean) {
-    return getRepository(EmailUser).update(id, { isResetPasswordVerified: status });
-  }
-
   async setPassword(id: number, password: string) {
     const emailUser = await getRepository(EmailUser).findOne({ where: { id } });
 
@@ -55,6 +51,10 @@ class EmailUserModel {
 
   update(emailUser: EmailUser) {
     return getRepository(EmailUser).save(emailUser);
+  }
+
+  deleteByInvestorId(investorId: number) {
+    return getRepository(EmailUser).delete({ investorId });
   }
 
   async deleteAll() {

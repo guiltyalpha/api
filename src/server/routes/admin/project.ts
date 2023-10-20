@@ -1,97 +1,48 @@
 import { Router } from 'express';
 import { authMiddleware } from '../../middlewares/authValidating';
-import { dtoValidationMiddleware } from '../../middlewares/dtoValidating';
 import {
   CreatePartnerProjectDto,
   UpdatePartnerProjectDto,
 } from '../../../db/types/interfaces/loyalty/PartnerProjectDto';
 import { createPartnerProject, updatePartnerProject } from '../../services/loyalty/partnerProject';
 import { fileUpload } from '../../middlewares/fileUpload';
-import { plainToClass } from 'class-transformer';
-import { ImageDto } from '../../../db/types/interfaces/ImageDto';
-import { validate } from 'class-validator';
-import { compressImage, saveImage } from '../../services/image';
-import { ImageMimeType } from '../../../db/types/interfaces/ImageDto';
 import { getConfig } from '../../config';
 import { RequestLogger } from '../../services/logger';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { BadRequestError, BadRequestErrorKeys } from '../../errors';
+import { bodyValidator } from '../../helpers';
 const logger = new RequestLogger();
 
 export const project = Router();
 
-project.post(
-  '/admin/project',
-  authMiddleware,
-  dtoValidationMiddleware(CreatePartnerProjectDto),
-  async (req, res, next) => {
-    try {
-      const investorId = req['investorId'];
-      const partnerProject = await createPartnerProject(req.body, investorId);
-      logger.info(req, { response: { partnerProject } });
-      res.send({ project: partnerProject });
-    } catch (error) {
-      next(error);
-    }
-  },
-);
+project.post('/admin/project', authMiddleware, fileUpload('file').single('logo'), async (req, res, next) => {
+  try {
+    const data: CreatePartnerProjectDto = JSON.parse(req.body.data);
+    const investorId = req['investorId'];
+    const logo = req.file;
 
-project.put(
-  '/admin/project/:link',
-  authMiddleware,
-  dtoValidationMiddleware(UpdatePartnerProjectDto),
-  async (req, res, next) => {
-    try {
-      const projectLinkTitle = req.params.link;
-      if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
-      const investorId = req['investorId'];
+    const validatedDtoData = await bodyValidator(CreatePartnerProjectDto, data);
 
-      const partnerProject = await updatePartnerProject(req.body, investorId, projectLinkTitle);
-      logger.info(req, { project: partnerProject });
-      res.send({ project: partnerProject });
-    } catch (error) {
-      next(error);
-    }
-  },
-);
+    const partnerProject = await createPartnerProject(validatedDtoData, logo, investorId);
+    logger.info(req, { response: { partnerProject } });
+    res.send({ project: partnerProject });
+  } catch (error) {
+    console.log(error);
+    next(error);
+  }
+});
 
-project.put('/admin/project/:link/logo', authMiddleware, fileUpload('file').single('logo'), async (req, res, next) => {
+project.put('/admin/project/:link', authMiddleware, fileUpload('file').single('logo'), async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
     if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
     const investorId = req['investorId'];
 
-    if (!req.file) throw new NotFoundError(NotFoundErrorKeys.NotFound, "File doesn't exist");
+    const logo = req.file;
+    const data: CreatePartnerProjectDto = JSON.parse(req.body.data);
 
-    const saveImageDto = plainToClass(
-      ImageDto,
-      { ...req.file, name: req.file.originalname, data: req.file.buffer, mimeType: req.file.mimetype },
-      {
-        enableImplicitConversion: true,
-        excludeExtraneousValues: true,
-      },
-    );
+    const validatedDtoData = await bodyValidator(UpdatePartnerProjectDto, data);
 
-    const validationErrors = await validate(saveImageDto, { validationError: { target: false, value: false } });
-
-    if (validationErrors.length) {
-      throw validationErrors[0];
-    }
-
-    const compressedBuffer = await compressImage(saveImageDto.data);
-
-    const compressedSize = compressedBuffer.toString().length;
-
-    const imageUrl = await saveImage({
-      ...saveImageDto,
-      size: compressedSize,
-      data: compressedBuffer,
-      mimeType: ImageMimeType.PNG,
-    });
-
-    if (!imageUrl) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Image upload failed');
-
-    const partnerProject = await updatePartnerProject({ logo: imageUrl }, investorId, projectLinkTitle);
+    const partnerProject = await updatePartnerProject(validatedDtoData, logo, investorId, projectLinkTitle);
     logger.info(req, { project: partnerProject });
     res.send({ project: partnerProject });
   } catch (error) {
@@ -99,21 +50,12 @@ project.put('/admin/project/:link/logo', authMiddleware, fileUpload('file').sing
   }
 });
 
-project.delete('/admin/project/:link/logo', authMiddleware, async (req, res, next) => {
+project.get('/admin/project/default-logo', authMiddleware, async (req, res, next) => {
   try {
-    const projectLinkTitle = req.params.link;
-    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
-    const investorId = req['investorId'];
-
     const config = getConfig();
 
-    const partnerProject = await updatePartnerProject(
-      { logo: config.DEFAULT_PARTNER_PROJECT_LOGO },
-      investorId,
-      projectLinkTitle,
-    );
-    logger.info(req, { project: partnerProject });
-    res.send({ project: partnerProject });
+    logger.info(req, { response: config.DEFAULT_PARTNER_PROJECT_LOGO });
+    res.send(config.DEFAULT_PARTNER_PROJECT_LOGO);
   } catch (error) {
     next(error);
   }

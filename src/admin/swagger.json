@@ -618,6 +618,9 @@
 					"maxAnswers": {
 						"type": "number",
 						"format": "double"
+					},
+					"regex": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -1498,6 +1501,9 @@
 							"format": "double"
 						},
 						"type": "array"
+					},
+					"username": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -1763,10 +1769,7 @@
 						"type": "string",
 						"format": "date-time"
 					},
-					"twitterTokens": {
-						"$ref": "#/components/schemas/TwitterToken"
-					},
-					"twitterUser": {
+					"twitterUsers": {
 						"$ref": "#/components/schemas/TwitterUser"
 					},
 					"discordUser": {
@@ -1825,8 +1828,7 @@
 					"gamesSessions",
 					"createdAt",
 					"updatedAt",
-					"twitterTokens",
-					"twitterUser",
+					"twitterUsers",
 					"discordUser",
 					"discordTokens",
 					"telegramUser",
@@ -1843,7 +1845,7 @@
 				"type": "object",
 				"additionalProperties": false
 			},
-			"TwitterToken": {
+			"TwitterUser": {
 				"properties": {
 					"id": {
 						"type": "number",
@@ -1853,8 +1855,7 @@
 						"type": "string"
 					},
 					"twitterUsername": {
-						"type": "string",
-						"nullable": true
+						"type": "string"
 					},
 					"oauthAccessToken": {
 						"type": "string"
@@ -1880,39 +1881,6 @@
 					"twitterUsername",
 					"oauthAccessToken",
 					"oauthAccessTokenSecret",
-					"createdAt"
-				],
-				"type": "object",
-				"additionalProperties": false
-			},
-			"TwitterUser": {
-				"properties": {
-					"id": {
-						"type": "number",
-						"format": "double"
-					},
-					"twitterId": {
-						"type": "string"
-					},
-					"twitterUsername": {
-						"type": "string"
-					},
-					"createdAt": {
-						"type": "string",
-						"format": "date-time"
-					},
-					"investor": {
-						"$ref": "#/components/schemas/Investor"
-					},
-					"investorId": {
-						"type": "number",
-						"format": "double"
-					}
-				},
-				"required": [
-					"id",
-					"twitterId",
-					"twitterUsername",
 					"createdAt",
 					"investor",
 					"investorId"
@@ -2121,9 +2089,6 @@
 					"confirmed": {
 						"type": "boolean"
 					},
-					"isResetPasswordVerified": {
-						"type": "boolean"
-					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -2141,7 +2106,6 @@
 					"email",
 					"password",
 					"confirmed",
-					"isResetPasswordVerified",
 					"createdAt"
 				],
 				"type": "object",
@@ -2193,9 +2157,6 @@
 					"address": {
 						"type": "string"
 					},
-					"isAuth": {
-						"type": "boolean"
-					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -2211,7 +2172,6 @@
 				"required": [
 					"id",
 					"address",
-					"isAuth",
 					"createdAt",
 					"investor",
 					"investorId"
@@ -2778,6 +2738,9 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
+					},
+					"username": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -5294,6 +5257,9 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
+					},
+					"username": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -7322,6 +7288,9 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
+					},
+					"username": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -10012,6 +9981,9 @@
 														"type": "number",
 														"format": "double"
 													},
+													"regex": {
+														"type": "string"
+													},
 													"maxAnswers": {
 														"type": "number",
 														"format": "double"
@@ -11241,6 +11213,9 @@
 													"id": {
 														"type": "number",
 														"format": "double"
+													},
+													"username": {
+														"type": "string"
 													},
 													"invitedInvestorIds": {
 														"items": {

@@ -59,6 +59,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         answers: Array.isArray(data.answers) ? data.answers : data.answers.split(','),
         languages: data.languages,
         maxAnswers: data.maxAnswers,
+        regex: data.regex || null,
       };
     case LoyaltyTaskType.FollowTwitter:
       return {
@@ -215,6 +216,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
         scorePercentage: data.scorePercentage,
+        username: data.username || null,
       };
     case LoyaltyTaskType.Bridge:
       return {
@@ -405,7 +407,7 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
   return isValidBody;
 };
 
-export const inviteTaskSubtractPoints = async (
+export const subtractInviteTaskPoints = async (
   invitedInvestorId: number,
   type: 'discord' | 'twitter' | 'telegram' | 'wallet' | 'allTypes',
 ) => {

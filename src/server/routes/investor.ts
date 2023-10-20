@@ -3,21 +3,21 @@ import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { sendVerificationCode } from '../services/2fa';
 import {
-  updateInvestor,
   claimReferralProfit,
   deleteInvestor,
   deletingInvestorWith2FA,
   getInvestorAnalyticsInfo,
   getInvestorProfileInfo,
+  updateInvestor,
 } from '../services/investor';
 import { Confirm2FADto } from '../../db/types/interfaces/2fa/ConfirmDto';
 import { DeleteInvestorDto, UpdateInvestorDto } from '../../db/types/interfaces/InvestorDto';
-import { userNameValidating } from '../middlewares/usernameValidating';
 import { getReferralStats } from '../services/referralProfile';
 import { getInvestorPartnerProjects } from '../services/loyalty/partnerProject';
-import { addExperience, subtractExperiencePoints } from '../services/experience';
+import { subtractExperiencePoints } from '../services/experience';
 import { RequestLogger } from '../services/logger';
-import { inviteTaskSubtractPoints } from '../services/loyalty/task/loyaltyTask';
+import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
+import { userNameValidating } from '../middlewares/usernameValidating';
 const logger = new RequestLogger();
 
 export const investor = Router();
@@ -74,30 +74,24 @@ investor.get('/investor/partner-projects', authMiddleware, async (req, res, next
   }
 });
 
-investor.put('/investor', authMiddleware, userNameValidating, async (req, res, next) => {
+investor.delete('/investor', authMiddleware, async (req, res, next) => {
   try {
-    const validatedInvestorDtoData = await bodyValidator(UpdateInvestorDto, req.body);
-
-    await updateInvestor(req['investorId'], validatedInvestorDtoData);
+    await subtractExperiencePoints(req['investorId'], 'deleteAccount');
+    await subtractInviteTaskPoints(req['investorId'], 'allTypes');
+    const validatedInvestorDtoData = await bodyValidator(DeleteInvestorDto, req.body);
+    await deleteInvestor(req['investorId'], validatedInvestorDtoData.deleteToken);
     logger.info(req, { response: { success: true } });
-
-    if (validatedInvestorDtoData.wallet && validatedInvestorDtoData.signature) {
-      await addExperience(req['investorId'], {
-        experienceType: 'connectWallet',
-      });
-    }
     res.send({ success: true });
   } catch (error) {
     next(error);
   }
 });
 
-investor.delete('/investor', authMiddleware, async (req, res, next) => {
+investor.put('/investor', authMiddleware, userNameValidating, async (req, res, next) => {
   try {
-    await subtractExperiencePoints(req['investorId'], 'deleteAccount');
-    await inviteTaskSubtractPoints(req['investorId'], 'allTypes');
-    const validatedInvestorDtoData = await bodyValidator(DeleteInvestorDto, req.body);
-    await deleteInvestor(req['investorId'], validatedInvestorDtoData.deleteToken);
+    const validatedInvestorDtoData = await bodyValidator(UpdateInvestorDto, req.body);
+
+    await updateInvestor(req['investorId'], validatedInvestorDtoData);
     logger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (error) {
