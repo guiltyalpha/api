@@ -618,6 +618,9 @@
 					"maxAnswers": {
 						"type": "number",
 						"format": "double"
+					},
+					"regex": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -1498,6 +1501,9 @@
 							"format": "double"
 						},
 						"type": "array"
+					},
+					"username": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -2083,9 +2089,6 @@
 					"confirmed": {
 						"type": "boolean"
 					},
-					"isResetPasswordVerified": {
-						"type": "boolean"
-					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -2103,7 +2106,6 @@
 					"email",
 					"password",
 					"confirmed",
-					"isResetPasswordVerified",
 					"createdAt"
 				],
 				"type": "object",
@@ -2736,6 +2738,9 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
+					},
+					"username": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -5252,6 +5257,9 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
+					},
+					"username": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -7280,6 +7288,9 @@
 					"scorePercentage": {
 						"type": "number",
 						"format": "double"
+					},
+					"username": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -9970,6 +9981,9 @@
 														"type": "number",
 														"format": "double"
 													},
+													"regex": {
+														"type": "string"
+													},
 													"maxAnswers": {
 														"type": "number",
 														"format": "double"
@@ -11199,6 +11213,9 @@
 													"id": {
 														"type": "number",
 														"format": "double"
+													},
+													"username": {
+														"type": "string"
 													},
 													"invitedInvestorIds": {
 														"items": {
