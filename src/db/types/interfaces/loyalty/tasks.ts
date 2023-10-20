@@ -226,6 +226,7 @@ export interface InviteTaskBody {
   inviteCount: number;
   scorePercentage: number;
   invitedInvestorIds: number[];
+  username?: string;
 }
 
 export interface DEXTaskBody {

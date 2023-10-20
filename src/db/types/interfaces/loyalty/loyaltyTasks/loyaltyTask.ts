@@ -270,6 +270,7 @@ export class CreateInviteTaskDTO extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Invite;
   scorePercentage: number;
   languages?: Array<string>;
+  username?: string;
 }
 
 export class UpdateInviteTaskDTO extends CreateInviteTaskDTO {}
