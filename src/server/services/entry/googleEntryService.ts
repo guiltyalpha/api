@@ -22,7 +22,7 @@ export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
       emailUser.investor.twoFactorAuth.phoneNumber,
     );
   } else if (!googleOauthData && emailUser?.confirmed && emailUser?.investorId) {
-    generateEntryResponse(emailUser.investorId, EntryFlowEnum.Login);
+    return generateEntryResponse(emailUser.investorId, EntryFlowEnum.Login);
   }
 
   const existedGoogleUser = await googleUserModel.getByGoogleId(googleOauthData.id);
