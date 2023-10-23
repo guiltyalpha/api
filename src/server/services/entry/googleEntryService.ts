@@ -9,9 +9,10 @@ import { emailUserModel } from '../../../db/models/emailUserModel';
 export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
   const googleOauthData = await googleApiService.fetchAccessTokenAndUser(googleEntryDto.code);
   const emailUser = await emailUserModel.getByEmail(googleOauthData.email);
+  const existedGoogleUser = await googleUserModel.getByGoogleId(googleOauthData.id);
 
   if (
-    !googleOauthData &&
+    !existedGoogleUser &&
     emailUser?.confirmed &&
     emailUser?.investor?.twoFactorAuth?.confirmed &&
     emailUser?.investorId
@@ -21,11 +22,10 @@ export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
       '', // TODO: username not exist, refactor generate function
       emailUser.investor.twoFactorAuth.phoneNumber,
     );
-  } else if (!googleOauthData && emailUser?.confirmed && emailUser?.investorId) {
+  } else if (!existedGoogleUser && emailUser?.confirmed && emailUser?.investorId) {
     return generateEntryResponse(emailUser.investorId, EntryFlowEnum.Login);
   }
 
-  const existedGoogleUser = await googleUserModel.getByGoogleId(googleOauthData.id);
   if (existedGoogleUser) {
     if (existedGoogleUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
