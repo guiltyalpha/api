@@ -300,7 +300,7 @@ export class CreateOnChainEventTaskDTO extends CreatingLoyaltyTaskDto {
   contractAddress!: string;
   chainId!: string;
   abi!: string;
-  eventName?: string;
+  eventName!: string;
   conditions!: {
     fieldName: string;
     $gt: number;
