@@ -2,6 +2,7 @@ import { Equal, In, Not, Raw } from 'typeorm';
 import { loyaltyProjectModel, taskProgressModel } from '../../db/models';
 import { InviteTaskBody } from '../../db/types/interfaces/loyalty/tasks';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
+import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
 
 export const decrementInviteTaskPoints = async () => {
   const quests = await loyaltyProjectModel.getByConditionsWithRelations({
@@ -43,8 +44,11 @@ export const decrementInviteTaskPoints = async () => {
 
         if (completedTasks.length < 10) {
           const earnedPoints = await taskProgressModel.getEarnedPoints(quest.id, invitedInvestorId);
+          const loyaltyTask = await loyaltyTaskModel.getById(taskProgress.loyaltyTask.id);
+          taskProgress.earnedPoints -= (earnedPoints / 100) * (loyaltyTask.body as InviteTaskBody).scorePercentage;
 
-          taskProgress.earnedPoints -= (earnedPoints / 100) * (taskProgress.json as InviteTaskBody).scorePercentage;
+          const json = taskProgress.json as InviteTaskBody;
+          json.invitedInvestorIds = json.invitedInvestorIds.filter((investorId) => investorId !== invitedInvestorId);
           await taskProgressModel.save([taskProgress]);
         }
       }
