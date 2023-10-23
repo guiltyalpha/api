@@ -2018,7 +2018,7 @@ const models: TsoaRoute.Models = {
             "contractAddress": {"dataType":"string","required":true},
             "chainId": {"dataType":"string","required":true},
             "abi": {"dataType":"string","required":true},
-            "eventName": {"dataType":"string"},
+            "eventName": {"dataType":"string","required":true},
             "conditions": {"dataType":"array","array":{"dataType":"nestedObjectLiteral","nestedProperties":{"$lt":{"dataType":"double","required":true},"$gt":{"dataType":"double","required":true},"fieldName":{"dataType":"string","required":true}}},"required":true},
         },
         "additionalProperties": false,
