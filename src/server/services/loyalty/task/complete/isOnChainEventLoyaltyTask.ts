@@ -33,18 +33,22 @@ export const isOnChainEventLoyaltyTask = async (
           {},
         );
 
-        let found = true;
+        let allConditionsFulfilled = true;
         for (const condition of (loyaltyTask.body as OnChainEventLoyaltyTaskBody).conditions) {
+          if (!parsed.args[eventIndex[condition.fieldName]]) {
+            allConditionsFulfilled = false;
+          }
+
           if (
             Number(parsed.args[eventIndex[condition.fieldName]]) < condition.gt ||
             Number(parsed.args[eventIndex[condition.fieldName]]) > condition.lt
           ) {
-            found = false;
+            allConditionsFulfilled = false;
             break;
           }
         }
 
-        if (found) {
+        if (allConditionsFulfilled) {
           return {
             status: true,
           };
