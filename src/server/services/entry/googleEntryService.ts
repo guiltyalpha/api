@@ -5,15 +5,26 @@ import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { emailUserModel } from '../../../db/models/emailUserModel';
-import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 
 export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
   const googleOauthData = await googleApiService.fetchAccessTokenAndUser(googleEntryDto.code);
   const emailUser = await emailUserModel.getByEmail(googleOauthData.email);
 
-  if (emailUser && emailUser.confirmed) {
-    throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
+  if (
+    !googleOauthData &&
+    emailUser?.confirmed &&
+    emailUser?.investor?.twoFactorAuth?.confirmed &&
+    emailUser?.investorId
+  ) {
+    return generate2FAEntryResponse(
+      emailUser.investorId,
+      '', // TODO: username not exist, refactor generate function
+      emailUser.investor.twoFactorAuth.phoneNumber,
+    );
+  } else if (!googleOauthData && emailUser?.confirmed && emailUser?.investorId) {
+    generateEntryResponse(emailUser.investorId, EntryFlowEnum.Login);
   }
+
   const existedGoogleUser = await googleUserModel.getByGoogleId(googleOauthData.id);
   if (existedGoogleUser) {
     if (existedGoogleUser.investor.twoFactorAuth?.confirmed) {

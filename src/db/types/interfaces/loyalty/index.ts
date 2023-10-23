@@ -32,6 +32,7 @@ import {
   DEXTaskBody,
   BridgeTaskBody,
   GitCoinTaskBody,
+  OnChainEventLoyaltyTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -264,6 +265,7 @@ export enum LoyaltyTaskType {
   Invite = 'invite',
   Bridge = 'allBridge',
   GitCoin = 'gitCoin',
+  OnChainEvent = 'onChainEvent',
 }
 
 export type LoyaltyTaskBody =
@@ -297,7 +299,8 @@ export type LoyaltyTaskBody =
   | ImageUploadTaskBody
   | BridgeTaskBody
   | InviteTaskBody
-  | GitCoinTaskBody;
+  | GitCoinTaskBody
+  | OnChainEventLoyaltyTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;
