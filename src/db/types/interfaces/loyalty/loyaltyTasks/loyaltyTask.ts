@@ -297,15 +297,27 @@ export class UpdateBridgeTaskDTO extends CreatingLoyaltyTaskDto implements Bridg
 export class CreateOnChainEventTaskDTO extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.OnChainEvent;
   description!: string;
-  conditions: {
-    fieldName: string;
-    condition: {
-      $gt: number;
-      $lt: number;
-    };
-  }[];
   contractAddress!: string;
   chainId!: string;
+  abi!: string;
+  eventName?: string;
+  conditions!: {
+    fieldName: string;
+    $gt: number;
+    $lt: number;
+  }[];
 }
 
-export class UpdateOnChainEventTaskDTO extends CreateInviteTaskDTO {}
+export class UpdateOnChainEventTaskDTO extends CreatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.OnChainEvent;
+  description?: string;
+  contractAddress?: string;
+  chainId?: string;
+  abi?: string;
+  eventName?: string;
+  conditions?: {
+    fieldName: string;
+    $gt: number;
+    $lt: number;
+  }[];
+}

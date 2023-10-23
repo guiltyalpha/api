@@ -11,13 +11,12 @@ export interface OnChainEventLoyaltyTaskBody {
   description: string;
   contractAddress: string;
   chainId: string;
+  abi: string;
   eventName: string;
   conditions: {
     fieldName: string;
-    condition: {
-      $gt: number;
-      $lt: number;
-    };
+    gt: number;
+    lt: number;
   }[];
 }
 

@@ -1545,35 +1545,30 @@
 					"chainId": {
 						"type": "string"
 					},
+					"abi": {
+						"type": "string"
+					},
 					"eventName": {
 						"type": "string"
 					},
 					"conditions": {
 						"items": {
 							"properties": {
-								"condition": {
-									"properties": {
-										"$lt": {
-											"type": "number",
-											"format": "double"
-										},
-										"$gt": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"$lt",
-										"$gt"
-									],
-									"type": "object"
+								"lt": {
+									"type": "number",
+									"format": "double"
+								},
+								"gt": {
+									"type": "number",
+									"format": "double"
 								},
 								"fieldName": {
 									"type": "string"
 								}
 							},
 							"required": [
-								"condition",
+								"lt",
+								"gt",
 								"fieldName"
 							],
 							"type": "object"
@@ -1585,6 +1580,7 @@
 					"description",
 					"contractAddress",
 					"chainId",
+					"abi",
 					"eventName",
 					"conditions"
 				],
@@ -5444,43 +5440,41 @@
 					"description": {
 						"type": "string"
 					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"chainId": {
+						"type": "string"
+					},
+					"abi": {
+						"type": "string"
+					},
+					"eventName": {
+						"type": "string"
+					},
 					"conditions": {
 						"items": {
 							"properties": {
-								"condition": {
-									"properties": {
-										"$lt": {
-											"type": "number",
-											"format": "double"
-										},
-										"$gt": {
-											"type": "number",
-											"format": "double"
-										}
-									},
-									"required": [
-										"$lt",
-										"$gt"
-									],
-									"type": "object"
+								"$lt": {
+									"type": "number",
+									"format": "double"
+								},
+								"$gt": {
+									"type": "number",
+									"format": "double"
 								},
 								"fieldName": {
 									"type": "string"
 								}
 							},
 							"required": [
-								"condition",
+								"$lt",
+								"$gt",
 								"fieldName"
 							],
 							"type": "object"
 						},
 						"type": "array"
-					},
-					"contractAddress": {
-						"type": "string"
-					},
-					"chainId": {
-						"type": "string"
 					}
 				},
 				"required": [
@@ -5488,9 +5482,10 @@
 					"points",
 					"type",
 					"description",
-					"conditions",
 					"contractAddress",
-					"chainId"
+					"chainId",
+					"abi",
+					"conditions"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -7552,23 +7547,52 @@
 					"required": {
 						"type": "boolean"
 					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.OnChainEvent"
+					},
 					"description": {
 						"type": "string"
 					},
-					"type": {
-						"$ref": "#/components/schemas/LoyaltyTaskType.Invite"
+					"contractAddress": {
+						"type": "string"
 					},
-					"scorePercentage": {
-						"type": "number",
-						"format": "double"
+					"chainId": {
+						"type": "string"
+					},
+					"abi": {
+						"type": "string"
+					},
+					"eventName": {
+						"type": "string"
+					},
+					"conditions": {
+						"items": {
+							"properties": {
+								"$lt": {
+									"type": "number",
+									"format": "double"
+								},
+								"$gt": {
+									"type": "number",
+									"format": "double"
+								},
+								"fieldName": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"$lt",
+								"$gt",
+								"fieldName"
+							],
+							"type": "object"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
 					"title",
-					"points",
-					"description",
-					"type",
-					"scorePercentage"
+					"points"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -11529,29 +11553,21 @@
 													"conditions": {
 														"items": {
 															"properties": {
-																"condition": {
-																	"properties": {
-																		"$lt": {
-																			"type": "number",
-																			"format": "double"
-																		},
-																		"$gt": {
-																			"type": "number",
-																			"format": "double"
-																		}
-																	},
-																	"required": [
-																		"$lt",
-																		"$gt"
-																	],
-																	"type": "object"
+																"lt": {
+																	"type": "number",
+																	"format": "double"
+																},
+																"gt": {
+																	"type": "number",
+																	"format": "double"
 																},
 																"fieldName": {
 																	"type": "string"
 																}
 															},
 															"required": [
-																"condition",
+																"lt",
+																"gt",
 																"fieldName"
 															],
 															"type": "object"
@@ -11559,6 +11575,9 @@
 														"type": "array"
 													},
 													"eventName": {
+														"type": "string"
+													},
+													"abi": {
 														"type": "string"
 													},
 													"chainId": {
@@ -11580,6 +11599,7 @@
 													"id",
 													"conditions",
 													"eventName",
+													"abi",
 													"chainId",
 													"contractAddress",
 													"description"

@@ -217,6 +217,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         contractAddress: data.contractAddress,
         chainId: data.chainId,
+        abi: data.abi,
         eventName: data.eventName,
         conditions: data.conditions,
       };
