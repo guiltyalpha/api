@@ -233,6 +233,15 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         gitCoinScorerId: data.gitCoinScorerId,
         threshold: data.threshold,
       };
+    case LoyaltyTaskType.OnChainEvent:
+      return {
+        description: data.description,
+        contractAddress: data.contractAddress,
+        chainId: data.chainId,
+        abi: data.abi,
+        eventName: data.eventName,
+        conditions: data.conditions,
+      };
   }
 };
 

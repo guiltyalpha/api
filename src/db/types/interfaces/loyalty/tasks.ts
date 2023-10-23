@@ -7,6 +7,19 @@ export interface VisitLinkLoyaltyTaskBody {
   description: string | null;
 }
 
+export interface OnChainEventLoyaltyTaskBody {
+  description: string;
+  contractAddress: string;
+  chainId: string;
+  abi: string;
+  eventName: string;
+  conditions: {
+    fieldName: string;
+    gt: number;
+    lt: number;
+  }[];
+}
+
 export interface ReferralLinkLoyaltyTaskBody {
   redirectLink: string;
   description: string | null;
