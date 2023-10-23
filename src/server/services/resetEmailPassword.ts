@@ -10,7 +10,8 @@ import {
   ResetPasswordVerificationSendDto,
   ResetPasswordDto,
 } from '../../db/types/interfaces/entry/resetPasswordDto';
-import { signResetPasswordToken, verifyResetPasswordToken } from './entry/jwt';
+import { generateEntryResponse, signResetPasswordToken, verifyResetPasswordToken } from './entry/jwt';
+import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
 
 export const sendResetPasswordVerificationCode = async (data: ResetPasswordVerificationSendDto) => {
   if ((data.type === 'phone' && data.email) || (data.type === 'email' && data.phone)) {
@@ -63,8 +64,10 @@ export const resendResetPasswordVerificationCode = async (data: ResetPasswordVer
     }
 
     await twilioApiService.sendCode(phoneUser.phone);
+    const creds = generateEntryResponse(phoneUser.investorId as number, EntryFlowEnum.Login);
 
     return {
+      ...creds,
       confirmToken: signResetPasswordToken(phoneUser.id, data.type),
       flow: 'reset',
       phone: phoneHider(phoneUser.phone),
@@ -78,7 +81,9 @@ export const resendResetPasswordVerificationCode = async (data: ResetPasswordVer
 
     await twilioApiService.sendCodeToEmail(emailUser.email);
 
+    const creds = generateEntryResponse(emailUser.investorId as number, EntryFlowEnum.Login);
     return {
+      ...creds,
       confirmToken: signResetPasswordToken(emailUser.id, data.type),
       flow: 'reset',
       email: emailUser.email,
