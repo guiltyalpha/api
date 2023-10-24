@@ -60,6 +60,10 @@ class EmailUserModel {
   async deleteAll() {
     return getRepository(EmailUser).delete({});
   }
+
+  getByInvestorId(investorId: number) {
+    return getRepository(EmailUser).findOne({ investorId });
+  }
 }
 
 export const emailUserModel = new EmailUserModel();
