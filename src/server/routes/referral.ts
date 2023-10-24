@@ -80,3 +80,20 @@ referral.post('/questReferral', authMiddleware, async (req, res, next) => {
     next(error);
   }
 });
+
+referral.get('/questReferral', async (req, res, next) => {
+  try {
+    const { code } = req.query as any;
+    const inviterTaskProgress = await taskProgressModel.addInvitedInvestor(code, req['investorId']);
+
+    if (!inviterTaskProgress) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Invite task does not exist');
+
+    logger.info(req, { inviterTaskProgress });
+
+    const quest = await loyaltyProjectModel.getById(inviterTaskProgress.loyaltyProjectId);
+    logger.info(req, { response: { success: true, response: { questLinkTitle: quest?.linkTitle } } });
+    res.send({ success: true, response: { questLinkTitle: quest?.linkTitle } });
+  } catch (error) {
+    next(error);
+  }
+});
