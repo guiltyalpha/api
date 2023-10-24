@@ -5463,11 +5463,11 @@
 					"conditions": {
 						"items": {
 							"properties": {
-								"$lt": {
+								"lt": {
 									"type": "number",
 									"format": "double"
 								},
-								"$gt": {
+								"gt": {
 									"type": "number",
 									"format": "double"
 								},
@@ -5476,8 +5476,8 @@
 								}
 							},
 							"required": [
-								"$lt",
-								"$gt",
+								"lt",
+								"gt",
 								"fieldName"
 							],
 							"type": "object"
@@ -5493,6 +5493,7 @@
 					"contractAddress",
 					"chainId",
 					"abi",
+					"eventName",
 					"conditions"
 				],
 				"type": "object",
@@ -7579,11 +7580,11 @@
 					"conditions": {
 						"items": {
 							"properties": {
-								"$lt": {
+								"lt": {
 									"type": "number",
 									"format": "double"
 								},
-								"$gt": {
+								"gt": {
 									"type": "number",
 									"format": "double"
 								},
@@ -7592,8 +7593,8 @@
 								}
 							},
 							"required": [
-								"$lt",
-								"$gt",
+								"lt",
+								"gt",
 								"fieldName"
 							],
 							"type": "object"
