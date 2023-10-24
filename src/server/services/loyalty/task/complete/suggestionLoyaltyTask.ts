@@ -1,16 +1,17 @@
 import { bodyValidator } from '../../../../helpers';
 import { CompletedSuggestionLoyaltyTaskDto } from '../../CompletedSuggestionLoyaltyTaskDto';
 import { SuggestionLoyaltyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
+import { LoyaltyTask } from '../../../../../db/entity';
 
-export const isSuggestionLoyaltyTask = async (requestBody: any) => {
+export const isSuggestionLoyaltyTask = async (requestBody: any, loyaltyTask: LoyaltyTask) => {
   await bodyValidator(CompletedSuggestionLoyaltyTaskDto, requestBody);
-  const body = requestBody.body as SuggestionLoyaltyTaskBody;
+  const body = loyaltyTask.body as SuggestionLoyaltyTaskBody;
 
   try {
-    if (body?.regex && !new RegExp(body.regex).test(requestBody.answer)) {
+    if (body?.regex) {
       return {
-        status: false,
-        answer: requestBody.answer,
+        status: new RegExp(body.regex).test(requestBody.description),
+        description: requestBody.description,
       };
     }
   } catch (e) {
