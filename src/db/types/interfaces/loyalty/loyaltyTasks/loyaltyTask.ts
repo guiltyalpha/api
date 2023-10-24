@@ -304,8 +304,8 @@ export class CreateOnChainEventTaskDTO extends CreatingLoyaltyTaskDto {
   eventName!: string;
   conditions!: {
     fieldName: string;
-    $gt: number;
-    $lt: number;
+    gt: number;
+    lt: number;
   }[];
 }
 
@@ -318,7 +318,7 @@ export class UpdateOnChainEventTaskDTO extends CreatingLoyaltyTaskDto {
   eventName?: string;
   conditions?: {
     fieldName: string;
-    $gt: number;
-    $lt: number;
+    gt: number;
+    lt: number;
   }[];
 }
