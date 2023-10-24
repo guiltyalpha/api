@@ -84,7 +84,7 @@ referral.post('/questReferral', authMiddleware, async (req, res, next) => {
 referral.get('/questReferral', async (req, res, next) => {
   try {
     const { code } = req.query as any;
-    const inviterTaskProgress = await taskProgressModel.addInvitedInvestor(code, req['investorId']);
+    const inviterTaskProgress = await taskProgressModel.getByInviteCode(code);
 
     if (!inviterTaskProgress) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Invite task does not exist');
 
