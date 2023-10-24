@@ -1,17 +1,13 @@
 import { Router } from 'express';
 import { bodyValidator } from '../helpers';
-import { confirmLogin, sendVerificationCode } from '../services/2fa';
 import { entryLogin, entrySignUp, entryRefreshToken, getEntryUrl } from '../services/entry';
-import { verify2FAAccessToken } from '../services/entry/jwt';
 import { sendPhoneVerificationCode, verifyPhoneEntryService } from '../services/entry/phoneEntryService';
-import { LoginConfirm2FADto } from '../../db/types/interfaces/2fa/LoginConfirmDto';
-import { Login2FADto } from '../../db/types/interfaces/2fa/LoginDto';
 import { EntryTypesEnum } from '../../db/types/interfaces/entry';
 import { ConfirmTokenDto, PhoneVerificationDto } from '../../db/types/interfaces/entry/phoneEntryDto';
 import { RefreshEntryDto } from '../../db/types/interfaces/entry/refreshDto';
 import { EmailVerificationDto } from '../../db/types/interfaces/entry/emailEntryDto';
 import { RequestLogger } from '../services/logger';
-import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKeys } from '../errors';
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
 import { registrationEmailConfirmEntryService } from '../services/entry/emailEntryService';
 import { entryValidator, getUpperCaseEntryType } from '../helpers/entryValidator';
@@ -19,10 +15,10 @@ import { addExperience } from '../services/experience';
 import { ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 const logger = new RequestLogger();
 
-export const entry = Router();
+export const auth = Router();
 
 // registration flow
-entry.post('/entry/registration/:entryType', async (req, res, next) => {
+auth.post('/auth/register/:entryType', async (req, res, next) => {
   try {
     if (
       !req.params.entryType ||
@@ -50,85 +46,8 @@ entry.post('/entry/registration/:entryType', async (req, res, next) => {
   }
 });
 
-// verification flow
-entry.post('/entry/verify/email', async (req, res, next) => {
-  try {
-    const validatedBody = await bodyValidator(EmailVerificationDto, req.body);
-
-    const result = await registrationEmailConfirmEntryService(validatedBody);
-
-    logger.info(req, { response: { result } });
-    if (result && 'investorId' in result && result.investorId) {
-      await addExperience(result.investorId, {
-        experienceType: 'registerWithEmail',
-      });
-    }
-    res.send(result);
-  } catch (error) {
-    next(error);
-  }
-});
-
-entry.post('/entry/verify/phone/retry', async (req, res, next) => {
-  try {
-    const validatedBody = await bodyValidator(ConfirmTokenDto, req.body);
-    const result = await sendPhoneVerificationCode(validatedBody);
-    logger.info(req, { response: { result } });
-    res.send(result);
-  } catch (error) {
-    next(error);
-  }
-});
-
-entry.post('/entry/verify/phone', async (req, res, next) => {
-  try {
-    const validatedBody = await bodyValidator(PhoneVerificationDto, req.body);
-    const result = await verifyPhoneEntryService(validatedBody);
-    logger.info(req, { response: { result } });
-    if (result && 'investorId' in result && result.investorId) {
-      await addExperience(result.investorId, {
-        experienceType: 'registerWithPhone',
-      });
-    }
-    res.send(result);
-  } catch (error) {
-    next(error);
-  }
-});
-
-// refresh token flow
-entry.post('/entry/refresh-token', async (req, res, next) => {
-  try {
-    const validatedConfirm2FADtoData = await bodyValidator(RefreshEntryDto, req.body);
-
-    const result = await entryRefreshToken(validatedConfirm2FADtoData);
-    logger.info(req, { response: { result } });
-    res.send(result);
-  } catch (error) {
-    next(error);
-  }
-});
-
-// get social entry url
-entry.get('/entry/:entryType', async (req, res, next) => {
-  try {
-    if (
-      !req.params.entryType ||
-      !Object.values(EntryTypesEnum).includes(req.params.entryType as unknown as EntryTypesEnum)
-    ) {
-      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Wrong parameter');
-    }
-
-    const result = await getEntryUrl(req.params.entryType as EntryTypesEnum);
-    logger.info(req, { response: { result } });
-    res.send(result);
-  } catch (error) {
-    next(error);
-  }
-});
-
 // login flow
-entry.post('/entry/login/:entryType', async (req, res, next) => {
+auth.post('/auth/login/:entryType', async (req, res, next) => {
   try {
     if (
       !req.params.entryType ||
@@ -149,6 +68,79 @@ entry.post('/entry/login/:entryType', async (req, res, next) => {
     } else {
       addExperience(result.investorId, { experienceType: 'dailyLogin' });
     }
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+auth.post('/auth/verify/phone/retry', async (req, res, next) => {
+  try {
+    const validatedBody = await bodyValidator(ConfirmTokenDto, req.body);
+    const result = await sendPhoneVerificationCode(validatedBody);
+    logger.info(req, { response: { result } });
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// refresh token flow
+auth.post('/auth/refresh-token', async (req, res, next) => {
+  try {
+    const validatedConfirm2FADtoData = await bodyValidator(RefreshEntryDto, req.body);
+
+    const result = await entryRefreshToken(validatedConfirm2FADtoData);
+    logger.info(req, { response: { result } });
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// verification flow
+auth.post('/auth/register/:entryType/confirm', async (req, res, next) => {
+  try {
+    if (req.params.entryType == EntryTypesEnum.Email) {
+      const validatedBody = await bodyValidator(EmailVerificationDto, req.body);
+
+      const result = await registrationEmailConfirmEntryService(validatedBody);
+
+      logger.info(req, { response: { result } });
+      if (result && 'investorId' in result && result.investorId) {
+        await addExperience(result.investorId, {
+          experienceType: 'registerWithEmail',
+        });
+      }
+      res.send(result);
+    } else if (req.params.entryType == EntryTypesEnum.Phone) {
+      const validatedBody = await bodyValidator(PhoneVerificationDto, req.body);
+      const result = await verifyPhoneEntryService(validatedBody);
+      logger.info(req, { response: { result } });
+      if (result && 'investorId' in result && result.investorId) {
+        await addExperience(result.investorId, {
+          experienceType: 'registerWithPhone',
+        });
+      }
+      res.send(result);
+    }
+  } catch (error) {
+    next(error);
+  }
+});
+
+// get social entry url
+auth.get('/auth/:entryType', async (req, res, next) => {
+  try {
+    if (
+      !req.params.entryType ||
+      !Object.values(EntryTypesEnum).includes(req.params.entryType as unknown as EntryTypesEnum)
+    ) {
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Wrong parameter');
+    }
+
+    const result = await getEntryUrl(req.params.entryType as EntryTypesEnum);
+    logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
     next(error);
