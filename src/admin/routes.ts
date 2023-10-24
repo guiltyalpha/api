@@ -373,6 +373,7 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "description": {"dataType":"string","required":true},
+            "regex": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -1739,6 +1740,7 @@ const models: TsoaRoute.Models = {
             "required": {"dataType":"boolean"},
             "type": {"ref":"LoyaltyTaskType.Suggestion","required":true},
             "description": {"dataType":"string","required":true},
+            "regex": {"dataType":"string"},
         },
         "additionalProperties": false,
     },

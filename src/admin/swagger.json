@@ -833,6 +833,9 @@
 				"properties": {
 					"description": {
 						"type": "string"
+					},
+					"regex": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -4699,6 +4702,9 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
 					},
 					"description": {
+						"type": "string"
+					},
+					"regex": {
 						"type": "string"
 					}
 				},
@@ -10577,6 +10583,48 @@
 													"title",
 													"id",
 													"redirectLink",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"regex": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
 													"description"
 												],
 												"type": "object"

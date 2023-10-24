@@ -109,6 +109,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.CustomWebhook:
       return {
         description: data.description,
+        regex: data.regex || null,
       };
     case LoyaltyTaskType.JoinDiscord:
       return {
