@@ -12,6 +12,7 @@ import {
 } from '../../db/types/interfaces/entry/resetPasswordDto';
 import { generateEntryResponse, signResetPasswordToken, verifyResetPasswordToken } from './entry/jwt';
 import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
+import { investor } from '../routes/investor';
 
 export const sendResetPasswordVerificationCode = async (data: ResetPasswordVerificationSendDto) => {
   if ((data.type === 'phone' && data.email) || (data.type === 'email' && data.phone)) {
@@ -81,9 +82,7 @@ export const resendResetPasswordVerificationCode = async (data: ResetPasswordVer
 
     await twilioApiService.sendCodeToEmail(emailUser.email);
 
-    const creds = generateEntryResponse(emailUser.investorId as number, EntryFlowEnum.Login);
     return {
-      ...creds,
       confirmToken: signResetPasswordToken(emailUser.id, data.type),
       flow: 'reset',
       email: emailUser.email,
@@ -149,13 +148,17 @@ export const resetPasswordService = async (data: ResetPasswordDto) => {
 
   const password = await bcrypt.hash(data.newPassword, 10);
   if (type === 'phone') {
-    await phoneUserModel.setPassword(userId, password);
+    const investor = await phoneUserModel.setPassword(userId, password);
+    const creds = generateEntryResponse(investor.investorId as number, EntryFlowEnum.Login);
     return {
+      ...creds,
       success: true,
     };
   } else if (type === 'email') {
-    await emailUserModel.setPassword(userId, password);
+    const investor = await emailUserModel.setPassword(userId, password);
+    const creds = generateEntryResponse(investor.investorId as number, EntryFlowEnum.Login);
     return {
+      ...creds,
       success: true,
     };
   }
