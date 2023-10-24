@@ -30,7 +30,6 @@ export interface QuizLoyaltyTaskBody {
   answers: Array<string>;
   languages: Array<string>;
   maxAnswers: number;
-  regex?: string;
 }
 
 export interface FollowTwitterLoyaltyTaskBody {
