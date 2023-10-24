@@ -16,7 +16,6 @@ import { loyaltyProject } from './loyalty/loyaltyProjects';
 import { referral } from './referral';
 import { entry } from './entry';
 import { investor } from './investor';
-import { twoFactorAuth } from './2fa';
 import { resetPassword } from './resetPassword';
 import { partnerProject } from './loyalty/partnerProjects';
 import { token } from './token';
@@ -36,6 +35,7 @@ import { contract } from './contract';
 import { reward } from './admin/reward';
 import { ambassadorRouter } from './ambassador';
 import { notifications } from './notifications.controller';
+import { security } from './security';
 
 const session = createNamespace('cls-session');
 
@@ -92,6 +92,7 @@ router.get('/:redirect', async (req, res, next) => {
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
+api.use(security);
 api.use(reward);
 api.use(contract);
 api.use(entry);
@@ -105,7 +106,6 @@ api.use(loyaltyProject);
 api.use(partnerProject);
 api.use(referral);
 api.use(socials);
-api.use(twoFactorAuth);
 api.use(resetPassword);
 api.use(token);
 api.use(twitter);
