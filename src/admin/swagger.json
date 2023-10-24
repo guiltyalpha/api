@@ -619,9 +619,6 @@
 					"maxAnswers": {
 						"type": "number",
 						"format": "double"
-					},
-					"regex": {
-						"type": "string"
 					}
 				},
 				"required": [
@@ -10226,9 +10223,6 @@
 													"id": {
 														"type": "number",
 														"format": "double"
-													},
-													"regex": {
-														"type": "string"
 													},
 													"maxAnswers": {
 														"type": "number",

@@ -279,7 +279,6 @@ const models: TsoaRoute.Models = {
             "answers": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "languages": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "maxAnswers": {"dataType":"double","required":true},
-            "regex": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
