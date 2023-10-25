@@ -6,7 +6,7 @@ import { QuestType, Rewards } from '../../db/types/interfaces/loyalty';
 import { loyaltyProject } from '../routes/loyalty/loyaltyProjects';
 import { LoyaltyProject, LoyaltyTask, TaskProgress } from '../../db/entity';
 
-export const getInvestorRewards = async (): Promise<any> => {
+export const getRewardsByInvestor = async (): Promise<any> => {
   const guaranteedWinnerProjects = await getRepository(TaskProgress)
     .createQueryBuilder('taskProgress')
     .select(['taskProgress.loyaltyProject.id', 'SUM(taskProgress.earnedPoints) AS totalearnedpoints'])
