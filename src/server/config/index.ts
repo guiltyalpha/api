@@ -99,6 +99,11 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  RECAPTCHA_V3_INVISIBLE_SECRET!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   DISCORD_LOGIN_URL!: string;
 
   @Expose()

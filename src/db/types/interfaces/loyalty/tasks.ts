@@ -7,6 +7,19 @@ export interface VisitLinkLoyaltyTaskBody {
   description: string | null;
 }
 
+export interface OnChainEventLoyaltyTaskBody {
+  description: string;
+  contractAddress: string;
+  chainId: string;
+  abi: string;
+  eventName: string;
+  conditions: {
+    fieldName: string;
+    gt: number;
+    lt: number;
+  }[];
+}
+
 export interface ReferralLinkLoyaltyTaskBody {
   redirectLink: string;
   description: string | null;
@@ -17,7 +30,6 @@ export interface QuizLoyaltyTaskBody {
   answers: Array<string>;
   languages: Array<string>;
   maxAnswers: number;
-  regex?: string;
 }
 
 export interface FollowTwitterLoyaltyTaskBody {
@@ -65,6 +77,7 @@ export interface CheckSpaceTwitterLoyaltyTaskBody {
 
 export interface SuggestionLoyaltyTaskBody {
   description: string;
+  regex?: string;
 }
 
 export interface EmailLoyaltyTaskBody {

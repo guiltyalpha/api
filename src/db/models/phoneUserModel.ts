@@ -49,6 +49,10 @@ class PhoneUserModel {
   async deleteAll() {
     return await getRepository(PhoneUser).delete({});
   }
+
+  getByInvestorId(investorId: number) {
+    return getRepository(PhoneUser).findOne({ investorId });
+  }
 }
 
 export const phoneUserModel = new PhoneUserModel();

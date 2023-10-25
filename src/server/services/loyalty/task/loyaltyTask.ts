@@ -59,7 +59,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         answers: Array.isArray(data.answers) ? data.answers : data.answers.split(','),
         languages: data.languages,
         maxAnswers: data.maxAnswers,
-        regex: data.regex || null,
       };
     case LoyaltyTaskType.FollowTwitter:
       return {
@@ -110,6 +109,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.CustomWebhook:
       return {
         description: data.description,
+        regex: data.regex || null,
       };
     case LoyaltyTaskType.JoinDiscord:
       return {
@@ -232,6 +232,15 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         gitCoinApiKey: data.gitCoinApiKey,
         gitCoinScorerId: data.gitCoinScorerId,
         threshold: data.threshold,
+      };
+    case LoyaltyTaskType.OnChainEvent:
+      return {
+        description: data.description,
+        contractAddress: data.contractAddress,
+        chainId: data.chainId,
+        abi: data.abi,
+        eventName: data.eventName,
+        conditions: data.conditions,
       };
   }
 };

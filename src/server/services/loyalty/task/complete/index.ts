@@ -20,6 +20,7 @@ import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
 import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
 import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
+import { isOnChainEventLoyaltyTask } from './isOnChainEventLoyaltyTask';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -73,12 +74,17 @@ export const isTaskCompleted = async (
       result = await isGitCoinLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
     }
+    case LoyaltyTaskType.OnChainEvent: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      result = await isOnChainEventLoyaltyTask(wallet?.address as string, loyaltyTask);
+      break;
+    }
     case LoyaltyTaskType.Suggestion: {
-      result = await isSuggestionLoyaltyTask(requestBody);
+      result = await isSuggestionLoyaltyTask(requestBody, loyaltyTask);
       break;
     }
     case LoyaltyTaskType.Email: {
-      result = await isEmailLoyaltyTask(requestBody);
+      result = await isEmailLoyaltyTask(requestBody, loyaltyTask);
       break;
     }
     case LoyaltyTaskType.Daily: {

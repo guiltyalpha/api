@@ -5,6 +5,7 @@ import { CreatingLoyaltyTaskDto, UpdatingLoyaltyTaskDto } from './loyaltyTask';
 export class CreateSuggestionLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Suggestion;
   description!: string;
+  regex?: string;
 }
 
 export class UpdateSuggestionLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {

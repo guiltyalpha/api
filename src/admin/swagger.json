@@ -577,7 +577,8 @@
 					"imageUpload",
 					"invite",
 					"allBridge",
-					"gitCoin"
+					"gitCoin",
+					"onChainEvent"
 				],
 				"type": "string"
 			},
@@ -618,9 +619,6 @@
 					"maxAnswers": {
 						"type": "number",
 						"format": "double"
-					},
-					"regex": {
-						"type": "string"
 					}
 				},
 				"required": [
@@ -831,6 +829,9 @@
 			"SuggestionLoyaltyTaskBody": {
 				"properties": {
 					"description": {
+						"type": "string"
+					},
+					"regex": {
 						"type": "string"
 					}
 				},
@@ -1539,6 +1540,59 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"OnChainEventLoyaltyTaskBody": {
+				"properties": {
+					"description": {
+						"type": "string"
+					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"chainId": {
+						"type": "string"
+					},
+					"abi": {
+						"type": "string"
+					},
+					"eventName": {
+						"type": "string"
+					},
+					"conditions": {
+						"items": {
+							"properties": {
+								"lt": {
+									"type": "number",
+									"format": "double"
+								},
+								"gt": {
+									"type": "number",
+									"format": "double"
+								},
+								"fieldName": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"lt",
+								"gt",
+								"fieldName"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"description",
+					"contractAddress",
+					"chainId",
+					"abi",
+					"eventName",
+					"conditions"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"LoyaltyTaskBody": {
 				"anyOf": [
 					{
@@ -1633,6 +1687,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/GitCoinTaskBody"
+					},
+					{
+						"$ref": "#/components/schemas/OnChainEventLoyaltyTaskBody"
 					}
 				]
 			},
@@ -4643,6 +4700,9 @@
 					},
 					"description": {
 						"type": "string"
+					},
+					"regex": {
+						"type": "string"
 					}
 				},
 				"required": [
@@ -5347,6 +5407,101 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"LoyaltyTaskType.OnChainEvent": {
+				"enum": [
+					"onChainEvent"
+				],
+				"type": "string"
+			},
+			"CreateOnChainEventTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.OnChainEvent"
+					},
+					"description": {
+						"type": "string"
+					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"chainId": {
+						"type": "string"
+					},
+					"abi": {
+						"type": "string"
+					},
+					"eventName": {
+						"type": "string"
+					},
+					"conditions": {
+						"items": {
+							"properties": {
+								"lt": {
+									"type": "number",
+									"format": "double"
+								},
+								"gt": {
+									"type": "number",
+									"format": "double"
+								},
+								"fieldName": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"lt",
+								"gt",
+								"fieldName"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title",
+					"points",
+					"type",
+					"description",
+					"contractAddress",
+					"chainId",
+					"abi",
+					"eventName",
+					"conditions"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"CreateLoyaltyTaskDto": {
 				"anyOf": [
 					{
@@ -5444,6 +5599,9 @@
 					},
 					{
 						"$ref": "#/components/schemas/CreateBridgeTaskDTO"
+					},
+					{
+						"$ref": "#/components/schemas/CreateOnChainEventTaskDTO"
 					}
 				]
 			},
@@ -7372,6 +7530,88 @@
 				"type": "object",
 				"additionalProperties": false
 			},
+			"UpdateOnChainEventTaskDTO": {
+				"properties": {
+					"title": {
+						"type": "string"
+					},
+					"points": {
+						"type": "number",
+						"format": "double"
+					},
+					"startAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"languages": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
+					"endAt": {
+						"type": "string",
+						"format": "date-time",
+						"nullable": true
+					},
+					"sortOrder": {
+						"type": "number",
+						"format": "double"
+					},
+					"required": {
+						"type": "boolean"
+					},
+					"type": {
+						"$ref": "#/components/schemas/LoyaltyTaskType.OnChainEvent"
+					},
+					"description": {
+						"type": "string"
+					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"chainId": {
+						"type": "string"
+					},
+					"abi": {
+						"type": "string"
+					},
+					"eventName": {
+						"type": "string"
+					},
+					"conditions": {
+						"items": {
+							"properties": {
+								"lt": {
+									"type": "number",
+									"format": "double"
+								},
+								"gt": {
+									"type": "number",
+									"format": "double"
+								},
+								"fieldName": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"lt",
+								"gt",
+								"fieldName"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"title",
+					"points"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
 			"UpdateLoyaltyTaskDto": {
 				"allOf": [
 					{
@@ -7471,6 +7711,9 @@
 							},
 							{
 								"$ref": "#/components/schemas/UpdateBridgeTaskDTO"
+							},
+							{
+								"$ref": "#/components/schemas/UpdateOnChainEventTaskDTO"
 							}
 						]
 					},
@@ -9981,9 +10224,6 @@
 														"type": "number",
 														"format": "double"
 													},
-													"regex": {
-														"type": "string"
-													},
 													"maxAnswers": {
 														"type": "number",
 														"format": "double"
@@ -10337,6 +10577,48 @@
 													"title",
 													"id",
 													"redirectLink",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"regex": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
 													"description"
 												],
 												"type": "object"
@@ -11300,6 +11582,86 @@
 													"title",
 													"id",
 													"threshold",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"conditions": {
+														"items": {
+															"properties": {
+																"lt": {
+																	"type": "number",
+																	"format": "double"
+																},
+																"gt": {
+																	"type": "number",
+																	"format": "double"
+																},
+																"fieldName": {
+																	"type": "string"
+																}
+															},
+															"required": [
+																"lt",
+																"gt",
+																"fieldName"
+															],
+															"type": "object"
+														},
+														"type": "array"
+													},
+													"eventName": {
+														"type": "string"
+													},
+													"abi": {
+														"type": "string"
+													},
+													"chainId": {
+														"type": "string"
+													},
+													"contractAddress": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
+													"conditions",
+													"eventName",
+													"abi",
+													"chainId",
+													"contractAddress",
 													"description"
 												],
 												"type": "object"
