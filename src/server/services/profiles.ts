@@ -1,30 +1,43 @@
-import { In, createQueryBuilder, getRepository } from 'typeorm';
-import { loyaltyProjectModel } from '../../db/models';
+import { In } from 'typeorm';
 import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
 import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
-import { QuestType, Rewards } from '../../db/types/interfaces/loyalty';
+import { luckyDrawProgressModel } from '../../db/models/luckyDrawProgress.model';
+import { loyaltyProjectModel, taskProgressModel } from '../../db/models';
 import { loyaltyProject } from '../routes/loyalty/loyaltyProjects';
-import { LoyaltyProject, LoyaltyTask, TaskProgress } from '../../db/entity';
 
-export const getRewardsByInvestor = async (): Promise<any> => {
-  const guaranteedWinnerProjects = await getRepository(TaskProgress)
-    .createQueryBuilder('taskProgress')
-    .select(['taskProgress.loyaltyProject.id', 'SUM(taskProgress.earnedPoints) AS totalearnedpoints'])
-    .leftJoin('taskProgress.loyaltyProject', 'loyaltyProject')
-    .andWhere('loyaltyProject.projectType = :projectType', { projectType: 'guaranteed' })
-    .groupBy('taskProgress.loyaltyProject.id')
-    .getRawMany();
-  // .createQueryBuilder('taskProgress')
-  // .select([
-  //   'taskProgress.loyaltyProject.id',
-  //   // 'taskProgress.loyaltyProject.projectType as projectType',
-  //   'SUM(taskProgress.earnedPoints) AS totalearnedpoints',
-  // ])
-  // .leftJoin('taskProgress.loyaltyProject', 'loyaltyProject')
-  // .andWhere('taskProgress.loyaltyProject.projectType = :projectType', { projectType: 'guaranteed' })
-  // // .where('taskProgress.loyaltyProject.projectType = :projectType', { projectType: 'guaranteed' })
-  // .groupBy('taskProgress.loyaltyProject.id')
-  // .getRawMany();
+export const getRewardsByInvestor = async (investorId: number): Promise<any> => {
+  const guaranteedProjects = await loyaltyTaskModel.getGuaranteedWinsByInvestorId(investorId);
+  const luckyDrawProjects = await luckyDrawProgressModel.getByParams({
+    investorId,
+  });
 
-  console.log(guaranteedWinnerProjects);
+  const projectIds = [
+    ...luckyDrawProjects.map((elem) => elem.loyaltyProjectId),
+    ...guaranteedProjects.map((elem) => elem.loyaltyProjectId),
+  ];
+
+  const loyaltyRewards = await loyaltyRewardModel.getByConditionsWithRelations(
+    {
+      loyaltyProjectId: In(projectIds),
+    },
+    ['loyaltyProject'],
+  );
+
+  return loyaltyRewards;
+};
+
+export const getQuestsByInvestor = async (investorId: number): Promise<any> => {
+  const taskProgresses = await taskProgressModel.getByConditionsWithRelations(
+    {
+      investorId,
+    },
+    [],
+  );
+
+  const loyaltyProjectIds: number[] = taskProgresses.map((elem) => elem.loyaltyProjectId);
+  const loyaltyProjects = loyaltyProjectModel.getByParams({
+    id: In(loyaltyProjectIds),
+  });
+
+  return loyaltyProjects;
 };

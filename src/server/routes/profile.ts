@@ -1,16 +1,17 @@
 import express from 'express';
 import { getPartners } from '../services/partner';
 import { RequestLogger } from '../services/logger';
-import { getRewardsByInvestor } from '../services/profiles';
+import { getQuestsByInvestor, getRewardsByInvestor } from '../services/profiles';
+import { authMiddleware } from '../middlewares/authValidating';
 
 const logger = new RequestLogger();
 
 export const profile = express.Router();
 
-profile.get('/profiles/rewards', async (req, res, next) => {
+profile.get('/profiles/rewards', authMiddleware, async (req, res, next) => {
   try {
-    const rewards = await getRewardsByInvestor();
-    console.log(rewards);
+    const investorId = req['investorId'] as number;
+    const rewards = await getRewardsByInvestor(investorId);
     logger.info(req, { response: { rewards } });
     res.send(rewards);
   } catch (err) {
@@ -19,9 +20,10 @@ profile.get('/profiles/rewards', async (req, res, next) => {
   }
 });
 
-profile.get('/profiles/quests', async (req, res, next) => {
+profile.get('/profiles/quests', authMiddleware, async (req, res, next) => {
   try {
-    const partners = await getPartners();
+    const investorId = req['investorId'] as number;
+    const partners = await getQuestsByInvestor(investorId);
     logger.info(req, { response: { partners } });
     res.send(partners);
   } catch (err) {

@@ -293,7 +293,9 @@ class LoyaltyProjectModel {
     });
   }
 
-  async getByParams(criteria: Partial<LoyaltyProject>) {
+  async getByParams(
+    criteria: string | ObjectLiteral | FindConditions<LoyaltyProject> | FindConditions<LoyaltyProject>[],
+  ) {
     return await getRepository(LoyaltyProject).find({
       where: criteria,
     });

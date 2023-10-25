@@ -36,6 +36,12 @@ export class LuckyDrawProgressModel {
       })
       .then((luckyDrawProgresses) => luckyDrawProgresses.map((luckyDrawProgress) => luckyDrawProgress.investorId));
   }
+
+  async getByParams(criteria: Partial<LuckyDrawProgress>) {
+    return await getRepository(LuckyDrawProgress).find({
+      where: criteria,
+    });
+  }
 }
 
 export const luckyDrawProgressModel = new LuckyDrawProgressModel();
