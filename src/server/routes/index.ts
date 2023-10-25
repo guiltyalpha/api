@@ -35,6 +35,7 @@ import { reward } from './admin/reward';
 import { ambassadorRouter } from './ambassador';
 import { notifications } from './notifications.controller';
 import { security } from './security';
+import { profile } from './profile';
 
 const session = createNamespace('cls-session');
 
@@ -91,6 +92,7 @@ router.get('/:redirect', async (req, res, next) => {
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
+api.use(profile);
 api.use(security);
 api.use(reward);
 api.use(contract);

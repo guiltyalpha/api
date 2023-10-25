@@ -56,6 +56,12 @@ export class LoyaltyTaskModel {
       relations: ['loyaltyProject'],
     });
   }
+
+  async getByParams(criteria: Partial<LoyaltyTask>) {
+    return await getRepository(LoyaltyTask).find({
+      where: criteria,
+    });
+  }
 }
 
 export const loyaltyTaskModel = new LoyaltyTaskModel();

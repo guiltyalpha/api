@@ -36,7 +36,6 @@ auth.post('/auth/register/:entryType', async (req, res, next) => {
     }
 
     const validatedBody = await entryValidator(req.params.entryType as EntryTypesEnum, req.body, EntryFlowEnum.Create);
-
     const result = await entrySignUp(req.params.entryType as EntryTypesEnum, validatedBody);
     logger.info(req, { response: { result } });
 

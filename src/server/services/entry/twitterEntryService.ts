@@ -10,7 +10,6 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
   const twitterOathData = await twitterApiService.fetchAuthData(twitterEntryDto);
 
   const existedTwitterUser = await twitterUserModel.getByTwitterId(twitterOathData.results.user_id);
-
   if (existedTwitterUser) {
     if (existedTwitterUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(

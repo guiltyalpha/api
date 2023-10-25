@@ -11,7 +11,7 @@ const logger = new RequestLogger();
 
 export const wallet = Router();
 
-wallet.post('/auth/wallet/connect', authMiddleware, userNameValidating, async (req, res, next) => {
+wallet.post('/auth/wallet/connect', userNameValidating, async (req, res, next) => {
   try {
     const validatedInvestorDtoData = await bodyValidator(UpdateInvestorDto, req.body);
 

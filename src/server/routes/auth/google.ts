@@ -20,7 +20,7 @@ google.get('/auth/google/connect', async (req, res, next) => {
   }
 });
 
-google.post('/auth/google/confirm', authMiddleware, async (req, res, next) => {
+google.post('/auth/google/confirm', async (req, res, next) => {
   try {
     const googleOauthDto = await bodyValidator(GoogleEntryDto, req.body);
 
