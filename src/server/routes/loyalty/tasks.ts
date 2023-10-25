@@ -38,8 +38,10 @@ loyaltyTasks.post(
     try {
       const language = req.header('language');
       const recaptchaToken: string | null = req.body.reCaptchaToken || null;
+      const reCaptchaVersion = req.body.reCaptchaVersion || 'v2';
 
       delete req.body.reCaptchaToken;
+      delete req.body.reCaptchaVersion;
 
       const body = req.file || req.body;
 
@@ -49,6 +51,7 @@ loyaltyTasks.post(
         body,
         language,
         recaptchaToken,
+        reCaptchaVersion,
       );
       delete success['loyaltyTask'];
 

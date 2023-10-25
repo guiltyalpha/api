@@ -46,6 +46,7 @@ export const completeLoyaltyTask = async (
   requestBody,
   language,
   recaptchaToken?: string | null,
+  recaptchaVersion = 'v2',
 ) => {
   const result = {
     status: false,
@@ -67,7 +68,7 @@ export const completeLoyaltyTask = async (
     loyaltyTask.type !== LoyaltyTaskType.SignUp &&
     !DISABLE_CAPTCHA &&
     typeof recaptchaToken !== 'undefined' &&
-    (!recaptchaToken || !(await verifyReCaptcha(recaptchaToken, requestBody.reCaptchaVersion || 'v2')))
+    (!recaptchaToken || !(await verifyReCaptcha(recaptchaToken, recaptchaVersion)))
   ) {
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
