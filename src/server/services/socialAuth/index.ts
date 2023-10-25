@@ -2,7 +2,7 @@ import { emailUserModel, phoneUserModel, twitterUserModel, walletUserModel } fro
 import { googleUserModel } from '../../../db/models/googleUserModel';
 
 export const countLoginConnections = async (investorId: number) => {
-  const [twitterUser, walletUser, googleUser] = await Promise.all([
+  const [twitterUser, walletUser, googleUser, emailUser, phoneUser] = await Promise.all([
     await twitterUserModel.getByInvestorId(investorId),
     await walletUserModel.getByInvestorId(investorId),
     await googleUserModel.getByInvestorId(investorId),
@@ -10,6 +10,6 @@ export const countLoginConnections = async (investorId: number) => {
     await phoneUserModel.getByInvestorId(investorId),
   ]);
 
-  const truthyValues = [twitterUser, walletUser, googleUser].filter(Boolean);
+  const truthyValues = [twitterUser, walletUser, googleUser, emailUser, phoneUser].filter(Boolean);
   return truthyValues.length;
 };
