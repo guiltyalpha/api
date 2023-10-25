@@ -13,7 +13,7 @@ const logger = new RequestLogger();
 
 export const telegram = Router();
 
-telegram.get('/login', async (req, res, next) => {
+telegram.get('/socials/telegram/connect', async (req, res, next) => {
   try {
     const loginObject = telegramLoginService();
     logger.info(req, { response: { loginObject } });
@@ -23,7 +23,7 @@ telegram.get('/login', async (req, res, next) => {
   }
 });
 
-telegram.post('/validate', authMiddleware, async (req, res, next) => {
+telegram.post('/socials/telegram/confirm', authMiddleware, async (req, res, next) => {
   try {
     const results = await telegramAccessTokenService(req.body, req['investorId'] as number);
     logger.info(req, { response: { results } });
@@ -36,7 +36,7 @@ telegram.post('/validate', authMiddleware, async (req, res, next) => {
   }
 });
 
-telegram.post('/disconnect', authMiddleware, async (req, res, next) => {
+telegram.post('/socials/telegram/disconnect', authMiddleware, async (req, res, next) => {
   try {
     await subtractExperiencePoints(req['investorId'] as number, 'telegram');
     await subtractInviteTaskPoints(req['investorId'] as number, 'telegram');

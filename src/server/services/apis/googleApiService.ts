@@ -3,7 +3,9 @@ import { URLSearchParams } from 'url';
 
 import { getConfig } from '../../config';
 import { constants } from '../../config/constants';
-import { UnauthorizedError, UnauthorizedErrorKeys } from '../../errors';
+import { ConflictError, ConflictErrorKeys, UnauthorizedError, UnauthorizedErrorKeys } from '../../errors';
+import { GoogleEntryDto } from '../../../db/types/interfaces/entry/googleDto';
+import { googleUserModel } from '../../../db/models';
 
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL } = getConfig();
 
@@ -23,6 +25,27 @@ class GoogleApiService {
       authorizationUrl: `${rootUrl}?${new URLSearchParams(options).toString()}`,
     };
   }
+
+  googleGetAuthTokenAndUserService = async (googleOauthDto: GoogleEntryDto, investorId: number) => {
+    const googleOauthData = await googleApiService.fetchAccessTokenAndUser(googleOauthDto.code);
+    const googleUser = await googleUserModel.getByInvestorId(investorId);
+
+    if (googleUser) {
+      throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, `${googleOauthData.email} already exists`);
+    }
+
+    await googleUserModel.create({
+      investorId: investorId,
+      googleId: googleOauthData.id,
+      googleUsername: googleOauthData.name,
+      email: googleOauthData.email,
+    });
+
+    return {
+      googleId: googleOauthData.id,
+      email: googleOauthData.email,
+    };
+  };
 
   async fetchAccessTokenAndUser(code: string): Promise<{
     id: string;

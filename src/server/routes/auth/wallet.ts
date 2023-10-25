@@ -11,7 +11,7 @@ const logger = new RequestLogger();
 
 export const wallet = Router();
 
-wallet.post('/connect', authMiddleware, userNameValidating, async (req, res, next) => {
+wallet.post('/auth/wallet/connect', authMiddleware, userNameValidating, async (req, res, next) => {
   try {
     const validatedInvestorDtoData = await bodyValidator(UpdateInvestorDto, req.body);
 
@@ -29,7 +29,7 @@ wallet.post('/connect', authMiddleware, userNameValidating, async (req, res, nex
   }
 });
 
-wallet.post('/disconnect', authMiddleware, async (req, res, next) => {
+wallet.post('/auth/wallet/disconnect', authMiddleware, async (req, res, next) => {
   try {
     await disconnectWallet(req['investorId']);
     await subtractExperiencePoints(req['investorId'], 'wallet');

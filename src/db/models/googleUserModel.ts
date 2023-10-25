@@ -35,6 +35,10 @@ class GoogleUserModel {
   deleteByInvestorId(investorId: number) {
     return getRepository(GoogleUser).delete({ investorId });
   }
+
+  update(discordToken: GoogleUser) {
+    return getRepository(GoogleUser).save(discordToken);
+  }
 }
 
 export const googleUserModel = new GoogleUserModel();

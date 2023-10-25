@@ -15,7 +15,7 @@ import { addExperience, subtractExperiencePoints } from '../../services/experien
 const logger = new RequestLogger();
 export const discord = Router();
 
-discord.get('/login', async (req, res, next) => {
+discord.get('/socials/discord/connect', async (req, res, next) => {
   try {
     const loginObject = await discordLoginService();
     logger.info(req, { response: { loginObject } });
@@ -25,7 +25,7 @@ discord.get('/login', async (req, res, next) => {
   }
 });
 
-discord.post('/token', authMiddleware, async (req, res, next) => {
+discord.post('/socials/discord/confirm', authMiddleware, async (req, res, next) => {
   try {
     const discordOauthDto = await bodyValidator(DiscordEntryDto, req.body);
 
@@ -40,7 +40,7 @@ discord.post('/token', authMiddleware, async (req, res, next) => {
   }
 });
 
-discord.post('/disconnect', authMiddleware, async (req, res, next) => {
+discord.post('/socials/discord/disconnect', authMiddleware, async (req, res, next) => {
   try {
     await subtractExperiencePoints(req['investorId'] as number, 'discord');
     await subtractInviteTaskPoints(req['investorId'] as number, 'discord');

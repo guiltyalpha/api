@@ -14,7 +14,7 @@ const logger = new RequestLogger();
 
 export const twitter = Router();
 
-twitter.get('/login', async (req, res, next) => {
+twitter.get('/auth/twitter/login', async (req, res, next) => {
   try {
     const authObject = await twitterGetLoginUrlService();
     logger.info(req, { response: { authObject } });
@@ -24,7 +24,7 @@ twitter.get('/login', async (req, res, next) => {
   }
 });
 
-twitter.post('/token', authMiddleware, async (req, res, next) => {
+twitter.post('/auth/twitter/confirm', authMiddleware, async (req, res, next) => {
   try {
     const twitterOauthDto = await bodyValidator(TwitterEntryDto, req.body);
 
@@ -40,7 +40,7 @@ twitter.post('/token', authMiddleware, async (req, res, next) => {
   }
 });
 
-twitter.post('/disconnect', authMiddleware, async (req, res, next) => {
+twitter.post('/auth/twitter/disconnect', authMiddleware, async (req, res, next) => {
   try {
     await subtractExperiencePoints(req['investorId'] as number, 'twitter');
     await subtractInviteTaskPoints(req['investorId'] as number, 'twitter');

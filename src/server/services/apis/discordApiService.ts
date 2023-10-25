@@ -5,7 +5,7 @@ import { constants } from '../../config/constants';
 import { Logger } from '../logger';
 import { getConfig } from '../../config';
 import { discordTokenModel } from '../../../db/models';
-import { discordDisconnectUserService, refreshDiscordAccessToken } from '../socialAuth/discord';
+import { discordDisconnectUserService } from '../socialAuth/discord';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
@@ -97,7 +97,10 @@ class DiscordApiService {
     } catch (error) {
       await discordDisconnectUserService(investorId);
       log.error(`discordApiService.refreshAccessTokenAndUser error: ${error.response?.data}`);
-      throw new BadRequestError(BadRequestErrorKeys.DiscordRefreshToken, 'discordApiService.refreshAccessTokenAndUser error');
+      throw new BadRequestError(
+        BadRequestErrorKeys.DiscordRefreshToken,
+        'discordApiService.refreshAccessTokenAndUser error',
+      );
     }
   }
 
@@ -139,13 +142,13 @@ class DiscordApiService {
 
   async getServerIdByInviteLink(inviteLink: string) {
     try {
-      const split = inviteLink.split('/')
-      const invite = split[split.length - 1]
+      const split = inviteLink.split('/');
+      const invite = split[split.length - 1];
       const { data } = await axios.get(constants.discord.getApiUrl + `invite/${invite}`);
       log.info(`guildMeta: ${JSON.stringify(data)}`);
       return data.guild_id;
     } catch (error) {
-      log.error(`discordApiService.getServerIdByInviteLink error: ${error}`)
+      log.error(`discordApiService.getServerIdByInviteLink error: ${error}`);
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.getServerIdByInviteLink error');
     }
   }
