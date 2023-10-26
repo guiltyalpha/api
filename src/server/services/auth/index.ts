@@ -2,20 +2,25 @@ import { emailUserModel, phoneUserModel, twitterUserModel, walletUserModel } fro
 import { googleUserModel } from '../../../db/models/googleUserModel';
 import { EntryTypesEnum } from '../../../db/types/interfaces/entry';
 import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
+import { EmailEntryDto } from '../../../db/types/interfaces/entry/emailDto';
+import { EmailRegistrationDto, EmailVerificationDto } from '../../../db/types/interfaces/entry/emailEntryDto';
 import { GoogleEntryDto } from '../../../db/types/interfaces/entry/googleDto';
+import { PhoneEntryDto, PhoneVerificationDto } from '../../../db/types/interfaces/entry/phoneEntryDto';
 import { TelegramEntryDto } from '../../../db/types/interfaces/entry/telegramDto';
 import { WalletEntryDto } from '../../../db/types/interfaces/entry/walletEntryDto';
 import { SocialTypesEnum, TwitterEntryDto } from '../../../db/types/interfaces/socials';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { bodyValidator } from '../../helpers';
+import { registrationEmailConfirmEntryService } from '../entry/emailEntryService';
+import { verifyPhoneEntryService } from '../entry/phoneEntryService';
 import { discordAccessTokenService, discordDisconnectUserService, discordLoginService } from './discord';
 import { googleAccessTokenService, googleDisconnectUserService, googleLoginService } from './google';
 import { telegramAccessTokenService, telegramDisconnectUserService, telegramLoginService } from './telegram';
 import { twitterDisconnectUserService, twitterGetAuthTokenAndUserService, twitterGetLoginUrlService } from './twitter';
 import { connectWallet, walletDisconnectUserService } from './wallet';
 
-/* Social flow methods */
+/* Social connect flow methods */
 
 export const сonnectSocials = async (socialsType: SocialTypesEnum) => {
   switch (socialsType) {
@@ -62,7 +67,7 @@ export const socialsBodyValidator = (entryType: SocialTypesEnum, body) => {
   }
 };
 
-/* Auth flow methods */
+/* Auth connect flow methods */
 
 export const сonnectAuth = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
@@ -109,6 +114,29 @@ export const bodyValidatorAuth = (entryType: EntryTypesEnum, body) => {
       return bodyValidator(TwitterEntryDto, body);
     case EntryTypesEnum.Wallet:
       return bodyValidator(WalletEntryDto, body);
+    default:
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
+  }
+};
+
+/* email/phone methods */
+export const authVerifyCode = async (entryType: EntryTypesEnum, body) => {
+  switch (entryType) {
+    case EntryTypesEnum.Email:
+      return registrationEmailConfirmEntryService(body);
+    case EntryTypesEnum.Phone:
+      return verifyPhoneEntryService(body);
+    default:
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
+  }
+};
+
+export const bodyValidatorVerifyCode = (entryType: EntryTypesEnum, body) => {
+  switch (entryType) {
+    case EntryTypesEnum.Email:
+      return bodyValidator(EmailVerificationDto, body);
+    case EntryTypesEnum.Phone:
+      return bodyValidator(PhoneVerificationDto, body);
     default:
       throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
   }

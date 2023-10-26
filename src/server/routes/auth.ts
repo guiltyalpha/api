@@ -1,23 +1,28 @@
 import express from 'express';
-import { bodyValidator } from '../../helpers';
-import { entryLogin, entrySignUp, entryRefreshToken } from '../../services/entry';
-import { sendPhoneVerificationCode, verifyPhoneEntryService } from '../../services/entry/phoneEntryService';
-import { EntryTypesEnum } from '../../../db/types/interfaces/entry';
-import { ConfirmTokenDto, PhoneVerificationDto } from '../../../db/types/interfaces/entry/phoneEntryDto';
-import { RefreshEntryDto } from '../../../db/types/interfaces/entry/refreshDto';
-import { EmailVerificationDto } from '../../../db/types/interfaces/entry/emailEntryDto';
-import { RequestLogger } from '../../services/logger';
-import { BadRequestError, BadRequestErrorKeys } from '../../errors';
-import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
-import { registrationEmailConfirmEntryService } from '../../services/entry/emailEntryService';
-import { entryValidator, getUpperCaseEntryType } from '../../helpers/entryValidator';
-import { addExperience, subtractExperiencePoints } from '../../services/experience';
-import { ExperienceTaskType } from '../../../db/types/interfaces/ExperienceDto';
+import { bodyValidator } from '../helpers';
+import { entryLogin, entrySignUp, entryRefreshToken } from '../services/entry';
+import { sendPhoneVerificationCode, verifyPhoneEntryService } from '../services/entry/phoneEntryService';
+import { EntryTypesEnum } from '../../db/types/interfaces/entry';
+import { ConfirmTokenDto } from '../../db/types/interfaces/entry/phoneEntryDto';
+import { RefreshEntryDto } from '../../db/types/interfaces/entry/refreshDto';
+import { RequestLogger } from '../services/logger';
+import { BadRequestError, BadRequestErrorKeys } from '../errors';
+import { EntryFlowEnum } from '../../db/types/interfaces/interface-index';
+import { entryValidator, getUpperCaseEntryType } from '../helpers/entryValidator';
+import { addExperience, subtractExperiencePoints } from '../services/experience';
+import { ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 const logger = new RequestLogger();
 
-import { bodyValidatorAuth, confirmAuth, disconnectAuth, сonnectAuth } from '../../services/auth';
-import { authMiddleware } from '../../middlewares/authValidating';
-import { subtractInviteTaskPoints } from '../../services/loyalty/task/loyaltyTask';
+import {
+  authVerifyCode,
+  bodyValidatorAuth,
+  bodyValidatorVerifyCode,
+  confirmAuth,
+  disconnectAuth,
+  сonnectAuth,
+} from '../services/auth';
+import { authMiddleware } from '../middlewares/authValidating';
+import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
 
 export const auth = express.Router();
 
@@ -144,40 +149,44 @@ auth.post('/auth/refresh-token', async (req, res, next) => {
 // verification flow
 auth.post('/auth/register/:entryType/confirm', async (req, res, next) => {
   try {
-    if (req.params.entryType == EntryTypesEnum.Email) {
-      const validatedBody = await bodyValidator(EmailVerificationDto, req.body);
+    const validatedBody = await bodyValidatorVerifyCode(req.params.entryType as EntryTypesEnum.Email, req.body);
+    const result = await authVerifyCode(req.params.entryType as EntryTypesEnum.Email, validatedBody);
 
-      const result = await registrationEmailConfirmEntryService(validatedBody);
-
-      logger.info(req, { response: { result } });
-      if (result && 'investorId' in result && result.investorId) {
-        await addExperience(result.investorId, {
-          experienceType: 'registerWithEmail',
-        });
-      }
-      res.send(result);
-    } else if (req.params.entryType == EntryTypesEnum.Phone) {
-      const validatedBody = await bodyValidator(PhoneVerificationDto, req.body);
-      const result = await verifyPhoneEntryService(validatedBody);
-      logger.info(req, { response: { result } });
+    if (req.params.entryType == EntryTypesEnum.Phone) {
       if (result && 'investorId' in result && result.investorId) {
         await addExperience(result.investorId, {
           experienceType: 'registerWithPhone',
         });
       }
-      res.send(result);
+    } else if (req.params.entryType == EntryTypesEnum.Email) {
+      if (result && 'investorId' in result && result.investorId) {
+        await addExperience(result.investorId, {
+          experienceType: 'registerWithEmail',
+        });
+      }
     }
+
+    logger.info(req, { response: { result } });
+    res.send(result);
   } catch (error) {
     next(error);
   }
 });
 
-auth.post('/auth/verify/phone/retry', async (req, res, next) => {
+auth.post('/auth/register/:entryType/retry', async (req, res, next) => {
   try {
-    const validatedBody = await bodyValidator(ConfirmTokenDto, req.body);
-    const result = await sendPhoneVerificationCode(validatedBody);
-    logger.info(req, { response: { result } });
-    res.send(result);
+    if (req.params.entryType == EntryTypesEnum.Email) {
+      return {
+        confirmToken: null,
+        flow: 'create',
+        email: null,
+      };
+    } else if (req.params.entryType == EntryTypesEnum.Phone) {
+      const validatedBody = await bodyValidator(ConfirmTokenDto, req.body);
+      const result = await sendPhoneVerificationCode(validatedBody);
+      logger.info(req, { response: { result } });
+      res.send(result);
+    }
   } catch (error) {
     next(error);
   }
