@@ -619,9 +619,6 @@
 					"maxAnswers": {
 						"type": "number",
 						"format": "double"
-					},
-					"regex": {
-						"type": "string"
 					}
 				},
 				"required": [
@@ -832,6 +829,9 @@
 			"SuggestionLoyaltyTaskBody": {
 				"properties": {
 					"description": {
+						"type": "string"
+					},
+					"regex": {
 						"type": "string"
 					}
 				},
@@ -4699,6 +4699,9 @@
 						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
 					},
 					"description": {
+						"type": "string"
+					},
+					"regex": {
 						"type": "string"
 					}
 				},
@@ -10221,9 +10224,6 @@
 														"type": "number",
 														"format": "double"
 													},
-													"regex": {
-														"type": "string"
-													},
 													"maxAnswers": {
 														"type": "number",
 														"format": "double"
@@ -10577,6 +10577,48 @@
 													"title",
 													"id",
 													"redirectLink",
+													"description"
+												],
+												"type": "object"
+											},
+											{
+												"properties": {
+													"type": {
+														"$ref": "#/components/schemas/LoyaltyTaskType"
+													},
+													"endAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"startAt": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"points": {
+														"type": "number",
+														"format": "double"
+													},
+													"title": {
+														"type": "string"
+													},
+													"id": {
+														"type": "number",
+														"format": "double"
+													},
+													"regex": {
+														"type": "string"
+													},
+													"description": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type",
+													"endAt",
+													"startAt",
+													"points",
+													"title",
+													"id",
 													"description"
 												],
 												"type": "object"

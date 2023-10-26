@@ -80,11 +80,11 @@ export const isTaskCompleted = async (
       break;
     }
     case LoyaltyTaskType.Suggestion: {
-      result = await isSuggestionLoyaltyTask(requestBody);
+      result = await isSuggestionLoyaltyTask(requestBody, loyaltyTask);
       break;
     }
     case LoyaltyTaskType.Email: {
-      result = await isEmailLoyaltyTask(requestBody);
+      result = await isEmailLoyaltyTask(requestBody, loyaltyTask);
       break;
     }
     case LoyaltyTaskType.Daily: {

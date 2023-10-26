@@ -93,6 +93,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.Suggestion:
       return {
         description: data.description,
+        regex: data.regex || null,
       };
     case LoyaltyTaskType.Email:
       return {
