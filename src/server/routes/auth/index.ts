@@ -11,19 +11,66 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { registrationEmailConfirmEntryService } from '../../services/entry/emailEntryService';
 import { entryValidator, getUpperCaseEntryType } from '../../helpers/entryValidator';
-import { addExperience } from '../../services/experience';
+import { addExperience, subtractExperiencePoints } from '../../services/experience';
 import { ExperienceTaskType } from '../../../db/types/interfaces/ExperienceDto';
 const logger = new RequestLogger();
 
-import { twitter } from './twitter';
-import { wallet } from './wallet';
-import { google } from './google';
+import { bodyValidatorAuth, confirmAuth, disconnectAuth, сonnectAuth } from '../../services/auth';
+import { authMiddleware } from '../../middlewares/authValidating';
+import { subtractInviteTaskPoints } from '../../services/loyalty/task/loyaltyTask';
 
 export const auth = express.Router();
 
-auth.use('/', twitter);
-auth.use('/', wallet);
-auth.use('/', google);
+// auth connection flow
+auth.get('/auth/:entryType/connect', async (req, res, next) => {
+  try {
+    const authObject = await сonnectAuth(req.params.entryType as EntryTypesEnum);
+    logger.info(req, { response: { authObject } });
+    res.send(authObject);
+  } catch (err) {
+    next(err);
+  }
+});
+
+auth.post('/auth/:entryType/confirm', authMiddleware, async (req, res, next) => {
+  try {
+    const body = await bodyValidatorAuth(req.params.entryType as EntryTypesEnum, req.body);
+    const results = await confirmAuth(req.params.entryType as EntryTypesEnum, body, req['investorId'] as number);
+
+    logger.info(req, { response: { results } });
+
+    if (results && req.params.entryType == EntryTypesEnum.Twitter && results.username) {
+      await addExperience(req['investorId'] as number, { experienceType: 'connectTwitter' });
+    } else if (results && req.params.entryType == EntryTypesEnum.Google && results.username) {
+      await addExperience(req['investorId'] as number, { experienceType: 'connectGoogle' });
+    } else if (results && req.params.entryType == EntryTypesEnum.Wallet && results.username) {
+      await addExperience(req['investorId'] as number, { experienceType: 'connectWallet' });
+    }
+    res.send(results);
+  } catch (err) {
+    next(err);
+  }
+});
+
+auth.post('/auth/:entryType/disconnect', authMiddleware, async (req, res, next) => {
+  try {
+    await disconnectAuth(req.params.entryType as EntryTypesEnum, req['investorId']);
+    if (req.params.entryType == EntryTypesEnum.Google) {
+      await subtractExperiencePoints(req['investorId'] as number, 'google');
+    } else if (req.params.entryType == EntryTypesEnum.Twitter) {
+      await subtractExperiencePoints(req['investorId'] as number, 'twitter');
+      await subtractInviteTaskPoints(req['investorId'] as number, 'twitter');
+    } else if (req.params.entryType == EntryTypesEnum.Wallet) {
+      await subtractExperiencePoints(req['investorId'] as number, 'wallet');
+      await subtractInviteTaskPoints(req['investorId'] as number, 'wallet');
+    }
+
+    logger.info(req, { response: { success: true } });
+    res.send({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // registration flow
 auth.post('/auth/register/:entryType', async (req, res, next) => {

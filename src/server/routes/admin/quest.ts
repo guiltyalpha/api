@@ -30,7 +30,7 @@ import { investorModel } from '../../../db/models';
 import { Investor } from '../../../db/entity';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { isTelegramBotInvited } from '../../services/socialAuth/telegram';
+import { isTelegramBotInvited } from '../../services/auth/telegram';
 const logger = new RequestLogger();
 
 export const quest = Router();

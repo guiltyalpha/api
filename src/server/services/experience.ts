@@ -25,6 +25,7 @@ export const addExperience = async (
     'connectTwitter',
     'connectDiscord',
     'connectWallet',
+    'connectGoogle',
     'registerWithTwitter',
     'registerWithDiscord',
     'registerWithGoogle',

@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { SocialTypesEnum } from '../../db/types/interfaces/socials';
-import { confirmSocials, disconnectSocials, socialsBodyValidator, сonnectSocials } from '../services/socialAuth';
+import { confirmSocials, disconnectSocials, socialsBodyValidator, сonnectSocials } from '../services/auth';
 import { authMiddleware } from '../middlewares/authValidating';
 import { RequestLogger } from '../services/logger';
 import { addExperience, subtractExperiencePoints } from '../services/experience';

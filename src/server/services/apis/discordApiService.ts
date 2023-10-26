@@ -5,7 +5,7 @@ import { constants } from '../../config/constants';
 import { Logger } from '../logger';
 import { getConfig } from '../../config';
 import { discordTokenModel } from '../../../db/models';
-import { discordDisconnectUserService } from '../socialAuth/discord';
+import { discordDisconnectUserService } from '../auth/discord';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
