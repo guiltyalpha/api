@@ -36,6 +36,7 @@ import { ambassadorRouter } from './ambassador';
 import { notifications } from './notifications.controller';
 import { security } from './security';
 import { profile } from './profile';
+import { socials } from './socials';
 
 const session = createNamespace('cls-session');
 
@@ -94,6 +95,7 @@ router.use('/', reflinkLoyaltyTask);
 
 api.use(profile);
 api.use(security);
+api.use(socials);
 api.use(reward);
 api.use(contract);
 api.use(investor);
