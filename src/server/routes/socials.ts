@@ -10,7 +10,7 @@ const logger = new RequestLogger();
 
 export const socials = express.Router();
 
-socials.post('/socials/:socialsType/connect', async (req, res, next) => {
+socials.get('/socials/:socialsType/connect', async (req, res, next) => {
   try {
     const loginObject = await сonnectSocials(req.params.socialsType as SocialTypesEnum);
     res.send(loginObject);
