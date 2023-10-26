@@ -25,6 +25,7 @@ export const addExperience = async (
     'connectTwitter',
     'connectDiscord',
     'connectWallet',
+    'connectGoogle',
     'registerWithTwitter',
     'registerWithDiscord',
     'registerWithGoogle',
@@ -147,9 +148,11 @@ export const addExperienceOnCompleteTask = async (investor, loyaltyProjectId) =>
 
 export const subtractExperiencePoints = async (
   investorId: number,
-  type: 'discord' | 'twitter' | 'telegram' | 'wallet' | '2fa' | 'deleteAccount',
+  type: 'discord' | 'twitter' | 'telegram' | 'wallet' | '2fa' | 'google' | 'deleteAccount',
 ) => {
-  if (type === 'discord') {
+  if (type === 'google') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'registerWithGoogle' });
+  } else if (type === 'discord') {
     await experienceProgressModel.deleteByParams({ investorId, type: 'connectDiscord' });
     await experienceProgressModel.deleteByParams({ investorId, type: 'registerWithDiscord' });
   } else if (type === 'twitter') {

@@ -1,5 +1,5 @@
 import { FindConditions, ObjectLiteral, getManager, getRepository } from 'typeorm';
-import { LoyaltyProject } from '../../db/entity';
+import { LoyaltyProject, LoyaltyTask } from '../../db/entity';
 import {
   createBaseRequest,
   createCountQuery,
@@ -290,6 +290,14 @@ class LoyaltyProjectModel {
       order: {
         id: 'ASC',
       },
+    });
+  }
+
+  async getByParams(
+    criteria: string | ObjectLiteral | FindConditions<LoyaltyProject> | FindConditions<LoyaltyProject>[],
+  ) {
+    return await getRepository(LoyaltyProject).find({
+      where: criteria,
     });
   }
 }

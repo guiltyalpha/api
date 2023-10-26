@@ -22,7 +22,6 @@ export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
     case EntryTypesEnum.Twitter:
       return twitterApiService.fetchAuthUrl();
-
     case EntryTypesEnum.Google:
       return googleApiService.getAuthUrl();
     default:

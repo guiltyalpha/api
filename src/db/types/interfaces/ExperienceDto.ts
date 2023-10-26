@@ -20,6 +20,7 @@ export type ExperienceTaskType =
   | 'connectTwitter'
   | 'connectDiscord'
   | 'connectWallet'
+  | 'connectGoogle'
   | 'registerWithTwitter'
   | 'registerWithDiscord'
   | 'registerWithGoogle'
