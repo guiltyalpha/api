@@ -15,7 +15,6 @@ profile.get('/profiles/rewards', authMiddleware, async (req, res, next) => {
     logger.info(req, { response: { rewards } });
     res.send(rewards);
   } catch (err) {
-    console.log(err);
     next(err);
   }
 });

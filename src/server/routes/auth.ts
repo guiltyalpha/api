@@ -15,6 +15,7 @@ const logger = new RequestLogger();
 
 import {
   authVerifyCode,
+  authVerifyCodeResend,
   bodyValidatorAuth,
   bodyValidatorVerifyCode,
   confirmAuth,
@@ -175,18 +176,9 @@ auth.post('/auth/register/:entryType/confirm', async (req, res, next) => {
 
 auth.post('/auth/register/:entryType/retry', async (req, res, next) => {
   try {
-    if (req.params.entryType == EntryTypesEnum.Email) {
-      return {
-        confirmToken: null,
-        flow: 'create',
-        email: null,
-      };
-    } else if (req.params.entryType == EntryTypesEnum.Phone) {
-      const validatedBody = await bodyValidator(ConfirmTokenDto, req.body);
-      const result = await sendPhoneVerificationCode(validatedBody);
-      logger.info(req, { response: { result } });
-      res.send(result);
-    }
+    const result = await authVerifyCodeResend(req.params.entryType as EntryTypesEnum, req.body);
+    logger.info(req, { response: { result } });
+    res.send(result);
   } catch (error) {
     next(error);
   }

@@ -13,7 +13,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { bodyValidator } from '../../helpers';
 import { registrationEmailConfirmEntryService } from '../entry/emailEntryService';
-import { verifyPhoneEntryService } from '../entry/phoneEntryService';
+import { sendPhoneVerificationCode, verifyPhoneEntryService } from '../entry/phoneEntryService';
 import { discordAccessTokenService, discordDisconnectUserService, discordLoginService } from './discord';
 import { googleAccessTokenService, googleDisconnectUserService, googleLoginService } from './google';
 import { telegramAccessTokenService, telegramDisconnectUserService, telegramLoginService } from './telegram';
@@ -126,6 +126,21 @@ export const authVerifyCode = async (entryType: EntryTypesEnum, body) => {
       return registrationEmailConfirmEntryService(body);
     case EntryTypesEnum.Phone:
       return verifyPhoneEntryService(body);
+    default:
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
+  }
+};
+
+export const authVerifyCodeResend = async (entryType: EntryTypesEnum, body) => {
+  switch (entryType) {
+    case EntryTypesEnum.Email:
+      return {
+        confirmToken: null,
+        flow: 'create',
+        email: null,
+      };
+    case EntryTypesEnum.Phone:
+      return sendPhoneVerificationCode(body);
     default:
       throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
   }
