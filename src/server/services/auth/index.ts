@@ -29,7 +29,10 @@ export const сonnectSocials = async (socialsType: SocialTypesEnum) => {
     case SocialTypesEnum.Telegram:
       return telegramLoginService();
     default:
-      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `сonnectSocials, socialsType: ${socialsType} is not implemented`,
+      );
   }
 };
 
@@ -40,7 +43,10 @@ export const confirmSocials = async (socialsType: SocialTypesEnum, body, investo
     case SocialTypesEnum.Telegram:
       return telegramAccessTokenService(body, investorId);
     default:
-      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `confirmSocials: ${socialsType} is not implemented`,
+      );
   }
 };
 
@@ -51,19 +57,22 @@ export const disconnectSocials = async (socialsType: SocialTypesEnum, investorId
     case SocialTypesEnum.Telegram:
       return telegramDisconnectUserService(investorId);
     default:
-      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `disconnectSocials: ${socialsType} is not implemented`,
+      );
   }
 };
 
-export const socialsBodyValidator = (entryType: SocialTypesEnum, body) => {
-  switch (entryType) {
+export const socialsBodyValidator = (socialsType: SocialTypesEnum, body) => {
+  switch (socialsType) {
     case SocialTypesEnum.Discord:
       return bodyValidator(DiscordEntryDto, body);
     case SocialTypesEnum.Telegram:
       return bodyValidator(TelegramEntryDto, body);
 
     default:
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `socialsBodyValidator: ${socialsType} is not implemented`);
   }
 };
 
@@ -76,7 +85,10 @@ export const сonnectAuth = async (entryType: EntryTypesEnum) => {
     case EntryTypesEnum.Twitter:
       return twitterGetLoginUrlService();
     default:
-      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `сonnectAuth: ${entryType} is not implemented`,
+      );
   }
 };
 
@@ -89,7 +101,10 @@ export const confirmAuth = async (entryType: EntryTypesEnum, body, investorId) =
     case EntryTypesEnum.Wallet:
       return connectWallet(body, investorId);
     default:
-      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `сonnectAuth: ${entryType} is not implemented`,
+      );
   }
 };
 
@@ -102,7 +117,10 @@ export const disconnectAuth = async (entryType: EntryTypesEnum, investorId) => {
     case EntryTypesEnum.Wallet:
       return walletDisconnectUserService(investorId);
     default:
-      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `disconnectAuth: ${entryType} is not implemented`,
+      );
   }
 };
 
@@ -115,7 +133,7 @@ export const bodyValidatorAuth = (entryType: EntryTypesEnum, body) => {
     case EntryTypesEnum.Wallet:
       return bodyValidator(WalletEntryDto, body);
     default:
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `bodyValidatorAuth: ${entryType} is not implemented`);
   }
 };
 
@@ -127,7 +145,7 @@ export const authVerifyCode = async (entryType: EntryTypesEnum, body) => {
     case EntryTypesEnum.Phone:
       return verifyPhoneEntryService(body);
     default:
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `authVerifyCode: ${entryType} is not implemented`);
   }
 };
 
@@ -142,7 +160,7 @@ export const authVerifyCodeResend = async (entryType: EntryTypesEnum, body) => {
     case EntryTypesEnum.Phone:
       return sendPhoneVerificationCode(body);
     default:
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `authVerifyCodeResend: ${entryType} is not implemented`);
   }
 };
 
@@ -153,7 +171,7 @@ export const bodyValidatorVerifyCode = (entryType: EntryTypesEnum, body) => {
     case EntryTypesEnum.Phone:
       return bodyValidator(PhoneVerificationDto, body);
     default:
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, `entryType: ${entryType} is not implemented`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `bodyValidatorVerifyCode: ${entryType} is not implemented`);
   }
 };
 
