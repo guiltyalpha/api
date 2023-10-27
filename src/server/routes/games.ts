@@ -63,10 +63,12 @@ games.post('/games/bet', dtoValidationMiddleware(GamesBetDto), async (req, res, 
 
 games.post('/games/win', dtoValidationMiddleware(GamesWinDto), async (req, res, next) => {
   try {
-    const result = await postGameWin(req.body);
+    const { result, investorId } = await postGameWin(req.body);
 
     logger.info(req, { response: { result } });
-    await addExperience(req['investorId'], { experienceType: 'winGame' });
+    if (result.success && investorId) {
+      await addExperience(investorId, { experienceType: 'winGame' });
+    }
 
     res.send(result);
   } catch (error) {
