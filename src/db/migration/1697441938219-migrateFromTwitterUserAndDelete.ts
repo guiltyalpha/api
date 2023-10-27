@@ -20,7 +20,7 @@ export class migrateFromTwitterUserAndDelete1697441938219 implements MigrationIn
 
     await queryRunner.query(`
         ALTER TABLE twitter_token
-        ALTER COLUMN "twitterUsername" SET NOT NULL;
+        ALTER COLUMN "twitterUsername";
     `);
   }
 
