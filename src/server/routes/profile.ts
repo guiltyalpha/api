@@ -11,10 +11,11 @@ export const profile = express.Router();
 profile.get('/profiles/rewards', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
-    const rewards = await getRewardsByInvestor(investorId);
+    const rewards = await getRewardsByInvestor(1650);
     logger.info(req, { response: { rewards } });
     res.send(rewards);
   } catch (err) {
+    console.log(err);
     next(err);
   }
 });
@@ -22,7 +23,7 @@ profile.get('/profiles/rewards', authMiddleware, async (req, res, next) => {
 profile.get('/profiles/quests', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
-    const quests = await getQuestsByInvestor(investorId);
+    const quests = await getQuestsByInvestor(1650);
     logger.info(req, { response: { quests } });
     res.send(quests);
   } catch (err) {
