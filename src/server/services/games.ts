@@ -152,17 +152,19 @@ export const postGameBet = async (
 
 export const postGameWin = async (
   winDto: GamesWinDto,
-): Promise<
-  | {
-      success: boolean;
-      balance: number;
-    }
-  | {
-      success: boolean;
-      code: number;
-      message: string;
-    }
-> => {
+): Promise<{
+  result:
+    | {
+        success: boolean;
+        balance: number;
+      }
+    | {
+        success: boolean;
+        code: number;
+        message: string;
+      };
+  investorId: number | null;
+}> => {
   try {
     const investor = await getInvestorProfileFromSessionId({
       sessionId: winDto.session_id,
@@ -181,8 +183,11 @@ export const postGameWin = async (
 
     if (oldTransaction)
       return {
-        success: true,
-        balance: investor.tokensStorage.amount * 100,
+        result: {
+          success: true,
+          balance: investor.tokensStorage.amount * 100,
+        },
+        investorId: investor.id,
       };
 
     const betTransaction = await tokensStorageHistoryModel.getByTransactionIdAndType(
@@ -192,9 +197,12 @@ export const postGameWin = async (
 
     if (!betTransaction)
       return {
-        success: false,
-        code: 4005,
-        message: 'Referent transaction not found',
+        result: {
+          success: false,
+          code: 4005,
+          message: 'Referent transaction not found',
+        },
+        investorId: investor.id,
       };
 
     const tokenStorage = await updateTokensStorage(investor.id, winDto.amount / 100);
@@ -207,14 +215,20 @@ export const postGameWin = async (
     });
 
     return {
-      success: true,
-      balance: tokenStorage.amount * 100,
+      result: {
+        success: true,
+        balance: tokenStorage.amount * 100,
+      },
+      investorId: investor.id,
     };
   } catch (error) {
     return {
-      success: false,
-      code: 2401,
-      message: 'Session not found or expired.',
+      result: {
+        success: false,
+        code: 2401,
+        message: 'Session not found or expired.',
+      },
+      investorId: null,
     };
   }
 };
