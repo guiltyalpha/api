@@ -8,7 +8,6 @@ const logger = new RequestLogger();
 
 export const getRewardsByInvestor = async (investorId: number): Promise<any> => {
   const investorQuests = await getQuestsByInvestor(investorId);
-  console.log('investorQuests', investorQuests);
   const investorQuestIds = investorQuests.filter((quest) => quest.isWinner).map((quest) => quest.loyaltyProjectId);
   const investorRewards = await loyaltyRewardModel.getByConditionsWithRelations(
     {
