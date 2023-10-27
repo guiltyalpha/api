@@ -3,7 +3,7 @@ import { generateS3Path } from '../generateS3Path';
 
 import { getLocalization } from '../localization';
 
-import { loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
+import { loyaltyProjectModel, partnerProjectModel, tokensStorageModel } from '../../../db/models';
 import { LoyaltyProject, LoyaltyReward, LoyaltyTask, TaskProgress } from '../../../db/entity';
 
 import { getTasksBody } from './task';
@@ -42,6 +42,7 @@ import { getClaimingDates } from '../../../db/helpers/claimingDates';
 import { TokenStandardDto } from '../../../db/types/interfaces/contractDto';
 import { nftModel } from '../../../db/models/nftModel';
 import { onChainTransactionsHistoryModel } from '../../../db/models/onChainTransactionsHistoryModel';
+import { isClaimed } from './claimAqTokens';
 
 const log = new Logger();
 
@@ -439,9 +440,12 @@ export async function generateInvestorInfo(
 
   const claimingTransactions = await getClaimingTransactions(rewards, investorId);
 
+  const isAqClaimed = await getAQClaimed(rewards, loyaltyProject.id, investorId);
+
   return {
     earnedPoints: investorProgress.earnedPoints,
     claimingTransactions,
+    isAqClaimed,
     scoreboard: {
       place: investorProgress.place,
       currentPrizePool,
@@ -459,6 +463,15 @@ export async function generateInvestorInfo(
     },
   };
 }
+
+export const getAQClaimed = async (rewards: LoyaltyReward[], loyaltyProjectId: number, investorId?: number) => {
+  if (!rewards.find((item) => item.contract.type === TokenType.Aq) || !investorId) {
+    return false;
+  }
+
+  const tokenStorage = await tokensStorageModel.getByInvestorId(investorId);
+  return await isClaimed(tokenStorage.id, loyaltyProjectId);
+};
 
 export const getInvestorProgress = async (questId: number, investorId?: number) => {
   let investorProgress: {
