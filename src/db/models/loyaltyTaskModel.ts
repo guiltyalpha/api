@@ -62,18 +62,6 @@ export class LoyaltyTaskModel {
       where: criteria,
     });
   }
-
-  async getGuaranteedWinsByInvestorId(investorId: number) {
-    return await getRepository(TaskProgress)
-      .createQueryBuilder('taskProgress')
-      .select(['taskProgress.loyaltyProject.id', 'SUM(taskProgress.earnedPoints) AS totalearnedpoints'])
-      .leftJoin('taskProgress.loyaltyProject', 'loyaltyProject')
-      .andWhere('loyaltyProject.projectType = :projectType', { projectType: 'guaranteed' })
-      .andWhere('taskProgress.investorId = :investorId', { investorId })
-      .groupBy('taskProgress.loyaltyProject.id')
-      .andHaving('SUM(taskProgress.earnedPoints) >= MAX(loyaltyProject.threshold)')
-      .getRawMany();
-  }
 }
 
 export const loyaltyTaskModel = new LoyaltyTaskModel();
