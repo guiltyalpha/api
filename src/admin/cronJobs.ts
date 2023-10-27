@@ -13,7 +13,7 @@ const dataDogLogger = new Logger();
 
 const log = logger(__filename);
 
-const EVERY_5_MINUTE = '*/5 * * * *';
+const EVERY_5_MINUTE = '*/20 * * * * *';
 const EVERY_DAY = '0 0 * * *';
 
 const {

@@ -22,9 +22,9 @@ profile.get('/profiles/rewards', authMiddleware, async (req, res, next) => {
 profile.get('/profiles/quests', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
-    const partners = await getQuestsByInvestor(investorId);
-    logger.info(req, { response: { partners } });
-    res.send(partners);
+    const quests = await getQuestsByInvestor(investorId);
+    logger.info(req, { response: { quests } });
+    res.send(quests);
   } catch (err) {
     next(err);
   }
