@@ -142,3 +142,21 @@ export const getQuestERC1155Rewards = async (
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getQuestERC1155Rewards');
   }
 };
+
+export const getClaimingStatus = async (
+  chainId: string,
+  questId: number,
+  rewardId: number,
+  userId: number,
+): Promise<boolean> => {
+  const network = constants.blockchain[chainId];
+  if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+  try {
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+    const contract = new ethers.Contract(network.treasuryContract, alphaTreasuryAbi, provider);
+    const claimingStatus = await contract.getClaimingStatus(questId, rewardId, userId);
+    return claimingStatus;
+  } catch (error) {
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getClaimingStatus');
+  }
+};
