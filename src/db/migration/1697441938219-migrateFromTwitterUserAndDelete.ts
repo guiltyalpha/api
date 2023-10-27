@@ -17,11 +17,6 @@ export class migrateFromTwitterUserAndDelete1697441938219 implements MigrationIn
     await queryRunner.query(`
         DROP TABLE twitter_user;
     `);
-
-    await queryRunner.query(`
-        ALTER TABLE twitter_token
-        ALTER COLUMN "twitterUsername";
-    `);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
