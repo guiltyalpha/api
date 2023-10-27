@@ -1,9 +1,23 @@
 import { AdditionalProgram, PartnerTask } from './index';
 import { Networks, NFTTypes } from '../blockchain.types';
+import { LoyaltyTask } from '../../../entity';
 
 export interface VisitLinkLoyaltyTaskBody {
   link: string;
   description: string | null;
+}
+
+export interface OnChainEventLoyaltyTaskBody {
+  description: string;
+  contractAddress: string;
+  chainId: string;
+  abi: string;
+  eventName: string;
+  conditions: {
+    fieldName: string;
+    gt: number;
+    lt: number;
+  }[];
 }
 
 export interface ReferralLinkLoyaltyTaskBody {
@@ -63,6 +77,7 @@ export interface CheckSpaceTwitterLoyaltyTaskBody {
 
 export interface SuggestionLoyaltyTaskBody {
   description: string;
+  regex?: string;
 }
 
 export interface EmailLoyaltyTaskBody {
@@ -76,7 +91,7 @@ export interface JoinDiscordLoyaltyTaskBody {
 }
 
 export interface RoleDiscordLoyaltyTaskBody {
-  serverId: string;
+  serverId?: string;
   roleId: string;
   roleName: string;
   description: string | null;
@@ -224,6 +239,7 @@ export interface InviteTaskBody {
   inviteCount: number;
   scorePercentage: number;
   invitedInvestorIds: number[];
+  username?: string;
 }
 
 export interface DEXTaskBody {
@@ -240,4 +256,17 @@ export interface BridgeTaskBody {
   methodAbi: any[];
   tokenAddress: string;
   threshold?: number;
+}
+
+export interface GitCoinTaskBody {
+  description: string;
+  threshold: number;
+  gitCoinScorerId?: string;
+  gitCoinApiKey?: string;
+}
+
+export interface CompletedTaskResponse {
+  status: boolean;
+  body: Record<string, string | number | boolean>;
+  loyaltyTask?: LoyaltyTask;
 }

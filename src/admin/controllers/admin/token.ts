@@ -2,7 +2,7 @@ import { Controller, Body, Post, Route, Tags, Security, Get, Put, Patch, Delete 
 
 import { createToken, deleteToken, getTokens, updateToken } from '../../services/token';
 import { UpdateTokenDto } from '../../../db/types/interfaces/TokenDto';
-import { CreateTokenDto } from '../../../db/types/interfaces/token';
+import { CreateContractDto } from '../../../db/types/interfaces/contractDto';
 
 @Route('admin/token')
 @Tags('token')
@@ -20,7 +20,7 @@ export class TokenController extends Controller {
    * create token
    */
   @Post()
-  public async createToken(@Body() createTokenDto: CreateTokenDto) {
+  public async createToken(@Body() createTokenDto: CreateContractDto) {
     const tokenId = await createToken(createTokenDto);
     return { id: tokenId };
   }

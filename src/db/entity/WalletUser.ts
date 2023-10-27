@@ -14,9 +14,6 @@ export class WalletUser {
   })
   address!: string;
 
-  @Column('boolean', { default: false })
-  isAuth: boolean;
-
   @CreateDateColumn()
   createdAt!: Date;
 

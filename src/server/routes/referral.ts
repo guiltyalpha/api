@@ -3,13 +3,14 @@ import { Router } from 'express';
 import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { AddReferralDto } from '../../db/types/interfaces/ReferralDto';
-import { becomeReferral, getReferralProfile } from '../services/referral/referralProfile';
+import { becomeReferral, getInvestorIdByCode, getReferralProfile } from '../services/referralProfile';
 import { RequestLogger } from '../services/logger';
 import { investorModel, loyaltyProjectModel, taskProgressModel } from '../../db/models';
 import { NotFoundError, NotFoundErrorKeys } from '../errors/NotFoundError';
 import { InviteTaskBody } from '../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { getConfig } from '../config';
+import { addExperience } from '../services/experience';
 
 const config = getConfig();
 const logger = new RequestLogger();
@@ -20,8 +21,10 @@ referral.post('/referral', authMiddleware, async (req, res, next) => {
     const validatedAddReferralDtoData = await bodyValidator(AddReferralDto, req.body);
 
     await becomeReferral(validatedAddReferralDtoData.code, req['investorId']);
-
+    const referrerInvestorId = await getInvestorIdByCode(validatedAddReferralDtoData.code);
     logger.info(req, { response: { success: true } });
+
+    addExperience(referrerInvestorId, { experienceType: 'inviteReferral' });
     res.send({ success: true });
   } catch (error) {
     next(error);
@@ -69,6 +72,23 @@ referral.post('/questReferral', authMiddleware, async (req, res, next) => {
     const referralProfile = await getReferralProfile(inviterTaskProgress.investorId);
     logger.info(req, { inviterTaskProgress, referralProfile, investorId: req['investorId'] });
     await becomeReferral(referralProfile.referralCode, req['investorId']);
+
+    const quest = await loyaltyProjectModel.getById(inviterTaskProgress.loyaltyProjectId);
+    logger.info(req, { response: { success: true, response: { questLinkTitle: quest?.linkTitle } } });
+    res.send({ success: true, response: { questLinkTitle: quest?.linkTitle } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+referral.get('/questReferral', async (req, res, next) => {
+  try {
+    const { code } = req.query as any;
+    const inviterTaskProgress = await taskProgressModel.getByInviteCode(code);
+
+    if (!inviterTaskProgress) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Invite task does not exist');
+
+    logger.info(req, { inviterTaskProgress });
 
     const quest = await loyaltyProjectModel.getById(inviterTaskProgress.loyaltyProjectId);
     logger.info(req, { response: { success: true, response: { questLinkTitle: quest?.linkTitle } } });

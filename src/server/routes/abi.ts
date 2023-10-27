@@ -1,11 +1,7 @@
 import express from 'express';
-import { AGABI721 } from '../config/contractsData/AGABI721';
-import { AGABI20 } from '../config/contractsData/AGABI20';
 import { RequestLogger } from '../services/logger';
-
 const logger = new RequestLogger();
-
-import { blockchainService } from '../services/blockchain.service';
+import { blockchainService } from '../services/blockchain/blockchain';
 import { Networks } from '../../db/types/interfaces/blockchain.types';
 import { TokenType } from '../../db/types/interfaces/loyalty';
 
@@ -30,7 +26,7 @@ abiFunctions.get('/abi-of-contract/token/:address', async (req, res, next) => {
     const tokenType = (req.query.tokenType as unknown as TokenType.Nft | TokenType.Token) || TokenType.Token;
     const tokenInfo = await blockchainService.getTokenInfo(address, chainId, tokenType);
     logger.info(req, { response: { name: tokenInfo.name, tokenType: tokenInfo.tokenType } });
-    res.send({ name: tokenInfo.name, tokenType: tokenInfo.tokenType });
+    res.send({ name: tokenInfo.name });
   } catch (e) {
     next(e);
   }

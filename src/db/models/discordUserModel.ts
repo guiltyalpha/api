@@ -20,6 +20,10 @@ class DiscordUserModel {
     const discordUser = getRepository(DiscordUser).create(createDiscordUserData);
     return getRepository(DiscordUser).save(discordUser);
   }
+
+  deleteByInvestorId(investorId: number) {
+    return getRepository(DiscordUser).delete({ investorId });
+  }
 }
 
 export const discordUserModel = new DiscordUserModel();

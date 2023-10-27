@@ -1,6 +1,9 @@
 import { investorLevelsRuleModel } from '../../db/models/investorLevelsRuleModel';
 
-import { CreateOrReplaceInvestorLevelsRuleDto, InvestorLevelsRuleDto } from '../../db/types/interfaces/InvestorLevelsRuleDto';
+import {
+  CreateOrReplaceInvestorLevelsRuleDto,
+  InvestorLevelsRuleDto,
+} from '../../db/types/interfaces/InvestorLevelsRuleDto';
 
 import { WrongParameterError } from '../errors';
 

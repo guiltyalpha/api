@@ -1,7 +1,7 @@
 import { getConnection, getRepository } from 'typeorm';
-import { Investor, LoyaltyProject, Token } from '../../../db/entity';
-import { LoyaltyReward } from '../../../db/entity';
-import { tokenModel } from '../../../db/models';
+import { Investor, LoyaltyProject, Contract } from '../../../db/entity';
+import { LoyaltyReward } from '../../../db/entity/LoyaltyReward';
+import { contractModel } from '../../../db/models';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
@@ -17,6 +17,12 @@ export const createLoyaltyRewards = async (
   investor: Investor,
   deleteBefore?: boolean,
 ) => {
+  const isRewardsExist = await computeIsRewardsExist(loyaltyProject.id);
+
+  if (isRewardsExist) {
+    deleteBefore = true;
+  }
+
   const queryRunner = getConnection().createQueryRunner();
   await queryRunner.startTransaction();
 
@@ -50,8 +56,8 @@ export const createLoyaltyRewards = async (
       );
     }
     for (const reward of rewards) {
-      let token: Token | null = null;
-      if (reward.type === TokenType.Whitelist && !reward.tokenId) {
+      let contract: Contract | null = null;
+      if (reward.type === TokenType.Whitelist && !reward.contractId) {
         if (!investor) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Investor is not provided');
 
         const tokenToSave = await dataToToken(
@@ -63,25 +69,25 @@ export const createLoyaltyRewards = async (
           },
           investor,
         );
-        token = (await tokenModel.create(tokenToSave)) as Token;
-        reward.tokenId = token.id;
+        contract = (await contractModel.create(tokenToSave)) as Contract;
+        reward.contractId = contract.id;
       } else {
-        token = (await tokenModel.getById(Number(reward.tokenId))) as Token;
+        contract = (await contractModel.getById(Number(reward.contractId))) as Contract;
       }
-      if (!token) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, "token doesn't exist");
+      if (!contract) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, "token doesn't exist");
 
       if (reward.amount < 0) {
         throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'amount can not be less than 0');
       }
 
       const loyaltyReward = new LoyaltyReward();
-      loyaltyReward.amount = (token.type === TokenType.Whitelist ? 1 : reward.amount) || 1;
+      loyaltyReward.amount = (contract.type === TokenType.Whitelist ? 1 : reward.amount) || 1;
       loyaltyReward.isClaimable = reward.isClaimable;
       loyaltyReward.description = reward.description;
       loyaltyReward.startPlace = reward.startPlace ?? 0;
       loyaltyReward.endPlace = reward.endPlace ?? 1;
       loyaltyReward.loyaltyProjectId = loyaltyProject.id;
-      loyaltyReward.tokenId = reward.tokenId;
+      loyaltyReward.contractId = reward.contractId;
 
       if (reward.id) {
         const existingReward = await loyaltyRewardModel.getById(Number(reward.id || 0));
@@ -90,13 +96,13 @@ export const createLoyaltyRewards = async (
         loyaltyReward.id = Number(reward.id);
       }
 
-      log.info(`createLoyaltyReward ${ loyaltyReward }`);
+      log.info(`createLoyaltyReward ${loyaltyReward}`);
       await queryRunner.manager.save(LoyaltyReward, loyaltyReward);
     }
 
     await queryRunner.commitTransaction();
   } catch (error) {
-    console.log('rollbackTransaction', error);
+    log.error(`rollbackTransaction ${error}`);
     await queryRunner.rollbackTransaction();
     throw error;
   } finally {
@@ -110,4 +116,9 @@ export const updateLoyaltyRewads = async (
   investor: Investor,
 ) => {
   await createLoyaltyRewards(loyaltyProject, rewards, investor, true);
+};
+
+const computeIsRewardsExist = async (loyaltyProjectId: number) => {
+  const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProjectId);
+  return !!rewards.length;
 };

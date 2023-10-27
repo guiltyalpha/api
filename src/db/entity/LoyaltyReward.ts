@@ -1,7 +1,8 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 import { LoyaltyProject } from './LoyaltyProject';
-import { Token } from './Token';
+import { Contract } from './Contract';
+import { Investor } from './Investor';
 
 @Entity()
 export class LoyaltyReward {
@@ -30,10 +31,23 @@ export class LoyaltyReward {
   loyaltyProject!: LoyaltyProject;
   @Column({ nullable: true })
   loyaltyProjectId!: number | null;
-
-  @ManyToOne(() => Token, { nullable: false, onDelete: 'CASCADE' })
-  @JoinColumn()
-  token!: Token;
+  @ManyToOne(() => Investor, { nullable: true, cascade: false, onDelete: 'SET NULL' })
+  investor!: Investor;
   @Column({ nullable: true })
-  tokenId!: number | null;
+  investorId!: number | null;
+
+  @ManyToOne(() => Contract, { nullable: true, cascade: false, onDelete: 'SET NULL' })
+  @JoinColumn()
+  contract!: Contract;
+  @Column({ nullable: true })
+  contractId!: number | null;
+
+  @Column('boolean', { default: false })
+  verified!: boolean;
+
+  @Column('jsonb', {
+    unique: false,
+    nullable: true,
+  })
+  tokenIds!: number[];
 }

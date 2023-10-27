@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { tokenModel } from '../../db/models';
+import { contractModel } from '../../db/models';
 import { RequestLogger } from '../services/logger';
 import { authMiddleware } from '../middlewares/authValidating';
 
@@ -9,7 +9,7 @@ export const token = Router();
 token.get('/token', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
-    const result = await tokenModel.getAllWithInvestorId(+investorId);
+    const result = await contractModel.getAllWithInvestorId(+investorId);
     logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {

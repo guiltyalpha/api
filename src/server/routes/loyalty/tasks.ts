@@ -1,19 +1,18 @@
 import { Router } from 'express';
 
-import { completeLoyaltyTask, getSubTaskOfQuestTask } from '../../services/loyalty/loyaltyTask';
+import { completeLoyaltyTask, getSubTaskOfQuestTask } from '../../services/loyalty/task';
 import { authMiddleware } from '../../middlewares/authValidating';
 import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
-import { getOnboardingTasks } from '../../services/loyalty/loyaltyTask/onboardingTasks';
+import { getOnboardingTasks } from '../../services/loyalty/task/onboardingTasks';
 
 const { APP_SECRET } = getConfig();
 import { RequestLogger } from '../../services/logger';
 import { fileUpload } from '../../middlewares/fileUpload';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
-import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { CheckTaskDto } from '../../../db/types/interfaces/checkTask/checkTask.dto';
 import { checkTask } from '../../services/checkTask/checkTask.service';
-import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { CompletedTaskResponse } from '../../../db/types/interfaces/loyalty/tasks';
 
 const logger = new RequestLogger();
 
@@ -37,24 +36,25 @@ loyaltyTasks.post(
   fileUpload('image').single('imgSrc'),
   async (req, res, next) => {
     try {
-      const loyaltyTaskId = Number(req.params.loyaltyTaskId);
-
       const language = req.header('language');
-      if (!loyaltyTaskId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no loyaltyTaskId');
-
       const recaptchaToken: string | null = req.body.reCaptchaToken || null;
+      const reCaptchaVersion = req.body.reCaptchaVersion || 'v2';
 
       delete req.body.reCaptchaToken;
+      delete req.body.reCaptchaVersion;
 
       const body = req.file || req.body;
 
-      const success = await completeLoyaltyTask(
+      const success: CompletedTaskResponse = await completeLoyaltyTask(
         req['investorId'] as number,
-        loyaltyTaskId,
+        Number(req.params.loyaltyTaskId),
         body,
         language,
         recaptchaToken,
+        reCaptchaVersion,
       );
+      delete success['loyaltyTask'];
+
       logger.info(req, { success });
       res.send({ success });
     } catch (error) {
@@ -64,36 +64,23 @@ loyaltyTasks.post(
 );
 
 loyaltyTasks.post('/loyalty-tasks/:loyaltyTaskId/checkTask', async (req, res, next) => {
-  const task = await loyaltyTaskModel.getByLoyaltyTaskId(+req.params.loyaltyTaskId);
-
-  if (!task)
-    throw new BadRequestError(
-      BadRequestErrorKeys.TaskWasNotFound,
-      `Task with id ${req.params.loyaltyTaskId} was not found`,
-    );
   try {
+    const task = await loyaltyTaskModel.getByLoyaltyTaskId(+req.params.loyaltyTaskId);
     const body = req.body as CheckTaskDto;
     const result = await checkTask(task, body);
-    res.send({
-      status: 200,
-      result,
-    });
-  } catch (e) {
-    logger.warn(req, {
-      error: e,
-    });
-    next(e);
+
+    logger.info(req, { status: 200, result });
+    res.send({ status: 200, result });
+  } catch (error) {
+    next(error);
   }
 });
 
 loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req, res, next) => {
   try {
-    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    const investorId = req['investorId'];
     const loyaltyTaskId = Number(req.params.loyaltyTaskId);
     const subTaskId = Number(req.params.subTaskId);
-
-    if (!loyaltyTaskId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no loyaltyTaskId');
-    if (!subTaskId && subTaskId !== 0) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no subTaskId');
 
     const subTask = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, investorId);
     logger.info(req, { subTask });

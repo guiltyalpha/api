@@ -47,6 +47,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
       confirmToken: phoneSingToken,
       flow: 'create',
       phoneNumber: phoneHider(phoneUser.phone),
+      investorId: phoneUser.investorId,
     };
   } catch (error) {
     log.error(`ERROR with sending verification code, phoneUserId: ${phoneUser.id}: ${error}`);
@@ -93,7 +94,7 @@ export const loginPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
     if (isPasswordMatch && existedPhoneUser.investor.twoFactorAuth?.confirmed) {
       return generate2FAEntryResponse(
         existedPhoneUser.investorId,
-        '', // TODO: username not exist, refactor generate function
+        '',
         existedPhoneUser.investor.twoFactorAuth.phoneNumber,
       );
     }

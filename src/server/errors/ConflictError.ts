@@ -3,6 +3,7 @@ export const ConflictErrorKeys = Object.freeze({
   TokenAlreadyExists: 'TokenAlreadyExists',
   MaxTokensLimit: 'MaxTokensLimit',
   ConflictError: 'ConflictError',
+  TransactionAlreadyExists: 'TransactionAlreadyExists',
 });
 
 const ConflictErrorData = {
@@ -21,6 +22,10 @@ const ConflictErrorData = {
   ConflictError: {
     errorCode: 4003,
     message: 'ConflictError',
+  },
+  TransactionAlreadyExists: {
+    errorCode: 4004,
+    message: 'Transaction already exists',
   },
 };
 

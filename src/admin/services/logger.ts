@@ -23,6 +23,3 @@ export const logger = (name = ''): pino.Logger => {
     path: pathToFile,
   });
 };
-
-export const errorToLoggerProps = (error: Error, obj?: Record<string, any>) =>
-  Object.assign({ error: pino.stdSerializers.err(error) }, obj);

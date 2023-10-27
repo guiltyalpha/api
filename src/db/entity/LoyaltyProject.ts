@@ -91,8 +91,7 @@ export class LoyaltyProject {
   eligibleUsersCount?: number | null;
 
   @Column({
-    type: 'enum',
-    enum: QuestType,
+    type: 'varchar',
     default: QuestType.Scoreboard,
   })
   projectType: QuestType;

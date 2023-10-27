@@ -27,6 +27,15 @@ export class LuckyDrawProgressModel {
       loyaltyProjectId,
     });
   }
+
+  getInvestorsIdsByLoyaltyProjectId(loyaltyProjectId: number): Promise<number[]> {
+    const repository: Repository<LuckyDrawProgress> = getRepository(LuckyDrawProgress);
+    return repository
+      .find({
+        loyaltyProjectId,
+      })
+      .then((luckyDrawProgresses) => luckyDrawProgresses.map((luckyDrawProgress) => luckyDrawProgress.investorId));
+  }
 }
 
 export const luckyDrawProgressModel = new LuckyDrawProgressModel();

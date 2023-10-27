@@ -29,7 +29,6 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto) => {
   });
 
   project.claimingStartAt = claimingDates.start;
-
   project.claimingEndAt = claimingDates.end;
 
   if (data.sortOrder) {

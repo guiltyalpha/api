@@ -10,7 +10,7 @@ import { taskProgressModel } from '../../../db/models';
 import { Logger } from '../../helpers/dataDogLogger';
 import { isJoinDiscordLoyaltyTask } from './checkTasks/checkJoinDiscordLoyaltyTask';
 import { isJoinTelegramLoyaltyTask } from './checkTasks/checkJoinTelegramLoyaltyTask';
-import { error } from 'console';
+import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 
 const dataDogLogger = new Logger();
 
@@ -93,6 +93,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
     case LoyaltyTaskType.Suggestion:
       return {
         description: data.description,
+        regex: data.regex || null,
       };
     case LoyaltyTaskType.Email:
       return {
@@ -212,6 +213,15 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         scorePercentage: data.scorePercentage,
       };
+    case LoyaltyTaskType.OnChainEvent:
+      return {
+        description: data.description,
+        contractAddress: data.contractAddress,
+        chainId: data.chainId,
+        abi: data.abi,
+        eventName: data.eventName,
+        conditions: data.conditions,
+      };
     case LoyaltyTaskType.Bridge:
       return {
         bridgeAddress: data.bridgeAddress,
@@ -221,6 +231,18 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         tokenAddress: data.tokenAddress,
         threshold: data.threshold || 0,
       };
+    case LoyaltyTaskType.GitCoin: {
+      const body: any = {
+        description: data.description,
+      };
+      if (data.gitCoinScorerId) body.gitCoinScorerId = data.gitCoinScorerId;
+
+      if (data.gitCoinApiKey) {
+        body.gitCoinApiKey = data.gitCoinApiKey;
+      }
+
+      return body;
+    }
   }
 };
 
@@ -271,7 +293,7 @@ export const updateLoyaltyTask = async (
   loyaltyTaskId: LoyaltyTask['id'],
   updateTaskDto: UpdateLoyaltyTaskDto,
 ) => {
-  const loyaltyTask = await getLoyaltyTaskWithBody(loyaltyProjectId, loyaltyTaskId);
+  const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
 
   if (
     updateTaskDto.type === LoyaltyTaskType.MentionTwitter &&
@@ -314,25 +336,9 @@ export const getLoyaltyTasks = async (loyaltyProjectId: LoyaltyProject['id']) =>
 };
 
 export const getLoyaltyTask = async (loyaltyProjectId: LoyaltyProject['id'], loyaltyTaskId: LoyaltyTask['id']) => {
-  const loyaltyTask = await getLoyaltyTaskWithBody(loyaltyProjectId, loyaltyTaskId);
+  const loyaltyTask = await loyaltyTaskModel.getById(loyaltyTaskId);
 
   return loyaltyTaskBodyMapping(loyaltyTask);
-};
-
-const getLoyaltyTaskWithBody = async (loyaltyProjectId: LoyaltyProject['id'], loyaltyTaskId: LoyaltyTask['id']) => {
-  const loyaltyProject = await getLoyaltyProject(loyaltyProjectId);
-  if (!loyaltyProject) throw new WrongParameterError(`loyaltyProject doesn't exist`);
-
-  const loyaltyTask = await getRepository(LoyaltyTask).findOne({
-    where: {
-      loyaltyProjectId,
-      id: loyaltyTaskId,
-    },
-  });
-
-  if (!loyaltyTask) throw new WrongParameterError(`loyaltyTask doesn't exist`);
-
-  return loyaltyTask;
 };
 
 const loyaltyTaskBodyMapping = (aTask: LoyaltyTask) => {
@@ -360,12 +366,6 @@ const isBodyValid = (updateTaskDto: UpdateLoyaltyTaskDto) => {
   });
 
   return isValidBody;
-};
-
-export const deleteLoyaltyTask = async (loyaltyProjectId: LoyaltyProject['id'], loyaltyTaskId: LoyaltyTask['id']) => {
-  const loyaltyTask = await getLoyaltyTask(loyaltyProjectId, loyaltyTaskId);
-
-  return getRepository(LoyaltyTask).delete(loyaltyTask.id);
 };
 
 const getPartnerLinkTitle = async (partnerId: number) => {

@@ -1,4 +1,4 @@
-FROM node:alpine
+FROM public.ecr.aws/docker/library/node:20.6.0-alpine3.17
 RUN apk add g++ make py3-pip
 
 WORKDIR /app

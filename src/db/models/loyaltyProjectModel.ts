@@ -1,4 +1,4 @@
-import { getManager, getRepository } from 'typeorm';
+import { FindConditions, ObjectLiteral, getManager, getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
 import {
   createBaseRequest,
@@ -99,6 +99,7 @@ class LoyaltyProjectModel {
             LoyaltyTaskType.CustomWebhook,
             LoyaltyTaskType.LikeTweetTwitter,
             LoyaltyTaskType.CommentTweetTwitter,
+            LoyaltyTaskType.GitCoin,
           ]
         : [
             linkTitle,
@@ -130,6 +131,7 @@ class LoyaltyProjectModel {
             LoyaltyTaskType.CustomWebhook,
             LoyaltyTaskType.LikeTweetTwitter,
             LoyaltyTaskType.CommentTweetTwitter,
+            LoyaltyTaskType.GitCoin,
           ];
 
     const query =
@@ -276,6 +278,19 @@ class LoyaltyProjectModel {
         completed: true,
       },
     );
+  }
+
+  getByConditionsWithRelations(
+    conditions?: string | ObjectLiteral | FindConditions<LoyaltyProject> | FindConditions<LoyaltyProject>[],
+    relations?: string[],
+  ) {
+    return getRepository(LoyaltyProject).find({
+      where: conditions,
+      relations,
+      order: {
+        id: 'ASC',
+      },
+    });
   }
 }
 

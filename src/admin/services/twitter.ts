@@ -1,12 +1,12 @@
 import { sendMessage } from '../../db/helpers/rabbitmq';
-import { taskProgressModel, twitterTokenModel } from '../../db/models';
+import { taskProgressModel, twitterUserModel } from '../../db/models';
 import { TwitterTaskProgressBody } from '../../db/types/interfaces/taskProgress/twitterUnlimited.types';
 
 export const sendAllCompletedTasksToTwitterService = async () => {
   const completedUnlimitedTasks: any = await taskProgressModel.getTwitterUnlimitedTasksForChecking();
 
   for (const completedUnlimitedTask of completedUnlimitedTasks) {
-    const twitterToken = await twitterTokenModel.getByInvestorId(completedUnlimitedTask.investorId);
+    const twitterUser = await twitterUserModel.getByInvestorId(completedUnlimitedTask.investorId);
 
     const oauth = {
       oauthAccessToken: '',
@@ -14,12 +14,12 @@ export const sendAllCompletedTasksToTwitterService = async () => {
       results: {},
     };
 
-    if (twitterToken) {
-      oauth.oauthAccessToken = twitterToken?.oauthAccessToken;
-      oauth.oauthAccessTokenSecret = twitterToken?.oauthAccessTokenSecret;
+    if (twitterUser) {
+      oauth.oauthAccessToken = twitterUser?.oauthAccessToken;
+      oauth.oauthAccessTokenSecret = twitterUser?.oauthAccessTokenSecret;
       oauth.results = {
-        user_id: twitterToken?.twitterId,
-        screen_name: twitterToken?.twitterUsername,
+        user_id: twitterUser?.twitterId,
+        screen_name: twitterUser?.twitterUsername,
       };
     }
 

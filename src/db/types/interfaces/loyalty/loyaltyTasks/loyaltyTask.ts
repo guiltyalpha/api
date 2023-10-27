@@ -152,9 +152,9 @@ abstract class BaseTokenTask extends CreatingLoyaltyTaskDto {
 
 export class CreateTokenLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   description!: string;
-  address?: string;
+  address: string;
   minTokenAmount!: number;
-  chainId?: Networks;
+  chainId: Networks;
   type!: LoyaltyTaskType.Token;
   decimals!: number;
 }
@@ -270,6 +270,7 @@ export class CreateInviteTaskDTO extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Invite;
   scorePercentage: number;
   languages?: Array<string>;
+  username?: string;
 }
 
 export class UpdateInviteTaskDTO extends CreateInviteTaskDTO {}
@@ -292,4 +293,32 @@ export class UpdateBridgeTaskDTO extends CreatingLoyaltyTaskDto implements Bridg
   type!: LoyaltyTaskType.Bridge;
   tokenAddress: string;
   threshold?: number;
+}
+
+export class CreateOnChainEventTaskDTO extends CreatingLoyaltyTaskDto {
+  type!: LoyaltyTaskType.OnChainEvent;
+  description!: string;
+  contractAddress!: string;
+  chainId!: string;
+  abi!: string;
+  eventName!: string;
+  conditions!: {
+    fieldName: string;
+    gt: number;
+    lt: number;
+  }[];
+}
+
+export class UpdateOnChainEventTaskDTO extends CreatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.OnChainEvent;
+  description?: string;
+  contractAddress?: string;
+  chainId?: string;
+  abi?: string;
+  eventName?: string;
+  conditions?: {
+    fieldName: string;
+    gt: number;
+    lt: number;
+  }[];
 }

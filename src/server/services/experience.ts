@@ -1,0 +1,168 @@
+import { experienceModel } from '../../db/models/experience.model';
+import { experienceProgressModel } from '../../db/models/experienceProgress.model';
+import { ExperienceBodyType, ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
+import dateFormat from 'dateformat';
+import { Logger } from '../services/logger';
+import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress';
+import { investorModel, taskProgressModel } from '../../db/models';
+import { ExperienceLevel } from '../../db/entity';
+const log = new Logger();
+
+export const addExperience = async (
+  investorId: number,
+  data: {
+    experienceType: ExperienceTaskType;
+    body?: ExperienceBodyType;
+  },
+  questId?: number,
+) => {
+  const body: Record<string, string | number | boolean> = {};
+  const experienceTask = await experienceModel.findOneByType(data.experienceType);
+  const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
+  const experieceLevel: ExperienceLevel = await investorModel.getExpLevelById(investorId);
+  const uniqueExperienceTypes: ExperienceTaskType[] = [
+    'connectTelegram',
+    'connectTwitter',
+    'connectDiscord',
+    'connectWallet',
+    'registerWithTwitter',
+    'registerWithDiscord',
+    'registerWithGoogle',
+    'registerWithEmail',
+    'registerWithPhone',
+    'registerWithWallet',
+    'connect2fa',
+  ];
+
+  const questLimitedExperienceTypes: ExperienceTaskType[] = [
+    'winScoreboardQuest',
+    'winLuckyDrawQuest',
+    'winGuaranteedQuest',
+    'completeFirstTask',
+    'completeAllTasks',
+  ];
+
+  const uniqueQuestIds = await taskProgressModel.getUniqueQuestIdsSortedByDate(investorId);
+  const allowedQuests = uniqueQuestIds.slice(0, Number(experieceLevel?.questLimit));
+
+  if (!experienceTask) {
+    log.info(`experienceTask with type ${data.experienceType} not found`);
+    return;
+  }
+
+  if (questId && questLimitedExperienceTypes.includes(experienceTask.type) && !allowedQuests.includes(questId)) {
+    log.info(`questLimit exceeded, questId: ${questId}`);
+    return;
+  }
+
+  if (uniqueExperienceTypes.includes(experienceTask.type) && experienceProgress) {
+    log.info(`experienceProgress with type ${data.experienceType} already exists`);
+    return;
+  }
+
+  if (experienceTask.type == 'inviteReferral' && experienceProgress && experienceTask.body) {
+    experienceTask.points = experienceTask.body.concurrentReferralPoints
+      ? (experienceTask.body.concurrentReferralPoints as number) +
+        calculateBonusPoints(experienceTask.body.concurrentReferralPoints as number, experieceLevel)
+      : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
+  }
+
+  if (
+    experienceTask.type == 'dailyLogin' &&
+    experienceProgress &&
+    experienceTask.body &&
+    experienceTask.body.concurrentDailyLoginPoints
+  ) {
+    const loginDates = (await experienceProgressModel.findByParams({ investorId, type: data.experienceType })).map(
+      (experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'),
+    );
+
+    let concurentDailyLoginCount = 0;
+    const currentDate = new Date();
+
+    if (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+      log.info(`dailyVisit experience for current day already exists`);
+      return;
+    }
+
+    currentDate.setDate(currentDate.getDate() - 1);
+
+    while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+      currentDate.setDate(currentDate.getDate() - 1);
+      concurentDailyLoginCount++;
+    }
+
+    experienceTask.points = experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1]
+      ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1] +
+        calculateBonusPoints(
+          experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1],
+          experieceLevel,
+        )
+      : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
+    body.concurentDailyLoginCount = concurentDailyLoginCount;
+  }
+
+  await experienceProgressModel.create({
+    experienceTaskId: experienceTask.id,
+    investorId,
+    type: data.experienceType,
+    earnedPoints: experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel),
+    body,
+  });
+
+  return;
+};
+
+const calculateBonusPoints = (points: number, experieceLevel: ExperienceLevel) => {
+  if (!experieceLevel || !experieceLevel.bonusPointsPercentage) {
+    return 0;
+  }
+
+  const bonusPoints = experieceLevel?.bonusPointsPercentage * (points / 100.0);
+  return bonusPoints;
+};
+
+export const addExperienceOnCompleteTask = async (investor, loyaltyProjectId) => {
+  const isCompletedAllTasks = await isCompletedAllTasksInQuest(investor.id, loyaltyProjectId);
+  const isFirstTaskInQuest = await isFirstCompletedTaskInQuest(investor.id, loyaltyProjectId);
+
+  if (isCompletedAllTasks) {
+    await addExperience(
+      investor.id,
+      {
+        experienceType: 'completeAllTasks',
+      },
+      loyaltyProjectId,
+    );
+  } else if (isFirstTaskInQuest) {
+    await addExperience(
+      investor.id,
+      {
+        experienceType: 'completeFirstTask',
+      },
+      loyaltyProjectId,
+    );
+  }
+};
+
+export const subtractExperiencePoints = async (
+  investorId: number,
+  type: 'discord' | 'twitter' | 'telegram' | 'wallet' | '2fa' | 'deleteAccount',
+) => {
+  if (type === 'discord') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'connectDiscord' });
+    await experienceProgressModel.deleteByParams({ investorId, type: 'registerWithDiscord' });
+  } else if (type === 'twitter') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'connectTwitter' });
+    await experienceProgressModel.deleteByParams({ investorId, type: 'registerWithTwitter' });
+  } else if (type === 'telegram') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'connectTelegram' });
+  } else if (type === 'wallet') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'connectWallet' });
+    await experienceProgressModel.deleteByParams({ investorId, type: 'registerWithWallet' });
+  } else if (type === '2fa') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'connect2fa' });
+  } else if (type === 'deleteAccount') {
+    await experienceProgressModel.deleteByParams({ investorId });
+  }
+};

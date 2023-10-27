@@ -35,6 +35,8 @@ import {
   UpdateInviteTaskDTO,
   CreateBridgeTaskDTO,
   UpdateBridgeTaskDTO,
+  CreateOnChainEventTaskDTO,
+  UpdateOnChainEventTaskDTO,
 } from './loyaltyTasks/loyaltyTask';
 import {
   CreateCheckSpaceTwitterLoyaltyTaskDto,
@@ -101,7 +103,8 @@ export type CreateLoyaltyTaskDto =
   | CreateDEXLiquidityProviderTaskDTO
   | CreateImageUploadTaskDTO
   | CreateInviteTaskDTO
-  | CreateBridgeTaskDTO;
+  | CreateBridgeTaskDTO
+  | CreateOnChainEventTaskDTO;
 
 export type UpdateLoyaltyTaskDto =
   | (
@@ -137,4 +140,5 @@ export type UpdateLoyaltyTaskDto =
       | UploadImageUploadTaskDTO
       | UpdateInviteTaskDTO
       | UpdateBridgeTaskDTO
+      | UpdateOnChainEventTaskDTO
     ) & { id?: number };

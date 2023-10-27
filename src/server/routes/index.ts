@@ -21,9 +21,9 @@ import { resetPassword } from './resetPassword';
 import { partnerProject } from './loyalty/partnerProjects';
 import { token } from './token';
 import { twitter } from './twitter';
-import { quest as questAdminPanel } from './admin/loyalty/quest';
-import { task } from './admin/loyalty/task';
-import { project as loyaltyPartnerProject } from './admin/loyalty/project';
+import { quest as questAdminPanel } from './admin/quest';
+import { task } from './admin/task';
+import { project as loyaltyPartnerProject } from './admin/project';
 import { RequestLogger } from '../services/logger';
 import { v4 as uuidv4 } from 'uuid';
 import { createNamespace } from 'cls-hooked';
@@ -32,7 +32,10 @@ import { isExcludedToValidateRoutePath } from '../services/serverRouter.service'
 import { games } from './games';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 import { advertisement } from './advertisement';
+import { contract } from './contract';
+import { reward } from './admin/reward';
 import { ambassadorRouter } from './ambassador';
+import { notifications } from './notifications.controller';
 
 const session = createNamespace('cls-session');
 
@@ -89,6 +92,8 @@ router.get('/:redirect', async (req, res, next) => {
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
+api.use(reward);
+api.use(contract);
 api.use(entry);
 api.use(investor);
 api.use(partners);
@@ -110,4 +115,5 @@ api.use(task);
 api.use(games);
 api.use(advertisement);
 api.use(ambassadorRouter);
+api.use(notifications);
 router.use(errorRequestHandler);

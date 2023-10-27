@@ -8,11 +8,10 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { TwitterUser } from './TwitterUser';
 import { TelegramUser } from './TelegramUser';
 import { TokensStorage } from './TokensStorage';
 import { DiscordUser } from './DiscordUser';
-import { TwitterToken } from './TwitterTokens';
+import { TwitterUser } from './TwitterUser';
 import { DiscordToken } from './DiscordTokens';
 import { GoogleUser } from './GoogleUser';
 import { EmailUser } from './EmailUser';
@@ -50,11 +49,8 @@ export class Investor {
   @UpdateDateColumn()
   updatedAt!: Date;
 
-  @OneToOne(() => TwitterToken, (tt) => tt.investor, { onDelete: 'CASCADE' })
-  twitterTokens!: TwitterToken;
-
-  @OneToOne(() => TwitterUser, (tu) => tu.investor, { onDelete: 'CASCADE' })
-  twitterUser!: TwitterUser;
+  @OneToOne(() => TwitterUser, (tt) => tt.investor, { onDelete: 'CASCADE' })
+  twitterUsers!: TwitterUser;
 
   @OneToOne(() => DiscordUser, (du) => du.investor, { onDelete: 'CASCADE' })
   discordUser!: DiscordUser;
@@ -88,4 +84,7 @@ export class Investor {
 
   @OneToMany(() => PartnerProject, (partnerProject) => partnerProject.investor)
   partnerProjects!: PartnerProject[];
+
+  @Column('timestamp', { nullable: true })
+  lastActivity!: Date;
 }

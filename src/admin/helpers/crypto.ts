@@ -6,14 +6,6 @@ import { constants } from '../config/constants';
 const config = getConfig();
 const OUTPUT_FORMAT = 'hex';
 
-export const encryptData = (data) => {
-  const iv = Buffer.from(config.IV, OUTPUT_FORMAT);
-  const cipher = crypto.createCipheriv(constants.algorithm, Buffer.from(config.ENCRYPTION_KEY, 'base64'), iv);
-  let encrypted = cipher.update(data);
-  encrypted = Buffer.concat([encrypted, cipher.final()]);
-  return iv.toString(OUTPUT_FORMAT) + ':' + encrypted.toString(OUTPUT_FORMAT);
-};
-
 export const decryptData = (data) => {
   const textParts = data.split(':');
 
@@ -25,12 +17,4 @@ export const decryptData = (data) => {
   let decrypted = decipher.update(encryptedText);
   decrypted = Buffer.concat([decrypted, decipher.final()]);
   return decrypted.toString();
-};
-
-export const generateUniqCode = (len) => {
-  return crypto
-    .randomBytes(Math.ceil(len / 2))
-    .toString('hex')
-    .slice(0, len)
-    .toUpperCase();
 };

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { constants } from '../../config/constants';
-import { twitterTokenModel } from '../../../db/models';
+import { twitterUserModel } from '../../../db/models';
 import { twitterApiRequests } from './twitterApiRequests';
 import { Logger } from '../logger';
 import { getConfig } from '../../config';
@@ -26,7 +26,7 @@ class TwitterApiService {
   }
 
   async fetchFollowersUsername(investorId: number) {
-    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
+    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterUserModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchFollowers(oauthAccessToken, oauthAccessTokenSecret, twitterId);
       return result.data.map((aUser) => {
@@ -39,7 +39,7 @@ class TwitterApiService {
   }
 
   async fetchFollowingIds(investorId: number) {
-    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterTokenModel.getCredentials(investorId);
+    const { oauthAccessToken, oauthAccessTokenSecret, twitterId } = await twitterUserModel.getCredentials(investorId);
     try {
       const result = await twitterApiRequests.fetchFollowers(oauthAccessToken, oauthAccessTokenSecret, twitterId);
       return result.data.map((aUser) => aUser.id);
@@ -51,7 +51,7 @@ class TwitterApiService {
 
   async fetchMentions(investorId) {
     try {
-      const twitterUser: any = await twitterTokenModel.getByInvestorId(investorId);
+      const twitterUser: any = await twitterUserModel.getByInvestorId(investorId);
       const apiUrl = `https://api.scraperapi.com/structured/twitter/v2/search?api_key=${SCRAPERAPI_KEY}&query=${twitterUser.twitterUsername}`;
       const response = await axios.get(apiUrl);
 
@@ -71,7 +71,7 @@ class TwitterApiService {
 
   async fetchQuotReTweets(investorId: number, tweetId: string) {
     try {
-      const twitterUser: any = await twitterTokenModel.getByInvestorId(investorId);
+      const twitterUser: any = await twitterUserModel.getByInvestorId(investorId);
       const apiUrl = `https://api.scraperapi.com/structured/twitter/v2/search?api_key=${SCRAPERAPI_KEY}&query=${twitterUser.twitterUsername}`;
       const response = await axios.get(apiUrl);
       const scraperApiData = response.data.tweets;
@@ -92,7 +92,7 @@ class TwitterApiService {
 
   async fetchTwitterIdByUsername(username: string, investorId = 0) {
     try {
-      const twitterUser = await twitterTokenModel.getByInvestorId(+investorId);
+      const twitterUser = await twitterUserModel.getByInvestorId(+investorId);
 
       if (twitterUser) {
         log.info('Investor is associated with a twitterUser, a request has been initiated using the user`s tokens');
@@ -112,7 +112,9 @@ class TwitterApiService {
 
       const data = response.data;
 
-      log.info(`Received response on fetchTwitterIdByUsername for username ${username} => ${data}`)
+      if (!data.data || !data.data.id) {
+        throw new NotFoundError(NotFoundErrorKeys.NotFound, `Cannot find user ${username} with the Twitter API`);
+      }
 
       return data.data.id;
     } catch (error) {

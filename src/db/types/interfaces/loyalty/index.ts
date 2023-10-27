@@ -31,6 +31,8 @@ import {
   InviteTaskBody,
   DEXTaskBody,
   BridgeTaskBody,
+  GitCoinTaskBody,
+  OnChainEventLoyaltyTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -124,8 +126,11 @@ export interface QuestShort {
 }
 
 export interface RewardTable {
-  place: string;
-  placeRewards: string;
+  startPlace: number;
+  endPlace: number;
+  rewards: LoyaltyReward[];
+  place?: string;
+  placeRewards?: string;
 }
 
 export type StickyMenuInvestorInfoLuckDrawStatus = 'notEligible' | 'eligible' | 'loser' | 'winner' | 'participant';
@@ -140,15 +145,25 @@ export interface NextPrizePool {
   rewards: string;
 }
 
+export interface PrizePool {
+  rewards: LoyaltyReward[];
+  points: number;
+}
+
 export interface StickyMenuInvestorInfo {
-  rewardsTable: RewardTable[];
-  place: number;
   earnedPoints: number;
-  currentPrizePool: Rewards;
-  nextPrizePool: NextPrizePool | undefined;
-  isClaimed: boolean | undefined;
-  luckyDraw: StickyMenuInvestorInfoLuckDraw | null;
-  guaranteed?: { status: string };
+  claimingTransactions: Record<number, string>;
+  scoreboard: {
+    place: number;
+    currentPrizePool: PrizePool;
+    nextPrizePool: PrizePool;
+    rewardsTable: RewardTable[];
+    nftOrder: Record<number, number>;
+  };
+  luckyDraw: {
+    isWinner: boolean;
+    eligibleUsersCount: number;
+  };
 }
 
 export interface GetLoyaltyProject {
@@ -249,6 +264,8 @@ export enum LoyaltyTaskType {
   ImageUpload = 'imageUpload',
   Invite = 'invite',
   Bridge = 'allBridge',
+  GitCoin = 'gitCoin',
+  OnChainEvent = 'onChainEvent',
 }
 
 export type LoyaltyTaskBody =
@@ -281,7 +298,9 @@ export type LoyaltyTaskBody =
   | CustomWebhookTaskBody
   | ImageUploadTaskBody
   | BridgeTaskBody
-  | InviteTaskBody;
+  | InviteTaskBody
+  | GitCoinTaskBody
+  | OnChainEventLoyaltyTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;
@@ -315,8 +334,6 @@ export type CompletedLoyaltyTaskBody = {
   redirectLink?: string;
   description?: string;
 };
-
-export type CompletedLoyaltyTasks = CompletedLoyaltyTask[];
 
 export type AdditionalProgramProgress = {
   earnedPoints?: number;

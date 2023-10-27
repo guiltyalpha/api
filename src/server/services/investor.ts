@@ -11,7 +11,13 @@ import {
   investorModel,
   taskProgressModel,
   tokensStorageModel,
+  twitterUserModel,
   walletUserModel,
+  googleUserModel,
+  discordUserModel,
+  emailUserModel,
+  phoneUserModel,
+  telegramUserModel,
 } from '../../db/models/';
 
 import {
@@ -26,8 +32,8 @@ import { confirmingVerificationCode } from './2fa';
 
 import { TokensStorageHistoryTypes } from '../../db/types/interfaces/interface-index';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
-import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from './referral/referralProfile';
-import { inviteTaskSubtractPoints } from './loyalty/loyaltyTask/loyaltyTask';
+import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from './referralProfile';
+import { subtractInviteTaskPoints } from './loyalty/task/loyaltyTask';
 import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 import { verifyMessage } from 'ethers';
@@ -94,7 +100,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
   return {
     canBeReferral: canBeReferral(investor.createdAt),
     connectedAccounts: {
-      twitter: investor.twitterTokens?.twitterUsername || null,
+      twitter: investor.twitterUsers?.twitterUsername || null,
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
       email: investor.emailUser?.email || null,
@@ -146,25 +152,43 @@ export const createInvestor = async () => {
 
 export const deleteInvestor = async (investorId: number, deleteToken: string | undefined) => {
   const investor = await investorModel.getByInvestorIdOrFailWithRelations(investorId, ['twoFactorAuth']);
-  if (investor.twoFactorAuth?.confirmed) {
-    if (!deleteToken) {
-      throw new BadRequestError(BadRequestErrorKeys.UserHasTwoFactorAuth);
-    }
-    try {
+
+  try {
+    if (investor.twoFactorAuth?.confirmed) {
+      if (!deleteToken) {
+        throw new BadRequestError(BadRequestErrorKeys.UserHasTwoFactorAuth);
+      }
       const { investorId: decryptedInvestorId } = verify(
         deleteToken,
         `remove_${investor.twoFactorAuth.phoneNumber}`,
       ) as {
         investorId: number;
       };
-      if (decryptedInvestorId !== investor.id) throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
-    } catch (error) {
-      throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
+      if (decryptedInvestorId !== investor.id) {
+        throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
+      }
     }
+  } catch (error) {
+    throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
   }
 
-  await inviteTaskSubtractPoints(investorId, 'allTypes');
-  await investorModel.delete(investor);
+  await discordUserModel.deleteByInvestorId(investorId);
+  await emailUserModel.deleteByInvestorId(investorId);
+  await googleUserModel.deleteByInvestorId(investorId);
+  await phoneUserModel.deleteByInvestorId(investorId);
+  await telegramUserModel.deleteByInvestorId(investorId);
+  await twitterUserModel.deleteByInvestorId(investorId);
+  await walletUserModel.deleteByInvestorId(investorId);
+
+  await taskProgressModel.getByConditionsWithRelations(
+    {
+      investorId,
+      loyaltyProject: {
+        endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
+      },
+    },
+    ['loyaltyProject'],
+  );
 };
 
 export const deletingInvestorWith2FA = async (investorId: number, code: string) => {
@@ -207,7 +231,7 @@ const generateUniqueRandomUsername = async () => {
   return name;
 };
 
-const isUsernameUnique = async (username: string) => {
+export const isUsernameUnique = async (username: string) => {
   const record = await investorModel.getByUsername(username);
   return !record;
 };
@@ -233,7 +257,7 @@ const defineCurrentLevel = (
   return levels[levels.findIndex((level) => level.tokensFrom > tokenAmount) - 1] || levels[levels.length - 1];
 };
 
-const updateInvestorWallet = async ({
+export const updateInvestorWallet = async ({
   wallet,
   signature,
   investor,
@@ -257,7 +281,7 @@ const updateInvestorWallet = async ({
         throw new BadRequestError(BadRequestErrorKeys.WalletAlreadyUsed);
 
       if (investor.username && !investorWithSameWallet.username) {
-        await inviteTaskSubtractPoints(investor.id, 'wallet');
+        await subtractInviteTaskPoints(investor.id, 'wallet');
         const questOnChainTasks = await taskProgressModel.getByConditionsWithRelations(
           {
             investorId: investor.id,
@@ -283,7 +307,7 @@ const updateInvestorWallet = async ({
     }
 
     if (investor.walletUser) {
-      await inviteTaskSubtractPoints(investor.id, 'wallet');
+      await subtractInviteTaskPoints(investor.id, 'wallet');
       const questOnChainTasks = await taskProgressModel.getByConditionsWithRelations(
         {
           investorId: investor.id,
@@ -312,7 +336,7 @@ const updateInvestorWallet = async ({
     }
   }
   if (investor.walletUser && (wallet === null || wallet === '')) {
-    await inviteTaskSubtractPoints(investor.id, 'wallet');
+    await subtractInviteTaskPoints(investor.id, 'wallet');
     const questOnChainTasks = await taskProgressModel.getByConditionsWithRelations(
       {
         investorId: investor.id,

@@ -14,10 +14,10 @@ import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { googleUserModel } from '../../../db/models/googleUserModel';
-import { validateReferralCode } from '../referral/referralProfile';
+import { validateReferralCode } from '../referralProfile';
 import { taskProgressModel } from '../../../db/models';
 import { verifyReCaptcha } from '../recaptcha';
-const dataDogLogger = new Logger();
+const logger = new Logger();
 
 const { FRONTEND_DOMAIN, DISABLE_CAPTCHA } = getConfig();
 
@@ -52,7 +52,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
   const isValidInviteCode = await taskProgressModel.getByInviteCode(emailEntryDto.referralCode);
 
   if (emailEntryDto.referralCode && !isValidReferralCode && !isValidInviteCode) {
-    dataDogLogger.warn(`Wrong referral code ${emailEntryDto}`);
+    logger.warn(`Wrong referral code ${emailEntryDto}`);
   }
 
   const emailSignToken = signEmailToken(emailUser.id);
@@ -69,6 +69,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
     return {
       flow: 'create',
       email: emailEntryDto.email,
+      investorId: emailUser.investorId,
     };
   } catch (error) {
     log.error(`ERROR with sending verification email, investor: ${emailUser.id}: ${error}`);

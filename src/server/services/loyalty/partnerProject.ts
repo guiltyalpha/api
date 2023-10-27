@@ -1,5 +1,4 @@
 import { PartnerProject } from '../../../db/entity';
-import * as correlator from 'correlation-id';
 import { Logger } from '../logger';
 import { partnerProjectModel, taskProgressModel } from '../../../db/models';
 import { PartnerProjectBaseInfo } from '../../../db/types/interfaces/partnerProject';
@@ -10,6 +9,9 @@ import {
   UpdatePartnerProjectDto,
 } from '../../../db/types/interfaces/loyalty/PartnerProjectDto';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
+import { saveImage } from '../image';
+import { plainToClass } from 'class-transformer';
+import { ImageDto } from '../../../db/types/interfaces/ImageDto';
 
 const log = new Logger();
 
@@ -35,9 +37,24 @@ export const getPartnerProject = async (linkTitle: PartnerProject['linkTitle'], 
   return await getPartnerProjectBaseInfo(project, language);
 };
 
-export const createPartnerProject = async (data: CreatePartnerProjectDto, investorId: number) => {
+export const createPartnerProject = async (data: CreatePartnerProjectDto, logo: any, investorId: number) => {
   log.info(`createPartnerProject: ${{ data, investorId }}`);
-  const partnerProject = dataToPartnerProject(data, investorId);
+
+  let imageUrl = data.logo;
+
+  if (!imageUrl && logo) {
+    const saveImageDto = plainToClass(
+      ImageDto,
+      { ...logo, name: logo.originalname, data: logo.buffer, mimeType: logo.mimetype },
+      {
+        enableImplicitConversion: true,
+        excludeExtraneousValues: true,
+      },
+    );
+    imageUrl = (await saveImage(saveImageDto)) || '';
+  }
+
+  const partnerProject = dataToPartnerProject({ ...data, logo: imageUrl }, investorId);
   const savedProject = await partnerProjectModel.create(partnerProject);
 
   const newPartnerProject = await partnerProjectModel.getByLinkTitle(savedProject.linkTitle);
@@ -45,17 +62,36 @@ export const createPartnerProject = async (data: CreatePartnerProjectDto, invest
   return getPartnerProjectBaseInfo(newPartnerProject);
 };
 
-export const updatePartnerProject = async (data: UpdatePartnerProjectDto, investorId: number, linkTitle: string) => {
+export const updatePartnerProject = async (
+  data: UpdatePartnerProjectDto,
+  logo: any,
+  investorId: number,
+  linkTitle: string,
+) => {
   log.info(`updatePartnerProject ${{ data, investorId, linkTitle }}`);
   const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
 
   if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Project doesn't exist`);
 
+  let imageUrl = data.logo;
+
+  if (!imageUrl && logo) {
+    const saveImageDto = plainToClass(
+      ImageDto,
+      { ...logo, name: logo.originalname, data: logo.buffer, mimeType: logo.mimetype },
+      {
+        enableImplicitConversion: true,
+        excludeExtraneousValues: true,
+      },
+    );
+    imageUrl = (await saveImage(saveImageDto)) || '';
+  }
+
   const updatedData = { ...partnerProject } as PartnerProject;
 
   const config = getConfig();
 
-  updatedData.logo = data.logo || updatedData.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;
+  updatedData.logo = imageUrl || updatedData.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;
   updatedData.name = data.name || updatedData.name;
   updatedData.shortDescription = data.shortDescription || updatedData.shortDescription || '';
   updatedData.projectDescription = data.projectDescription || updatedData.projectDescription || '';
