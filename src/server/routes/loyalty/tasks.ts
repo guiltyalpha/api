@@ -83,7 +83,6 @@ loyaltyTasks.get('/loyalty-tasks/:loyaltyTaskId/subTasks/:subTaskId', async (req
     const subTaskId = Number(req.params.subTaskId);
 
     const subTask = await getSubTaskOfQuestTask(loyaltyTaskId, subTaskId, investorId);
-
     logger.info(req, { subTask });
     res.send(subTask);
   } catch (error) {
