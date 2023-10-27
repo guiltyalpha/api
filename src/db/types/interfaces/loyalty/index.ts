@@ -153,6 +153,7 @@ export interface PrizePool {
 export interface StickyMenuInvestorInfo {
   earnedPoints: number;
   claimingTransactions: Record<number, string>;
+  isAqClaimed: boolean;
   scoreboard: {
     place: number;
     currentPrizePool: PrizePool;
