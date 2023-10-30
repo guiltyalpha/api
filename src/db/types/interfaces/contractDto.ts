@@ -41,6 +41,11 @@ export class CreateContractDto {
   transferable?: boolean;
 
   @Expose()
+  @IsNumber()
+  @IsOptional()
+  decimals?: number;
+
+  @Expose()
   @IsString()
   type!: TokenType;
 }
