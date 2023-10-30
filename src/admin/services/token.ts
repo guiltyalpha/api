@@ -1,19 +1,25 @@
 import { Contract } from '../../db/entity';
-import { investorModel, contractModel } from '../../db/models';
+import { contractModel } from '../../db/models';
 import { WrongParameterError } from '../errors';
-import { getConfig } from '../config';
 import { UpdateTokenDto } from '../../db/types/interfaces/TokenDto';
 import { CreateContractDto } from '../../db/types/interfaces/contractDto';
 
 const dataToToken = (data: CreateContractDto) => {
+  if (!data.chainId) throw new WrongParameterError('Chain id must be provided');
+  if (!data.address) throw new WrongParameterError('Token address must be provided');
+  if (!data.standard) throw new WrongParameterError('Token standard must be provided');
+
   const token = new Contract();
-  const config = getConfig();
-  if (data.logo) {
-    token.logo = data.logo || config.DEFAULT_PARTNER_PROJECT_LOGO;
-  }
+
+  token.logo = data.logo || null;
   token.name = data.name;
   token.symbol = data.symbol;
   token.investorId = null;
+  token.chainId = data.chainId;
+  token.address = data.address;
+  token.standard = data.standard;
+  token.type = data.type;
+  token.isVerified = true;
 
   return token;
 };
@@ -27,17 +33,8 @@ export const getToken = async (id: Contract['id']) => {
 };
 
 export const createToken = async (data: CreateContractDto) => {
-  const investor = data.investorId ? await investorModel.getByInvestorId(data.investorId) : null;
   const token = dataToToken(data);
-  if (data.investorId) {
-    const tokens = await contractModel.getTokensOfInvestor(data.investorId);
-    const computeTokenOfInvestorIsExist = (token: Contract) => {
-      if (token.name.toLowerCase() === data.name.toLowerCase()) return true;
-      return token.symbol.toLowerCase() === data.symbol.toLowerCase();
-    };
-    if (tokens.some(computeTokenOfInvestorIsExist))
-      throw new WrongParameterError(`Token with name: ${data.name} is already exist`);
-  }
+
   const savedToken = await contractModel.create(token);
   return savedToken.id;
 };
