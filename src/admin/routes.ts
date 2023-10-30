@@ -1211,6 +1211,7 @@ const models: TsoaRoute.Models = {
             "logo": {"dataType":"string"},
             "standard": {"ref":"TokenStandardDto"},
             "transferable": {"dataType":"boolean"},
+            "decimals": {"dataType":"double"},
             "type": {"ref":"TokenType","required":true},
         },
         "additionalProperties": false,
