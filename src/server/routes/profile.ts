@@ -3,6 +3,7 @@ import { getPartners } from '../services/partner';
 import { RequestLogger } from '../services/logger';
 import { getQuestsByInvestor, getRewardsByInvestor } from '../services/profiles';
 import { authMiddleware } from '../middlewares/authValidating';
+import { getFilterOptions } from '../helpers/routerHelpers';
 
 const logger = new RequestLogger();
 
@@ -11,7 +12,8 @@ export const profile = express.Router();
 profile.get('/profiles/rewards', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
-    const rewards = await getRewardsByInvestor(investorId);
+    const filterOptions = await getFilterOptions(req.query);
+    const rewards = await getRewardsByInvestor(investorId, filterOptions, req.query.isClaimed as string | undefined);
     logger.info(req, { response: { rewards } });
     res.send(rewards);
   } catch (err) {
@@ -22,7 +24,8 @@ profile.get('/profiles/rewards', authMiddleware, async (req, res, next) => {
 profile.get('/profiles/quests', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
-    const quests = await getQuestsByInvestor(investorId);
+    const filterOptions = await getFilterOptions(req.query);
+    const quests = await getQuestsByInvestor(investorId, filterOptions);
     logger.info(req, { response: { quests } });
     res.send(quests);
   } catch (err) {
