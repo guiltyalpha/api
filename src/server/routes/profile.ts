@@ -3,6 +3,7 @@ import { getPartners } from '../services/partner';
 import { RequestLogger } from '../services/logger';
 import { getQuestsByInvestor, getRewardsByInvestor } from '../services/profiles';
 import { authMiddleware } from '../middlewares/authValidating';
+import { getFilterOptions } from '../helpers/routerHelpers';
 
 const logger = new RequestLogger();
 
@@ -22,10 +23,12 @@ profile.get('/profiles/rewards', authMiddleware, async (req, res, next) => {
 profile.get('/profiles/quests', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
-    const quests = await getQuestsByInvestor(investorId);
+    const filterOptions = await getFilterOptions(req.query);
+    const quests = await getQuestsByInvestor(1650, filterOptions);
     logger.info(req, { response: { quests } });
     res.send(quests);
   } catch (err) {
+    console.log(err);
     next(err);
   }
 });
