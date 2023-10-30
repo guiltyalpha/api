@@ -294,6 +294,7 @@
 					"connectTwitter",
 					"connectDiscord",
 					"connectWallet",
+					"connectGoogle",
 					"registerWithTwitter",
 					"registerWithDiscord",
 					"registerWithGoogle",
@@ -3271,6 +3272,9 @@
 						"type": "string"
 					},
 					"symbol": {
+						"type": "string"
+					},
+					"address": {
 						"type": "string"
 					},
 					"logo": {
