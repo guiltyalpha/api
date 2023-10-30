@@ -19,6 +19,7 @@ const dataToToken = (data: CreateContractDto) => {
   token.address = data.address;
   token.standard = data.standard;
   token.type = data.type;
+  token.isVerified = true;
 
   return token;
 };
