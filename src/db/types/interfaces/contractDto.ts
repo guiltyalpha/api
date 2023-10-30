@@ -24,6 +24,11 @@ export class CreateContractDto {
   @Expose()
   @IsString()
   @IsOptional()
+  address?: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
   logo?: string;
 
   @Expose()

@@ -3273,6 +3273,9 @@
 					"symbol": {
 						"type": "string"
 					},
+					"address": {
+						"type": "string"
+					},
 					"logo": {
 						"type": "string"
 					},

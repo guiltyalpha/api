@@ -1207,6 +1207,7 @@ const models: TsoaRoute.Models = {
             "chainId": {"dataType":"string"},
             "name": {"dataType":"string","required":true},
             "symbol": {"dataType":"string","required":true},
+            "address": {"dataType":"string"},
             "logo": {"dataType":"string"},
             "standard": {"ref":"TokenStandardDto"},
             "transferable": {"dataType":"boolean"},
