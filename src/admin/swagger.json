@@ -3285,6 +3285,10 @@
 					"transferable": {
 						"type": "boolean"
 					},
+					"decimals": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/TokenType"
 					}
