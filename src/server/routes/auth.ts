@@ -30,6 +30,7 @@ export const auth = express.Router();
 // auth connection flow
 auth.get('/auth/:entryType/connect', async (req, res, next) => {
   try {
+    console.log('xxxx');
     const authObject = await сonnectAuth(req.params.entryType as EntryTypesEnum);
     logger.info(req, { response: { authObject } });
     res.send(authObject);
