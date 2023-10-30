@@ -20,6 +20,7 @@ const dataToToken = (data: CreateContractDto) => {
   token.standard = data.standard;
   token.type = data.type;
   token.isVerified = true;
+  token.decimals = data.decimals || 18;
 
   return token;
 };
