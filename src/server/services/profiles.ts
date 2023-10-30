@@ -4,22 +4,15 @@ import { LoyaltyReward } from '../../db/entity';
 import { generateGetQuests } from '../../db/queries/getAllQuestsByInvestor';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { RequestLogger } from './logger';
-import {
-  filterBySearchTitle,
-  filterCampaign,
-  filterFeatured,
-  filterPartner,
-  filterReward,
-  filterStatus,
-  filterTrending,
-  filterVisible,
-  paginate,
-  sort,
-} from '../../db/helpers/loyaltyProjectFilters';
+import { LoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
 const logger = new RequestLogger();
 
-export const getRewardsByInvestor = async (investorId: number): Promise<any> => {
-  const investorQuests = await getQuestsByInvestor(investorId, []);
+export const getRewardsByInvestor = async (
+  investorId: number,
+  filterOptions: LoyaltyProjectFilterOptions,
+  isClaimed: string | undefined,
+): Promise<any> => {
+  const investorQuests = await getQuestsByInvestor(investorId, filterOptions);
   const investorQuestIds = investorQuests.filter((quest) => quest.isWinner).map((quest) => quest.loyaltyProjectId);
   const investorRewards = await loyaltyRewardModel.getByConditionsWithRelations(
     {
@@ -28,7 +21,7 @@ export const getRewardsByInvestor = async (investorId: number): Promise<any> => 
     ['contract'],
   );
 
-  const rewards: (LoyaltyReward & { isClaimed: boolean })[] = [];
+  let rewards: (LoyaltyReward & { isClaimed: boolean })[] = [];
   for (let i = 0; i < investorRewards.length; i++) {
     const reward = {
       ...investorRewards[i],
@@ -49,15 +42,25 @@ export const getRewardsByInvestor = async (investorId: number): Promise<any> => 
     rewards.push(reward);
   }
 
+  if (isClaimed === 'true' || isClaimed === 'false') {
+    const isClaimedBool = isClaimed === 'true';
+    rewards = rewards.filter((reward) => reward.isClaimed === isClaimedBool);
+  }
+
   return rewards;
 };
 
-export const getQuestsByInvestor = async (investorId: number, filterOptions: any): Promise<any> => {
-  const status = filterOptions.status.map((value) => `'${value}'`).join(',');
-  const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',');
+export const getQuestsByInvestor = async (
+  investorId: number,
+  filterOptions: LoyaltyProjectFilterOptions,
+): Promise<any> => {
+  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || `'expired','active','soon'`;
+  const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',') || `'nft','token','whitelist'`;
+  const search = filterOptions.search;
+  const visible = filterOptions.visible;
 
   const manager = getManager();
-  const loyaltyProjectWins = await manager.query(generateGetQuests(rewardTypes, status), []);
+  const loyaltyProjectWins = await manager.query(generateGetQuests(rewardTypes, status, search, visible), []);
 
   const quests: Array<object> = [];
   for (let i = 0; i < loyaltyProjectWins.length; i++) {

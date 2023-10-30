@@ -1,4 +1,4 @@
-export const generateGetQuests = function (contractType: string, status: string): string {
+export const generateGetQuests = function (contractType, status, search: string, visible: boolean): string {
   return `WITH result as (
         WITH rlp AS (
         WITH cte AS (
@@ -123,7 +123,7 @@ export const generateGetQuests = function (contractType: string, status: string)
         result."startPlace",
         result."endPlace",
         result."status",
-       json_agg(
+        json_agg(
             json_build_object(
                 'id', loyalty_reward."id",
                 'amount', loyalty_reward."amount",
@@ -159,7 +159,10 @@ export const generateGetQuests = function (contractType: string, status: string)
     FROM result
     LEFT JOIN loyalty_reward ON result."loyaltyProjectId" = loyalty_reward."loyaltyProjectId"
     LEFT JOIN contract ON loyalty_reward."contractId" = contract."id"
-    WHERE contract."type" IN (${contractType}) AND result."status" IN (${status})
+    WHERE contract."type" IN (${contractType})
+    AND result."status" IN (${status})
+    AND (LOWER(result."title") LIKE '%${search}%')
+    AND result."visible" = ${visible}
     GROUP BY
         result."place",
         result."earnedPoints",
