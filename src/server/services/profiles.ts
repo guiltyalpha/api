@@ -55,12 +55,12 @@ export const getQuestsByInvestor = async (
   filterOptions: LoyaltyProjectFilterOptions,
 ): Promise<any> => {
   const status = filterOptions.status.map((value) => `'${value}'`).join(',') || `'expired','active','soon'`;
-  const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',') || `'nft','token','whitelist'`;
+  const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',') || `'nft','token','whitelist','aq'`;
   const search = filterOptions.search;
   const visible = filterOptions.visible;
 
   const manager = getManager();
-  const loyaltyProjectWins = await manager.query(generateGetQuests(rewardTypes, status, search, visible), []);
+  const loyaltyProjectWins = await manager.query(generateGetQuests(rewardTypes, status, search, visible), [investorId]);
 
   const quests: Array<object> = [];
   for (let i = 0; i < loyaltyProjectWins.length; i++) {

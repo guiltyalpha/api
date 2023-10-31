@@ -26,7 +26,7 @@ export const generateGetQuests = function (contractType, status, search: string,
                 WHERE tp."earnedPoints" > 0
                 GROUP BY tp."loyaltyProjectId", tp."investorId"
             ) AS "subQuery" ON l."loyaltyProjectId" = "subQuery"."loyaltyProjectId"
-            WHERE "subQuery"."investorId" = 1650
+            WHERE "subQuery"."investorId" = $1
         )
         SELECT *
         FROM cte
@@ -66,7 +66,7 @@ export const generateGetQuests = function (contractType, status, search: string,
         END AS status
       FROM rlp AS rlp
       LEFT JOIN lucky_draw_progress AS ldp
-      ON rlp."loyaltyProjectId" = ldp."loyaltyProjectId" AND ldp."investorId" = 1650
+      ON rlp."loyaltyProjectId" = ldp."loyaltyProjectId" AND ldp."investorId" = $1
       JOIN loyalty_reward AS loyalty_reward
       ON rlp."loyaltyProjectId" = loyalty_reward."loyaltyProjectId"
       GROUP BY
