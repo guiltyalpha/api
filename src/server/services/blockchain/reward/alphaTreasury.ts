@@ -3,6 +3,9 @@ import { constants } from '../../../config/constants';
 import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
 import { InternalServerError, InternalServerErrorKeys } from '../../../errors';
 import { alphaTreasuryAbi } from '../../../config/abiConstants';
+import { RequestLogger } from '../../logger';
+
+const logger = new RequestLogger();
 
 export const getErc20Hash = async (tokenAddress: string, chainId: string, amount: number) => {
   const network = constants.blockchain[chainId];
@@ -77,9 +80,12 @@ export const getClaimHash = async (
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     const contract = new ethers.Contract(network.treasuryContract, alphaTreasuryAbi, provider);
+    logger.error('claimHash data', { sender, questId, rewardId, investorId, rewardHash });
     const messageHash = await contract.getClaimHash(sender, questId, rewardId, investorId, rewardHash);
     return messageHash;
   } catch (error) {
+    logger.error('claimHash error', error);
+
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getClaimHash');
   }
 };
