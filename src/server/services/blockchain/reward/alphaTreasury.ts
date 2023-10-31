@@ -66,6 +66,7 @@ export const getAdditionHash = async (chainId: string, questId: number, rewardHa
 
 export const getClaimHash = async (
   chainId: string,
+  sender: string,
   questId: number,
   rewardId: number,
   investorId: number,
@@ -76,7 +77,7 @@ export const getClaimHash = async (
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     const contract = new ethers.Contract(network.treasuryContract, alphaTreasuryAbi, provider);
-    const messageHash = await contract.getClaimHash(questId, rewardId, investorId, rewardHash);
+    const messageHash = await contract.getClaimHash(sender, questId, rewardId, investorId, rewardHash);
     return messageHash;
   } catch (error) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getClaimHash');
