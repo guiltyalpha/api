@@ -3,6 +3,7 @@ export const UnauthorizedErrorKeys = Object.freeze({
   WrongToken: 'WrongToken',
   OAuthError: 'OAuthError',
   SessionExpired: 'SessionExpired',
+  WalletNotConnected: 'WalletNotConnected',
 });
 
 const UnauthorizedErrorData = {
@@ -21,6 +22,10 @@ const UnauthorizedErrorData = {
   SessionExpired: {
     errorCode: 5003,
     message: 'SessionExpired error',
+  },
+  WalletNotConnected: {
+    errorCode: 5004,
+    message: 'WalletNotConnected error',
   },
 };
 

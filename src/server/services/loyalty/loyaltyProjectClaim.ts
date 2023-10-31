@@ -1,5 +1,5 @@
 import { LoyaltyReward } from '../../../db/entity';
-import { loyaltyProjectModel } from '../../../db/models';
+import { loyaltyProjectModel, walletUserModel } from '../../../db/models';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { onChainTransactionsHistoryModel } from '../../../db/models/onChainTransactionsHistoryModel';
 import { TokenStandardDto } from '../../../db/types/interfaces/contractDto';
@@ -13,6 +13,8 @@ import {
   ConflictErrorKeys,
   ForbiddenError,
   ForbiddenErrorKeys,
+  UnauthorizedError,
+  UnauthorizedErrorKeys,
 } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import {
@@ -96,6 +98,10 @@ const claimNftReward = async (reward: LoyaltyReward, investorId: number, transac
   if (!reward.contract?.address || !reward.contract?.chainId || !reward.contract?.standard || !reward.loyaltyProjectId)
     throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Reward not found');
 
+  const walletUser = await walletUserModel.getByInvestorId(investorId);
+
+  if (!walletUser) throw new UnauthorizedError(UnauthorizedErrorKeys.WalletNotConnected);
+
   const isErc721 = reward.contract.standard === TokenStandardDto.ERC721;
 
   const getQuestRewards = isErc721 ? getQuestErc721Rewards : getQuestERC1155Rewards;
@@ -142,6 +148,7 @@ const claimNftReward = async (reward: LoyaltyReward, investorId: number, transac
 
   const claimHash = await getClaimHash(
     reward.contract.chainId,
+    walletUser.address,
     reward.loyaltyProjectId,
     reward.id,
     investorId,
@@ -166,6 +173,10 @@ const claimNftReward = async (reward: LoyaltyReward, investorId: number, transac
 const claimTokenReward = async (reward: LoyaltyReward, investorId: number, transactionId?: number) => {
   if (!reward.contract?.address || !reward.contract?.chainId || !reward.contract?.standard || !reward.loyaltyProjectId)
     throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Reward not found');
+
+  const walletUser = await walletUserModel.getByInvestorId(investorId);
+
+  if (!walletUser) throw new UnauthorizedError(UnauthorizedErrorKeys.WalletNotConnected);
 
   const existedContractTokens = await getQuestErc20Rewards(
     reward.contract.address,
@@ -197,6 +208,7 @@ const claimTokenReward = async (reward: LoyaltyReward, investorId: number, trans
 
   const claimHash = await getClaimHash(
     reward.contract.chainId,
+    walletUser.address,
     reward.loyaltyProjectId,
     reward.id,
     investorId,
