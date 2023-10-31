@@ -7,6 +7,7 @@ import {
 } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { checkPartnerProjectOwnership } from '../../services/loyalty/partnerProject';
 import {
+  checkLoyaltyProjectExistsByLinkTitle,
   checkLoyaltyProjectOwnership,
   createLoyaltyProject,
   deleteById,
@@ -31,6 +32,9 @@ import { Investor } from '../../../db/entity';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { isTelegramBotInvited } from '../../services/auth/telegram';
+import { customAlphabet } from 'nanoid';
+const generateShortID = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 6);
+
 const logger = new RequestLogger();
 
 export const quest = Router();
@@ -105,9 +109,12 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
     const investorId = req['investorId'];
 
     const data = req.body as CreateLoyaltyProjectDto;
+    const isLoyaltyProjectExists = await checkLoyaltyProjectExistsByLinkTitle(req.body.linkTitle);
+    if (isLoyaltyProjectExists) {
+      data.linkTitle += generateShortID();
+    }
 
     const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
-
     const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
     logger.info(req, { response: { loyaltyProject } });
