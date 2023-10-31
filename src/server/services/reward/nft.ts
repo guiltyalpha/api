@@ -13,7 +13,6 @@ import { nftModel } from '../../../db/models/nftModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { getMessageHash as getCollectionMessageHash } from '../blockchain/reward/alphaCollection';
 import { getAdditionHash as getTreasuryAdditionHash } from '../blockchain/reward/alphaTreasury';
-import { Networks } from '../../../db/types/interfaces/blockchain.types';
 import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 const { CONTRACT_PRIVATE_KEY } = getConfig();
 
@@ -45,11 +44,11 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
 
   if (!imageUrl) throw new InternalServerError(InternalServerErrorKeys.Default, "Couldn't save image");
 
-  const treasuryContract = constants.blockchain[Networks.Goerli].treasuryContract;
   const contract = await contractModel.getById(data.contractId);
-
-  if (!treasuryContract) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'treasuryContract not found');
   if (!contract?.address) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'contract not found');
+
+  const treasuryContract = constants.blockchain[contract.chainId].treasuryContract;
+  if (!treasuryContract) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'treasuryContract not found');
 
   const nftIds: number[] = [];
   const rewardIds: number[] = [];
