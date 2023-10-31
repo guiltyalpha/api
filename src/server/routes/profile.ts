@@ -25,7 +25,7 @@ profile.get('/profiles/quests', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
     const filterOptions = await getFilterOptions(req.query);
-    const quests = await getQuestsByInvestor(investorId, filterOptions);
+    const quests = await getQuestsByInvestor(investorId, filterOptions, req.query.projectType as string | undefined);
     logger.info(req, { response: { quests } });
     res.send(quests);
   } catch (err) {
