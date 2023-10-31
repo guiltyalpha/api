@@ -13,7 +13,7 @@ export const getRewardsByInvestor = async (
   isClaimed: string | undefined,
 ): Promise<any> => {
   const investorQuests = await getQuestsByInvestor(investorId, filterOptions);
-  const investorQuestIds = investorQuests.filter((quest) => quest.isWinner).map((quest) => quest.loyaltyProjectId);
+  const investorQuestIds = investorQuests.filter((quest) => quest.isWinner).map((quest) => quest.id);
   const investorRewards = await loyaltyRewardModel.getByConditionsWithRelations(
     {
       loyaltyProjectId: In(investorQuestIds),
