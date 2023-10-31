@@ -313,6 +313,7 @@ const alphaTreasuryAbi = [
   },
   {
     inputs: [
+      { internalType: 'address', name: 'sender', type: 'address' },
       { internalType: 'uint256', name: 'questId_', type: 'uint256' },
       { internalType: 'uint256', name: 'rewardId_', type: 'uint256' },
       { internalType: 'uint256', name: 'userId_', type: 'uint256' },
