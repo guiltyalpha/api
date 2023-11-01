@@ -97,7 +97,6 @@ task.put('/admin/quest/:questId/task/:id', authMiddleware, async (req, res, next
     logger.info(req, { response: loyaltyTask });
     res.send(loyaltyTask);
   } catch (error) {
-    console.log(error);
     next(error);
   }
 });

@@ -111,7 +111,6 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
     const data = req.body as CreateLoyaltyProjectDto;
 
     const isLoyaltyProjectExists = await loyaltyProjectModel.getByParams({ linkTitle: req.body.linkTitle });
-    console.log('isLoyaltyProjectExists');
     if (isLoyaltyProjectExists) {
       data.linkTitle += generateShortID();
     }
