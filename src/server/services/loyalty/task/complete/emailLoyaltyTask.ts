@@ -11,7 +11,9 @@ export const isEmailLoyaltyTask = async (body: any, loyaltyTask: LoyaltyTask) =>
     if (taskBody?.regex) {
       return {
         status: new RegExp(taskBody.regex).test(body.email),
-        description: body.email,
+        json: {
+          email: body.email,
+        },
       };
     }
   } catch (e) {
