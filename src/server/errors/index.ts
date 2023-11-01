@@ -4,3 +4,4 @@ export { RateLimitError, RateLimitErrorKeys } from './RateLimitError';
 export { ConflictError, ConflictErrorKeys } from './ConflictError';
 export { UnauthorizedError, UnauthorizedErrorKeys } from './UnauthorizedError';
 export { InternalServerError, InternalServerErrorKeys } from './InternalServerError';
+export { NotFoundError, NotFoundErrorKeys } from './NotFoundError';

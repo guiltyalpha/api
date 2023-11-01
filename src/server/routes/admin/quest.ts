@@ -7,6 +7,7 @@ import {
 } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { checkPartnerProjectOwnership } from '../../services/loyalty/partnerProject';
 import {
+  checkLoyaltyProjectExistsByLinkTitle,
   checkLoyaltyProjectOwnership,
   createLoyaltyProject,
   deleteById,
@@ -26,11 +27,14 @@ import { createToken } from '../../services/loyalty/tokens';
 import { createLoyaltyRewards, updateLoyaltyRewads } from '../../services/loyalty/loyaltyRewards.service';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { CreateContractDto } from '../../../db/types/interfaces/contractDto';
-import { investorModel } from '../../../db/models';
+import { investorModel, loyaltyProjectModel } from '../../../db/models';
 import { Investor } from '../../../db/entity';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { isTelegramBotInvited } from '../../services/auth/telegram';
+import { customAlphabet } from 'nanoid';
+const generateShortID = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 6);
+
 const logger = new RequestLogger();
 
 export const quest = Router();
@@ -106,8 +110,11 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
 
     const data = req.body as CreateLoyaltyProjectDto;
 
+    const isLoyaltyProjectExists = await loyaltyProjectModel.getByParams({ linkTitle: req.body.linkTitle });
+    if (isLoyaltyProjectExists) {
+      data.linkTitle += generateShortID();
+    }
     const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
-
     const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
     logger.info(req, { response: { loyaltyProject } });
