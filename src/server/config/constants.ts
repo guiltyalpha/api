@@ -123,6 +123,14 @@ export const constants = {
       alphaDeployerContract: '',
       treasuryContract: '',
     },
+    [Networks.GoerliArbitrum]: {
+      isCustom: false,
+      scanLink: 'https://goerli.arbiscan.io/',
+      apiKey: getConfig().XA4B1_SCAN_API_KEY,
+      rpcUrl: getConfig().XA4B1_RPC_URL,
+      alphaDeployerContract: '',
+      treasuryContract: '',
+    },
   } as unknown as Record<
     Networks,
     {
