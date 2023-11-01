@@ -9,6 +9,7 @@ export enum Networks {
   Goerli = '0x5',
   Bitgert = '0x7f08',
   ZetaTestnet = '0x1b59',
+  GoerliArbitrum = '0x66eed',
 }
 
 export type NFTTypes = 'ERC721' | 'ERC1155';
