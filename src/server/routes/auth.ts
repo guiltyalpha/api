@@ -45,13 +45,14 @@ auth.post('/auth/:entryType/confirm', authMiddleware, async (req, res, next) => 
 
     logger.info(req, { response: { results } });
 
-    if (results && req.params.entryType == EntryTypesEnum.Twitter && results.username) {
+    if (results && req.params.entryType == EntryTypesEnum.Twitter) {
       await addExperience(req['investorId'] as number, { experienceType: 'connectTwitter' });
-    } else if (results && req.params.entryType == EntryTypesEnum.Google && results.username) {
+    } else if (results && req.params.entryType == EntryTypesEnum.Google) {
       await addExperience(req['investorId'] as number, { experienceType: 'connectGoogle' });
-    } else if (results && req.params.entryType == EntryTypesEnum.Wallet && results.username) {
+    } else if (results && req.params.entryType == EntryTypesEnum.Wallet) {
       await addExperience(req['investorId'] as number, { experienceType: 'connectWallet' });
     }
+
     res.send(results);
   } catch (err) {
     next(err);
