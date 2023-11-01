@@ -12,6 +12,7 @@ import {
   InternalServerError,
   InternalServerErrorKeys,
   BadRequestErrorKeys,
+  NotFoundError,
 } from '../errors';
 import { MulterError } from 'multer';
 
@@ -67,7 +68,8 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
     err instanceof UnauthorizedError ||
     err instanceof ForbiddenError ||
     err instanceof BadRequestError ||
-    err instanceof ConflictError
+    err instanceof ConflictError ||
+    err instanceof NotFoundError
     // err instanceof RateLimitError
   ) {
     return res.status(err.body.statusCode).send({ success: 'false', ...err.body });

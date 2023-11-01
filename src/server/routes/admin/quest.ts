@@ -27,7 +27,7 @@ import { createToken } from '../../services/loyalty/tokens';
 import { createLoyaltyRewards, updateLoyaltyRewads } from '../../services/loyalty/loyaltyRewards.service';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { CreateContractDto } from '../../../db/types/interfaces/contractDto';
-import { investorModel } from '../../../db/models';
+import { investorModel, loyaltyProjectModel } from '../../../db/models';
 import { Investor } from '../../../db/entity';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
@@ -109,11 +109,12 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
     const investorId = req['investorId'];
 
     const data = req.body as CreateLoyaltyProjectDto;
-    const isLoyaltyProjectExists = await checkLoyaltyProjectExistsByLinkTitle(req.body.linkTitle);
+
+    const isLoyaltyProjectExists = await loyaltyProjectModel.getByParams({ linkTitle: req.body.linkTitle });
+    console.log('isLoyaltyProjectExists');
     if (isLoyaltyProjectExists) {
       data.linkTitle += generateShortID();
     }
-
     const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
     const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 

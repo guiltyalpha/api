@@ -84,18 +84,20 @@ task.put('/admin/quest/:questId/task/:id', authMiddleware, async (req, res, next
   try {
     const investorId = req['investorId'];
     const loyaltyTaskId = req.params.id;
+    const loyaltyProjectId = req.params.questId;
     const data = req.body as UpdateLoyaltyTaskDto;
 
-    const loyaltyTask = await checkLoyaltyTaskExists(Number(loyaltyTaskId));
+    await checkLoyaltyTaskExists(Number(loyaltyTaskId));
     await checkLoyaltyProjectOwnership({
       investorId,
-      loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+      loyaltyProjectId: Number(loyaltyProjectId),
     });
 
-    const newLoyaltyTask = await updateLoyaltyTask(Number(loyaltyTaskId), data, +investorId);
-    logger.info(req, { response: newLoyaltyTask });
-    res.send(newLoyaltyTask);
+    const loyaltyTask = await updateLoyaltyTask(Number(loyaltyTaskId), data, +investorId);
+    logger.info(req, { response: loyaltyTask });
+    res.send(loyaltyTask);
   } catch (error) {
+    console.log(error);
     next(error);
   }
 });
@@ -103,13 +105,13 @@ task.put('/admin/quest/:questId/task/:id', authMiddleware, async (req, res, next
 task.delete('/admin/quest/:questId/task/:taskId', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
-
+    const loyaltyProjectId = req.params.questId;
     const loyaltyTaskId = req.params.taskId;
     const loyaltyTask = await checkLoyaltyTaskExists(Number(loyaltyTaskId));
 
     await checkLoyaltyProjectOwnership({
       investorId,
-      loyaltyProjectId: loyaltyTask.loyaltyProjectId,
+      loyaltyProjectId: Number(loyaltyProjectId),
     });
 
     const response = await loyaltyTaskModel.delete(Number(loyaltyTaskId));
