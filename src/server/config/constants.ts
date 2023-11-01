@@ -125,7 +125,7 @@ export const constants = {
     },
     [Networks.GoerliArbitrum]: {
       isCustom: false,
-      scanLink: 'https://goerli.arbiscan.io/',
+      scanLink: 'https://api-goerli.arbiscan.io/',
       apiKey: getConfig().XA4B1_SCAN_API_KEY,
       rpcUrl: getConfig().XA4B1_RPC_URL,
       alphaDeployerContract: '',
