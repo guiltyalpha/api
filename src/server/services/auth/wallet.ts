@@ -1,34 +1,37 @@
-import { investorModel, taskProgressModel, walletUserModel } from '../../../db/models';
+import { taskProgressModel, walletUserModel } from '../../../db/models';
 import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { In, Raw } from 'typeorm';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { BadRequestError, BadRequestErrorKeys } from '../../errors';
-import { Investor } from '../../../db/entity';
-import { UpdateInvestorDto } from '../../../db/types/interfaces/InvestorDto';
-import { isUsernameUnique, updateInvestorWallet } from '../investor';
+import {
+  BadRequestError,
+  BadRequestErrorKeys,
+  ConflictError,
+  ConflictErrorKeys,
+  UnauthorizedError,
+  UnauthorizedErrorKeys,
+} from '../../errors';
 import { countLoginConnections } from '.';
+import { verifyMessage } from 'ethers';
+import { WalletEntryDto } from '../../../db/types/interfaces/entry/walletEntryDto';
+import { constants } from '../../config/constants';
 
-export const connectWallet = async (updatedInvestorDto: UpdateInvestorDto, investorId: number) => {
-  const investor = await investorModel.getByInvestorIdOrFail(investorId);
+export const connectWallet = async (walletEntryDto: WalletEntryDto, investorId: number) => {
+  const signer = verifyMessage(constants.wallet.signedMessage, walletEntryDto.signature);
 
-  if (updatedInvestorDto.username) {
-    const usernameIsUnique = await isUsernameUnique(updatedInvestorDto.username);
-    if (!usernameIsUnique) throw new BadRequestError(BadRequestErrorKeys.EmailAlreadyExist);
+  if (signer !== walletEntryDto.address) {
+    throw new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature, walletEntryDto.address);
   }
 
-  const walletUser = await updateInvestorWallet({
-    wallet: updatedInvestorDto.wallet ? updatedInvestorDto.wallet?.toLocaleLowerCase() : updatedInvestorDto.wallet,
-    signature: updatedInvestorDto.signature,
-    investor,
+  const existedWalletUser = await walletUserModel.getByWallet(walletEntryDto.address.toLowerCase());
+
+  if (existedWalletUser) {
+    throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, 'wallet is currently in use by another user');
+  }
+
+  return await walletUserModel.create({
+    address: walletEntryDto.address.toLowerCase(),
+    investorId: investorId,
   });
-
-  const updatedInvestor: Investor = {
-    ...investor,
-    username: updatedInvestorDto.username || investor.username,
-    walletUser,
-  } as Investor;
-
-  await investorModel.update(updatedInvestor);
 };
 
 export const walletDisconnectUserService = async (investorId: number) => {

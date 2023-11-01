@@ -12,27 +12,18 @@ export const googleLoginService = () => {
 export const googleAccessTokenService = async (googleOauthDto: GoogleEntryDto, investorId: number) => {
   const googleOauthData = await googleApiService.fetchAccessTokenAndUser(googleOauthDto.code);
 
-  const existedGoogleToken = await googleUserModel.getByInvestorId(investorId);
+  const existedGoogleUser = await googleUserModel.getByInvestorId(investorId);
 
-  if (!existedGoogleToken) {
-    const isGoogleAccountUsed = await googleUserModel.getByGoogleId(googleOauthData.id);
-
-    if (isGoogleAccountUsed) {
-      throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, googleOauthData.email);
-    }
-
-    await googleUserModel.create({
-      investorId: investorId,
-      googleId: googleOauthData.id,
-      googleUsername: googleOauthData.name,
-      email: googleOauthData.email,
-    });
+  if (existedGoogleUser) {
+    throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, googleOauthData.email);
   }
 
-  return {
-    id: googleOauthData.id,
-    username: googleOauthData.email,
-  };
+  return await googleUserModel.create({
+    investorId: investorId,
+    googleId: googleOauthData.id,
+    googleUsername: googleOauthData.name,
+    email: googleOauthData.email,
+  });
 };
 
 export const googleDisconnectUserService = async (investorId: number) => {
