@@ -119,5 +119,49 @@ class TwitterApiRequests {
       });
     });
   }
+
+  fetchUserLikingTweets(
+    oauthAccessToken: string,
+    oauthAccessTokenSecret: string,
+    twitterUserId: string,
+  ): Promise<
+    {
+      edit_history_tweet_ids: string[];
+      id: string;
+      text: string;
+    }[]
+  > {
+    return new Promise((resolve, reject) => {
+      const url = `https://api.twitter.com/2/users/${twitterUserId}/liked_tweets`;
+
+      this.oauthConsumer.get(url, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
+        if (error || !data) return reject(error);
+        console.log(JSON.parse(data as string).data);
+        resolve(JSON.parse(data as string).data);
+      });
+    });
+  }
+
+  fetchUserTweets(
+    oauthAccessToken: string,
+    oauthAccessTokenSecret: string,
+    twitterUserId: string,
+  ): Promise<
+    {
+      edit_history_tweet_ids: string[];
+      id: string;
+      text: string;
+    }[]
+  > {
+    return new Promise((resolve, reject) => {
+      const url = `https://api.twitter.com/2/users/${twitterUserId}/tweets`;
+
+      this.oauthConsumer.get(url, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
+        if (error || !data) return reject(error);
+        console.log(JSON.parse(data as string).data);
+        resolve(JSON.parse(data as string).data);
+      });
+    });
+  }
 }
 export const twitterApiRequests = new TwitterApiRequests();

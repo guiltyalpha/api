@@ -24,8 +24,31 @@ import {
 } from '../services/auth';
 import { authMiddleware } from '../middlewares/authValidating';
 import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
+import { twitterApiRequests } from '../services/apis/twitterApiRequests';
+import { isLikeTweetLoyaltyTask } from '../services/loyalty/task/complete/isLikeTweetLoyaltyTask';
 
 export const auth = express.Router();
+
+auth.get('/auth/test', async (req, res, next) => {
+  try {
+    // const x = await twitterApiRequests.fetchTweetLikingUsers(
+    //   '1624363056573677569-Hbg2JVkPFoaiZTICqB5NgYGNWP0mht',
+    //   '58qCV8swhUgHQcKvuHT2RihHliFX1EKAcfSvj9VphlJNb',
+    //   '1719642482341011718',
+    // );
+
+    const x = twitterApiRequests.fetchUserTweets(
+      '1624363056573677569-Hbg2JVkPFoaiZTICqB5NgYGNWP0mht',
+      '58qCV8swhUgHQcKvuHT2RihHliFX1EKAcfSvj9VphlJNb',
+      '1624363056573677569',
+    );
+
+    console.log(x);
+    res.send('xxx');
+  } catch (err) {
+    next(err);
+  }
+});
 
 // auth connection flow
 auth.get('/auth/:entryType/connect', async (req, res, next) => {
