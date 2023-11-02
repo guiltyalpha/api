@@ -36,13 +36,12 @@ export class ConflictError extends Error {
   public statusCode: number;
   public body: any;
 
-  constructor(errorKey: ConflictErrorType, username?: string, customMessage?: string) {
+  constructor(errorKey: ConflictErrorType, customMessage?: string) {
     const errorData = ConflictErrorData[errorKey];
     const message = customMessage || errorData.message;
 
     super(message);
     this.body = {
-      username: username,
       name: 'ConflictError',
       errorCode: errorData.errorCode,
       statusCode: 409,
