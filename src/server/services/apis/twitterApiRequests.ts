@@ -216,33 +216,5 @@ class TwitterApiRequests {
       });
     });
   }
-
-  fetchTweetRetweets(
-    oauthAccessToken: string,
-    oauthAccessTokenSecret: string,
-    tweetId: string,
-  ): Promise<
-    {
-      edit_history_tweet_ids: string[];
-      id: string;
-      text: string;
-    }[]
-  > {
-    return new Promise((resolve, reject) => {
-      const url = `https://api.twitter.com/2/tweets/${tweetId}/retweets`;
-
-      this.oauthConsumer.get(url, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
-        if (error || !data) {
-          if (error.statusCode == 403) {
-            reject(new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials, `tweetId: ${tweetId}. ${error.data}`));
-          } else if (error.statusCode == 429) {
-            reject(new RateLimitError(RateLimitErrorKeys.TwitterLimitIsUsed, `tweetId: ${tweetId}. ${error.data}`));
-          }
-          return reject(error);
-        }
-        resolve(JSON.parse(data as string).data);
-      });
-    });
-  }
 }
 export const twitterApiRequests = new TwitterApiRequests();
