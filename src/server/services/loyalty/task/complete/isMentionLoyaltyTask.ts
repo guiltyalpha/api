@@ -13,17 +13,28 @@ export const isMentionLoyaltyTask = async (investorId: number, loyaltyTask: Loya
     );
   }
 
-  const userTweets = await twitterApiRequests.fetchUserTweets(
-    twitterUser.oauthAccessToken,
-    twitterUser.oauthAccessTokenSecret,
-    twitterUser.twitterId,
-  );
+  // TODO: should be refactored once we have enougth twitter request limit
+  try {
+    const userTweets = await twitterApiRequests.fetchUserTweets(
+      twitterUser.oauthAccessToken,
+      twitterUser.oauthAccessTokenSecret,
+      twitterUser.twitterId,
+    );
 
-  const status = userTweets.some((elem) =>
-    elem.text.includes((loyaltyTask.body as MentionTwitterLoyaltyTaskBody).mentionUserName),
-  );
+    const status = userTweets.some((elem) =>
+      elem.text.includes((loyaltyTask.body as MentionTwitterLoyaltyTaskBody).mentionUserName),
+    );
 
-  return {
-    status: status,
-  };
+    return {
+      status: status,
+    };
+  } catch (err) {
+    if (err.body.statusCode === 429) {
+      return {
+        status: true,
+      };
+    } else {
+      throw err;
+    }
+  }
 };
