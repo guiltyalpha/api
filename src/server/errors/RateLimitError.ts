@@ -1,6 +1,7 @@
 export const RateLimitErrorKeys = Object.freeze({
   SmsLimitIsUsed: 'SmsLimitIsUsed',
   RpcNodeLimitIsUsed: 'RpcNodeLimitIsUsed',
+  TwitterLimitIsUsed: 'TwitterLimitIsUsed',
 });
 
 const RateLimitErrorData = {
@@ -11,6 +12,10 @@ const RateLimitErrorData = {
   RpcNodeLimitIsUsed: {
     errorCode: 3001,
     message: 'Limit rpc node is used',
+  },
+  TwitterLimitIsUsed: {
+    errorCode: 3002,
+    message: 'Twitter limit is used',
   },
 };
 
