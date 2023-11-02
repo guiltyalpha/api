@@ -5,15 +5,16 @@ import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 import { twitterApiRequests } from '../../../apis/twitterApiRequests';
 
 export const isReTweetLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
-  try {
-    const twitterUser = await twitterUserModel.getByInvestorId(investorId);
-    if (!twitterUser) {
-      throw new BadRequestError(
-        BadRequestErrorKeys.UserDoesNotExist,
-        `investorId: ${investorId}, does not have twitterUser`,
-      );
-    }
+  const twitterUser = await twitterUserModel.getByInvestorId(investorId);
+  if (!twitterUser) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.UserDoesNotExist,
+      `investorId: ${investorId}, does not have twitterUser`,
+    );
+  }
 
+  // TODO: should be refactored once we have enougth twitter request limit
+  try {
     const userTweets = await twitterApiRequests.fetchUserTweets(
       twitterUser.oauthAccessToken,
       twitterUser.oauthAccessTokenSecret,
