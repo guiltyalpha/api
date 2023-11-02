@@ -21,7 +21,11 @@ export const isReTweetLoyaltyTask = async (investorId: number, loyaltyTask: Loya
       twitterUser.twitterId,
     );
 
-    const status = userTweets.some((elem) => elem.id === (loyaltyTask.body as ReTweetTwitterLoyaltyTaskBody).tweetId);
+    const status = userTweets.some(
+      (elem) =>
+        elem.referenced_tweets[0].type === 'retweeted' &&
+        elem.referenced_tweets[0].id === (loyaltyTask.body as ReTweetTwitterLoyaltyTaskBody).tweetId,
+    );
 
     return {
       status: status,

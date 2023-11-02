@@ -24,6 +24,7 @@ import { isOnChainEventLoyaltyTask } from './isOnChainEventLoyaltyTask';
 import { isLikeTweetLoyaltyTask } from './isLikeTweetLoyaltyTask';
 import { isReTweetLoyaltyTask } from './isReTweetLoyaltyTask';
 import { isMentionLoyaltyTask } from './isMentionLoyaltyTask';
+import { isReTweetQuoteLoyaltyTask } from './isQuoteReTweetLoyaltyTask';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -114,8 +115,10 @@ export const isTaskCompleted = async (
     case LoyaltyTaskType.LikeTweetTwitter:
       result = await isLikeTweetLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.ReTweetTwitter:
     case LoyaltyTaskType.ReTweetQuoteTwitter:
+      result = await isReTweetQuoteLoyaltyTask(investorId, loyaltyTask);
+      break;
+    case LoyaltyTaskType.ReTweetTwitter:
       result = await isReTweetLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.MentionTwitter:

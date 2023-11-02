@@ -3,7 +3,6 @@ import { OAuth } from 'oauth';
 import { getConfig } from '../../config';
 import { constants } from '../../config/constants';
 import {
-  BadRequestError,
   ForbiddenError,
   ForbiddenErrorKeys,
   RateLimitError,
@@ -122,14 +121,15 @@ class TwitterApiRequests {
       this.oauthConsumer.get(url, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
         if (error || !data) {
           if (error.statusCode == 403) {
-            throw new ForbiddenError(
-              ForbiddenErrorKeys.NotCorrectCredentials,
-              `twitterUserName: ${username}. ${error.data}`,
+            reject(
+              new ForbiddenError(
+                ForbiddenErrorKeys.NotCorrectCredentials,
+                `twitterUserName: ${username}. ${error.data}`,
+              ),
             );
           } else if (error.statusCode == 429) {
-            throw new RateLimitError(
-              RateLimitErrorKeys.TwitterLimitIsUsed,
-              `twitterUserName: ${username}. ${error.data}`,
+            reject(
+              new RateLimitError(RateLimitErrorKeys.TwitterLimitIsUsed, `twitterUserName: ${username}. ${error.data}`),
             );
           }
           return reject(error);
@@ -157,14 +157,18 @@ class TwitterApiRequests {
       this.oauthConsumer.get(url, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
         if (error || !data) {
           if (error.statusCode == 403) {
-            throw new ForbiddenError(
-              ForbiddenErrorKeys.NotCorrectCredentials,
-              `twitterUserId: ${twitterUserId}. ${error.data}`,
+            reject(
+              new ForbiddenError(
+                ForbiddenErrorKeys.NotCorrectCredentials,
+                `twitterUserId: ${twitterUserId}. ${error.data}`,
+              ),
             );
           } else if (error.statusCode == 429) {
-            throw new RateLimitError(
-              RateLimitErrorKeys.TwitterLimitIsUsed,
-              `twitterUserId: ${twitterUserId}. ${error.data}`,
+            reject(
+              new RateLimitError(
+                RateLimitErrorKeys.TwitterLimitIsUsed,
+                `twitterUserId: ${twitterUserId}. ${error.data}`,
+              ),
             );
           }
           return reject(error);
@@ -183,22 +187,27 @@ class TwitterApiRequests {
       edit_history_tweet_ids: string[];
       id: string;
       text: string;
+      referenced_tweets: { type: string; id: string }[];
     }[]
   > {
     return new Promise((resolve, reject) => {
-      const url = `https://api.twitter.com/2/users/${twitterUserId}/tweets`;
+      const url = `https://api.twitter.com/2/users/${twitterUserId}/tweets?expansions=referenced_tweets.id`;
 
       this.oauthConsumer.get(url, oauthAccessToken, oauthAccessTokenSecret, (error, data, res) => {
         if (error || !data) {
           if (error.statusCode == 403) {
-            throw new ForbiddenError(
-              ForbiddenErrorKeys.NotCorrectCredentials,
-              `twitterUserId: ${twitterUserId}. ${error.data}`,
+            reject(
+              new ForbiddenError(
+                ForbiddenErrorKeys.NotCorrectCredentials,
+                `twitterUserId: ${twitterUserId}. ${error.data}`,
+              ),
             );
           } else if (error.statusCode == 429) {
-            throw new RateLimitError(
-              RateLimitErrorKeys.TwitterLimitIsUsed,
-              `twitterUserId: ${twitterUserId}. ${error.data}`,
+            reject(
+              new RateLimitError(
+                RateLimitErrorKeys.TwitterLimitIsUsed,
+                `twitterUserId: ${twitterUserId}. ${error.data}`,
+              ),
             );
           }
           return reject(error);
