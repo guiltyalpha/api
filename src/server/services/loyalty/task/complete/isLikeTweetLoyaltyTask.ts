@@ -1,3 +1,4 @@
+import { error } from 'console';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { twitterUserModel } from '../../../../../db/models';
 import { LikeTwitterLoyaltyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
@@ -13,15 +14,26 @@ export const isLikeTweetLoyaltyTask = async (investorId: number, loyaltyTask: Lo
     );
   }
 
-  const likingTweets = await twitterApiRequests.fetchUserLikingTweets(
-    twitterUser.oauthAccessToken,
-    twitterUser.oauthAccessTokenSecret,
-    twitterUser.twitterId,
-  );
+  // TODO: should be refactored once we have enougth twitter request limit
+  try {
+    const likingTweets = await twitterApiRequests.fetchUserLikingTweets(
+      twitterUser.oauthAccessToken,
+      twitterUser.oauthAccessTokenSecret,
+      twitterUser.twitterId,
+    );
 
-  const status = likingTweets.some((elem) => elem.id === (loyaltyTask.body as LikeTwitterLoyaltyTaskBody).tweetId);
+    const status = likingTweets.some((elem) => elem.id === (loyaltyTask.body as LikeTwitterLoyaltyTaskBody).tweetId);
 
-  return {
-    status: status,
-  };
+    return {
+      status: status,
+    };
+  } catch (err) {
+    if (err.body.statusCode === 429) {
+      return {
+        status: true,
+      };
+    } else {
+      throw err;
+    }
+  }
 };
