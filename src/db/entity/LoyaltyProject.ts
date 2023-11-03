@@ -3,7 +3,7 @@ import { LoyaltyTask } from './LoyaltyTask';
 import { TokensStorageHistory } from './TokensStorageHistory';
 import { PartnerProject } from './PartnerProject';
 import { TrendingLoyaltyProjects } from './TrendingLoyaltyProjects';
-import { QuestType } from '../types/interfaces/loyalty';
+import { QuestStatus, QuestType } from '../types/interfaces/loyalty';
 import { LuckyDrawProgress } from './LuckyDrawProgress.entity';
 
 @Entity()
@@ -95,6 +95,13 @@ export class LoyaltyProject {
     default: QuestType.Scoreboard,
   })
   projectType: QuestType;
+
+  @Column({
+    type: 'varchar',
+    nullable: true,
+    default: null,
+  })
+  questStatus: QuestStatus;
 
   @OneToMany(() => LoyaltyTask, (lt) => lt.loyaltyProject)
   loyaltyTasks?: LoyaltyTask[];

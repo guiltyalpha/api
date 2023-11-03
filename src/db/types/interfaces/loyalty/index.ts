@@ -219,6 +219,12 @@ export interface LoyaltyProjectTokenAmountReward {
   rewardId?: number;
 }
 
+export enum QuestStatus {
+  Active = 'Active',
+  Draft = 'Draft',
+  Completed = 'Completed',
+}
+
 export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
