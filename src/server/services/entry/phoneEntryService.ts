@@ -16,6 +16,7 @@ import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { phoneHider } from '../../helpers';
 import { verifyReCaptcha } from '../recaptcha';
 import { getConfig } from '../../config';
+import { codeValidating } from '../2fa/2faValidating';
 
 const { DISABLE_CAPTCHA } = getConfig();
 
@@ -63,8 +64,8 @@ export const verifyPhoneEntryService = async (phoneVerificationDto: PhoneVerific
   const phoneUser = await phoneUserModel.getOneById(phoneUserId);
 
   if (phoneUser && !phoneUser.confirmed) {
-    const verification = await twilioApiService.fetchVerified(phoneUser?.phone, phoneVerificationDto.code);
-    if (verification.status !== 'approved') {
+    const verification = await codeValidating(phoneUser?.phone, phoneVerificationDto.code);
+    if (!verification) {
       return { success: false };
     }
 
