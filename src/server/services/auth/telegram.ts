@@ -51,6 +51,8 @@ export const telegramDisconnectUserService = async (investorId: number) => {
   await taskProgressModel.removeTaskProgresses(questTwitterTasks);
 
   await telegramUserModel.delete(telegramUser);
+
+  return { success: true };
 };
 
 export const isTelegramBotInvited = (group: string) => {

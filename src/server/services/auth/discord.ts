@@ -82,4 +82,6 @@ export const discordDisconnectUserService = async (investorId: number) => {
   await clearDiscordProgresses(investorId);
 
   await discordTokenModel.delete(discordTokens);
+
+  return { success: true };
 };
