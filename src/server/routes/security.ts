@@ -3,19 +3,14 @@ import { RequestLogger } from '../services/logger';
 import { bodyValidator } from '../helpers';
 import { verify2FAAccessToken } from '../services/entry/jwt';
 import { ForbiddenError, ForbiddenErrorKeys } from '../errors';
-import {
-  confirmConnect2FA,
-  confirmDisconnect2FA,
-  confirmLogin,
-  connect2FA,
-  sendVerificationCode,
-} from '../services/2fa';
+import { confirmConnect2FA, confirmLogin, connect2FA, sendVerificationCode } from '../services/2fa';
 import { Login2FADto } from '../../db/types/interfaces/2fa/LoginDto';
 import { LoginConfirm2FADto } from '../../db/types/interfaces/2fa/LoginConfirmDto';
 import { authMiddleware } from '../middlewares/authValidating';
 import { Connect2FADto } from '../../db/types/interfaces/2fa/Connect2FADto';
 import { Confirm2FADto } from '../../db/types/interfaces/2fa/ConfirmDto';
 import { addExperience, subtractExperiencePoints } from '../services/experience';
+import { deletingInvestorWith2FA } from '../services/investor';
 
 const logger = new RequestLogger();
 export const security = Router();
@@ -59,7 +54,7 @@ security.post('/security/2fa/disconnect/confirm', authMiddleware, async (req, re
   try {
     await subtractExperiencePoints(req['investorId'] as number, '2fa');
     const validated2FADtoData = await bodyValidator(Confirm2FADto, req.body);
-    await confirmDisconnect2FA(req['investorId'] as number, validated2FADtoData.code);
+    await deletingInvestorWith2FA(req['investorId'] as number, validated2FADtoData.code);
     logger.info(req, { response: { success: true } });
     res.send({ success: true });
   } catch (err) {
