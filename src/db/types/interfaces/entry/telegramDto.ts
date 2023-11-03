@@ -20,7 +20,7 @@ export class TelegramEntryDto {
 
   @Expose()
   @IsString()
-  photo_url!: string;
+  photo_url?: string;
 
   @Expose()
   @IsString()

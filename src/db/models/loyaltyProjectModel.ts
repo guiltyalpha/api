@@ -1,5 +1,5 @@
 import { FindConditions, ObjectLiteral, getManager, getRepository } from 'typeorm';
-import { LoyaltyProject, LoyaltyTask } from '../../db/entity';
+import { LoyaltyProject } from '../../db/entity';
 import {
   createBaseRequest,
   createCountQuery,

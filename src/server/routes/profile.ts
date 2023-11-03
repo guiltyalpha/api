@@ -1,5 +1,4 @@
 import express from 'express';
-import { getPartners } from '../services/partner';
 import { RequestLogger } from '../services/logger';
 import { getQuestsByInvestor, getRewardsByInvestor } from '../services/profiles';
 import { authMiddleware } from '../middlewares/authValidating';
