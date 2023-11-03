@@ -1,4 +1,4 @@
-import { BadRequestError, BadRequestErrorKeys, ConflictError, ConflictErrorKeys } from '../../errors';
+import { ConflictError, ConflictErrorKeys } from '../../errors';
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
 import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
 import { discordApiService } from '../apis/discordApiService';
@@ -6,7 +6,6 @@ import { taskProgressModel } from '../../../db/models';
 import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { In, Raw } from 'typeorm';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { countLoginConnections } from '.';
 
 export const discordLoginService = () => {
   return discordApiService.getAuthUrl();
@@ -79,11 +78,6 @@ export const clearDiscordProgresses = async (investorId: number) => {
 export const discordDisconnectUserService = async (investorId: number) => {
   const discordTokens = await discordTokenModel.getByInvestorId(investorId);
   if (!discordTokens) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User does not have discord data');
-
-  const countConnections = await countLoginConnections(investorId);
-  if (countConnections === 1) {
-    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'You cannot disable the only login method');
-  }
 
   await clearDiscordProgresses(investorId);
 
