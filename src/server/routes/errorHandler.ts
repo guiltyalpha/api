@@ -60,7 +60,7 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
     err = new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature);
   }
 
-  if (err.code && err.code === 23505) {
+  if (err.code && err.code == 23505) {
     err = new ConflictError(ConflictErrorKeys.AccountAlreadyExists);
   }
 
