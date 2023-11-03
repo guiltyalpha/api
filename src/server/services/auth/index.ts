@@ -2,10 +2,9 @@ import { emailUserModel, phoneUserModel, twitterUserModel, walletUserModel } fro
 import { googleUserModel } from '../../../db/models/googleUserModel';
 import { EntryTypesEnum } from '../../../db/types/interfaces/entry';
 import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
-import { EmailEntryDto } from '../../../db/types/interfaces/entry/emailDto';
-import { EmailRegistrationDto, EmailVerificationDto } from '../../../db/types/interfaces/entry/emailEntryDto';
+import { EmailVerificationDto } from '../../../db/types/interfaces/entry/emailEntryDto';
 import { GoogleEntryDto } from '../../../db/types/interfaces/entry/googleDto';
-import { PhoneEntryDto, PhoneVerificationDto } from '../../../db/types/interfaces/entry/phoneEntryDto';
+import { PhoneVerificationDto } from '../../../db/types/interfaces/entry/phoneEntryDto';
 import { TelegramEntryDto } from '../../../db/types/interfaces/entry/telegramDto';
 import { WalletEntryDto } from '../../../db/types/interfaces/entry/walletEntryDto';
 import { SocialTypesEnum, TwitterEntryDto } from '../../../db/types/interfaces/socials';
