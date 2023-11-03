@@ -38,6 +38,7 @@ import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 import { verifyMessage } from 'ethers';
 import { constants } from '../config/constants';
+import { confirmDisconnect2FARecord } from './2fa/2faCode';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -197,6 +198,9 @@ export const deletingInvestorWith2FA = async (investorId: number, code: string) 
 
   const isCodeValid = await confirmingVerificationCode(investorId, code);
   if (!isCodeValid) throw new BadRequestError(BadRequestErrorKeys.CodeIsNotValid);
+
+  await confirmDisconnect2FARecord(investorId);
+
   return {
     deleteToken: sign({ investorId }, `remove_${investor.twoFactorAuth.phoneNumber}`, { expiresIn: '60m' }),
   };

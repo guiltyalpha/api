@@ -99,23 +99,23 @@ investor.put('/investor', authMiddleware, userNameValidating, async (req, res, n
   }
 });
 
-investor.post('/investor/2fa/removing-code', authMiddleware, async (req, res, next) => {
-  try {
-    await sendVerificationCode(req['investorId'] as number);
-    logger.info(req, { response: { success: true } });
-    res.send({ success: true });
-  } catch (error) {
-    next(error);
-  }
-});
+// investor.post('/investor/2fa/removing-code', authMiddleware, async (req, res, next) => {
+//   try {
+//     await sendVerificationCode(req['investorId'] as number);
+//     logger.info(req, { response: { success: true } });
+//     res.send({ success: true });
+//   } catch (error) {
+//     next(error);
+//   }
+// });
 
-investor.post('/investor/2fa/removing-confirm', authMiddleware, async (req, res, next) => {
-  try {
-    const validatedInvestorDtoData = await bodyValidator(Confirm2FADto, req.body);
-    const response = await deletingInvestorWith2FA(req['investorId'] as number, validatedInvestorDtoData.code);
-    logger.info(req, { response });
-    res.send(response);
-  } catch (error) {
-    next(error);
-  }
-});
+// investor.post('/investor/2fa/removing-confirm', authMiddleware, async (req, res, next) => {
+//   try {
+//     const validatedInvestorDtoData = await bodyValidator(Confirm2FADto, req.body);
+//     const response = await deletingInvestorWith2FA(req['investorId'] as number, validatedInvestorDtoData.code);
+//     logger.info(req, { response });
+//     res.send(response);
+//   } catch (error) {
+//     next(error);
+//   }
+// });
