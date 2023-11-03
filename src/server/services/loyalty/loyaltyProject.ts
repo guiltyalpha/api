@@ -62,6 +62,10 @@ const dataToLoyaltyProject = async (data: CreateLoyaltyProjectDto, partnerProjec
   project.preview_img = data.previewImage || config.DEFAULT_LOYALTY_PROJECT_PREVIEW_IMAGE;
   project.projectType = data.projectType ?? QuestType.Scoreboard;
 
+  if (data.questStatus) {
+    project.questStatus = data.questStatus;
+  }
+
   const claimDates = getClaimingDates({
     claimingDates: { start: data.claimingStartAt, end: data.claimingEndAt },
     questEndAt: project.endAt,
