@@ -1,9 +1,7 @@
 import express from 'express';
 import { bodyValidator } from '../helpers';
 import { entryLogin, entrySignUp, entryRefreshToken } from '../services/entry';
-import { sendPhoneVerificationCode, verifyPhoneEntryService } from '../services/entry/phoneEntryService';
 import { EntryTypesEnum } from '../../db/types/interfaces/entry';
-import { ConfirmTokenDto } from '../../db/types/interfaces/entry/phoneEntryDto';
 import { RefreshEntryDto } from '../../db/types/interfaces/entry/refreshDto';
 import { RequestLogger } from '../services/logger';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
@@ -24,8 +22,6 @@ import {
 } from '../services/auth';
 import { authMiddleware } from '../middlewares/authValidating';
 import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
-import { twitterApiRequests } from '../services/apis/twitterApiRequests';
-import { isLikeTweetLoyaltyTask } from '../services/loyalty/task/complete/isLikeTweetLoyaltyTask';
 
 export const auth = express.Router();
 
