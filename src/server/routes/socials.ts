@@ -46,7 +46,6 @@ socials.post('/socials/:socialsType/confirm', authMiddleware, async (req, res, n
 socials.post('/socials/:socialsType/disconnect', authMiddleware, async (req, res, next) => {
   try {
     const results = await disconnectSocials(req.params.socialsType as SocialTypesEnum, req['investorId'] as number);
-
     logger.info(req, { response: { results } });
 
     if (req.params.socialsType == SocialTypesEnum.Telegram) {

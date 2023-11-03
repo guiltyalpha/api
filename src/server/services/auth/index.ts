@@ -52,9 +52,9 @@ export const confirmSocials = async (socialsType: SocialTypesEnum, body, investo
 export const disconnectSocials = async (socialsType: SocialTypesEnum, investorId) => {
   switch (socialsType) {
     case SocialTypesEnum.Discord:
-      return discordDisconnectUserService(investorId);
+      return await discordDisconnectUserService(investorId);
     case SocialTypesEnum.Telegram:
-      return telegramDisconnectUserService(investorId);
+      return await telegramDisconnectUserService(investorId);
     default:
       throw new BadRequestError(
         BadRequestErrorKeys.NotValidDataProvided,
