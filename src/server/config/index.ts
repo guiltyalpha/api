@@ -373,6 +373,15 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X89_RPC_URL: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X89_DEPLOYER: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X89_TREASURY: string;
+
   // BSCSCAN
   @Expose()
   @IsString()
@@ -386,6 +395,14 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X38_RPC_URL: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X38_DEPLOYER: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X38_TREASURY: string;
   //AVASCAN
   @Expose()
   @IsString()
@@ -465,12 +482,12 @@ class ConfigDto {
   // GOERLI
   @Expose()
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   X5_DEPLOYER: string;
 
   @Expose()
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   X5_TREASURY: string;
 
   @Expose()
