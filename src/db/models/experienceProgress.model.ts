@@ -22,9 +22,10 @@ export class ExperienceProgressModel extends BaseRepositoryService<ExperiencePro
     });
   }
 
-  findByParams(params: { experieceTaskId?: number; investorId?: number; type?: string }) {
+  findByParams(params: { experieceTaskId?: number; investorId?: number; type?: string }, relations?: string[]) {
     return getRepository(ExperienceProgress).find({
       where: { ...params },
+      relations,
     });
   }
 

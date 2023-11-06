@@ -3,6 +3,7 @@ import { RequestLogger } from '../services/logger';
 import { getQuestsByInvestor, getRewardsByInvestor } from '../services/profiles';
 import { authMiddleware } from '../middlewares/authValidating';
 import { getFilterOptions } from '../helpers/routerHelpers';
+import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 
 const logger = new RequestLogger();
 
@@ -27,6 +28,24 @@ profile.get('/profiles/quests', authMiddleware, async (req, res, next) => {
     const quests = await getQuestsByInvestor(investorId, filterOptions, req.query.projectType as string | undefined);
     logger.info(req, { response: { quests } });
     res.send(quests);
+  } catch (err) {
+    next(err);
+  }
+});
+
+profile.get('/profiles/experience/history', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'] as number;
+    const experienceProgress = await experienceProgressModel.findByParams(
+      {
+        investorId,
+      },
+      ['experienceTask'],
+    );
+
+    console.log(experienceProgress);
+    logger.info(req, { response: { experienceProgress } });
+    res.send(experienceProgress);
   } catch (err) {
     next(err);
   }
