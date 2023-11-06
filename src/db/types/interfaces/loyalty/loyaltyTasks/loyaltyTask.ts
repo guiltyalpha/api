@@ -18,6 +18,7 @@ export abstract class CreatingLoyaltyTaskDto {
   endAt?: Date | null;
   sortOrder?: number;
   required?: boolean;
+  experienceTaskId?: number;
 }
 
 export abstract class UpdatingLoyaltyTaskDto {
@@ -27,6 +28,7 @@ export abstract class UpdatingLoyaltyTaskDto {
   endAt?: Date | null;
   sortOrder?: number;
   required?: boolean;
+  experienceTaskId?: number;
 }
 
 // VisitLink ---------- START

@@ -12,12 +12,16 @@ export const addExperience = async (
   investorId: number,
   data: {
     experienceType: ExperienceTaskType;
+    experienceId?: number;
     body?: ExperienceBodyType;
   },
   questId?: number,
 ) => {
   const body: Record<string, string | number | boolean> = {};
-  const experienceTask = await experienceModel.findOneByType(data.experienceType);
+  const experienceTask =
+    data.experienceType === 'customTaskExperience' && data.experienceId
+      ? await experienceModel.findOneById(data.experienceId)
+      : await experienceModel.findOneByType(data.experienceType);
   const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
   const experieceLevel: ExperienceLevel = await investorModel.getExpLevelById(investorId);
   const uniqueExperienceTypes: ExperienceTaskType[] = [

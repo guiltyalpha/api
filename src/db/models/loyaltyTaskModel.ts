@@ -24,7 +24,7 @@ export class LoyaltyTaskModel {
       const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail(
         { id },
         {
-          relations: ['loyaltyProject'],
+          relations: ['loyaltyProject', 'experienceTaskId'],
         },
       );
       return loyaltyTask;

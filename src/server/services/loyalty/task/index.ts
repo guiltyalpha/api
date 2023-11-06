@@ -127,6 +127,17 @@ export const completeLoyaltyTask = async (
   }
 
   if (completed.status) {
+    if (loyaltyTask.experienceTaskId) {
+      await addExperience(
+        investor.id,
+        {
+          experienceId: loyaltyTask.experienceTaskId,
+          experienceType: 'customTaskExperience',
+        },
+        loyaltyTask.loyaltyProjectId,
+      );
+    }
+
     const isCompletedAllTasks = await isCompletedAllTasksInQuest(investor.id, loyaltyTask.loyaltyProjectId);
     if (isCompletedAllTasks) {
       await addExperience(
