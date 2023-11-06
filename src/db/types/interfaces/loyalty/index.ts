@@ -186,6 +186,7 @@ export interface GetLoyaltyProject {
   preview_img: string | null;
   fullRewards: { rewards: Array<LoyaltyReward & { tokenType?: TokenType }> };
   participants: number;
+  questStatus: string | null;
 }
 
 export interface LoyaltyTaskDashboard {
