@@ -1049,7 +1049,8 @@
 					"0x141",
 					"0x5",
 					"0x7f08",
-					"0x1b59"
+					"0x1b59",
+					"0x66eed"
 				],
 				"type": "string"
 			},
@@ -1702,6 +1703,14 @@
 				],
 				"type": "string"
 			},
+			"QuestStatus": {
+				"enum": [
+					"Active",
+					"Draft",
+					"Completed"
+				],
+				"type": "string"
+			},
 			"LoyaltyTask": {
 				"properties": {
 					"id": {
@@ -1730,6 +1739,13 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType"
+					},
+					"experienceTask": {
+						"$ref": "#/components/schemas/ExperienceTask"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"body": {
 						"$ref": "#/components/schemas/LoyaltyTaskBody"
@@ -1763,6 +1779,8 @@
 					"startAt",
 					"endAt",
 					"type",
+					"experienceTask",
+					"experienceTaskId",
 					"body",
 					"sortOrder",
 					"required",
@@ -2368,6 +2386,9 @@
 					"projectType": {
 						"$ref": "#/components/schemas/QuestType"
 					},
+					"questStatus": {
+						"$ref": "#/components/schemas/QuestStatus"
+					},
 					"loyaltyTasks": {
 						"items": {
 							"$ref": "#/components/schemas/LoyaltyTask"
@@ -2415,6 +2436,7 @@
 					"preview_img",
 					"visible",
 					"projectType",
+					"questStatus",
 					"tokensStorageHistories",
 					"trendingLoyaltyProjects",
 					"partnerProjects",
@@ -3434,6 +3456,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -3497,6 +3523,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
 					},
@@ -3554,6 +3584,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
@@ -3617,6 +3651,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Email"
 					},
@@ -3670,6 +3708,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
@@ -3732,6 +3774,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Quiz"
@@ -3799,6 +3845,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
@@ -3862,6 +3912,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
 					},
@@ -3924,6 +3978,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
 					},
@@ -3981,6 +4039,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
@@ -4052,6 +4114,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -4114,6 +4180,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"description": {
 						"type": "string"
@@ -4191,6 +4261,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
 					},
@@ -4249,6 +4323,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
 					},
@@ -4306,6 +4384,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetQuoteTwitter"
@@ -4376,6 +4458,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
 					},
@@ -4445,6 +4531,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CommentTweetTwitter"
 					},
@@ -4506,6 +4596,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
@@ -4566,6 +4660,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
@@ -4637,6 +4735,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.SignUp"
 					},
@@ -4703,6 +4805,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
 					},
@@ -4759,6 +4865,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"description": {
 						"type": "string"
@@ -4832,6 +4942,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
 					},
@@ -4889,6 +5003,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"description": {
 						"type": "string"
@@ -4953,6 +5071,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
 					},
@@ -5010,6 +5132,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
@@ -5078,6 +5204,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Daily"
 					},
@@ -5137,6 +5267,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
 					},
@@ -5194,6 +5328,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"contractAddress": {
 						"type": "string"
@@ -5262,6 +5400,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -5315,6 +5457,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"description": {
 						"type": "string"
@@ -5377,6 +5523,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"bridgeAddress": {
 						"type": "string"
@@ -5452,6 +5602,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.OnChainEvent"
@@ -5701,6 +5855,9 @@
 					"threshold": {
 						"type": "number",
 						"format": "double"
+					},
+					"questStatus": {
+						"$ref": "#/components/schemas/QuestStatus"
 					}
 				},
 				"required": [
@@ -5977,6 +6134,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -6030,6 +6191,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CheckSpaceTwitter"
 					},
@@ -6070,6 +6235,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CompletedOnboarding"
@@ -6118,6 +6287,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Email"
 					},
@@ -6155,6 +6328,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.FollowTwitter"
@@ -6201,6 +6378,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Quiz"
@@ -6254,6 +6435,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinDiscord"
 					},
@@ -6299,6 +6484,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.JoinTelegram"
 					},
@@ -6343,6 +6532,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Medium"
 					},
@@ -6383,6 +6576,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.MentionTwitter"
@@ -6442,6 +6639,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -6498,6 +6699,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"description": {
 						"type": "string"
@@ -6565,6 +6770,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Partner"
 					},
@@ -6605,6 +6814,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReferralLink"
@@ -6647,6 +6860,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetQuoteTwitter"
@@ -6700,6 +6917,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.ReTweetTwitter"
 					},
@@ -6743,6 +6964,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.RoleDiscord"
@@ -6795,6 +7020,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.SignUp"
 					},
@@ -6842,6 +7071,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Suggestion"
 					},
@@ -6883,6 +7116,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"description": {
 						"type": "string"
@@ -6946,6 +7183,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.TweetTwitter"
 					},
@@ -6986,6 +7227,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.LikeTweetTwitter"
@@ -7039,6 +7284,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CommentTweetTwitter"
 					},
@@ -7086,6 +7335,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"description": {
 						"type": "string"
@@ -7140,6 +7393,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.VisitLink"
 					},
@@ -7180,6 +7437,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.WatchVideo"
@@ -7235,6 +7496,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.Daily"
 					},
@@ -7288,6 +7553,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.CustomWebhook"
 					},
@@ -7339,6 +7608,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"contractAddress": {
 						"type": "string"
@@ -7399,6 +7672,10 @@
 					"required": {
 						"type": "boolean"
 					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
+					},
 					"description": {
 						"type": "string"
 					},
@@ -7444,6 +7721,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"description": {
 						"type": "string"
@@ -7500,6 +7781,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"bridgeAddress": {
 						"type": "string"
@@ -7569,6 +7854,10 @@
 					},
 					"required": {
 						"type": "boolean"
+					},
+					"experienceTaskId": {
+						"type": "number",
+						"format": "double"
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.OnChainEvent"

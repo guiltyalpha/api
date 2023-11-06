@@ -35,7 +35,8 @@ export type ExperienceTaskType =
   | 'completeAllTasks'
   | 'winScoreboardQuest'
   | 'winLuckyDrawQuest'
-  | 'winGuaranteedQuest';
+  | 'winGuaranteedQuest'
+  | 'customTaskExperience';
 
 export type ExperienceBodyType = {
   concurrentReferralPoints?: number;
