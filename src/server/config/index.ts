@@ -519,6 +519,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   NOTIFICATION_SERVICE_HOST!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X66EED_RPC_URL!: string;
 }
 
 export const getConfig = (): ConfigDto => {
