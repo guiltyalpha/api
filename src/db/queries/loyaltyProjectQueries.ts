@@ -58,6 +58,7 @@ export const GET_LOYALTY_PROJECTS = `
 	),
     "resultLoyaltyProject" AS (
     	SELECT
+			lp."questStatus" AS "questStatus",
     		lp."id" AS "id",
     		jsonb_agg(
     			json_build_object(
@@ -113,7 +114,8 @@ export const GET_LOYALTY_PROJECTS = `
     	rlp."rewards",
     	rlp."linkTitle",
     	rlp."projectType",
-    	rlp."preview_img"
+    	rlp."preview_img",
+    	rlp."questStatus"
     FROM "resultLoyaltyProject" AS rlp
 `;
 
@@ -725,6 +727,7 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 		),
 		"resultLoyaltyProject" AS (
 		   	SELECT
+				lp."questStatus" AS "questStatus",
 		   		lp."id" AS "id",
 				lp."completed" AS "completed",
 		   		jsonb_agg(
@@ -798,7 +801,8 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 			rlp."preview_img",
 			rlp."eligibleUsersCount",
 			rlp."threshold",
-			rlp."participants"
+			rlp."participants",
+			rlp."questStatus"
 		FROM "resultLoyaltyProject" AS rlp
 `;
 

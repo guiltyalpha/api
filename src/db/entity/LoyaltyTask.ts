@@ -37,9 +37,9 @@ export class LoyaltyTask {
 
   @ManyToOne(() => ExperienceTask, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn()
-  experienceTask!: ExperienceTask;
-  @Column({ nullable: true })
-  experienceTaskId!: number;
+  experienceTask?: ExperienceTask;
+  @Column({ nullable: true, default: null })
+  experienceTaskId?: number;
 
   @Column('jsonb', {
     unique: false,
