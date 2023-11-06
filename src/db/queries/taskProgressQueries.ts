@@ -321,38 +321,67 @@ export const getCountAndGroupByProjectIdsQuery = (loyaltyProjectIds: number[], d
 
 export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
   WITH levels AS (
-    SELECT "subQuery"."loyaltyProjectId" AS "loyaltyProjectId",
-           "subQuery"."investorId"       AS "investorId",
-           "subQuery"."bonusLuckyDrawPercentage"            AS "bonusLuckyDrawPercentage",
-           "subQuery"."earnedPoints"    AS "earnedPoints"
-    FROM (SELECT tp."loyaltyProjectId" AS "loyaltyProjectId",
-                 tp."investorId"       AS "investorId",
-                 el."bonusLuckyDrawPercentage" AS "bonusLuckyDrawPercentage",
-                 SUM(tp."earnedPoints") AS "earnedPoints"
-          FROM task_progress AS tp
-                 JOIN (SELECT ep."investorId"        AS "investorId",
-                              SUM(ep."earnedPoints") AS "earnedPoints"
-                       FROM "experience_progress" AS ep
-                       GROUP BY ep."investorId") AS ep_sum ON tp."investorId" = ep_sum."investorId"
-                 JOIN "experience_level" AS el
-                      ON ep_sum."earnedPoints" >= el."pointsFrom" AND ep_sum."earnedPoints" <= el."pointsTo"
-          WHERE tp."loyaltyProjectId" = $1
-          ${excludedInvestorIds.length ? `AND tp."investorId" NOT IN (${excludedInvestorIds})` : ''}
-          GROUP BY tp."loyaltyProjectId", tp."investorId", el."bonusLuckyDrawPercentage")
-           AS "subQuery"
+    SELECT
+      tp."loyaltyProjectId",
+      tp."investorId",
+      el."bonusLuckyDrawPercentage",
+      SUM(tp."earnedPoints") AS "earnedPoints"
+    FROM
+      task_progress AS tp
+        JOIN (
+        SELECT
+          ep."investorId",
+          SUM(ep."earnedPoints") AS "earnedPoints"
+        FROM
+          "experience_progress" AS ep
+        GROUP BY
+          ep."investorId"
+      ) AS ep_sum ON tp."investorId" = ep_sum."investorId"
+        JOIN "experience_level" AS el ON ep_sum."earnedPoints" BETWEEN el."pointsFrom" AND el."pointsTo"
+    WHERE
+      tp."loyaltyProjectId" = $1
+    ${excludedInvestorIds.length ? `AND tp."investorId" NOT IN (${excludedInvestorIds})` : ''}
+  GROUP BY
+      tp."loyaltyProjectId", tp."investorId", el."bonusLuckyDrawPercentage"
   ),
-       CTE AS (
-         SELECT random() * (SELECT SUM(levels."bonusLuckyDrawPercentage") FROM levels) R FROM levels
+       random_with_bonus AS (
+         SELECT
+           "investorId",
+           "loyaltyProjectId",
+           "earnedPoints",
+           "bonusLuckyDrawPercentage",
+           random() * (1.0 + "bonusLuckyDrawPercentage" / 100.0) AS "randomBonusAdjusted"
+         FROM
+           levels
+       ),
+       ranked_winners AS (
+         SELECT
+           "investorId",
+           "loyaltyProjectId",
+           "earnedPoints",
+           "bonusLuckyDrawPercentage",
+           "randomBonusAdjusted",
+           ROW_NUMBER() OVER (PARTITION BY "investorId" ORDER BY "randomBonusAdjusted") AS rn
+         FROM
+           random_with_bonus
        )
-  SELECT DISTINCT "investorId", SUM(S) AS R, "earnedPoints", "loyaltyProjectId"
-  FROM (
-         SELECT "investorId", SUM(levels."bonusLuckyDrawPercentage") OVER (ORDER BY "investorId") AS S, R, "earnedPoints", "loyaltyProjectId"
-         FROM levels CROSS JOIN CTE
-       ) Q
-  WHERE S >= R
-  GROUP BY "investorId", R, "earnedPoints", "loyaltyProjectId"
-  HAVING SUM("earnedPoints") >= $2
-  LIMIT $3;
+  SELECT
+    "investorId",
+    "loyaltyProjectId",
+    "earnedPoints",
+    "bonusLuckyDrawPercentage",
+    "randomBonusAdjusted"
+  FROM
+    ranked_winners
+  WHERE
+    rn = 1 AND "randomBonusAdjusted" < 1
+  GROUP BY
+    "investorId", "loyaltyProjectId", "bonusLuckyDrawPercentage", "randomBonusAdjusted", "earnedPoints"
+  HAVING
+    SUM("earnedPoints") >= $2
+  ORDER BY
+    "randomBonusAdjusted"
+    LIMIT $3;
 `;
 
 export const GET_ELIGIBLE_USERS_COUNT = `
