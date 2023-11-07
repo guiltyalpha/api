@@ -7,7 +7,7 @@ import { RequestLogger } from '../../logger';
 
 const logger = new RequestLogger();
 
-export const getErc20Hash = async (tokenAddress: string, chainId: string, amount: number) => {
+export const getErc20Hash = async (tokenAddress: string, chainId: string, amount: number | string) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
 
