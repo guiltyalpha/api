@@ -83,7 +83,7 @@ export const getQuestsByInvestor = async (
   return quests;
 };
 
-export const getExperienceHistory = ({
+export const getExperienceHistory = async ({
   investorId,
   page = 1,
   perPage = 6,
@@ -94,10 +94,13 @@ export const getExperienceHistory = ({
 }) => {
   const skip = (page - 1) * perPage;
 
-  return experienceProgressModel.findByParams({
-    params: { investorId },
-    relations: ['experienceTask'],
-    take: page,
-    skip,
-  });
+  return {
+    data: await experienceProgressModel.findByParams({
+      params: { investorId },
+      relations: ['experienceTask'],
+      take: page,
+      skip,
+    }),
+    totalCount: await experienceProgressModel.getCountByParams({ investorId }),
+  };
 };

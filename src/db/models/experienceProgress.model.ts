@@ -33,6 +33,10 @@ export class ExperienceProgressModel extends BaseRepositoryService<ExperiencePro
     });
   }
 
+  getCountByParams(params: Partial<ExperienceProgress>) {
+    return getRepository(ExperienceProgress).count(params);
+  }
+
   deleteByParams(params: { experieceTaskId?: number; investorId?: number; type?: ExperienceTaskType }) {
     const criteria: any = {};
 

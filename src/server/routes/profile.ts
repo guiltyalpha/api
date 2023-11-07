@@ -36,14 +36,14 @@ profile.get('/profiles/experience/history', authMiddleware, async (req, res, nex
   try {
     const investorId = req['investorId'] as number;
 
-    const experienceProgress = await getExperienceHistory({
+    const data = await getExperienceHistory({
       investorId,
       page: Number(req.query.page) || undefined,
       perPage: Number(req.query.per_page) || undefined,
     });
 
-    logger.info(req, { response: { experienceProgress } });
-    res.send(experienceProgress);
+    logger.info(req, { response: { data } });
+    res.send(data);
   } catch (err) {
     next(err);
   }
