@@ -18,7 +18,7 @@ export const getRewardsByInvestor = async (
     {
       loyaltyProjectId: In(investorQuestIds),
     },
-    ['contract'],
+    ['contract', 'loyaltyProject'],
   );
 
   let rewards: (LoyaltyReward & { isClaimed: boolean })[] = [];
