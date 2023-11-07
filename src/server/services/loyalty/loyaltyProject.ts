@@ -179,16 +179,13 @@ export const checkLoyaltyProjectOwnership = async ({
     throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
   let loyaltyProject: LoyaltyProject | undefined;
-  console.log('(1)');
   if (loyaltyProjectLinkTitle) {
     loyaltyProject = await checkLoyaltyProjectExistsByLinkTitle(loyaltyProjectLinkTitle);
   }
-  console.log('(2)');
 
   if (loyaltyProjectId) {
     loyaltyProject = await checkLoyaltyProjectExistsById(loyaltyProjectId);
   }
-  console.log('(3)');
 
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
