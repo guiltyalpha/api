@@ -54,13 +54,13 @@ export const runCronJobs = () => {
   //   }
   // });
 
-  // schedule(EVERY_5_MINUTE, async () => {
-  //   try {
-  //     await addWinnersToLuckyDraw();
-  //   } catch (e) {
-  //     log.error(e, 'happen error: addRewardsToLuckyDrawUsers');
-  //   }
-  // });
+  schedule(EVERY_5_MINUTE, async () => {
+    try {
+      await addWinnersToLuckyDraw();
+    } catch (e) {
+      log.error(e, 'happen error: addRewardsToLuckyDrawUsers');
+    }
+  });
 
   schedule(EVERY_DAY, async () => {
     try {
