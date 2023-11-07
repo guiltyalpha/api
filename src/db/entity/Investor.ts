@@ -3,6 +3,7 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinColumn,
   JoinTable,
   ManyToMany,
   OneToMany,
@@ -85,6 +86,12 @@ export class Investor {
 
   @OneToMany(() => TwoFactorCodeSendHistory, (tfa) => tfa.investor)
   twoFactorCodeSendHistory!: TwoFactorCodeSendHistory[];
+
+  @OneToOne(() => ExperienceLevel, { nullable: true, cascade: true, eager: true, onDelete: 'CASCADE' })
+  @JoinColumn()
+  experienceLevel?: ExperienceLevel;
+  @Column({ nullable: true })
+  experienceLevelId?: number;
 
   @OneToMany(() => PartnerProject, (partnerProject) => partnerProject.investor)
   partnerProjects!: PartnerProject[];

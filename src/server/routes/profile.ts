@@ -54,8 +54,8 @@ profile.get('/profiles/experiences', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
 
-    await getProfileExperience(1117);
-    res.send({});
+    const result = await getProfileExperience(investorId);
+    res.send(result);
   } catch (err) {
     console.log(err);
     next(err);

@@ -13,7 +13,7 @@ export class ExperienceTaskModel extends BaseRepositoryService<ExperienceTask> {
     });
   }
 
-  findByParams(params: { experieceTaskId?: number; investorId?: number; type?: string }, relations?: string[]) {
+  findByParams(params: any, relations?: string[]) {
     return getRepository(ExperienceTask).find({
       where: { ...params },
       relations,
