@@ -6,6 +6,7 @@ type TBaseNotificationParams = {
   title: string;
   description: string;
   type: TNotificationTypes;
+  questLinkTitle?: string;
 };
 
 export class NotificationModel extends BaseRepositoryService<NotificationEntity> {
@@ -14,7 +15,7 @@ export class NotificationModel extends BaseRepositoryService<NotificationEntity>
   }
 
   createByInvestorIDs(
-    { title, description, type }: TBaseNotificationParams,
+    { title, description, type, questLinkTitle }: TBaseNotificationParams,
     investorIDs: number[],
   ): Promise<NotificationEntity[]> {
     return Promise.all(
@@ -25,6 +26,7 @@ export class NotificationModel extends BaseRepositoryService<NotificationEntity>
           title,
           payload: {
             message: description,
+            questLinkTitle,
           },
           type,
           investorId,

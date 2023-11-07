@@ -25,7 +25,7 @@ export const getRewardsByInvestor = async (
     {
       loyaltyProjectId: In(investorQuestIds),
     },
-    ['contract'],
+    ['contract', 'loyaltyProject'],
   );
 
   let rewards: (LoyaltyReward & { isClaimed: boolean })[] = [];
@@ -62,7 +62,7 @@ export const getQuestsByInvestor = async (
   filterOptions: LoyaltyProjectFilterOptions,
   projetType = 'scoreboard,guaranteed,luckydraw',
 ): Promise<any> => {
-  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || `'expired','active','soon'`;
+  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || `'expired','participating','win'`;
   const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',') || `'nft','token','whitelist','aq'`;
   const search = filterOptions.search;
   const visible = filterOptions.visible;
@@ -106,12 +106,10 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     });
   }
 
-  const experienceProgresses = await experienceProgressModel.findByParams(
-    {
-      investorId,
-    },
-    ['experienceTask'],
-  );
+  const experienceProgresses = await experienceProgressModel.findByParams({
+    params: { investorId },
+    relations: ['experienceTask'],
+  });
 
   const allExperieceTasks = await experienceTaskModel.findByParams({});
 
@@ -156,7 +154,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
 async function getConcurentLoginCount(investorId: number): Promise<number> {
   // получить count consecutive days достаточно
   const loginDates: ExperienceProgress[] = (
-    await experienceProgressModel.findByParams({ investorId, type: 'dailyLogin' })
+    await experienceProgressModel.findByParams({ params: { investorId, type: 'dailyLogin' } })
   ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
 
   let concurentDailyLoginCount = 0;
@@ -169,3 +167,26 @@ async function getConcurentLoginCount(investorId: number): Promise<number> {
 
   return concurentDailyLoginCount;
 }
+export const getExperienceHistory = async ({
+  investorId,
+  page = 1,
+  perPage = 6,
+}: {
+  investorId: number;
+  page?: number;
+  perPage?: number;
+}) => {
+  const skip = (page - 1) * perPage;
+
+  const data = await experienceProgressModel.findByParams({
+    params: { investorId },
+    relations: ['experienceTask'],
+    take: perPage,
+    skip,
+  });
+
+  return {
+    data,
+    totalCount: await experienceProgressModel.getCountByParams({ investorId }),
+  };
+};

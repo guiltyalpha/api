@@ -1,5 +1,5 @@
-import { getRepository, In } from 'typeorm';
-import { PartnerProject } from '../../db/entity';
+import { FindConditions, getRepository, In, ObjectLiteral } from 'typeorm';
+import { LoyaltyProject, PartnerProject } from '../../db/entity';
 
 class PartnerProjectModel {
   getAll() {
@@ -55,6 +55,14 @@ class PartnerProjectModel {
   delete(id: number) {
     return getRepository(PartnerProject).delete({
       id,
+    });
+  }
+
+  async getByParams(
+    criteria: string | ObjectLiteral | FindConditions<LoyaltyProject> | FindConditions<LoyaltyProject>[],
+  ) {
+    return await getRepository(PartnerProject).find({
+      where: criteria,
     });
   }
 }

@@ -133,7 +133,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
 
   await loyaltyProjectModel.update(updatedProject);
 
-  const savedProject = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+  const savedProject = await loyaltyProjectModel.getByLinkTitle(updatedProject.linkTitle);
 
   const rewards = await loyaltyRewardModel.getAllByProjectId(loyaltyProject.id);
   const fullRewards: Array<LoyaltyReward & { tokenType?: TokenType }> = [];
@@ -179,7 +179,6 @@ export const checkLoyaltyProjectOwnership = async ({
     throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
   let loyaltyProject: LoyaltyProject | undefined;
-
   if (loyaltyProjectLinkTitle) {
     loyaltyProject = await checkLoyaltyProjectExistsByLinkTitle(loyaltyProjectLinkTitle);
   }
@@ -193,9 +192,7 @@ export const checkLoyaltyProjectOwnership = async ({
   const partnerProjectLinkTitle = loyaltyProject.partnerProjects[0]?.linkTitle;
   if (!partnerProjectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project does not exist');
 
-  const partnerProject = await checkPartnerProjectOwnership(partnerProjectLinkTitle, investorId);
-
-  return { loyaltyProject, partnerProject };
+  return { loyaltyProject };
 };
 
 export const deleteById = (id: number) => loyaltyProjectModel.delete(id);

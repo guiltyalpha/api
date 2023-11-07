@@ -1,9 +1,13 @@
 import express from 'express';
 import { RequestLogger } from '../services/logger';
-import { getProfileExperience, getQuestsByInvestor, getRewardsByInvestor } from '../services/profiles';
+import {
+  getExperienceHistory,
+  getProfileExperience,
+  getQuestsByInvestor,
+  getRewardsByInvestor,
+} from '../services/profiles';
 import { authMiddleware } from '../middlewares/authValidating';
 import { getFilterOptions } from '../helpers/routerHelpers';
-import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 
 const logger = new RequestLogger();
 
@@ -36,15 +40,15 @@ profile.get('/profiles/quests', authMiddleware, async (req, res, next) => {
 profile.get('/profiles/experience/history', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
-    const experienceProgress = await experienceProgressModel.findByParams(
-      {
-        investorId,
-      },
-      ['experienceTask'],
-    );
 
-    logger.info(req, { response: { experienceProgress } });
-    res.send(experienceProgress);
+    const data = await getExperienceHistory({
+      investorId,
+      page: Number(req.query.page) || undefined,
+      perPage: Number(req.query.per_page) || undefined,
+    });
+
+    logger.info(req, { response: { data } });
+    res.send(data);
   } catch (err) {
     next(err);
   }

@@ -1,17 +1,18 @@
 import { Repository, EntityTarget, getRepository, DeepPartial, ObjectLiteral } from 'typeorm';
 import { FindConditions } from 'typeorm/find-options/FindConditions';
-import { FindManyOptions } from 'typeorm/find-options/FindManyOptions';
+import { JoinOptions } from 'typeorm/find-options/JoinOptions';
 
-interface IPaginatable<T> {
+export interface IPaginatableBaseRepository<T> {
   page: number;
   pageSize: number;
   where?: FindConditions<T>[] | FindConditions<T> | ObjectLiteral | string;
   order?: any;
 }
 
-interface IFindAll<T> {
+export interface IFindAllBaseRepository<T> {
   where?: FindConditions<T>[] | FindConditions<T> | ObjectLiteral | string;
   order?: 'ASC' | 'DESC';
+  join?: JoinOptions;
 }
 
 export class BaseRepositoryService<Entity extends ObjectLiteral> {
@@ -30,7 +31,7 @@ export class BaseRepositoryService<Entity extends ObjectLiteral> {
     return await this.repository.findOne(id);
   }
 
-  async findAll(options: IFindAll<Entity>): Promise<Entity[]> {
+  async findAll(options: IFindAllBaseRepository<Entity>): Promise<Entity[]> {
     return await this.repository.find({
       ...options,
       order: {
@@ -69,7 +70,7 @@ export class BaseRepositoryService<Entity extends ObjectLiteral> {
     pageSize,
     where,
     order,
-  }: IPaginatable<Entity>): Promise<{ items: Entity[]; total: number; pagesCount }> {
+  }: IPaginatableBaseRepository<Entity>): Promise<{ items: Entity[]; total: number; pagesCount }> {
     const [items, total] = await this.repository.findAndCount({
       skip: (page - 1) * pageSize,
       take: pageSize,
