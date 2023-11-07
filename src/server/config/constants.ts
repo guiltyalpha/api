@@ -127,7 +127,7 @@ export const constants = {
       isCustom: false,
       scanLink: 'https://api-goerli.arbiscan.io/',
       apiKey: getConfig().XA4B1_SCAN_API_KEY,
-      rpcUrl: getConfig().XA4B1_RPC_URL,
+      rpcUrl: getConfig().X66EED_RPC_URL,
       alphaDeployerContract: '',
       treasuryContract: '',
     },
