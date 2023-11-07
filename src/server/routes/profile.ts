@@ -43,7 +43,6 @@ profile.get('/profiles/experience/history', authMiddleware, async (req, res, nex
       ['experienceTask'],
     );
 
-    console.log(experienceProgress);
     logger.info(req, { response: { experienceProgress } });
     res.send(experienceProgress);
   } catch (err) {
@@ -55,7 +54,7 @@ profile.get('/profiles/experiences', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
 
-    await getProfileExperience(investorId);
+    await getProfileExperience(1117);
     res.send({});
   } catch (err) {
     console.log(err);

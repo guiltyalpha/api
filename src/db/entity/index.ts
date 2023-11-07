@@ -34,7 +34,6 @@ import { ExperienceTask } from './ExperienceTask';
 import { ExperienceLevel } from './ExperienceLevel';
 import { ExperienceProgress } from './ExperienceProgress';
 import { OnchainTransactionsHistory } from './OnchainTransactionHistory';
-import { InvestorExperienceLevel } from './InvestorExperienceLevel';
 
 export const entities = [
   EmailSubscription,
@@ -73,7 +72,6 @@ export const entities = [
   ExperienceLevel,
   ExperienceProgress,
   OnchainTransactionsHistory,
-  InvestorExperienceLevel,
 ];
 
 export {
@@ -113,5 +111,4 @@ export {
   ExperienceLevel,
   ExperienceProgress,
   OnchainTransactionsHistory,
-  InvestorExperienceLevel,
 };

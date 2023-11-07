@@ -1,13 +1,15 @@
 import { In, getManager } from 'typeorm';
 import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
-import { ExperienceProgress, LoyaltyReward } from '../../db/entity';
+import { ExperienceProgress, ExperienceTask, LoyaltyReward } from '../../db/entity';
 import { generateGetQuests } from '../../db/queries/getAllQuestsByInvestor';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { RequestLogger } from './logger';
 import { LoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
-import { investorExperienceLevelModel } from '../../db/models/investorExperienceLevelModel';
 import dateFormat from 'dateformat';
+import { experienceTaskModel } from '../../db/models/experienceTask.model';
+import { NotFoundError, NotFoundErrorKeys } from '../errors';
+import { ExperienceBodyType } from '../../db/types/interfaces/ExperienceDto';
 const logger = new RequestLogger();
 
 export const getRewardsByInvestor = async (
@@ -86,16 +88,56 @@ export const getQuestsByInvestor = async (
 };
 
 export const getProfileExperience = async (investorId: number): Promise<any> => {
-  const data = await investorExperienceLevelModel.findByParams({ investorId: 1777 });
-  const progress = await experienceProgressModel.getEarnedExPointsByInvestor(1117);
+  // const data = await investorExperienceLevelModel.findByParams({ investorId: 1777 });
+  const experienceProgresses = await experienceProgressModel.findByParams(
+    {
+      investorId: 1117,
+    },
+    ['experienceTask'],
+  );
 
-  console.log('progress', progress);
+  const allExperieceTasks = await experienceTaskModel.findByParams({
+    investorId: 1117,
+  });
+
+  const dailyLoginExperieceTask = allExperieceTasks.find((elem) => elem.type === 'dailyLogin');
+  const totalExpPoints = experienceProgresses.reduce((total, progress) => total + progress.earnedPoints, 0);
+
+  const uniqueCompletedTypes: string[] = [
+    ...new Set(experienceProgresses.map((progress) => progress.experienceTask.type)),
+  ];
+
+  const notCompletedExpTasks = allExperieceTasks.filter((exTask) => !uniqueCompletedTypes.includes(exTask.type));
+
+  if (
+    !dailyLoginExperieceTask ||
+    !dailyLoginExperieceTask.body ||
+    !dailyLoginExperieceTask.body.concurrentDailyLoginPoints
+  ) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound);
+  }
+
+  const consecutiveDays = await getConcurentLoginCount(investorId);
+  const dailyLoginData: { points: number; completed: boolean }[] = [];
+
+  for (let i = 0; i < Math.max(consecutiveDays, 7); i++) {
+    dailyLoginData.push({
+      points:
+        i < 7
+          ? dailyLoginExperieceTask.body.concurrentDailyLoginPoints[i]
+          : dailyLoginExperieceTask.body.concurrentDailyLoginPoints[6],
+      completed: i < consecutiveDays ? true : false,
+    });
+  }
+
+  console.log('notCompletedExpTasks', notCompletedExpTasks);
+  console.log('consecutiveDays', dailyLoginData);
+  console.log('totalExpPoints', totalExpPoints);
   return [];
 };
 
-async function getConcurentLoginDates(investorId: number): Promise<ExperienceProgress[]> {
+async function getConcurentLoginCount(investorId: number): Promise<number> {
   // получить count consecutive days достаточно
-  const result: ExperienceProgress[] = [];
   const loginDates: ExperienceProgress[] = (
     await experienceProgressModel.findByParams({ investorId, type: 'dailyLogin' })
   ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
@@ -103,13 +145,10 @@ async function getConcurentLoginDates(investorId: number): Promise<ExperiencePro
   let concurentDailyLoginCount = 0;
   const currentDate = new Date();
 
-  currentDate.setDate(loginDates[loginDates.length - 1].createdAt.getDate() - 1);
-
   while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
     currentDate.setDate(currentDate.getDate() - 1);
-    result.push(loginDates[loginDates.length - concurentDailyLoginCount]);
     concurentDailyLoginCount++;
   }
 
-  return result;
+  return concurentDailyLoginCount;
 }
