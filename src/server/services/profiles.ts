@@ -5,6 +5,7 @@ import { generateGetQuests } from '../../db/queries/getAllQuestsByInvestor';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { RequestLogger } from './logger';
 import { LoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
+import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 const logger = new RequestLogger();
 
 export const getRewardsByInvestor = async (
@@ -80,4 +81,28 @@ export const getQuestsByInvestor = async (
   }
 
   return quests;
+};
+
+export const getExperienceHistory = async ({
+  investorId,
+  page = 1,
+  perPage = 6,
+}: {
+  investorId: number;
+  page?: number;
+  perPage?: number;
+}) => {
+  const skip = (page - 1) * perPage;
+
+  const data = await experienceProgressModel.findByParams({
+    params: { investorId },
+    relations: ['experienceTask'],
+    take: perPage,
+    skip,
+  });
+
+  return {
+    data,
+    totalCount: await experienceProgressModel.getCountByParams({ investorId }),
+  };
 };

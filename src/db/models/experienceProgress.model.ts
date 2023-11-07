@@ -3,14 +3,6 @@ import { ExperienceProgress } from '../entity';
 import { ExperienceTaskType } from '../types/interfaces/ExperienceDto';
 import { BaseRepositoryService } from './BaseRepository';
 
-type ExperienceProgressCreateDto = {
-  experienceTaskId: number;
-  investorId: number;
-  type: ExperienceTaskType;
-  earnedPoints: number;
-  body?: any;
-};
-
 export class ExperienceProgressModel extends BaseRepositoryService<ExperienceProgress> {
   constructor() {
     super(ExperienceProgress);
@@ -22,11 +14,28 @@ export class ExperienceProgressModel extends BaseRepositoryService<ExperiencePro
     });
   }
 
-  findByParams(params: { experieceTaskId?: number; investorId?: number; type?: string }, relations?: string[]) {
+  findByParams({
+    params,
+    relations,
+    take,
+    skip,
+  }: {
+    params: Partial<ExperienceProgress>;
+    relations?: string[];
+    take?: number;
+    skip?: number;
+  }) {
     return getRepository(ExperienceProgress).find({
       where: { ...params },
+      take,
+      skip,
       relations,
+      order: { createdAt: 'DESC' },
     });
+  }
+
+  getCountByParams(params: Partial<ExperienceProgress>) {
+    return getRepository(ExperienceProgress).count(params);
   }
 
   deleteByParams(params: { experieceTaskId?: number; investorId?: number; type?: ExperienceTaskType }) {
