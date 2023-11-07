@@ -7,6 +7,7 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getErc20Hash, getAdditionHash } from '../blockchain/reward/alphaTreasury';
 import { checkLoyaltyProjectOwnership } from '../loyalty/loyaltyProject';
 import { getConfig } from '../../config';
+import { exponentToNumber } from '../../helpers/common.utils';
 
 const web3 = new Web3();
 
@@ -46,7 +47,7 @@ export const createTokenRewards = async (investorId: number, data: CreateTokenRe
     rewardIds.push(newLoyaltyReward.id);
   }
 
-  const totalAmountWithDecimals = totalAmount * 10 ** (contract.decimals || 0);
+  const totalAmountWithDecimals = exponentToNumber(totalAmount * 10 ** (contract.decimals || 0));
 
   const tokenHash = await getErc20Hash(contract.address, contract.chainId, totalAmountWithDecimals);
 
