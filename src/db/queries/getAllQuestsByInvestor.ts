@@ -33,7 +33,8 @@ export const generateGetQuests = function (contractType, status, search: string,
         JOIN loyalty_project AS tablex
         ON cte."loyaltyProjectId" = tablex."id"
       )
-      SELECT rlp."loyaltyProjectId",
+      SELECT 
+        rlp."loyaltyProjectId",
         rlp."place",
         rlp."earnedPoints",
         rlp."id",
@@ -60,8 +61,8 @@ export const generateGetQuests = function (contractType, status, search: string,
         MIN(loyalty_reward."startPlace") as "startPlace",
         MAX(loyalty_reward."endPlace") as "endPlace",
         CASE
-            WHEN rlp."startAt" <= NOW() AND rlp."endAt" >= NOW() THEN 'active'
-            WHEN rlp."startAt" > NOW() THEN 'soon'
+            WHEN rlp."startAt" <= NOW() AND rlp."endAt" >= NOW() THEN 'participating'
+            WHEN ldp."id" IS NOT NULL THEN 'win'
             WHEN rlp."endAt" < NOW() THEN 'expired'
         END AS status
       FROM rlp AS rlp
@@ -97,6 +98,7 @@ export const generateGetQuests = function (contractType, status, search: string,
     ), reward_data AS (
         select * from result
     ) SELECT
+        result."loyaltyProjectId",
         result."place",
         result."earnedPoints",
         result."id",
@@ -123,6 +125,8 @@ export const generateGetQuests = function (contractType, status, search: string,
         result."startPlace",
         result."endPlace",
         result."status",
+        partner_project."name" as "projectName",
+        partner_project."projectDescription",
         json_agg(
             json_build_object(
                 'id', loyalty_reward."id",
@@ -159,11 +163,16 @@ export const generateGetQuests = function (contractType, status, search: string,
     FROM result
     LEFT JOIN loyalty_reward ON result."loyaltyProjectId" = loyalty_reward."loyaltyProjectId"
     LEFT JOIN contract ON loyalty_reward."contractId" = contract."id"
+    LEFT JOIN loyalty_project_partner_projects_partner_project AS lpp ON result."loyaltyProjectId" = lpp."loyaltyProjectId"
+    LEFT JOIN partner_project ON lpp."partnerProjectId" = partner_project."id"
     WHERE contract."type" IN (${contractType})
     AND result."status" IN (${status})
     AND (LOWER(result."title") LIKE '%${search}%')
     AND result."visible" = ${visible}
     GROUP BY
+        partner_project."name",
+        partner_project."projectDescription",
+        result."loyaltyProjectId",
         result."place",
         result."earnedPoints",
         result."id",

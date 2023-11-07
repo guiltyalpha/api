@@ -18,7 +18,7 @@ export const getRewardsByInvestor = async (
     {
       loyaltyProjectId: In(investorQuestIds),
     },
-    ['contract'],
+    ['contract', 'loyaltyProject'],
   );
 
   let rewards: (LoyaltyReward & { isClaimed: boolean })[] = [];
@@ -55,7 +55,7 @@ export const getQuestsByInvestor = async (
   filterOptions: LoyaltyProjectFilterOptions,
   projetType = 'scoreboard,guaranteed,luckydraw',
 ): Promise<any> => {
-  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || `'expired','active','soon'`;
+  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || `'expired','participating','win'`;
   const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',') || `'nft','token','whitelist','aq'`;
   const search = filterOptions.search;
   const visible = filterOptions.visible;
