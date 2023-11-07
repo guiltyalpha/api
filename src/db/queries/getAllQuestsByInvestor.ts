@@ -62,7 +62,7 @@ export const generateGetQuests = function (contractType, status, search: string,
         MAX(loyalty_reward."endPlace") as "endPlace",
         CASE
             WHEN rlp."startAt" <= NOW() AND rlp."endAt" >= NOW() THEN 'participating'
-            WHEN rlp."startAt" > NOW() THEN 'soon'
+            WHEN ldp."id" IS NOT NULL THEN 'win'
             WHEN rlp."endAt" < NOW() THEN 'expired'
         END AS status
       FROM rlp AS rlp
