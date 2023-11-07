@@ -30,6 +30,7 @@ export class ExperienceProgressModel extends BaseRepositoryService<ExperiencePro
       take,
       skip,
       relations,
+      order: { createdAt: 'DESC' },
     });
   }
 
