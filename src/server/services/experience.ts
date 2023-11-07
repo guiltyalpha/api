@@ -1,4 +1,4 @@
-import { experienceModel } from '../../db/models/experience.model';
+import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 import { ExperienceBodyType, ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 import dateFormat from 'dateformat';
@@ -20,8 +20,8 @@ export const addExperience = async (
   const body: Record<string, string | number | boolean> = {};
   const experienceTask =
     data.experienceType === 'customTaskExperience' && data.experienceId
-      ? await experienceModel.findOneById(data.experienceId)
-      : await experienceModel.findOneByType(data.experienceType);
+      ? await experienceTaskModel.findOneById(data.experienceId)
+      : await experienceTaskModel.findOneByType(data.experienceType);
   const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
   const experieceLevel: ExperienceLevel = await investorModel.getExpLevelById(investorId);
   const uniqueExperienceTypes: ExperienceTaskType[] = [

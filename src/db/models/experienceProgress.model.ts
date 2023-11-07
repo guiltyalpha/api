@@ -3,6 +3,14 @@ import { ExperienceProgress } from '../entity';
 import { ExperienceTaskType } from '../types/interfaces/ExperienceDto';
 import { BaseRepositoryService } from './BaseRepository';
 
+type ExperienceProgressCreateDto = {
+  experienceTaskId: number;
+  investorId: number;
+  type: ExperienceTaskType;
+  earnedPoints: number;
+  body?: any;
+};
+
 export class ExperienceProgressModel extends BaseRepositoryService<ExperienceProgress> {
   constructor() {
     super(ExperienceProgress);
@@ -14,28 +22,23 @@ export class ExperienceProgressModel extends BaseRepositoryService<ExperiencePro
     });
   }
 
-  findByParams({
-    params,
-    relations,
-    take,
-    skip,
-  }: {
-    params: Partial<ExperienceProgress>;
-    relations?: string[];
-    take?: number;
-    skip?: number;
-  }) {
+  findByParams(params: { experieceTaskId?: number; investorId?: number; type?: string }, relations?: string[]) {
     return getRepository(ExperienceProgress).find({
       where: { ...params },
-      take,
-      skip,
       relations,
-      order: { createdAt: 'DESC' },
     });
   }
 
-  getCountByParams(params: Partial<ExperienceProgress>) {
-    return getRepository(ExperienceProgress).count(params);
+  async getEarnedExPointsByInvestor(investorId): Promise<number> {
+    const result = await getRepository(ExperienceProgress)
+      .createQueryBuilder('experienceProgress')
+      .select('experienceProgress.investorId', 'investorId')
+      .addSelect('SUM(experienceProgress.earnedPoints)', 'totalEarnedPoints')
+      .where('experienceProgress.investorId = :investorId', { investorId })
+      .groupBy('experienceProgress.investorId')
+      .getRawMany();
+
+    return result[0].totalEarnedPoints;
   }
 
   deleteByParams(params: { experieceTaskId?: number; investorId?: number; type?: ExperienceTaskType }) {

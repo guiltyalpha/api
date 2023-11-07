@@ -1,6 +1,11 @@
 import express from 'express';
 import { RequestLogger } from '../services/logger';
-import { getExperienceHistory, getQuestsByInvestor, getRewardsByInvestor } from '../services/profiles';
+import {
+  getExperienceHistory,
+  getProfileExperience,
+  getQuestsByInvestor,
+  getRewardsByInvestor,
+} from '../services/profiles';
 import { authMiddleware } from '../middlewares/authValidating';
 import { getFilterOptions } from '../helpers/routerHelpers';
 
@@ -45,6 +50,18 @@ profile.get('/profiles/experience/history', authMiddleware, async (req, res, nex
     logger.info(req, { response: { data } });
     res.send(data);
   } catch (err) {
+    next(err);
+  }
+});
+
+profile.get('/profiles/experiences', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'] as number;
+
+    const result = await getProfileExperience(investorId);
+    res.send(result);
+  } catch (err) {
+    console.log(err);
     next(err);
   }
 });

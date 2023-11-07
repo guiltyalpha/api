@@ -145,6 +145,13 @@ export class InvestorModel {
     const results: ExperienceLevel[] = await manager.query(InvestorQueries.getLevelByInvestorId(investorId));
     return results[0];
   }
+
+  findOneByParams(params: any, relations?: string[]) {
+    return getRepository(Investor).findOne({
+      where: { ...params },
+      relations,
+    });
+  }
 }
 
 export const investorModel = new InvestorModel();

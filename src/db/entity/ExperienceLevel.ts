@@ -10,6 +10,19 @@ export class ExperienceLevel {
   })
   name!: string;
 
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  image!: string;
+
+  @Column({
+    type: 'jsonb',
+    array: true,
+    default: () => '[]',
+  })
+  benefits: string[];
+
   @Column('numeric')
   pointsFrom!: number;
 

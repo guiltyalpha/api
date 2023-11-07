@@ -1,11 +1,17 @@
 import { In, getManager } from 'typeorm';
 import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
-import { LoyaltyReward } from '../../db/entity';
+import { ExperienceLevel, ExperienceProgress, ExperienceTask, Investor, LoyaltyReward } from '../../db/entity';
 import { generateGetQuests } from '../../db/queries/getAllQuestsByInvestor';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { RequestLogger } from './logger';
 import { LoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
+import dateFormat from 'dateformat';
+import { experienceTaskModel } from '../../db/models/experienceTask.model';
+import { NotFoundError, NotFoundErrorKeys } from '../errors';
+import { ExperienceBodyType } from '../../db/types/interfaces/ExperienceDto';
+import { investorModel } from '../../db/models';
+import { experienceLevelModel } from '../../db/models/experienceLevelModel';
 const logger = new RequestLogger();
 
 export const getRewardsByInvestor = async (
@@ -83,6 +89,84 @@ export const getQuestsByInvestor = async (
   return quests;
 };
 
+export const getProfileExperience = async (investorId: number): Promise<any> => {
+  const experienceLevels = await experienceLevelModel.findAll({});
+  const investor = await investorModel.findOneByParams({ id: investorId }, ['experienceLevel']);
+
+  if (!investor) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound);
+  }
+
+  const levels: (ExperienceLevel & { isClaimed: boolean })[] = [];
+
+  for (const experienceLevel of experienceLevels) {
+    levels.push({
+      ...experienceLevel,
+      isClaimed: investor.experienceLevelId === experienceLevel.id,
+    });
+  }
+
+  const experienceProgresses = await experienceProgressModel.findByParams({
+    params: { investorId },
+    relations: ['experienceTask'],
+  });
+
+  const allExperieceTasks = await experienceTaskModel.findByParams({});
+
+  const dailyLoginExperieceTask = allExperieceTasks.find((elem) => elem.type === 'dailyLogin');
+  const totalExpPoints = experienceProgresses.reduce((total, progress) => total + progress.earnedPoints, 0);
+
+  const uniqueCompletedTypes: string[] = [
+    ...new Set(experienceProgresses.map((progress) => progress.experienceTask.type)),
+  ];
+
+  const notCompletedExpTasks = allExperieceTasks.filter((exTask) => !uniqueCompletedTypes.includes(exTask.type));
+
+  if (
+    !dailyLoginExperieceTask ||
+    !dailyLoginExperieceTask.body ||
+    !dailyLoginExperieceTask.body.concurrentDailyLoginPoints
+  ) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound);
+  }
+
+  const consecutiveDays = await getConcurentLoginCount(investorId);
+  const dailyLoginData: { points: number; completed: boolean }[] = [];
+
+  for (let i = 0; i < Math.max(consecutiveDays, 7); i++) {
+    dailyLoginData.push({
+      points:
+        i < 7
+          ? dailyLoginExperieceTask.body.concurrentDailyLoginPoints[i]
+          : dailyLoginExperieceTask.body.concurrentDailyLoginPoints[6],
+      completed: i < consecutiveDays ? true : false,
+    });
+  }
+
+  return {
+    notCompletedExpTasks,
+    dailyLoginData,
+    totalExpPoints,
+    levels,
+  };
+};
+
+async function getConcurentLoginCount(investorId: number): Promise<number> {
+  // получить count consecutive days достаточно
+  const loginDates: ExperienceProgress[] = (
+    await experienceProgressModel.findByParams({ params: { investorId, type: 'dailyLogin' } })
+  ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
+
+  let concurentDailyLoginCount = 0;
+  const currentDate = new Date();
+
+  while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+    currentDate.setDate(currentDate.getDate() - 1);
+    concurentDailyLoginCount++;
+  }
+
+  return concurentDailyLoginCount;
+}
 export const getExperienceHistory = async ({
   investorId,
   page = 1,

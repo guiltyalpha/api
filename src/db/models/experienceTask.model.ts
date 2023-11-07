@@ -2,7 +2,7 @@ import { getRepository } from 'typeorm';
 import { ExperienceTask } from '../entity';
 import { BaseRepositoryService } from './BaseRepository';
 
-export class ExperienceModel extends BaseRepositoryService<ExperienceTask> {
+export class ExperienceTaskModel extends BaseRepositoryService<ExperienceTask> {
   constructor() {
     super(ExperienceTask);
   }
@@ -12,6 +12,13 @@ export class ExperienceModel extends BaseRepositoryService<ExperienceTask> {
       where: { type: experienceType },
     });
   }
+
+  findByParams(params: any, relations?: string[]) {
+    return getRepository(ExperienceTask).find({
+      where: { ...params },
+      relations,
+    });
+  }
 }
 
-export const experienceModel = new ExperienceModel();
+export const experienceTaskModel = new ExperienceTaskModel();
