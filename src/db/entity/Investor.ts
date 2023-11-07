@@ -2,6 +2,9 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
+  JoinTable,
+  ManyToMany,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -21,6 +24,7 @@ import { PhoneUser } from './PhoneUser';
 import { PartnerProject } from './PartnerProject';
 import { WalletUser } from './WalletUser';
 import { GameSession } from '../types/interfaces/investor';
+import { ExperienceLevel } from './ExperienceLevel';
 
 @Entity()
 export class Investor {

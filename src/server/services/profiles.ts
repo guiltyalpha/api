@@ -1,10 +1,13 @@
 import { In, getManager } from 'typeorm';
 import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
-import { LoyaltyReward } from '../../db/entity';
+import { ExperienceProgress, LoyaltyReward } from '../../db/entity';
 import { generateGetQuests } from '../../db/queries/getAllQuestsByInvestor';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { RequestLogger } from './logger';
 import { LoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
+import { experienceProgressModel } from '../../db/models/experienceProgress.model';
+import { investorExperienceLevelModel } from '../../db/models/investorExperienceLevelModel';
+import dateFormat from 'dateformat';
 const logger = new RequestLogger();
 
 export const getRewardsByInvestor = async (
@@ -81,3 +84,32 @@ export const getQuestsByInvestor = async (
 
   return quests;
 };
+
+export const getProfileExperience = async (investorId: number): Promise<any> => {
+  const data = await investorExperienceLevelModel.findByParams({ investorId: 1777 });
+  const progress = await experienceProgressModel.getEarnedExPointsByInvestor(1117);
+
+  console.log('progress', progress);
+  return [];
+};
+
+async function getConcurentLoginDates(investorId: number): Promise<ExperienceProgress[]> {
+  // получить count consecutive days достаточно
+  const result: ExperienceProgress[] = [];
+  const loginDates: ExperienceProgress[] = (
+    await experienceProgressModel.findByParams({ investorId, type: 'dailyLogin' })
+  ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
+
+  let concurentDailyLoginCount = 0;
+  const currentDate = new Date();
+
+  currentDate.setDate(loginDates[loginDates.length - 1].createdAt.getDate() - 1);
+
+  while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+    currentDate.setDate(currentDate.getDate() - 1);
+    result.push(loginDates[loginDates.length - concurentDailyLoginCount]);
+    concurentDailyLoginCount++;
+  }
+
+  return result;
+}

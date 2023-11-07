@@ -29,6 +29,18 @@ export class ExperienceProgressModel extends BaseRepositoryService<ExperiencePro
     });
   }
 
+  async getEarnedExPointsByInvestor(investorId): Promise<number> {
+    const result = await getRepository(ExperienceProgress)
+      .createQueryBuilder('experienceProgress')
+      .select('experienceProgress.investorId', 'investorId')
+      .addSelect('SUM(experienceProgress.earnedPoints)', 'totalEarnedPoints')
+      .where('experienceProgress.investorId = :investorId', { investorId })
+      .groupBy('experienceProgress.investorId')
+      .getRawMany();
+
+    return result[0].totalEarnedPoints;
+  }
+
   deleteByParams(params: { experieceTaskId?: number; investorId?: number; type?: ExperienceTaskType }) {
     const criteria: any = {};
 
