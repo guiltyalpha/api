@@ -125,7 +125,7 @@ export const generateGetQuests = function (contractType, status, search: string,
         result."startPlace",
         result."endPlace",
         result."status",
-        partner_project."name" as projectName,
+        partner_project."name" as "projectName",
         partner_project."projectDescription",
         json_agg(
             json_build_object(
