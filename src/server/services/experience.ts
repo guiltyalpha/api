@@ -78,9 +78,9 @@ export const addExperience = async (
     experienceTask.body &&
     experienceTask.body.concurrentDailyLoginPoints
   ) {
-    const loginDates = (await experienceProgressModel.findByParams({ investorId, type: data.experienceType })).map(
-      (experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'),
-    );
+    const loginDates = (
+      await experienceProgressModel.findByParams({ params: { investorId, type: data.experienceType } })
+    ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
 
     let concurentDailyLoginCount = 0;
     const currentDate = new Date();
