@@ -20,6 +20,12 @@ export class ExperienceLevel {
     unique: false,
     default: '',
   })
+  linkTitle!: string;
+
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
   nftImage!: string;
 
   @Column('varchar', {

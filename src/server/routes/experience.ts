@@ -6,7 +6,7 @@ import { claimDailyVisitExperiece, mintExperienceLevel, verifyExperienceLevel } 
 const logger = new RequestLogger();
 export const experience = express.Router();
 
-experience.get('/experience/claim-daily-visit', authMiddleware, async (req, res, next) => {
+experience.post('/experience/claim-daily-visit', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
     const result = await claimDailyVisitExperiece(investorId);

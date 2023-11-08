@@ -88,7 +88,7 @@ export class Investor {
   twoFactorCodeSendHistory!: TwoFactorCodeSendHistory[];
 
   @OneToOne(() => ExperienceLevel, { nullable: true, cascade: true, eager: true, onDelete: 'CASCADE' })
-  @JoinColumn()
+  @JoinColumn({ name: 'experienceLevelId' })
   experienceLevel?: ExperienceLevel;
   @Column({ nullable: true })
   experienceLevelId?: number;
