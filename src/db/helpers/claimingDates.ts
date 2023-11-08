@@ -18,6 +18,14 @@ export const addOneMonth = (date: Date) => {
   return newDate;
 };
 
+export const addDays = (date: Date, days: number) => {
+  const newDate = new Date(date);
+
+  newDate.setDate(newDate.getDate() + days);
+
+  return newDate;
+};
+
 export const getClaimingDates = ({
   claimingDates,
   oldClaimingDates,
@@ -36,7 +44,7 @@ export const getClaimingDates = ({
   const result: {
     start: Date;
     end: Date;
-  } = { start: questEndAt, end: addOneMonth(questEndAt) };
+  } = { start: addDays(questEndAt, 3), end: addOneMonth(questEndAt) };
 
   if (claimingDates.start && new Date(claimingDates.start).getTime() < new Date(questEndAt).getTime()) {
     throw new BadRequestError(
