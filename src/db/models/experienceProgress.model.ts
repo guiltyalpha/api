@@ -22,23 +22,28 @@ export class ExperienceProgressModel extends BaseRepositoryService<ExperiencePro
     });
   }
 
-  findByParams(params: { experieceTaskId?: number; investorId?: number; type?: string }, relations?: string[]) {
+  findByParams({
+    params,
+    relations,
+    take,
+    skip,
+  }: {
+    params: Partial<ExperienceProgress>;
+    relations?: string[];
+    take?: number;
+    skip?: number;
+  }) {
     return getRepository(ExperienceProgress).find({
       where: { ...params },
+      take,
+      skip,
       relations,
+      order: { createdAt: 'DESC' },
     });
   }
 
-  async getEarnedExPointsByInvestor(investorId): Promise<number> {
-    const result = await getRepository(ExperienceProgress)
-      .createQueryBuilder('experienceProgress')
-      .select('experienceProgress.investorId', 'investorId')
-      .addSelect('SUM(experienceProgress.earnedPoints)', 'totalEarnedPoints')
-      .where('experienceProgress.investorId = :investorId', { investorId })
-      .groupBy('experienceProgress.investorId')
-      .getRawMany();
-
-    return result[0].totalEarnedPoints;
+  getCountByParams(params: Partial<ExperienceProgress>) {
+    return getRepository(ExperienceProgress).count(params);
   }
 
   deleteByParams(params: { experieceTaskId?: number; investorId?: number; type?: ExperienceTaskType }) {
