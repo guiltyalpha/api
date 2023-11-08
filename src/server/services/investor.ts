@@ -47,6 +47,7 @@ const log = new Logger();
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
+  const experienceLevel = await investorModel.getExpLevelById(investorId);
 
   let referrerCode;
   try {
@@ -57,6 +58,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
   }
 
   return {
+    experienceLevel: experienceLevel || null,
     analytics_id: investor.analytics_id,
     wallet: investor.walletUser?.address || null,
     currentLevel,
