@@ -24,6 +24,7 @@ const {
   EXPERIENCE_LEVEL_RPC_NODE,
 } = getConfig();
 import { ethers } from 'ethers';
+import { experienceLevelModel } from '../../db/models/experienceLevelModel';
 const log = new Logger();
 
 export const addExperience = async (
@@ -268,18 +269,8 @@ export const claimDailyVisitExperiece = async (investorId) => {
   return updatedDailyLoginProgresses;
 };
 
-export const mintProfile = async (investorId: number) => {
+export const mintExperienceLevel = async (investorId: number) => {
   try {
-    const investor = await investorModel.getByInvestorId(investorId);
-    const walletAddress = investor?.walletUser?.address;
-    if (walletAddress) {
-      throw new BadRequestError(
-        BadRequestErrorKeys.NotValidDataProvided,
-        `investor: ${investorId} does not have wallet user`,
-      );
-    }
-
-    const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
     const abi = [
       {
         inputs: [
@@ -307,6 +298,21 @@ export const mintProfile = async (investorId: number) => {
       },
     ];
 
+    const investor = await investorModel.getByInvestorId(investorId);
+    if (!investor) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor: ${investorId} does not exist`);
+    }
+
+    const walletAddress = investor?.walletUser?.address;
+    if (walletAddress) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `investor: ${investorId} does not have wallet user`,
+      );
+    }
+
+    const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
+
     const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
     const mintHash = await contract.getMintProfileHash(walletAddress, investorId);
     const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
@@ -321,4 +327,53 @@ export const mintProfile = async (investorId: number) => {
   } catch (error) {
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNativeTokenBalance');
   }
+};
+
+export const verifyExperienceLevel = async (investorId: number): Promise<boolean> => {
+  const abi = [
+    {
+      inputs: [
+        {
+          internalType: 'uint256',
+          name: 'userId',
+          type: 'uint256',
+        },
+      ],
+      name: 'isProfileMinted',
+      outputs: [
+        {
+          internalType: 'bool',
+          name: '',
+          type: 'bool',
+        },
+      ],
+      stateMutability: 'view',
+      type: 'function',
+    },
+  ];
+
+  const investor = await investorModel.getByInvestorId(investorId);
+  if (!investor) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor: ${investorId} does not exist`);
+  }
+
+  const walletAddress = investor?.walletUser?.address;
+  if (walletAddress) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `investor: ${investorId} does not have wallet user`,
+    );
+  }
+
+  const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
+
+  const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
+  const isProfileMinted = await contract.isProfileMinted();
+  if (isProfileMinted) {
+    const experienceLevelOne = await experienceLevelModel.getOneByParams({ level: 1 });
+    investor.experienceLevelId = experienceLevelOne?.id;
+    await investorModel.update(investor);
+  }
+
+  return isProfileMinted;
 };
