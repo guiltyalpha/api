@@ -386,6 +386,15 @@
 					"image": {
 						"type": "string"
 					},
+					"nftImage": {
+						"type": "string"
+					},
+					"contractAddress": {
+						"type": "string"
+					},
+					"chainId": {
+						"type": "string"
+					},
 					"benefits": {
 						"items": {
 							"type": "string"
@@ -429,6 +438,9 @@
 					"id",
 					"name",
 					"image",
+					"nftImage",
+					"contractAddress",
+					"chainId",
 					"benefits",
 					"pointsFrom",
 					"pointsTo",
@@ -474,6 +486,9 @@
 					"image": {
 						"type": "string"
 					},
+					"nftImage": {
+						"type": "string"
+					},
 					"benefits": {
 						"items": {
 							"type": "string"
@@ -490,6 +505,7 @@
 					"questLimit",
 					"level",
 					"image",
+					"nftImage",
 					"benefits"
 				],
 				"type": "object",

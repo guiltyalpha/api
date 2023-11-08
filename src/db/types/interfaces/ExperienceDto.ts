@@ -14,6 +14,7 @@ export class createExperienceLevelDto {
   questLimit!: number;
   level!: number;
   image!: string;
+  nftImage!: string;
   benefits!: string[];
 }
 
