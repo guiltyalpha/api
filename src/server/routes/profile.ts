@@ -1,13 +1,9 @@
 import express from 'express';
 import { RequestLogger } from '../services/logger';
-import {
-  getExperienceHistory,
-  getProfileExperience,
-  getQuestsByInvestor,
-  getRewardsByInvestor,
-} from '../services/profiles';
+import { getProfileExperience, getQuestsByInvestor, getRewardsByInvestor } from '../services/profiles';
 import { authMiddleware } from '../middlewares/authValidating';
 import { getFilterOptions } from '../helpers/routerHelpers';
+import { getExperienceHistory } from '../services/experience';
 
 const logger = new RequestLogger();
 

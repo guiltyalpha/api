@@ -37,6 +37,7 @@ import { notifications } from './notifications.controller';
 import { security } from './security';
 import { profile } from './profile';
 import { socials } from './socials';
+import { experience } from './experience';
 
 const session = createNamespace('cls-session');
 
@@ -93,6 +94,7 @@ router.get('/:redirect', async (req, res, next) => {
 router.use('/api', api);
 router.use('/', reflinkLoyaltyTask);
 
+api.use(experience);
 api.use(profile);
 api.use(security);
 api.use(socials);
