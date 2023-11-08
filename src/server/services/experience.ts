@@ -6,8 +6,24 @@ import { Logger } from '../services/logger';
 import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress';
 import { investorModel, taskProgressModel } from '../../db/models';
 import { ExperienceLevel, ExperienceProgress } from '../../db/entity';
-import { investor } from '../routes/investor';
-import { NotFoundError, NotFoundErrorKeys } from '../errors';
+import {
+  BadRequestError,
+  BadRequestErrorKeys,
+  InternalServerError,
+  InternalServerErrorKeys,
+  NotFoundError,
+  NotFoundErrorKeys,
+} from '../errors';
+import { getConfig } from '../config';
+import Web3 from 'web3';
+const web3 = new Web3();
+const {
+  CONTRACT_PRIVATE_KEY,
+  EXPERIENCE_LEVEL_CHAIN_ID,
+  EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
+  EXPERIENCE_LEVEL_RPC_NODE,
+} = getConfig();
+import { ethers } from 'ethers';
 const log = new Logger();
 
 export const addExperience = async (
@@ -26,6 +42,12 @@ export const addExperience = async (
       : await experienceTaskModel.findOneByType(data.experienceType);
   const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
   const experieceLevel: ExperienceLevel = await investorModel.getExpLevelById(investorId);
+
+  if (!experieceLevel) {
+    log.info(`Investor: ${investorId} does not have experience. Experience points do not count.`);
+    return;
+  }
+
   const uniqueExperienceTypes: ExperienceTaskType[] = [
     'connectTelegram',
     'connectTwitter',
@@ -244,4 +266,59 @@ export const claimDailyVisitExperiece = async (investorId) => {
   await experienceProgressModel.repository.save(updatedDailyLoginProgresses);
 
   return updatedDailyLoginProgresses;
+};
+
+export const mintProfile = async (investorId: number) => {
+  try {
+    const investor = await investorModel.getByInvestorId(investorId);
+    const walletAddress = investor?.walletUser?.address;
+    if (walletAddress) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `investor: ${investorId} does not have wallet user`,
+      );
+    }
+
+    const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
+    const abi = [
+      {
+        inputs: [
+          {
+            internalType: 'address',
+            name: 'sender',
+            type: 'address',
+          },
+          {
+            internalType: 'uint256',
+            name: 'userId',
+            type: 'uint256',
+          },
+        ],
+        name: 'getMintProfileHash',
+        outputs: [
+          {
+            internalType: 'bytes32',
+            name: '',
+            type: 'bytes32',
+          },
+        ],
+        stateMutability: 'view',
+        type: 'function',
+      },
+    ];
+
+    const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
+    const mintHash = await contract.getMintProfileHash(walletAddress, investorId);
+    const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
+    const { signature } = signer.sign(mintHash);
+
+    return {
+      signature,
+      investorId,
+      chainId: EXPERIENCE_LEVEL_CHAIN_ID,
+      contractAddress: EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
+    };
+  } catch (error) {
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNativeTokenBalance');
+  }
 };

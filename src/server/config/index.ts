@@ -524,6 +524,21 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X66EED_RPC_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  EXPERIENCE_LEVEL_CHAIN_ID!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  EXPERIENCE_LEVEL_CONTRACT_ADDRESS!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  EXPERIENCE_LEVEL_RPC_NODE!: string;
 }
 
 export const getConfig = (): ConfigDto => {
