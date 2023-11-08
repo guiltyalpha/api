@@ -225,6 +225,8 @@ const models: TsoaRoute.Models = {
             "bonusPointsPercentage": {"dataType":"double","required":true},
             "questLimit": {"dataType":"double","required":true},
             "level": {"dataType":"double","required":true},
+            "image": {"dataType":"string","required":true},
+            "benefits": {"dataType":"array","array":{"dataType":"string"},"required":true},
         },
         "additionalProperties": false,
     },

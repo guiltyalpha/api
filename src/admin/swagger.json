@@ -470,6 +470,15 @@
 					"level": {
 						"type": "number",
 						"format": "double"
+					},
+					"image": {
+						"type": "string"
+					},
+					"benefits": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
@@ -479,7 +488,9 @@
 					"bonusLuckyDrawPercentage",
 					"bonusPointsPercentage",
 					"questLimit",
-					"level"
+					"level",
+					"image",
+					"benefits"
 				],
 				"type": "object",
 				"additionalProperties": false
