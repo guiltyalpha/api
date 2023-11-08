@@ -168,7 +168,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ExperienceTaskType": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["connectTelegram"]},{"dataType":"enum","enums":["connectTwitter"]},{"dataType":"enum","enums":["connectDiscord"]},{"dataType":"enum","enums":["connectWallet"]},{"dataType":"enum","enums":["connectGoogle"]},{"dataType":"enum","enums":["registerWithTwitter"]},{"dataType":"enum","enums":["registerWithDiscord"]},{"dataType":"enum","enums":["registerWithGoogle"]},{"dataType":"enum","enums":["registerWithEmail"]},{"dataType":"enum","enums":["registerWithPhone"]},{"dataType":"enum","enums":["registerWithWallet"]},{"dataType":"enum","enums":["connect2fa"]},{"dataType":"enum","enums":["winGame"]},{"dataType":"enum","enums":["dailyLogin"]},{"dataType":"enum","enums":["inviteReferral"]},{"dataType":"enum","enums":["completeFirstTask"]},{"dataType":"enum","enums":["completeAllTasks"]},{"dataType":"enum","enums":["winScoreboardQuest"]},{"dataType":"enum","enums":["winLuckyDrawQuest"]},{"dataType":"enum","enums":["winGuaranteedQuest"]}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["connectTelegram"]},{"dataType":"enum","enums":["connectTwitter"]},{"dataType":"enum","enums":["connectDiscord"]},{"dataType":"enum","enums":["connectWallet"]},{"dataType":"enum","enums":["connectGoogle"]},{"dataType":"enum","enums":["registerWithTwitter"]},{"dataType":"enum","enums":["registerWithDiscord"]},{"dataType":"enum","enums":["registerWithGoogle"]},{"dataType":"enum","enums":["registerWithEmail"]},{"dataType":"enum","enums":["registerWithPhone"]},{"dataType":"enum","enums":["registerWithWallet"]},{"dataType":"enum","enums":["connect2fa"]},{"dataType":"enum","enums":["winGame"]},{"dataType":"enum","enums":["dailyLogin"]},{"dataType":"enum","enums":["inviteReferral"]},{"dataType":"enum","enums":["completeFirstTask"]},{"dataType":"enum","enums":["completeAllTasks"]},{"dataType":"enum","enums":["winScoreboardQuest"]},{"dataType":"enum","enums":["winLuckyDrawQuest"]},{"dataType":"enum","enums":["winGuaranteedQuest"]},{"dataType":"enum","enums":["customTaskExperience"]}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ExperienceTask": {
@@ -201,6 +201,8 @@ const models: TsoaRoute.Models = {
         "properties": {
             "id": {"dataType":"double","required":true},
             "name": {"dataType":"string","required":true},
+            "image": {"dataType":"string","required":true},
+            "benefits": {"dataType":"array","array":{"dataType":"string"},"required":true},
             "pointsFrom": {"dataType":"double","required":true},
             "pointsTo": {"dataType":"double","required":true},
             "bonusLuckyDrawPercentage": {"dataType":"double","required":true},
@@ -661,8 +663,8 @@ const models: TsoaRoute.Models = {
             "startAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
             "endAt": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
             "type": {"ref":"LoyaltyTaskType","required":true},
-            "experienceTask": {"ref":"ExperienceTask","required":true},
-            "experienceTaskId": {"dataType":"double","required":true},
+            "experienceTask": {"ref":"ExperienceTask"},
+            "experienceTaskId": {"dataType":"double"},
             "body": {"ref":"LoyaltyTaskBody","required":true},
             "sortOrder": {"dataType":"double","required":true},
             "required": {"dataType":"boolean","required":true},
@@ -707,6 +709,8 @@ const models: TsoaRoute.Models = {
             "walletUser": {"dataType":"union","subSchemas":[{"ref":"WalletUser"},{"dataType":"enum","enums":[null]}],"required":true},
             "twoFactorAuth": {"ref":"TwoFactorAuth","required":true},
             "twoFactorCodeSendHistory": {"dataType":"array","array":{"dataType":"refObject","ref":"TwoFactorCodeSendHistory"},"required":true},
+            "experienceLevel": {"ref":"ExperienceLevel"},
+            "experienceLevelId": {"dataType":"double"},
             "partnerProjects": {"dataType":"array","array":{"dataType":"refObject","ref":"PartnerProject"},"required":true},
             "lastActivity": {"dataType":"datetime","required":true},
         },
@@ -1102,7 +1106,7 @@ const models: TsoaRoute.Models = {
             "viewed": {"dataType":"boolean","required":true},
             "investor": {"ref":"Investor","required":true},
             "investorId": {"dataType":"double","required":true},
-            "payload": {"dataType":"nestedObjectLiteral","nestedProperties":{"message":{"dataType":"string","required":true},"questId":{"dataType":"double"}},"required":true},
+            "payload": {"dataType":"nestedObjectLiteral","nestedProperties":{"message":{"dataType":"string","required":true},"questLinkTitle":{"dataType":"string"},"questId":{"dataType":"double"}},"required":true},
             "createdAt": {"dataType":"datetime","required":true},
         },
         "additionalProperties": false,

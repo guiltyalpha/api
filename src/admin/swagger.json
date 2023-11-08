@@ -309,7 +309,8 @@
 					"completeAllTasks",
 					"winScoreboardQuest",
 					"winLuckyDrawQuest",
-					"winGuaranteedQuest"
+					"winGuaranteedQuest",
+					"customTaskExperience"
 				]
 			},
 			"ExperienceTask": {
@@ -382,6 +383,15 @@
 					"name": {
 						"type": "string"
 					},
+					"image": {
+						"type": "string"
+					},
+					"benefits": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
+					},
 					"pointsFrom": {
 						"type": "number",
 						"format": "double"
@@ -418,6 +428,8 @@
 				"required": [
 					"id",
 					"name",
+					"image",
+					"benefits",
 					"pointsFrom",
 					"pointsTo",
 					"bonusLuckyDrawPercentage",
@@ -1779,8 +1791,6 @@
 					"startAt",
 					"endAt",
 					"type",
-					"experienceTask",
-					"experienceTaskId",
 					"body",
 					"sortOrder",
 					"required",
@@ -1885,6 +1895,13 @@
 							"$ref": "#/components/schemas/TwoFactorCodeSendHistory"
 						},
 						"type": "array"
+					},
+					"experienceLevel": {
+						"$ref": "#/components/schemas/ExperienceLevel"
+					},
+					"experienceLevelId": {
+						"type": "number",
+						"format": "double"
 					},
 					"partnerProjects": {
 						"items": {
@@ -2995,6 +3012,9 @@
 					"payload": {
 						"properties": {
 							"message": {
+								"type": "string"
+							},
+							"questLinkTitle": {
 								"type": "string"
 							},
 							"questId": {
