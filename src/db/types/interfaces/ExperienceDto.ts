@@ -13,6 +13,8 @@ export class createExperienceLevelDto {
   bonusPointsPercentage!: number;
   questLimit!: number;
   level!: number;
+  image!: string;
+  benefits!: string[];
 }
 
 export type ExperienceTaskType =

@@ -24,6 +24,8 @@ export const createExperienceLevel = async (experienceLevelDto: createExperience
   experience.bonusPointsPercentage = experienceLevelDto.bonusPointsPercentage;
   experience.questLimit = experienceLevelDto.questLimit;
   experience.level = experienceLevelDto.level;
+  experience.benefits = experienceLevelDto.benefits;
+  experience.image = experienceLevelDto.image;
 
   return await experienceLevelRepository.save(experience);
 };
