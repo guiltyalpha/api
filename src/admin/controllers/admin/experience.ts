@@ -13,7 +13,6 @@ export class ExperienceController extends Controller {
 
   @Post('/level')
   public async createLevel(@Body() experienceLevelDto: createExperienceLevelDto) {
-    console.log('experienceLevelDto', experienceLevelDto);
     return createExperienceLevel(experienceLevelDto);
   }
 }
