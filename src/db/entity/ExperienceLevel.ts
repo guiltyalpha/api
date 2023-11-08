@@ -16,6 +16,18 @@ export class ExperienceLevel {
   })
   image!: string;
 
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  contractAddress!: string;
+
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  chainId!: string;
+
   @Column({
     type: 'jsonb',
     array: true,

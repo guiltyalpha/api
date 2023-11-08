@@ -16,7 +16,6 @@ experience.get('/experience/claim-daily-visit', authMiddleware, async (req, res,
     const result = await claimDailyVisitExperiece(investorId);
     res.send(result);
   } catch (err) {
-    console.log(err);
     next(err);
   }
 });
