@@ -6,12 +6,11 @@ import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { RequestLogger } from './logger';
 import { LoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
-import dateFormat from 'dateformat';
 import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
-import { ExperienceBodyType } from '../../db/types/interfaces/ExperienceDto';
 import { investorModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
+import { getConcurentLoginCount } from './experience';
 const logger = new RequestLogger();
 
 export const getRewardsByInvestor = async (
@@ -148,45 +147,5 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     dailyLoginData,
     totalExpPoints,
     levels,
-  };
-};
-
-async function getConcurentLoginCount(investorId: number): Promise<number> {
-  // получить count consecutive days достаточно
-  const loginDates: ExperienceProgress[] = (
-    await experienceProgressModel.findByParams({ params: { investorId, type: 'dailyLogin' } })
-  ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
-
-  let concurentDailyLoginCount = 0;
-  const currentDate = new Date();
-
-  while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
-    currentDate.setDate(currentDate.getDate() - 1);
-    concurentDailyLoginCount++;
-  }
-
-  return concurentDailyLoginCount;
-}
-export const getExperienceHistory = async ({
-  investorId,
-  page = 1,
-  perPage = 6,
-}: {
-  investorId: number;
-  page?: number;
-  perPage?: number;
-}) => {
-  const skip = (page - 1) * perPage;
-
-  const data = await experienceProgressModel.findByParams({
-    params: { investorId },
-    relations: ['experienceTask'],
-    take: perPage,
-    skip,
-  });
-
-  return {
-    data,
-    totalCount: await experienceProgressModel.getCountByParams({ investorId }),
   };
 };

@@ -5,7 +5,9 @@ import dateFormat from 'dateformat';
 import { Logger } from '../services/logger';
 import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress';
 import { investorModel, taskProgressModel } from '../../db/models';
-import { ExperienceLevel } from '../../db/entity';
+import { ExperienceLevel, ExperienceProgress } from '../../db/entity';
+import { investor } from '../routes/investor';
+import { NotFoundError, NotFoundErrorKeys } from '../errors';
 const log = new Logger();
 
 export const addExperience = async (
@@ -78,33 +80,34 @@ export const addExperience = async (
     experienceTask.body &&
     experienceTask.body.concurrentDailyLoginPoints
   ) {
-    const loginDates = (
-      await experienceProgressModel.findByParams({ params: { investorId, type: data.experienceType } })
-    ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
+    // const loginDates = (
+    //   await experienceProgressModel.findByParams({ params: { investorId, type: data.experienceType } })
+    // ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
 
-    let concurentDailyLoginCount = 0;
-    const currentDate = new Date();
+    // let concurentDailyLoginCount = 0;
+    // const currentDate = new Date();
 
-    if (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
-      log.info(`dailyVisit experience for current day already exists`);
-      return;
-    }
+    // if (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+    //   log.info(`dailyVisit experience for current day already exists`);
+    //   return;
+    // }
 
-    currentDate.setDate(currentDate.getDate() - 1);
+    // currentDate.setDate(currentDate.getDate() - 1);
 
-    while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
-      currentDate.setDate(currentDate.getDate() - 1);
-      concurentDailyLoginCount++;
-    }
+    // while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+    //   currentDate.setDate(currentDate.getDate() - 1);
+    //   concurentDailyLoginCount++;
+    // }
 
-    experienceTask.points = experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1]
-      ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1] +
-        calculateBonusPoints(
-          experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1],
-          experieceLevel,
-        )
-      : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
-    body.concurentDailyLoginCount = concurentDailyLoginCount;
+    experienceTask.points = 0;
+    // experienceTask.points = experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1]
+    //   ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1] +
+    //     calculateBonusPoints(
+    //       experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1],
+    //       experieceLevel,
+    //     )
+    //   : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
+    // body.concurentDailyLoginCount = concurentDailyLoginCount;
   }
 
   await experienceProgressModel.create({
@@ -172,4 +175,73 @@ export const subtractExperiencePoints = async (
   } else if (type === 'deleteAccount') {
     await experienceProgressModel.deleteByParams({ investorId });
   }
+};
+
+export async function getConcurentLoginCount(investorId: number): Promise<number> {
+  const loginDates: ExperienceProgress[] = (
+    await experienceProgressModel.findByParams({ params: { investorId, type: 'dailyLogin' } })
+  ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
+
+  let concurentDailyLoginCount = 0;
+  const currentDate = new Date();
+
+  while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+    currentDate.setDate(currentDate.getDate() - 1);
+    concurentDailyLoginCount++;
+  }
+
+  return concurentDailyLoginCount;
+}
+
+export const getExperienceHistory = async ({
+  investorId,
+  page = 1,
+  perPage = 6,
+}: {
+  investorId: number;
+  page?: number;
+  perPage?: number;
+}) => {
+  const skip = (page - 1) * perPage;
+
+  const data = await experienceProgressModel.findByParams({
+    params: { investorId },
+    relations: ['experienceTask'],
+    take: perPage,
+    skip,
+  });
+
+  return {
+    data,
+    totalCount: await experienceProgressModel.getCountByParams({ investorId }),
+  };
+};
+
+export const claimDailyVisitExperiece = async (investorId) => {
+  const dailyLoginTask: any = (await experienceTaskModel.findByParams({ type: 'dailyLogin' }))[0];
+  const dailyLoginProgresses = await experienceProgressModel.findByParams({
+    params: { type: 'dailyLogin', investorId },
+  });
+  const concurentDailyLoginCount = await getConcurentLoginCount(investorId);
+
+  if (!dailyLoginProgresses) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'dailyLoginProgresses is not found');
+  }
+
+  if (!dailyLoginTask || !dailyLoginTask.body || !dailyLoginTask.body.concurrentDailyLoginPoints) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'dailyLoginTask does not exist');
+  }
+
+  const updatedDailyLoginProgresses: ExperienceProgress[] = [];
+
+  for (let i = 0; i < concurentDailyLoginCount; i++) {
+    updatedDailyLoginProgresses.push({
+      ...dailyLoginProgresses[concurentDailyLoginCount - i - 1],
+      earnedPoints: dailyLoginTask.body.concurrentDailyLoginPoints[Math.min(i, 6)],
+    });
+  }
+
+  await experienceProgressModel.repository.save(updatedDailyLoginProgresses);
+
+  return updatedDailyLoginProgresses;
 };

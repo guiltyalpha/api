@@ -17,6 +17,9 @@ export class ExperienceTaskModel extends BaseRepositoryService<ExperienceTask> {
     return getRepository(ExperienceTask).find({
       where: { ...params },
       relations,
+      order: {
+        createdAt: 'DESC',
+      },
     });
   }
 }
