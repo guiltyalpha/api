@@ -11,7 +11,9 @@ export const isSuggestionLoyaltyTask = async (requestBody: any, loyaltyTask: Loy
     if (body?.regex) {
       return {
         status: new RegExp(body.regex).test(requestBody.description),
-        description: requestBody.description,
+        json: {
+          description: requestBody.description,
+        },
       };
     }
   } catch (e) {

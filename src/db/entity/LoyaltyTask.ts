@@ -3,6 +3,7 @@ import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColum
 import { LoyaltyTaskType, LoyaltyTaskBody } from '../types/interfaces/loyalty';
 import { LoyaltyProject } from './LoyaltyProject';
 import { TaskProgress } from './TaskProgress';
+import { ExperienceTask } from './ExperienceTask';
 
 @Entity()
 export class LoyaltyTask {
@@ -33,6 +34,12 @@ export class LoyaltyTask {
 
   @Column({ type: 'varchar', enum: LoyaltyTaskType })
   type!: LoyaltyTaskType;
+
+  @ManyToOne(() => ExperienceTask, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn()
+  experienceTask?: ExperienceTask;
+  @Column({ nullable: true, default: null })
+  experienceTaskId?: number;
 
   @Column('jsonb', {
     unique: false,

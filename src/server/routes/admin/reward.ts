@@ -12,7 +12,8 @@ import { createNft } from '../../services/reward/nft';
 import { createWhitelistReward } from '../../services/reward/whitelist';
 import { LoyaltyReward } from '../../../db/entity';
 import { createTokenRewards } from '../../services/reward/token';
-import { updateVerified } from '../../services/reward/reward';
+import { deleteReward, updateVerified } from '../../services/reward/reward';
+
 export const reward = Router();
 
 reward.post('/admin/reward/nft', fileUpload('file').single('image'), async (req, res, next) => {
@@ -62,6 +63,19 @@ reward.post('/admin/reward/verify', authMiddleware, async (req, res, next) => {
     const result = await updateVerified(req.body.questId);
 
     res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+reward.delete('/admin/reward/:id', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const rewardId = req.params.id;
+
+    await deleteReward(investorId, Number(rewardId));
+
+    res.send({ success: true });
   } catch (error) {
     next(error);
   }

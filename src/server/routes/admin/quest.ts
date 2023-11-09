@@ -7,6 +7,7 @@ import {
 } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { checkPartnerProjectOwnership } from '../../services/loyalty/partnerProject';
 import {
+  checkLoyaltyProjectExistsByLinkTitle,
   checkLoyaltyProjectOwnership,
   createLoyaltyProject,
   deleteById,
@@ -26,11 +27,14 @@ import { createToken } from '../../services/loyalty/tokens';
 import { createLoyaltyRewards, updateLoyaltyRewads } from '../../services/loyalty/loyaltyRewards.service';
 import { CreateLoyaltyRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { CreateContractDto } from '../../../db/types/interfaces/contractDto';
-import { investorModel } from '../../../db/models';
+import { investorModel, loyaltyProjectModel, partnerProjectModel } from '../../../db/models';
 import { Investor } from '../../../db/entity';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { isTelegramBotInvited } from '../../services/socialAuth/telegram';
+import { isTelegramBotInvited } from '../../services/auth/telegram';
+import { customAlphabet } from 'nanoid';
+const generateShortID = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 6);
+
 const logger = new RequestLogger();
 
 export const quest = Router();
@@ -49,10 +53,15 @@ quest.get('/admin/quest/preview-image', authMiddleware, async (req, res, next) =
 quest.get('/admin/quest/getAdminTasksSettings', authMiddleware, async (req, res, next) => {
   try {
     const { ADMIN_TASK_LIMIT, TELEGRAM_BOT_TRACKER } = getConfig();
+    const investorId = req['investorId'];
+    const partnerProjec = await partnerProjectModel.getByInvestorId(investorId);
+
     const response = {
       limit: ADMIN_TASK_LIMIT,
       tgBotLink: TELEGRAM_BOT_TRACKER,
+      questsCount: partnerProjec[0].loyaltyProjects.length,
     };
+
     logger.info(req, { response });
     res.send(response);
   } catch (error) {
@@ -100,14 +109,30 @@ quest.put(
   },
 );
 
+quest.get('/admin/quest/:link', authMiddleware, async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+
+    const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(projectLinkTitle);
+
+    logger.info(req, { loyaltyProjectModel });
+    res.send(loyaltyProject);
+  } catch (error) {
+    next(error);
+  }
+});
+
 quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyaltyProjectDto), async (req, res, next) => {
   try {
     const investorId = req['investorId'];
 
     const data = req.body as CreateLoyaltyProjectDto;
 
+    // const isLoyaltyProjectExists = await loyaltyProjectModel.getByParams({ linkTitle: req.body.linkTitle });
+    // if (isLoyaltyProjectExists) {
+    //   data.linkTitle += generateShortID();
+    // }
     const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
-
     const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
     logger.info(req, { response: { loyaltyProject } });

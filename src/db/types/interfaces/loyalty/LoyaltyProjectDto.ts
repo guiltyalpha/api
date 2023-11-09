@@ -1,6 +1,6 @@
 import { CreateLoyaltyTaskDto } from './LoyaltyTaskDto';
 import { IsArray, IsBoolean, IsDate, IsNumber, IsOptional, IsString } from 'class-validator';
-import { QuestType } from '.';
+import { QuestStatus, QuestType } from '.';
 import { Type } from 'class-transformer';
 
 export class CreateLoyaltyProjectDto {
@@ -91,6 +91,10 @@ export class CreateLoyaltyProjectDto {
   @IsOptional()
   @IsNumber()
   threshold?: number;
+
+  @IsOptional()
+  @IsString()
+  questStatus?: QuestStatus;
 }
 
 export class UpdateLoyaltyProjectDto {
@@ -170,6 +174,10 @@ export class UpdateLoyaltyProjectDto {
   @IsOptional()
   @IsString()
   preview_img?: string;
+
+  @IsOptional()
+  @IsString()
+  questStatus?: QuestStatus;
 }
 
 export class ClaimDto {

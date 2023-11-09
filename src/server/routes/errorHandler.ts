@@ -12,6 +12,7 @@ import {
   InternalServerError,
   InternalServerErrorKeys,
   BadRequestErrorKeys,
+  NotFoundError,
 } from '../errors';
 import { MulterError } from 'multer';
 
@@ -20,7 +21,7 @@ const logger = new RequestLogger();
 const ignoredRoutes = ['/loyalty-tasks/:loyaltyTaskId/checkTask'];
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
-  if (ignoredRoutes.includes(req.route.path)) {
+  if (req.route && req.route.path && ignoredRoutes.includes(req.route.path)) {
     return res.status(400).send({ ...err.body });
   }
 
@@ -59,7 +60,7 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
     err = new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature);
   }
 
-  if (err.code && err.code === 23505) {
+  if (err.code && err.code == 23505) {
     err = new ConflictError(ConflictErrorKeys.AccountAlreadyExists);
   }
 
@@ -67,7 +68,8 @@ export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, ne
     err instanceof UnauthorizedError ||
     err instanceof ForbiddenError ||
     err instanceof BadRequestError ||
-    err instanceof ConflictError
+    err instanceof ConflictError ||
+    err instanceof NotFoundError
     // err instanceof RateLimitError
   ) {
     return res.status(err.body.statusCode).send({ success: 'false', ...err.body });

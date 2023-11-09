@@ -1,4 +1,4 @@
-import { getRepository } from 'typeorm';
+import { FindConditions, ObjectLiteral, getRepository } from 'typeorm';
 import { LoyaltyReward } from '../entity/LoyaltyReward';
 
 class LoyaltyRewardModel {
@@ -54,6 +54,16 @@ class LoyaltyRewardModel {
 
   async deleteByProjectId(projectId: number) {
     return getRepository(LoyaltyReward).delete({ loyaltyProjectId: projectId });
+  }
+
+  async getByConditionsWithRelations(
+    conditions?: string | ObjectLiteral | FindConditions<LoyaltyReward> | FindConditions<LoyaltyReward>[],
+    relations?: string[],
+  ): Promise<LoyaltyReward[]> {
+    return getRepository(LoyaltyReward).find({
+      where: conditions,
+      relations,
+    });
   }
 }
 

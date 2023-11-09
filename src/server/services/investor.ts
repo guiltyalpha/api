@@ -18,6 +18,7 @@ import {
   emailUserModel,
   phoneUserModel,
   telegramUserModel,
+  discordTokenModel,
 } from '../../db/models/';
 
 import {
@@ -38,6 +39,7 @@ import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 import { verifyMessage } from 'ethers';
 import { constants } from '../config/constants';
+import { confirmDisconnect2FARecord } from './2fa/2faCode';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -46,6 +48,7 @@ const log = new Logger();
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
   const currentLevel = await getCurrentLevelByInvestor(investor);
+  const experienceLevel = await investorModel.getExpLevelById(investorId);
 
   let referrerCode;
   try {
@@ -56,6 +59,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
   }
 
   return {
+    experienceLevel: experienceLevel || null,
     analytics_id: investor.analytics_id,
     wallet: investor.walletUser?.address || null,
     currentLevel,
@@ -104,6 +108,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
       email: investor.emailUser?.email || null,
+      google: investor.googleUser?.email || null,
     },
     referralInfo: referralInfo,
     questInfo: {
@@ -172,7 +177,7 @@ export const deleteInvestor = async (investorId: number, deleteToken: string | u
     throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
   }
 
-  await discordUserModel.deleteByInvestorId(investorId);
+  await discordTokenModel.deleteByInvestorId(investorId);
   await emailUserModel.deleteByInvestorId(investorId);
   await googleUserModel.deleteByInvestorId(investorId);
   await phoneUserModel.deleteByInvestorId(investorId);
@@ -197,6 +202,9 @@ export const deletingInvestorWith2FA = async (investorId: number, code: string) 
 
   const isCodeValid = await confirmingVerificationCode(investorId, code);
   if (!isCodeValid) throw new BadRequestError(BadRequestErrorKeys.CodeIsNotValid);
+
+  await confirmDisconnect2FARecord(investorId);
+
   return {
     deleteToken: sign({ investorId }, `remove_${investor.twoFactorAuth.phoneNumber}`, { expiresIn: '60m' }),
   };

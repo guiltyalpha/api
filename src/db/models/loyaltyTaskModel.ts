@@ -1,6 +1,7 @@
 import { getRepository } from 'typeorm';
 
 import { LoyaltyTask } from '../../db/entity';
+import { NotFoundError, NotFoundErrorKeys } from '../../server/errors/NotFoundError';
 
 export class LoyaltyTaskModel {
   getByLoyaltyTaskId(loyaltyTaskId: number): Promise<LoyaltyTask> {
@@ -19,12 +20,17 @@ export class LoyaltyTaskModel {
   }
 
   async getById(id: number) {
-    return getRepository(LoyaltyTask).findOneOrFail(
-      { id },
-      {
-        relations: ['loyaltyProject'],
-      },
-    );
+    try {
+      const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail(
+        { id },
+        {
+          relations: ['loyaltyProject', 'experienceTask'],
+        },
+      );
+      return loyaltyTask;
+    } catch (error) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, error.message);
+    }
   }
 
   async update(loyaltyTask: LoyaltyTask) {
@@ -54,6 +60,12 @@ export class LoyaltyTaskModel {
         },
       },
       relations: ['loyaltyProject'],
+    });
+  }
+
+  async getByParams(criteria: Partial<LoyaltyTask>) {
+    return await getRepository(LoyaltyTask).find({
+      where: criteria,
     });
   }
 }

@@ -1,5 +1,5 @@
 import { loyaltyProjectModel, taskProgressModel } from '../../../db/models';
-import { QuestType } from '../../../db/types/interfaces/loyalty';
+import { QuestStatus, QuestType } from '../../../db/types/interfaces/loyalty';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 import { AdminNotificationsService } from '../notifications.service';
 
@@ -7,7 +7,7 @@ export const addWinnersToLuckyDraw = async () => {
   const projects = await loyaltyProjectModel.getProjectsByType(QuestType.LuckyDraw);
   projects
     .filter((project) => {
-      if (project.completed) return false;
+      if (project.questStatus !== QuestStatus.Active) return false;
       return new Date(project.endAt).getTime() <= new Date().getTime();
     })
     .map(async (project) => {

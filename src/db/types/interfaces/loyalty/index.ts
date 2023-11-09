@@ -169,7 +169,6 @@ export interface StickyMenuInvestorInfo {
 
 export interface GetLoyaltyProject {
   id: number;
-  completed: boolean;
   linkTitle: string;
   title: string;
   partnerProjects: PartnerProject[];
@@ -186,6 +185,7 @@ export interface GetLoyaltyProject {
   preview_img: string | null;
   fullRewards: { rewards: Array<LoyaltyReward & { tokenType?: TokenType }> };
   participants: number;
+  questStatus: string | null;
 }
 
 export interface LoyaltyTaskDashboard {
@@ -217,6 +217,12 @@ export interface LoyaltyProjectTokenAmountReward {
   tokenId?: number;
   reward: any;
   rewardId?: number;
+}
+
+export enum QuestStatus {
+  Active = 'Active',
+  Draft = 'Draft',
+  Completed = 'Completed',
 }
 
 export enum QuestType {

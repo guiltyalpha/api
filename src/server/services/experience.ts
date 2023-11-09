@@ -1,30 +1,60 @@
-import { experienceModel } from '../../db/models/experience.model';
+import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 import { ExperienceBodyType, ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 import dateFormat from 'dateformat';
 import { Logger } from '../services/logger';
 import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress';
 import { investorModel, taskProgressModel } from '../../db/models';
-import { ExperienceLevel } from '../../db/entity';
+import { ExperienceLevel, ExperienceProgress } from '../../db/entity';
+import {
+  BadRequestError,
+  BadRequestErrorKeys,
+  InternalServerError,
+  InternalServerErrorKeys,
+  NotFoundError,
+  NotFoundErrorKeys,
+} from '../errors';
+import { getConfig } from '../config';
+import Web3 from 'web3';
+const web3 = new Web3();
+const {
+  CONTRACT_PRIVATE_KEY,
+  EXPERIENCE_LEVEL_CHAIN_ID,
+  EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
+  EXPERIENCE_LEVEL_RPC_NODE,
+} = getConfig();
+import { ethers } from 'ethers';
+import { experienceLevelModel } from '../../db/models/experienceLevelModel';
 const log = new Logger();
 
 export const addExperience = async (
   investorId: number,
   data: {
     experienceType: ExperienceTaskType;
+    experienceId?: number;
     body?: ExperienceBodyType;
   },
   questId?: number,
 ) => {
   const body: Record<string, string | number | boolean> = {};
-  const experienceTask = await experienceModel.findOneByType(data.experienceType);
+  const experienceTask =
+    data.experienceType === 'customTaskExperience' && data.experienceId
+      ? await experienceTaskModel.findOneById(data.experienceId)
+      : await experienceTaskModel.findOneByType(data.experienceType);
   const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
-  const experieceLevel: ExperienceLevel = await investorModel.getExpLevelById(investorId);
+  const experieceLevel: ExperienceLevel | undefined = await investorModel.getExpLevelById(investorId);
+
+  if (!experieceLevel) {
+    log.info(`Investor: ${investorId} does not have experience. Experience points do not count.`);
+    return;
+  }
+
   const uniqueExperienceTypes: ExperienceTaskType[] = [
     'connectTelegram',
     'connectTwitter',
     'connectDiscord',
     'connectWallet',
+    'connectGoogle',
     'registerWithTwitter',
     'registerWithDiscord',
     'registerWithGoogle',
@@ -67,39 +97,51 @@ export const addExperience = async (
       : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
   }
 
-  if (
-    experienceTask.type == 'dailyLogin' &&
-    experienceProgress &&
-    experienceTask.body &&
-    experienceTask.body.concurrentDailyLoginPoints
-  ) {
-    const loginDates = (await experienceProgressModel.findByParams({ investorId, type: data.experienceType })).map(
-      (experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'),
-    );
+  if (experienceTask.type == 'dailyVisit' && experienceTask.body && experienceTask.body.concurrentDailyVisitPoints) {
+    // TODO should be removed, you may avoid extra query
+    const experienceProgresses = await experienceProgressModel.findByParams({
+      params: { investorId, type: data.experienceType },
+    });
 
-    let concurentDailyLoginCount = 0;
-    const currentDate = new Date();
-
-    if (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
-      log.info(`dailyVisit experience for current day already exists`);
-      return;
+    for (const progres of experienceProgresses) {
+      if (
+        `${progres.createdAt.getDate()}-${progres.createdAt.getMonth()}-${progres.createdAt.getFullYear()}` ===
+        `${new Date().getDate()}-${new Date().getMonth()}-${new Date().getFullYear()}`
+      ) {
+        console.log('duplicateDailyVisit');
+        return;
+      }
     }
+  }
 
-    currentDate.setDate(currentDate.getDate() - 1);
+  if (experienceTask.type == 'dailyVisit' && experienceTask.body && experienceTask.body.concurrentDailyVisitPoints) {
+    experienceTask.points = 0;
+  }
 
-    while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
-      currentDate.setDate(currentDate.getDate() - 1);
-      concurentDailyLoginCount++;
-    }
-
-    experienceTask.points = experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1]
-      ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1] +
-        calculateBonusPoints(
-          experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1],
-          experieceLevel,
-        )
-      : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
-    body.concurentDailyLoginCount = concurentDailyLoginCount;
+  if (experienceTask.type == 'dailyLogin' && experienceTask.body && experienceTask.body.concurrentDailyLoginPoints) {
+    // const loginDates = (
+    //   await experienceProgressModel.findByParams({ params: { investorId, type: data.experienceType } })
+    // ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
+    // let concurentDailyLoginCount = 0;
+    // const currentDate = new Date();
+    // if (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+    //   log.info(`dailyVisit experience for current day already exists`);
+    //   return;
+    // }
+    // currentDate.setDate(currentDate.getDate() - 1);
+    // while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+    //   currentDate.setDate(currentDate.getDate() - 1);
+    //   concurentDailyLoginCount++;
+    // }
+    // experienceTask.points = 0;
+    // experienceTask.points = experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1]
+    //   ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1] +
+    //     calculateBonusPoints(
+    //       experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1],
+    //       experieceLevel,
+    //     )
+    //   : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
+    // body.concurentDailyLoginCount = concurentDailyLoginCount;
   }
 
   await experienceProgressModel.create({
@@ -147,9 +189,11 @@ export const addExperienceOnCompleteTask = async (investor, loyaltyProjectId) =>
 
 export const subtractExperiencePoints = async (
   investorId: number,
-  type: 'discord' | 'twitter' | 'telegram' | 'wallet' | '2fa' | 'deleteAccount',
+  type: 'discord' | 'twitter' | 'telegram' | 'wallet' | '2fa' | 'google' | 'deleteAccount',
 ) => {
-  if (type === 'discord') {
+  if (type === 'google') {
+    await experienceProgressModel.deleteByParams({ investorId, type: 'registerWithGoogle' });
+  } else if (type === 'discord') {
     await experienceProgressModel.deleteByParams({ investorId, type: 'connectDiscord' });
     await experienceProgressModel.deleteByParams({ investorId, type: 'registerWithDiscord' });
   } else if (type === 'twitter') {
@@ -165,4 +209,182 @@ export const subtractExperiencePoints = async (
   } else if (type === 'deleteAccount') {
     await experienceProgressModel.deleteByParams({ investorId });
   }
+};
+
+export async function getConcurentVisitCount(investorId: number): Promise<number> {
+  const loginDates: ExperienceProgress[] = (
+    await experienceProgressModel.findByParams({ params: { investorId, type: 'dailyVisit' } })
+  ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
+
+  let concurentDailyLoginCount = 0;
+  const currentDate = new Date();
+
+  while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
+    currentDate.setDate(currentDate.getDate() - 1);
+    concurentDailyLoginCount++;
+  }
+
+  return concurentDailyLoginCount;
+}
+
+export const getExperienceHistory = async ({
+  investorId,
+  page = 1,
+  perPage = 6,
+}: {
+  investorId: number;
+  page?: number;
+  perPage?: number;
+}) => {
+  const skip = (page - 1) * perPage;
+
+  const data = await experienceProgressModel.findByParams({
+    params: { investorId },
+    relations: ['experienceTask'],
+    take: perPage,
+    skip,
+  });
+
+  return {
+    data,
+    totalCount: await experienceProgressModel.getCountByParams({ investorId }),
+  };
+};
+
+export const claimDailyVisitExperiece = async (investorId) => {
+  const dailyVisitTask: any = (await experienceTaskModel.findByParams({ type: 'dailyVisit' }))[0];
+  const dailyVisitProgresses = await experienceProgressModel.findByParams({
+    params: { type: 'dailyVisit', investorId },
+  });
+  const concurentDailyVisitCount = await getConcurentVisitCount(investorId);
+
+  if (!dailyVisitProgresses) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'dailyVisitProgresses is not found');
+  }
+
+  if (!dailyVisitTask || !dailyVisitTask.body || !dailyVisitTask.body.concurrentDailyVisitPoints) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'dailyVisitTask does not exist');
+  }
+
+  const updatedDailyVisitProgresses: ExperienceProgress[] = [];
+
+  for (let i = 0; i < concurentDailyVisitCount; i++) {
+    updatedDailyVisitProgresses.push({
+      ...dailyVisitProgresses[concurentDailyVisitCount - i - 1],
+      earnedPoints: dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)],
+    });
+  }
+
+  await experienceProgressModel.repository.save(updatedDailyVisitProgresses);
+
+  return updatedDailyVisitProgresses;
+};
+
+export const mintExperienceLevel = async (investorId: number) => {
+  try {
+    const abi = [
+      {
+        inputs: [
+          {
+            internalType: 'address',
+            name: 'sender',
+            type: 'address',
+          },
+          {
+            internalType: 'uint256',
+            name: 'userId',
+            type: 'uint256',
+          },
+        ],
+        name: 'getMintProfileHash',
+        outputs: [
+          {
+            internalType: 'bytes32',
+            name: '',
+            type: 'bytes32',
+          },
+        ],
+        stateMutability: 'view',
+        type: 'function',
+      },
+    ];
+
+    const investor = await investorModel.getByInvestorId(investorId);
+    if (!investor) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor: ${investorId} does not exist`);
+    }
+
+    const walletAddress = investor?.walletUser?.address;
+    if (!walletAddress) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `investor: ${investorId} does not have wallet user`,
+      );
+    }
+
+    const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
+
+    const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
+    const mintHash = await contract.getMintProfileHash(walletAddress, investorId);
+    const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
+    const { signature } = signer.sign(mintHash);
+
+    return {
+      signature,
+      investorId,
+      chainId: EXPERIENCE_LEVEL_CHAIN_ID,
+      contractAddress: EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
+    };
+  } catch (error) {
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNativeTokenBalance');
+  }
+};
+
+export const verifyExperienceLevel = async (investorId: number): Promise<boolean> => {
+  const abi = [
+    {
+      inputs: [
+        {
+          internalType: 'uint256',
+          name: 'userId',
+          type: 'uint256',
+        },
+      ],
+      name: 'isProfileMinted',
+      outputs: [
+        {
+          internalType: 'bool',
+          name: '',
+          type: 'bool',
+        },
+      ],
+      stateMutability: 'view',
+      type: 'function',
+    },
+  ];
+
+  const investor = await investorModel.getByInvestorId(investorId);
+  if (!investor) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor: ${investorId} does not exist`);
+  }
+
+  const walletAddress = investor?.walletUser?.address;
+  if (!walletAddress) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `investor: ${investorId} does not have wallet user`,
+    );
+  }
+
+  const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
+
+  const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
+  const isProfileMinted = await contract.isProfileMinted(investorId);
+  if (isProfileMinted) {
+    const experienceLevelOne = await experienceLevelModel.getOneByParams({ level: 1 });
+    investor.experienceLevelId = experienceLevelOne?.id;
+    await investorModel.update(investor);
+  }
+
+  return isProfileMinted;
 };

@@ -29,6 +29,7 @@ export class NotificationEntity {
   @Column('jsonb', { nullable: false, default: {} })
   payload: {
     questId?: number;
+    questLinkTitle?: string;
     message: string;
   };
 

@@ -13,6 +13,9 @@ export class createExperienceLevelDto {
   bonusPointsPercentage!: number;
   questLimit!: number;
   level!: number;
+  image!: string;
+  nftImage!: string;
+  benefits!: string[];
 }
 
 export type ExperienceTaskType =
@@ -20,6 +23,7 @@ export type ExperienceTaskType =
   | 'connectTwitter'
   | 'connectDiscord'
   | 'connectWallet'
+  | 'connectGoogle'
   | 'registerWithTwitter'
   | 'registerWithDiscord'
   | 'registerWithGoogle'
@@ -29,14 +33,17 @@ export type ExperienceTaskType =
   | 'connect2fa'
   | 'winGame'
   | 'dailyLogin'
+  | 'dailyVisit'
   | 'inviteReferral'
   | 'completeFirstTask'
   | 'completeAllTasks'
   | 'winScoreboardQuest'
   | 'winLuckyDrawQuest'
-  | 'winGuaranteedQuest';
+  | 'winGuaranteedQuest'
+  | 'customTaskExperience';
 
 export type ExperienceBodyType = {
   concurrentReferralPoints?: number;
   concurrentDailyLoginPoints?: number[];
+  concurrentDailyVisitPoints?: number[];
 };

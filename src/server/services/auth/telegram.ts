@@ -13,7 +13,6 @@ import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { Logger } from '../logger';
-import { countLoginConnections } from '.';
 const log = new Logger();
 
 export const telegramLoginService = () => {
@@ -38,11 +37,6 @@ export const telegramDisconnectUserService = async (investorId: number) => {
   const telegramUser = await telegramUserModel.getByInvestorId(investorId);
   if (!telegramUser) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User does not have telegram data');
 
-  const countConnections = await countLoginConnections(investorId);
-  if (countConnections === 1) {
-    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'You cannot disable the only login method');
-  }
-
   const questTwitterTasks = await taskProgressModel.getByConditionsWithRelations(
     {
       investorId,
@@ -57,6 +51,8 @@ export const telegramDisconnectUserService = async (investorId: number) => {
   await taskProgressModel.removeTaskProgresses(questTwitterTasks);
 
   await telegramUserModel.delete(telegramUser);
+
+  return { success: true };
 };
 
 export const isTelegramBotInvited = (group: string) => {

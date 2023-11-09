@@ -38,7 +38,7 @@ export class ExperienceProgress {
 
   @ManyToOne(() => ExperienceTask, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn()
-  ExperienceTask!: ExperienceTask;
+  experienceTask!: ExperienceTask;
   @Column({ nullable: false })
   experienceTaskId!: number;
 
