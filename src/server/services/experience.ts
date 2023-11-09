@@ -304,7 +304,7 @@ export const mintExperienceLevel = async (investorId: number) => {
     }
 
     const walletAddress = investor?.walletUser?.address;
-    if (walletAddress) {
+    if (!walletAddress) {
       throw new BadRequestError(
         BadRequestErrorKeys.NotValidDataProvided,
         `investor: ${investorId} does not have wallet user`,
