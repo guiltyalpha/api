@@ -3,7 +3,6 @@ import { ExperienceLevel, Investor } from '../entity';
 import { walletUserModel } from './walletUserModel';
 import { GameSession } from '../types/interfaces/investor';
 import { InvestorQueries } from '../queries/investorQueries';
-import { NotFoundError, NotFoundErrorKeys } from '../../server/errors';
 
 interface CreateInvestorData {
   username: string;

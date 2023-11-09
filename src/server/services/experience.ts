@@ -44,8 +44,6 @@ export const addExperience = async (
   const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
   const experieceLevel: ExperienceLevel | undefined = await investorModel.getExpLevelById(investorId);
 
-  console.log('experieceLevel', experieceLevel);
-
   if (!experieceLevel) {
     log.info(`Investor: ${investorId} does not have experience. Experience points do not count.`);
     return;
