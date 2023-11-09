@@ -7,7 +7,9 @@ export class TwitterUser {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column('varchar')
+  @Column('varchar', {
+    unique: true,
+  })
   twitterId!: string;
 
   @Column('varchar', { nullable: false })
