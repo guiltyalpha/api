@@ -6126,6 +6126,9 @@
 					},
 					"type": {
 						"$ref": "#/components/schemas/TokenType"
+					},
+					"whiteListingName": {
+						"type": "string"
 					}
 				},
 				"required": [

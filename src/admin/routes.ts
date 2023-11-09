@@ -2174,6 +2174,7 @@ const models: TsoaRoute.Models = {
             "loyaltyProjectId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "contractId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
             "type": {"ref":"TokenType","required":true},
+            "whiteListingName": {"dataType":"string"},
         },
         "additionalProperties": false,
     },

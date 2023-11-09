@@ -34,6 +34,10 @@ export class CreateLoyaltyRewardDto {
   @IsString()
   @IsEnum(TokenType)
   type: TokenType;
+
+  @IsString()
+  @IsOptional()
+  whiteListingName?: string;
 }
 
 export class CreateNftRewardDto {
