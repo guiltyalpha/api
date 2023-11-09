@@ -53,7 +53,7 @@ export const createLoyaltyRewards = async (projectId: number, rewards: CreateLoy
   }
 };
 
-export const updateLoyaltyRewads = async (projectId: number, rewards: CreateLoyaltyRewardDto[]) => {
+export const updateLoyaltyRewards = async (projectId: number, rewards: CreateLoyaltyRewardDto[]) => {
   for (const reward of rewards) {
     if (!reward.id) {
       throw new Error('single reward is requred for put method');

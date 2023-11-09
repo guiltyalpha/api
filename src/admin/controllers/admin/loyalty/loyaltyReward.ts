@@ -1,9 +1,10 @@
-import { Controller, Path, Body, Get, Post, Delete, Route, Tags, Security } from 'tsoa';
+import { Controller, Path, Body, Get, Post, Delete, Route, Tags, Security, Put } from 'tsoa';
 import {
   createLoyaltyRewards,
   deleteLoyaltyReward,
   getLoyaltyReward,
   getLoyaltyRewards,
+  updateLoyaltyRewards,
 } from '../../../services/loyalty/loyaltyReward';
 import { CreateLoyaltyRewardDto } from '../../../../db/types/interfaces/loyalty/reward';
 
@@ -29,6 +30,12 @@ export class LoyaltyRewardController extends Controller {
   @Post()
   public async createLoyaltyReward(@Path() projectId: number, @Body() rewards: CreateLoyaltyRewardDto[]) {
     await createLoyaltyRewards(projectId, rewards);
+    return { success: true };
+  }
+
+  @Put()
+  public async updateLoyaltyReward(@Path() projectId: number, @Body() rewards: CreateLoyaltyRewardDto[]) {
+    await updateLoyaltyRewards(projectId, rewards);
     return { success: true };
   }
 
