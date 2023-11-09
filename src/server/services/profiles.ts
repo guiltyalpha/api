@@ -45,7 +45,9 @@ export const getRewardsByInvestor = async (
       logger.error(err);
     }
 
-    rewards.push(reward);
+    if ((filterOptions.reward as string[]).includes(reward.contract.type)) {
+      rewards.push(reward);
+    }
   }
 
   if (isClaimed === 'true' || isClaimed === 'false') {
