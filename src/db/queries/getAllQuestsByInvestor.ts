@@ -57,7 +57,10 @@ export const generateGetQuests = function (contractType, status, search: string,
         rlp."projectType",
         rlp."threshold",
         rlp."eligibleUsersCount",
-        ldp."id" as "isWinner",
+        CASE 
+            WHEN LDP.id IS NOT NULL THEN true
+            ELSE false
+        END AS isWinner
         MIN(loyalty_reward."startPlace") as "startPlace",
         MAX(loyalty_reward."endPlace") as "endPlace",
         CASE
