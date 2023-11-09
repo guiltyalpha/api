@@ -97,12 +97,7 @@ export const addExperience = async (
       : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
   }
 
-  if (
-    experienceTask.type == 'dailyLogin' &&
-    experienceProgress &&
-    experienceTask.body &&
-    experienceTask.body.concurrentDailyLoginPoints
-  ) {
+  if (experienceTask.type == 'dailyLogin' && experienceTask.body && experienceTask.body.concurrentDailyLoginPoints) {
     // const loginDates = (
     //   await experienceProgressModel.findByParams({ params: { investorId, type: data.experienceType } })
     // ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
