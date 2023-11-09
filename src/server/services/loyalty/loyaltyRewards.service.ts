@@ -96,7 +96,7 @@ export const createLoyaltyRewards = async (
         loyaltyReward.id = Number(reward.id);
       }
 
-      log.info(`createLoyaltyReward ${ loyaltyReward }`);
+      log.info(`createLoyaltyReward ${loyaltyReward}`);
       await queryRunner.manager.save(LoyaltyReward, loyaltyReward);
     }
 
