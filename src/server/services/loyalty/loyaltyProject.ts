@@ -302,6 +302,7 @@ export async function getBaseProjectInfo(loyaltyProject: LoyaltyProject, investo
     projectType: loyaltyProject.projectType,
     threshold: loyaltyProject.threshold,
     eligibleUsersCount: loyaltyProject.eligibleUsersCount,
+    questStatus: loyaltyProject.questStatus,
   };
 
   return project;
