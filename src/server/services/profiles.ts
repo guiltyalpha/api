@@ -19,6 +19,10 @@ export const getRewardsByInvestor = async (
   filterOptions: LoyaltyProjectFilterOptions,
   isClaimed: string | undefined,
 ): Promise<any> => {
+  // TODO: should be refactored
+  const search = filterOptions.search;
+  filterOptions.search = '';
+
   filterOptions.reward =
     filterOptions.reward.length == 0
       ? [LoyaltyProjectRewards.NFT, LoyaltyProjectRewards.Token, LoyaltyProjectRewards.Whitelist]
@@ -39,6 +43,10 @@ export const getRewardsByInvestor = async (
       ...investorRewards[i],
       isClaimed: false,
     };
+
+    if (!reward.contract.name.toLocaleLowerCase().includes(search.toLocaleLowerCase())) {
+      continue;
+    }
 
     try {
       reward.isClaimed = await getClaimingStatus(
