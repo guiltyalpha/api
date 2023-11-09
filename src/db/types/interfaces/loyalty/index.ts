@@ -169,7 +169,6 @@ export interface StickyMenuInvestorInfo {
 
 export interface GetLoyaltyProject {
   id: number;
-  completed: boolean;
   linkTitle: string;
   title: string;
   partnerProjects: PartnerProject[];

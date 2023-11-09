@@ -770,7 +770,6 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 		   	SELECT
 				lp."questStatus" AS "questStatus",
 		   		lp."id" AS "id",
-				lp."completed" AS "completed",
 		   		jsonb_agg(
 		   			json_build_object(
 		   				'logo', pp."logo",
@@ -825,7 +824,6 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 		)
 		  SELECT
 			rlp."id",
-			rlp."completed",
 			rlp."linkTitle",
 			rlp."title",
 		   	rlp."partnerProjects",
@@ -1401,7 +1399,6 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	"resultLoyaltyProject" AS (
 	   	SELECT
 	   		lp."id" AS "id",
-			lp."completed" AS "completed",
 	   		jsonb_agg(
 				jsonb_build_object(
 	   				'logo', pp."logo",
@@ -1456,7 +1453,6 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	)
 	  SELECT
 	  	rlp."id",
-		rlp."completed",
 		rlp."linkTitle",
 		rlp."title",
 	   	rlp."partnerProjects",

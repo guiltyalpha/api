@@ -72,9 +72,6 @@ export class LoyaltyProject {
   @Column('timestamp', { nullable: true })
   claimingEndAt!: Date;
 
-  @Column('boolean', { default: false })
-  completed?: boolean;
-
   @Column('boolean', { default: true })
   featured: boolean;
 

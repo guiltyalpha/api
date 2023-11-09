@@ -1,6 +1,6 @@
 import { getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../src/db/entity';
-import { QuestType } from '../../src/db/types/interfaces/loyalty';
+import { QuestStatus, QuestType } from '../../src/db/types/interfaces/loyalty';
 
 export const populateLoyaltyProject = async () => {
   const loyaltyProjectRepository = getRepository(LoyaltyProject);
@@ -23,7 +23,7 @@ export const populateLoyaltyProject = async () => {
       endAt: nextYearDate,
       claimingStartAt: new Date(),
       claimingEndAt: new Date(),
-      completed: false,
+      questStatus: QuestStatus.Active,
       featured: true,
       preview_img: 'test-preview-img1.jpg',
       visible: true,
@@ -45,7 +45,7 @@ export const populateLoyaltyProject = async () => {
       endAt: nextYearDate,
       claimingStartAt: new Date(),
       claimingEndAt: new Date(),
-      completed: false,
+      questStatus: QuestStatus.Active,
       featured: false,
       preview_img: 'test-preview-img2.jpg',
       visible: false,
@@ -67,7 +67,7 @@ export const populateLoyaltyProject = async () => {
       endAt: nextYearDate,
       claimingStartAt: new Date(),
       claimingEndAt: new Date(),
-      completed: true,
+      questStatus: QuestStatus.Completed,
       featured: true,
       preview_img: 'test-preview-img3.jpg',
       visible: true,

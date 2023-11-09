@@ -34,7 +34,7 @@ export const GET_SCOREBOARD = `
     		lp."id" AS "id",
     		lp."projectType" AS "type",
     		lp."endAt" AS "endAt",
-    		COALESCE(lp."completed", FALSE) AS "completed",
+    		(COALESCE(lp."questStatus", $5) = $6) AS "completed",
     		lp."threshold" AS "threshold",
     		lp."eligibleUsersCount" AS "eligibleUsersCount"
     	FROM "loyalty_project" AS lp
@@ -154,7 +154,7 @@ export const GET_SCOREBOARD_PAGINATE = `
     		lp."id" AS "id",
     		lp."projectType" AS "type",
     		lp."endAt" AS "endAt",
-    		COALESCE(lp."completed", FALSE) AS "completed",
+    		(COALESCE(lp."questStatus", $7) = $8) AS "completed",
     		lp."threshold" AS "threshold",
     		lp."eligibleUsersCount" AS "eligibleUsersCount"
     	FROM "loyalty_project" AS lp

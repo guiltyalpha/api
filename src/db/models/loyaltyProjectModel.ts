@@ -21,19 +21,20 @@ import {
   LoyaltyProjectStatuses,
   LoyaltyTaskStatus,
   LoyaltyTaskType,
+  QuestStatus,
   QuestType,
 } from '../types/interfaces/loyalty';
 import { getLoyaltyProjectLocalizedQuery, getLoyaltyProjectQuery } from '../queries/loyaltyProjectQueries';
 
 class LoyaltyProjectModel {
-  getCompleted() {
+  getNotCompleted() {
     return (
       getRepository(LoyaltyProject)
         .createQueryBuilder('loyaltyProject')
         // .where('loyaltyProject.claimingEndAt <= now()')
         // .andWhere('COALESCE(loyaltyProject.body -> "scoreboardRewards" ->> "minTokensAmount", 0) > 0')
         .where('loyaltyProject.endAt <= now()')
-        .andWhere('loyaltyProject.completed = :completed', { completed: false })
+        .andWhere('loyaltyProject.questStatus != :completed', { completed: QuestStatus.Completed })
         .getMany()
     );
   }
@@ -275,7 +276,7 @@ class LoyaltyProjectModel {
         id: loyaltyProjectId,
       },
       {
-        completed: true,
+        questStatus: QuestStatus.Completed,
       },
     );
   }
