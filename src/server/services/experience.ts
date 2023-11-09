@@ -97,27 +97,43 @@ export const addExperience = async (
       : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
   }
 
+  if (experienceTask.type == 'dailyVisit' && experienceTask.body && experienceTask.body.concurrentDailyVisitPoints) {
+    // TODO should be removed, you may avoid extra query
+    const experienceProgresses = await experienceProgressModel.findByParams({
+      params: { investorId, type: data.experienceType },
+    });
+
+    for (const progres of experienceProgresses) {
+      if (
+        `${progres.createdAt.getDate()}-${progres.createdAt.getMonth()}-${progres.createdAt.getFullYear()}` ===
+        `${new Date().getDate()}-${new Date().getMonth()}-${new Date().getFullYear()}`
+      ) {
+        console.log('duplicateDailyVisit');
+        return;
+      }
+    }
+  }
+
+  if (experienceTask.type == 'dailyVisit' && experienceTask.body && experienceTask.body.concurrentDailyVisitPoints) {
+    experienceTask.points = 0;
+  }
+
   if (experienceTask.type == 'dailyLogin' && experienceTask.body && experienceTask.body.concurrentDailyLoginPoints) {
     // const loginDates = (
     //   await experienceProgressModel.findByParams({ params: { investorId, type: data.experienceType } })
     // ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
-
     // let concurentDailyLoginCount = 0;
     // const currentDate = new Date();
-
     // if (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
     //   log.info(`dailyVisit experience for current day already exists`);
     //   return;
     // }
-
     // currentDate.setDate(currentDate.getDate() - 1);
-
     // while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
     //   currentDate.setDate(currentDate.getDate() - 1);
     //   concurentDailyLoginCount++;
     // }
-
-    experienceTask.points = 0;
+    // experienceTask.points = 0;
     // experienceTask.points = experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1]
     //   ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1] +
     //     calculateBonusPoints(
@@ -195,9 +211,9 @@ export const subtractExperiencePoints = async (
   }
 };
 
-export async function getConcurentLoginCount(investorId: number): Promise<number> {
+export async function getConcurentVisitCount(investorId: number): Promise<number> {
   const loginDates: ExperienceProgress[] = (
-    await experienceProgressModel.findByParams({ params: { investorId, type: 'dailyLogin' } })
+    await experienceProgressModel.findByParams({ params: { investorId, type: 'dailyVisit' } })
   ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
 
   let concurentDailyLoginCount = 0;
@@ -236,32 +252,32 @@ export const getExperienceHistory = async ({
 };
 
 export const claimDailyVisitExperiece = async (investorId) => {
-  const dailyLoginTask: any = (await experienceTaskModel.findByParams({ type: 'dailyLogin' }))[0];
-  const dailyLoginProgresses = await experienceProgressModel.findByParams({
-    params: { type: 'dailyLogin', investorId },
+  const dailyVisitTask: any = (await experienceTaskModel.findByParams({ type: 'dailyVisit' }))[0];
+  const dailyVisitProgresses = await experienceProgressModel.findByParams({
+    params: { type: 'dailyVisit', investorId },
   });
-  const concurentDailyLoginCount = await getConcurentLoginCount(investorId);
+  const concurentDailyVisitCount = await getConcurentVisitCount(investorId);
 
-  if (!dailyLoginProgresses) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'dailyLoginProgresses is not found');
+  if (!dailyVisitProgresses) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'dailyVisitProgresses is not found');
   }
 
-  if (!dailyLoginTask || !dailyLoginTask.body || !dailyLoginTask.body.concurrentDailyLoginPoints) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'dailyLoginTask does not exist');
+  if (!dailyVisitTask || !dailyVisitTask.body || !dailyVisitTask.body.concurrentDailyVisitPoints) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'dailyVisitTask does not exist');
   }
 
-  const updatedDailyLoginProgresses: ExperienceProgress[] = [];
+  const updatedDailyVisitProgresses: ExperienceProgress[] = [];
 
-  for (let i = 0; i < concurentDailyLoginCount; i++) {
-    updatedDailyLoginProgresses.push({
-      ...dailyLoginProgresses[concurentDailyLoginCount - i - 1],
-      earnedPoints: dailyLoginTask.body.concurrentDailyLoginPoints[Math.min(i, 6)],
+  for (let i = 0; i < concurentDailyVisitCount; i++) {
+    updatedDailyVisitProgresses.push({
+      ...dailyVisitProgresses[concurentDailyVisitCount - i - 1],
+      earnedPoints: dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)],
     });
   }
 
-  await experienceProgressModel.repository.save(updatedDailyLoginProgresses);
+  await experienceProgressModel.repository.save(updatedDailyVisitProgresses);
 
-  return updatedDailyLoginProgresses;
+  return updatedDailyVisitProgresses;
 };
 
 export const mintExperienceLevel = async (investorId: number) => {
