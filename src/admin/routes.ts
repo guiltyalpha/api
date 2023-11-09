@@ -163,12 +163,12 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ExperienceBodyType": {
         "dataType": "refAlias",
-        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"concurrentDailyLoginPoints":{"dataType":"array","array":{"dataType":"double"}},"concurrentReferralPoints":{"dataType":"double"}},"validators":{}},
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{"concurrentDailyVisitPoints":{"dataType":"array","array":{"dataType":"double"}},"concurrentDailyLoginPoints":{"dataType":"array","array":{"dataType":"double"}},"concurrentReferralPoints":{"dataType":"double"}},"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ExperienceTaskType": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["connectTelegram"]},{"dataType":"enum","enums":["connectTwitter"]},{"dataType":"enum","enums":["connectDiscord"]},{"dataType":"enum","enums":["connectWallet"]},{"dataType":"enum","enums":["connectGoogle"]},{"dataType":"enum","enums":["registerWithTwitter"]},{"dataType":"enum","enums":["registerWithDiscord"]},{"dataType":"enum","enums":["registerWithGoogle"]},{"dataType":"enum","enums":["registerWithEmail"]},{"dataType":"enum","enums":["registerWithPhone"]},{"dataType":"enum","enums":["registerWithWallet"]},{"dataType":"enum","enums":["connect2fa"]},{"dataType":"enum","enums":["winGame"]},{"dataType":"enum","enums":["dailyLogin"]},{"dataType":"enum","enums":["inviteReferral"]},{"dataType":"enum","enums":["completeFirstTask"]},{"dataType":"enum","enums":["completeAllTasks"]},{"dataType":"enum","enums":["winScoreboardQuest"]},{"dataType":"enum","enums":["winLuckyDrawQuest"]},{"dataType":"enum","enums":["winGuaranteedQuest"]},{"dataType":"enum","enums":["customTaskExperience"]}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["connectTelegram"]},{"dataType":"enum","enums":["connectTwitter"]},{"dataType":"enum","enums":["connectDiscord"]},{"dataType":"enum","enums":["connectWallet"]},{"dataType":"enum","enums":["connectGoogle"]},{"dataType":"enum","enums":["registerWithTwitter"]},{"dataType":"enum","enums":["registerWithDiscord"]},{"dataType":"enum","enums":["registerWithGoogle"]},{"dataType":"enum","enums":["registerWithEmail"]},{"dataType":"enum","enums":["registerWithPhone"]},{"dataType":"enum","enums":["registerWithWallet"]},{"dataType":"enum","enums":["connect2fa"]},{"dataType":"enum","enums":["winGame"]},{"dataType":"enum","enums":["dailyLogin"]},{"dataType":"enum","enums":["dailyVisit"]},{"dataType":"enum","enums":["inviteReferral"]},{"dataType":"enum","enums":["completeFirstTask"]},{"dataType":"enum","enums":["completeAllTasks"]},{"dataType":"enum","enums":["winScoreboardQuest"]},{"dataType":"enum","enums":["winLuckyDrawQuest"]},{"dataType":"enum","enums":["winGuaranteedQuest"]},{"dataType":"enum","enums":["customTaskExperience"]}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ExperienceTask": {
@@ -2136,6 +2136,7 @@ const models: TsoaRoute.Models = {
             "previewImage": {"dataType":"string"},
             "backgroundImage": {"dataType":"string"},
             "preview_img": {"dataType":"string"},
+            "questStatus": {"ref":"QuestStatus"},
         },
         "additionalProperties": false,
     },
@@ -2173,7 +2174,6 @@ const models: TsoaRoute.Models = {
             "loyaltyProjectId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "contractId": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}],"required":true},
             "type": {"ref":"TokenType","required":true},
-            "whiteListingName": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -4236,6 +4236,33 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.createLoyaltyReward.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.put('/admin/loyalty-project/:projectId/loyalty-reward',
+            authenticateMiddleware([{"jwt":[]}]),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyRewardController)),
+            ...(fetchMiddlewares<RequestHandler>(LoyaltyRewardController.prototype.updateLoyaltyReward)),
+
+            function LoyaltyRewardController_updateLoyaltyReward(request: any, response: any, next: any) {
+            const args = {
+                    projectId: {"in":"path","name":"projectId","required":true,"dataType":"double"},
+                    rewards: {"in":"body","name":"rewards","required":true,"dataType":"array","array":{"dataType":"refObject","ref":"CreateLoyaltyRewardDto"}},
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new LoyaltyRewardController();
+
+
+              const promise = controller.updateLoyaltyReward.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
