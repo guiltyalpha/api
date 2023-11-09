@@ -10,7 +10,7 @@ import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { investorModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
-import { getConcurentLoginCount } from './experience';
+import { getConcurentVisitCount } from './experience';
 import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
 const logger = new RequestLogger();
 
@@ -114,7 +114,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
   const investor = await investorModel.findOneByParams({ id: investorId }, ['experienceLevel']);
 
   if (!investor) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound);
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor ${investorId} do not have experienceLevel`);
   }
 
   const levels: (ExperienceLevel & { isClaimed: boolean })[] = [];
@@ -133,9 +133,11 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
 
   const allExperieceTasks = await experienceTaskModel.findByParams({});
 
-  const dailyLoginExperieceTask = allExperieceTasks.find((elem) => elem.type === 'dailyLogin');
+  const dailyVisitExperieceTask = allExperieceTasks.find((elem) => elem.type === 'dailyVisit');
   const totalExpPoints = experienceProgresses.reduce((total, progress) => total + progress.earnedPoints, 0);
+  const dailyExperienceProgresses = experienceProgresses.filter((progress) => progress.type == 'dailyVisit');
 
+  experienceProgresses;
   const uniqueCompletedTypes: string[] = [
     ...new Set(experienceProgresses.map((progress) => progress.experienceTask.type)),
   ];
@@ -143,23 +145,24 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
   const notCompletedExpTasks = allExperieceTasks.filter((exTask) => !uniqueCompletedTypes.includes(exTask.type));
 
   if (
-    !dailyLoginExperieceTask ||
-    !dailyLoginExperieceTask.body ||
-    !dailyLoginExperieceTask.body.concurrentDailyLoginPoints
+    !dailyVisitExperieceTask ||
+    !dailyVisitExperieceTask.body ||
+    !dailyVisitExperieceTask.body.concurrentDailyVisitPoints
   ) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound);
   }
 
-  const consecutiveDays = await getConcurentLoginCount(investorId);
-  const dailyLoginData: { points: number; completed: boolean }[] = [];
+  const consecutiveDays = await getConcurentVisitCount(investorId);
+  const dailyLoginData: { points: number; completed: boolean; isClaimed: boolean }[] = [];
 
   for (let i = 0; i < Math.max(consecutiveDays, 7); i++) {
     dailyLoginData.push({
       points:
         i < 7
-          ? dailyLoginExperieceTask.body.concurrentDailyLoginPoints[i]
-          : dailyLoginExperieceTask.body.concurrentDailyLoginPoints[6],
+          ? dailyVisitExperieceTask.body.concurrentDailyVisitPoints[i]
+          : dailyVisitExperieceTask.body.concurrentDailyVisitPoints[6],
       completed: i < consecutiveDays ? true : false,
+      isClaimed: dailyExperienceProgresses[i] ? dailyExperienceProgresses[i].earnedPoints != 0 : false,
     });
   }
 
