@@ -153,10 +153,10 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
   }
 
   const consecutiveDays = await getConcurentVisitCount(investorId);
-  const dailyLoginData: { points: number; completed: boolean; isClaimed: boolean }[] = [];
+  const dailyVisitData: { points: number; completed: boolean; isClaimed: boolean }[] = [];
 
   for (let i = 0; i < Math.max(consecutiveDays, 7); i++) {
-    dailyLoginData.push({
+    dailyVisitData.push({
       points:
         i < 7
           ? dailyVisitExperieceTask.body.concurrentDailyVisitPoints[i]
@@ -168,7 +168,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
 
   return {
     notCompletedExpTasks,
-    dailyLoginData,
+    dailyVisitData,
     totalExpPoints,
     levels,
   };
