@@ -20,10 +20,5 @@ export class TelegramEntryDto {
 
   @Expose()
   @IsString()
-  @IsOptional()
-  photo_url?: string;
-
-  @Expose()
-  @IsString()
   username!: string;
 }
