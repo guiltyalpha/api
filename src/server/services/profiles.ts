@@ -11,6 +11,7 @@ import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { investorModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
 import { getConcurentLoginCount } from './experience';
+import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
 const logger = new RequestLogger();
 
 export const getRewardsByInvestor = async (
@@ -18,8 +19,13 @@ export const getRewardsByInvestor = async (
   filterOptions: LoyaltyProjectFilterOptions,
   isClaimed: string | undefined,
 ): Promise<any> => {
+  filterOptions.reward =
+    filterOptions.reward.length == 0
+      ? [LoyaltyProjectRewards.NFT, LoyaltyProjectRewards.Token, LoyaltyProjectRewards.Whitelist]
+      : filterOptions.reward;
   const investorQuests = await getQuestsByInvestor(investorId, filterOptions);
   const investorQuestIds = investorQuests.filter((quest) => quest.isWinner).map((quest) => quest.id);
+
   const investorRewards = await loyaltyRewardModel.getByConditionsWithRelations(
     {
       loyaltyProjectId: In(investorQuestIds),
@@ -45,7 +51,9 @@ export const getRewardsByInvestor = async (
       logger.error(err);
     }
 
-    rewards.push(reward);
+    if ((filterOptions.reward as string[]).includes(reward.contract.type)) {
+      rewards.push(reward);
+    }
   }
 
   if (isClaimed === 'true' || isClaimed === 'false') {
@@ -78,9 +86,10 @@ export const getQuestsByInvestor = async (
     }
 
     currElem.isWinner =
-      currElem.isWinner || // lucky draw check
-      currElem.threshold <= currElem.earnedPoints || // guaranteed check
-      (currElem.startPlace <= currElem.place && currElem.endPlace >= currElem.place); // scoreboard check
+      (currElem.isWinner || // lucky draw check
+        currElem.threshold <= currElem.earnedPoints || // guaranteed check
+        (currElem.startPlace <= currElem.place && currElem.endPlace >= currElem.place)) &&
+      currElem.endAt <= new Date(); // scoreboard check
 
     quests.push(currElem);
   }
