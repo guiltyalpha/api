@@ -29,7 +29,8 @@ export const COMPILE_REWARDS = `
 	   			jsonb_build_object(
 	   				'symbol', "resultTokens"."symbol",
 	   				'logo', "resultTokens"."logo",
-	   				'amount', "resultTokens"."amount"
+	   				'amount', "resultTokens"."amount",
+					'type', "resultTokens"."type"
 	   			)
 	   		) AS "rewards"
 	   	FROM "resultTokens"
