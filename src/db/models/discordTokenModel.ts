@@ -51,6 +51,10 @@ class DiscordTokenModel {
     return getRepository(DiscordToken).remove(discordToken);
   }
 
+  deleteByInvestorId(investorId: number) {
+    return getRepository(DiscordToken).delete({ investorId });
+  }
+
   private isAccessTokenValid(discordTokenData: DiscordToken) {
     return Math.round(Date.now() / 1000) < new Date(discordTokenData.expiredIn).getTime();
   }

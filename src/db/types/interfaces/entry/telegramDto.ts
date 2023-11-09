@@ -1,5 +1,5 @@
 import { Expose } from 'class-transformer';
-import { IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 export class TelegramEntryDto {
   @Expose()
@@ -19,6 +19,7 @@ export class TelegramEntryDto {
   id!: string;
 
   @Expose()
+  @IsOptional()
   @IsString()
   photo_url?: string;
 

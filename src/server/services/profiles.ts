@@ -69,14 +69,17 @@ export const getQuestsByInvestor = async (
   filterOptions: LoyaltyProjectFilterOptions,
   projetType = 'scoreboard,guaranteed,luckydraw',
 ): Promise<any> => {
-  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || `'expired','participating','win'`;
+  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || ``;
   const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',') || `'nft','token','whitelist','aq'`;
   const search = filterOptions.search;
   const visible = filterOptions.visible;
   const projectType = projetType.split(',');
 
   const manager = getManager();
-  const loyaltyProjectWins = await manager.query(generateGetQuests(rewardTypes, status, search, visible), [investorId]);
+  const loyaltyProjectWins = await manager.query(
+    generateGetQuests(rewardTypes, `'expired','participating','win'`, search, visible),
+    [investorId],
+  );
 
   const quests: Array<object> = [];
   for (let i = 0; i < loyaltyProjectWins.length; i++) {
@@ -87,11 +90,20 @@ export const getQuestsByInvestor = async (
 
     currElem.isWinner =
       (currElem.isWinner || // lucky draw check
-        currElem.threshold <= currElem.earnedPoints || // guaranteed check
-        (currElem.startPlace <= currElem.place && currElem.endPlace >= currElem.place)) &&
+        (currElem.threshold && currElem.threshold <= currElem.earnedPoints) || // guaranteed check
+        (currElem.startPlace <= Number(currElem.place) && Number(currElem.endPlace >= currElem.place))) &&
       currElem.endAt <= new Date(); // scoreboard check
 
-    quests.push(currElem);
+    // TODO: should be refactored for sure
+    if (currElem.isWinner) {
+      currElem.status = 'win';
+    }
+
+    if (status && status.includes(currElem.status)) {
+      quests.push(currElem);
+    } else if (!status) {
+      quests.push(currElem);
+    }
   }
 
   return quests;
