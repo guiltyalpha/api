@@ -12,7 +12,7 @@ export const googleLoginService = () => {
 export const googleAccessTokenService = async (googleOauthDto: GoogleEntryDto, investorId: number) => {
   const googleOauthData = await googleApiService.fetchAccessTokenAndUser(googleOauthDto.code);
 
-  const existedGoogleUser = await googleUserModel.getByInvestorId(investorId);
+  const existedGoogleUser = await googleUserModel.getByGoogleId(googleOauthData.id);
 
   if (existedGoogleUser) {
     throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, googleOauthData.email);
