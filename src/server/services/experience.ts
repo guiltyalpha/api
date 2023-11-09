@@ -358,7 +358,7 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
   }
 
   const walletAddress = investor?.walletUser?.address;
-  if (walletAddress) {
+  if (!walletAddress) {
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
       `investor: ${investorId} does not have wallet user`,
@@ -368,7 +368,7 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
   const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
 
   const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
-  const isProfileMinted = await contract.isProfileMinted();
+  const isProfileMinted = await contract.isProfileMinted(investorId);
   if (isProfileMinted) {
     const experienceLevelOne = await experienceLevelModel.getOneByParams({ level: 1 });
     investor.experienceLevelId = experienceLevelOne?.id;
