@@ -51,6 +51,7 @@ export class InvestorModel {
       .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
       .leftJoinAndSelect('investor.walletUser', 'walletUser')
       .leftJoinAndSelect('investor.twoFactorAuth', 'twoFactorAuth')
+      .leftJoinAndSelect('investor.googleUser', 'googleUser')
       .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
       .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
       .where(`investor.id = ${investorId}`)
