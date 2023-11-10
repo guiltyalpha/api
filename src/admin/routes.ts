@@ -230,6 +230,7 @@ const models: TsoaRoute.Models = {
             "questLimit": {"dataType":"double","required":true},
             "level": {"dataType":"double","required":true},
             "image": {"dataType":"string","required":true},
+            "linkTitle": {"dataType":"string","required":true},
             "nftImage": {"dataType":"string","required":true},
             "benefits": {"dataType":"array","array":{"dataType":"string"},"required":true},
         },

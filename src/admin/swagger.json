@@ -498,6 +498,9 @@
 					"image": {
 						"type": "string"
 					},
+					"linkTitle": {
+						"type": "string"
+					},
 					"nftImage": {
 						"type": "string"
 					},
@@ -517,6 +520,7 @@
 					"questLimit",
 					"level",
 					"image",
+					"linkTitle",
 					"nftImage",
 					"benefits"
 				],
