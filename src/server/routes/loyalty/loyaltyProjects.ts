@@ -2,7 +2,12 @@ import { Router } from 'express';
 
 import { parseAuthToken } from '../../helpers';
 import { getConfig } from '../../config';
-import { getLoyaltyProjects, getLoyaltyProject, generateInvestorInfo } from '../../services/loyalty/loyaltyProject';
+import {
+  getLoyaltyProjects,
+  getLoyaltyProject,
+  generateInvestorInfo,
+  getOnboardingQuestLinkTitle,
+} from '../../services/loyalty/loyaltyProject';
 import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
 import { RequestLogger } from '../../services/logger';
@@ -137,5 +142,16 @@ loyaltyProject.post('/loyalty-project/:link/claim/aq', async (req, res, next) =>
     res.send({ success: claimed });
   } catch (err) {
     next(err);
+  }
+});
+
+loyaltyProject.get('/loyalty-projects/onboarding-link', async (req, res, next) => {
+  try {
+    const result = await getOnboardingQuestLinkTitle();
+
+    logger.info(req, { response: result });
+    res.send(result);
+  } catch (error) {
+    next(error);
   }
 });
