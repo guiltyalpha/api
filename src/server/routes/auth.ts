@@ -22,6 +22,7 @@ import {
 } from '../services/auth';
 import { authMiddleware } from '../middlewares/authValidating';
 import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
+import { NotificationsServerService } from '../services/notifications.service';
 
 export const auth = express.Router();
 
@@ -157,12 +158,14 @@ auth.post('/auth/register/:entryType/confirm', async (req, res, next) => {
         await addExperience(result.investorId, {
           experienceType: 'registerWithPhone',
         });
+        await NotificationsServerService.addOnBoardingNotification(result.investorId);
       }
     } else if (req.params.entryType == EntryTypesEnum.Email) {
       if (result && 'investorId' in result && result.investorId) {
         await addExperience(result.investorId, {
           experienceType: 'registerWithEmail',
         });
+        await NotificationsServerService.addOnBoardingNotification(result.investorId);
       }
     }
 

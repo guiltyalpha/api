@@ -1,6 +1,6 @@
 import { IsNotEmpty, IsString } from 'class-validator';
 
-export type TNotificationTypes = 'scoreboard' | 'manual' | 'update' | 'luckyDraw' | 'guaranteed';
+export type TNotificationTypes = 'scoreboard' | 'manual' | 'update' | 'luckyDraw' | 'guaranteed' | 'onBoarding';
 
 export class CreateNotificationDto {
   @IsString()
