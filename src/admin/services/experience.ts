@@ -26,6 +26,8 @@ export const createExperienceLevel = async (experienceLevelDto: createExperience
   experience.level = experienceLevelDto.level;
   experience.benefits = experienceLevelDto.benefits;
   experience.image = experienceLevelDto.image;
+  experience.nftImage = experienceLevelDto.nftImage;
+  experience.linkTitle = experienceLevelDto.linkTitle;
 
   return await experienceLevelRepository.save(experience);
 };
