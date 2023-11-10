@@ -11,6 +11,8 @@ export const updateVerified = async (questId: number) => {
   const groupedRewards: Record<string, number[]> = {};
 
   for (const reward of rewards) {
+    if (!reward.contract.chainId) continue;
+
     if (!groupedRewards[reward.contract.chainId]) {
       groupedRewards[reward.contract.chainId] = [reward.id];
     } else {
