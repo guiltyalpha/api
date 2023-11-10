@@ -1,6 +1,7 @@
 import { Repository, EntityTarget, getRepository, DeepPartial, ObjectLiteral } from 'typeorm';
 import { FindConditions } from 'typeorm/find-options/FindConditions';
 import { JoinOptions } from 'typeorm/find-options/JoinOptions';
+import { FindOneOptions } from 'typeorm/find-options/FindOneOptions';
 
 export interface IPaginatableBaseRepository<T> {
   page: number;
@@ -38,6 +39,10 @@ export class BaseRepositoryService<Entity extends ObjectLiteral> {
         id: options.order === 'DESC' ? 'DESC' : 'ASC',
       },
     } as any);
+  }
+
+  async findOne(options: FindOneOptions<Entity>) {
+    return await this.repository.findOne(options);
   }
 
   async update(id: number, data: DeepPartial<Entity>): Promise<Entity | undefined> {
