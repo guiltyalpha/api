@@ -5,6 +5,7 @@ import {
   LoyaltyProjectUsersScoreboard,
   LoyaltyProjectsScoreboard,
   LoyaltyTaskType,
+  QuestStatus,
   QuestType,
   SuggestionStatus,
 } from '../types/interfaces/loyalty';
@@ -352,8 +353,24 @@ export class TaskProgressModel {
     const query = usePagination ? GET_SCOREBOARD_PAGINATE : GET_SCOREBOARD;
 
     const params = usePagination
-      ? [linkTitle, investorId || null, QuestType.LuckyDraw, QuestType.Guaranteed, take, skip]
-      : [linkTitle, investorId || null, QuestType.LuckyDraw, QuestType.Guaranteed];
+      ? [
+          linkTitle,
+          investorId || null,
+          QuestType.LuckyDraw,
+          QuestType.Guaranteed,
+          take,
+          skip,
+          QuestStatus.Active,
+          QuestStatus.Completed,
+        ]
+      : [
+          linkTitle,
+          investorId || null,
+          QuestType.LuckyDraw,
+          QuestType.Guaranteed,
+          QuestStatus.Active,
+          QuestStatus.Completed,
+        ];
 
     const [response] = await manager.query(query, params);
 

@@ -1,10 +1,11 @@
 import { notificationModel } from '../../db/models/Notification.model';
 import { TNotificationTypes } from '../../db/types/interfaces/notifications.types';
-import { investorModel, taskProgressModel } from '../../db/models';
+import { taskProgressModel } from '../../db/models';
 import axios from 'axios';
 import { getConfig } from '../config';
 import { LoyaltyProject, NotificationEntity } from '../../db/entity';
 import { Logger } from './logger';
+import { getOnboardingQuestLinkTitle } from './loyalty/loyaltyProject';
 
 const log = new Logger();
 
@@ -16,13 +17,6 @@ export namespace NotificationsServerService {
       page?: number;
       pageSize?: number;
     };
-  }
-
-  interface ICreateNotifcation {
-    investorIDs: number[];
-    type: TNotificationTypes;
-    title: string;
-    description: string;
   }
 
   export const getNotifications = async ({ investorId, viewed, pagination }: IGetNotifications) => {
@@ -93,27 +87,25 @@ export namespace NotificationsServerService {
     }
   };
 
-  export const createNotificationByInvestorIDs = async ({
-    investorIDs,
-    title,
-    type,
-    description,
-  }: ICreateNotifcation) => {
-    const notifications = await notificationModel.createByInvestorIDs(
-      {
-        title,
-        description,
-        type,
-      },
-      investorIDs,
-    );
-    const filteredInvestorIDs = await investorModel.getWithRecentActivity(investorIDs);
-    const NOTIFICATION_SERVICE_HOST = getConfig().NOTIFICATION_SERVICE_HOST;
-    const notificationsWithFilteredUsers = Promise.all(
-      filteredInvestorIDs.map((investor) =>
-        notifications.find((notification) => notification.investorId === investor.id),
-      ),
-    );
-    return axios.post(`${NOTIFICATION_SERVICE_HOST}/notify`, { notifications: notificationsWithFilteredUsers });
+  export const addOnBoardingNotification = async (investorId: number) => {
+    const title = 'Complete onboarding quest';
+    const description = 'Complete onboarding quest to start earning experience';
+    const type = 'onBoarding' as TNotificationTypes;
+    const isExists = await notificationModel.findOne({ where: { investorId, type } });
+    if (isExists) {
+      return;
+    }
+
+    return notificationModel
+      .createByInvestorIDs(
+        {
+          title,
+          description,
+          questLinkTitle: (await getOnboardingQuestLinkTitle()).linkTitle,
+          type,
+        },
+        [investorId],
+      )
+      .then(notifyBySocket);
   };
 }

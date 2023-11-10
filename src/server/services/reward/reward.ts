@@ -1,4 +1,6 @@
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
+import { TokenType } from '../../../db/types/interfaces/loyalty';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getRewardVerified } from '../blockchain/reward/alphaTreasury';
 
@@ -9,6 +11,8 @@ export const updateVerified = async (questId: number) => {
   const groupedRewards: Record<string, number[]> = {};
 
   for (const reward of rewards) {
+    if (!reward.contract.chainId) continue;
+
     if (!groupedRewards[reward.contract.chainId]) {
       groupedRewards[reward.contract.chainId] = [reward.id];
     } else {
@@ -35,4 +39,18 @@ export const updateVerified = async (questId: number) => {
   }
 
   return result;
+};
+
+export const deleteReward = async (investorId: number, rewardId: number) => {
+  const reward = await loyaltyRewardModel.getById(rewardId, ['contract']);
+
+  if (!reward || reward.investorId !== investorId) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Quest reward not found');
+  }
+
+  if (reward.verified && reward.contract.type !== TokenType.Whitelist) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Reward is already verified, unable to delete');
+  }
+
+  await loyaltyRewardModel.deleteById(rewardId);
 };

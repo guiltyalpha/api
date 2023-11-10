@@ -26,7 +26,6 @@ project.post('/admin/project', authMiddleware, fileUpload('file').single('logo')
     logger.info(req, { response: { partnerProject } });
     res.send({ project: partnerProject });
   } catch (error) {
-    console.log(error);
     next(error);
   }
 });

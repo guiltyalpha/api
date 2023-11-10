@@ -29,7 +29,8 @@ export const COMPILE_REWARDS = `
 	   			jsonb_build_object(
 	   				'symbol', "resultTokens"."symbol",
 	   				'logo', "resultTokens"."logo",
-	   				'amount', "resultTokens"."amount"
+	   				'amount', "resultTokens"."amount",
+					'type', "resultTokens"."type"
 	   			)
 	   		) AS "rewards"
 	   	FROM "resultTokens"
@@ -48,16 +49,43 @@ export const GET_LOYALTY_PROJECTS = `
 		WHERE tp."investorId" = $5
 		GROUP BY lp."id"
 	),
+	"scoreboardExp" AS (
+		SELECT
+			SUM(et."points") AS "points"
+		FROM "experience_task" AS et
+		WHERE et."type" = 'winScoreboardQuest'
+	),
+	"luckyDrawExp" AS (
+		SELECT
+			SUM(et."points") AS "points"
+		FROM "experience_task" AS et
+		WHERE et."type" = 'winLuckyDrawQuest'
+	),
+	"guaranteedExp" AS (
+		SELECT
+			SUM(et."points") AS "points"
+		FROM "experience_task" AS et
+		WHERE et."type" = 'winGuaranteedQuest'
+	),
+	"commonQuestExp" AS (
+		SELECT
+			SUM(et."points") AS "points"
+		FROM "experience_task" AS et
+		WHERE et."type" IN ('completeFirstTask', 'completeAllTasks')
+	),
 	"totalTasks" AS (
 		SELECT
 			lp."id" AS "loyaltyProjectId",
-			COUNT(1) AS "count"
+			COUNT(1) AS "count",
+			SUM(COALESCE(et."points", 0)) AS "expPoints"
 		FROM "loyalty_project" AS lp
 			LEFT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId" = lp."id"
+			LEFT JOIN "experience_task" AS et ON lt."experienceTaskId" = et."id"
 		GROUP BY lp."id"
 	),
     "resultLoyaltyProject" AS (
     	SELECT
+			lp."questStatus" AS "questStatus",
     		lp."id" AS "id",
     		jsonb_agg(
     			json_build_object(
@@ -93,14 +121,25 @@ export const GET_LOYALTY_PROJECTS = `
     		lp."preview_img" AS "preview_img",
     		lp."sortOrder" AS "sortOrder",
             lp."visible" AS "visible",
-            lp."featured" AS "featured"
+            lp."featured" AS "featured",
+			(
+				CASE
+					WHEN lp."projectType" = $7 THEN cqe."points" + se."points" + tt."expPoints"
+					WHEN lp."projectType" = $8 THEN cqe."points" + lde."points" + tt."expPoints"
+					ELSE cqe."points" + ge."points" + tt."expPoints"
+				END
+			) AS "totalExp"
     	FROM "loyalty_project" AS lp
     		INNER JOIN "loyalty_project_partner_projects_partner_project" AS lppp ON lp."id"=lppp."loyaltyProjectId"
     		LEFT JOIN "partner_project" AS pp ON lppp."partnerProjectId"=pp."id"
     		LEFT JOIN "resultRewards" AS rr ON rr."loyaltyProjectId"=lp."id"
 			LEFT JOIN "tasksDone" AS td ON td."loyaltyProjectId"=lp."id"
 			LEFT JOIN "totalTasks" AS tt ON tt."loyaltyProjectId"=lp."id"
-    	GROUP BY lp."id", rr."rewards", td."count", tt."count"
+			LEFT JOIN "commonQuestExp" AS cqe ON TRUE
+			LEFT JOIN "scoreboardExp" AS se ON TRUE
+			LEFT JOIN "luckyDrawExp" AS lde ON TRUE
+			LEFT JOIN "guaranteedExp" AS ge ON TRUE
+    	GROUP BY lp."id", rr."rewards", td."count", tt."count", cqe."points", se."points", tt."expPoints", lde."points", ge."points"
     )
     SELECT
     	rlp."id",
@@ -113,7 +152,9 @@ export const GET_LOYALTY_PROJECTS = `
     	rlp."rewards",
     	rlp."linkTitle",
     	rlp."projectType",
-    	rlp."preview_img"
+    	rlp."preview_img",
+    	rlp."questStatus",
+		rlp."totalExp"
     FROM "resultLoyaltyProject" AS rlp
 `;
 
@@ -653,9 +694,11 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 							$20
 						ELSE $3
 					END
-				) AS "status"
+				) AS "status",
+				COALESCE(et."points", 0) AS "expPoints"
 			FROM "loyalty_project" AS lp
 				RIGHT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
+				LEFT JOIN "experience_task" AS et ON lt."experienceTaskId" = et."id"
 				LEFT JOIN "task_progress" AS tp ON tp."loyaltyTaskId"=lt."id" AND tp."investorId"=$2
 				LEFT JOIN "dailyTaskBodies" AS dtb ON lt."id"=dtb."loyaltyTaskId"
 			WHERE lp."linkTitle"=$1
@@ -679,7 +722,8 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 								'required', td."required",
 								'isOnboardingTask', td."isOnboardingTask",
 								'body', td."body",
-								'status', td."status"
+								'status', td."status",
+								'expPoints', td."expPoints"
 							)
 						)
 					END
@@ -725,8 +769,8 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 		),
 		"resultLoyaltyProject" AS (
 		   	SELECT
+				lp."questStatus" AS "questStatus",
 		   		lp."id" AS "id",
-				lp."completed" AS "completed",
 		   		jsonb_agg(
 		   			json_build_object(
 		   				'logo', pp."logo",
@@ -781,7 +825,6 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 		)
 		  SELECT
 			rlp."id",
-			rlp."completed",
 			rlp."linkTitle",
 			rlp."title",
 		   	rlp."partnerProjects",
@@ -798,7 +841,8 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 			rlp."preview_img",
 			rlp."eligibleUsersCount",
 			rlp."threshold",
-			rlp."participants"
+			rlp."participants",
+			rlp."questStatus"
 		FROM "resultLoyaltyProject" AS rlp
 `;
 
@@ -1279,9 +1323,11 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 						$20
 					ELSE $3
 				END
-			) AS "status"
+			) AS "status",
+			COALESCE(et."points", 0) AS "expPoints"
 		FROM "loyalty_project" AS lp
 			RIGHT JOIN "loyalty_task" AS lt ON lt."loyaltyProjectId"=lp."id"
+			LEFT JOIN "experience_task" AS et ON lt."experienceTaskId" = et."id"
 			LEFT JOIN "task_progress" AS tp ON tp."loyaltyTaskId"=lt."id" AND tp."investorId"=$2
 			LEFT JOIN "dailyTaskBodies" AS dtb ON lt."id"=dtb."loyaltyTaskId"
 	        LEFT JOIN "localizedTasksData" AS ltd ON ltd."id"=lt."id"
@@ -1306,7 +1352,8 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 								'required', td."required",
 								'isOnboardingTask', td."isOnboardingTask",
 								'body', td."body",
-								'status', td."status"
+								'status', td."status",
+								'expPoints', td."expPoints"
 							)
 						)
 				END
@@ -1353,7 +1400,6 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	"resultLoyaltyProject" AS (
 	   	SELECT
 	   		lp."id" AS "id",
-			lp."completed" AS "completed",
 	   		jsonb_agg(
 				jsonb_build_object(
 	   				'logo', pp."logo",
@@ -1408,7 +1454,6 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	)
 	  SELECT
 	  	rlp."id",
-		rlp."completed",
 		rlp."linkTitle",
 		rlp."title",
 	   	rlp."partnerProjects",

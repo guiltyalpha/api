@@ -2,7 +2,7 @@ import express, { Application } from 'express';
 import cors from 'cors';
 import 'express-async-errors';
 
-import { router } from './routes';
+import { router } from './routes/index';
 
 export const server: Application = express();
 

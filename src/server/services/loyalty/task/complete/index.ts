@@ -21,6 +21,10 @@ import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
 import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
 import { isOnChainEventLoyaltyTask } from './isOnChainEventLoyaltyTask';
+import { isLikeTweetLoyaltyTask } from './isLikeTweetLoyaltyTask';
+import { isReTweetLoyaltyTask } from './isReTweetLoyaltyTask';
+import { isMentionLoyaltyTask } from './isMentionLoyaltyTask';
+import { isReTweetQuoteLoyaltyTask } from './isQuoteReTweetLoyaltyTask';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -108,11 +112,19 @@ export const isTaskCompleted = async (
       break;
     }
     // always return { status: true }, because of Twitter API limitations
-    case LoyaltyTaskType.CommentTweetTwitter:
     case LoyaltyTaskType.LikeTweetTwitter:
+      result = await isLikeTweetLoyaltyTask(investorId, loyaltyTask);
+      break;
     case LoyaltyTaskType.ReTweetQuoteTwitter:
+      result = await isReTweetQuoteLoyaltyTask(investorId, loyaltyTask);
+      break;
     case LoyaltyTaskType.ReTweetTwitter:
+      result = await isReTweetLoyaltyTask(investorId, loyaltyTask);
+      break;
     case LoyaltyTaskType.MentionTwitter:
+      result = await isMentionLoyaltyTask(investorId, loyaltyTask);
+      break;
+    case LoyaltyTaskType.CommentTweetTwitter:
     case LoyaltyTaskType.FollowTwitter:
     case LoyaltyTaskType.TweetTwitter:
     case LoyaltyTaskType.CheckSpaceTwitter:

@@ -23,6 +23,7 @@ const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data: any) => {
   loyaltyTask.sortOrder = data.sortOrder || loyaltyTask.sortOrder || 0;
   loyaltyTask.required = data.required ?? (loyaltyTask.required || false);
   loyaltyTask.body = bodyMapping(data.type || loyaltyTask.type, data);
+  loyaltyTask.experienceTaskId = data.experienceTaskId || loyaltyTask.experienceTaskId || null;
 
   return loyaltyTask;
 };

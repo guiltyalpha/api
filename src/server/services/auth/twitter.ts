@@ -1,7 +1,7 @@
 import { BadRequestError, BadRequestErrorKeys, ConflictError, ConflictErrorKeys } from '../../errors';
 import { taskProgressModel, twitterUserModel, walletUserModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../../db/types/interfaces/entry/twitterDto';
-import { twitterApiService } from '../../services/apis/twitterApiService';
+import { twitterApiService } from '../apis/twitterApiService';
 import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { In, Raw } from 'typeorm';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
@@ -14,28 +14,19 @@ export const twitterGetLoginUrlService = () => {
 export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: TwitterEntryDto, investorId: number) => {
   const twitterOathData = await twitterApiService.fetchAuthData(twitterOauthDto);
 
-  const investorHasTwitterUser = await twitterUserModel.getByInvestorId(investorId);
+  const existedTwitterUser = await twitterUserModel.getByTwitterId(twitterOathData.results.user_id);
 
-  if (!investorHasTwitterUser) {
-    const isTwitterUserUsed = await twitterUserModel.getAllByTwitterId(twitterOathData.results.user_id);
-
-    const newAccount = isTwitterUserUsed.find((acc) => acc.investor?.username); // old users don't have a username
-    if (newAccount)
-      throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, twitterOathData.results.screen_name);
-
-    await twitterUserModel.create({
-      investorId,
-      twitterId: twitterOathData.results.user_id,
-      twitterUsername: twitterOathData.results.screen_name,
-      oauthAccessToken: twitterOathData.oauthAccessToken,
-      oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
-    });
+  if (existedTwitterUser) {
+    throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, twitterOathData.results.screen_name);
   }
 
-  return {
+  return await twitterUserModel.create({
+    investorId,
     twitterId: twitterOathData.results.user_id,
-    username: twitterOathData.results.screen_name,
-  };
+    twitterUsername: twitterOathData.results.screen_name,
+    oauthAccessToken: twitterOathData.oauthAccessToken,
+    oauthAccessTokenSecret: twitterOathData.oauthAccessTokenSecret,
+  });
 };
 
 export const twitterDisconnectUserService = async (investorId: number) => {

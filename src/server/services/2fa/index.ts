@@ -51,8 +51,9 @@ export const confirmLogin = async (investorId: number, code: string) => {
 };
 
 export const sendVerificationCode = async (investorId: number) => {
-  const { isLimitUsed } = await getLimitInfo(investorId);
+  const { isLimitUsed, isRetryLimitUsed } = await getLimitInfo(investorId);
   if (isLimitUsed) throw new RateLimitError(RateLimitErrorKeys.SmsLimitIsUsed);
+  if (isRetryLimitUsed) throw new BadRequestError(BadRequestErrorKeys.RetrySendCodeLimit);
 
   const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
   if (!twoFactorRecord) throw new BadRequestError(BadRequestErrorKeys.TwoFactorRecordNotFound);
@@ -65,17 +66,6 @@ export const confirmingVerificationCode = async (investorId: number, code: strin
   if (!twoFactorRecord || !twoFactorRecord.confirmed)
     throw new BadRequestError(BadRequestErrorKeys.TwoFactorRecordNotFound);
   return await codeValidating(twoFactorRecord.phoneNumber, code);
-};
-
-export const retrySendVerificationCode = async (investorId: number) => {
-  const { isLimitUsed, isRetryLimitUsed } = await getLimitInfo(investorId);
-  if (isLimitUsed) throw new RateLimitError(RateLimitErrorKeys.SmsLimitIsUsed);
-  if (isRetryLimitUsed) throw new BadRequestError(BadRequestErrorKeys.RetrySendCodeLimit);
-
-  const twoFactorRecord = await getTwoFactorRecordByInvestorId(investorId);
-  if (!twoFactorRecord) throw new BadRequestError(BadRequestErrorKeys.TwoFactorRecordNotFound);
-
-  await sendCodeToInvestor(investorId, twoFactorRecord.phoneNumber);
 };
 
 export const confirmDisconnect2FA = async (investorId: number, code: string) => {

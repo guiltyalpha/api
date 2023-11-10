@@ -1,5 +1,5 @@
 import { loyaltyProjectModel, taskProgressModel } from '../../../db/models';
-import { QuestType } from '../../../db/types/interfaces/loyalty';
+import { QuestStatus, QuestType } from '../../../db/types/interfaces/loyalty';
 import { AdminNotificationsService } from '../notifications.service';
 import { addExperience } from '../../../server/services/experience';
 
@@ -8,11 +8,11 @@ export const handleCompletedLoyaltyProjects = async () => {
 };
 
 const makeCompleted = async () => {
-  const loyaltyProjects = await loyaltyProjectModel.getCompleted();
+  const loyaltyProjects = await loyaltyProjectModel.getNotCompleted();
   if (loyaltyProjects.length > 0) {
     for (const loyaltyProject of loyaltyProjects) {
       if (loyaltyProject.projectType !== QuestType.LuckyDraw) {
-        loyaltyProject.completed = true;
+        loyaltyProject.questStatus = QuestStatus.Completed;
         await loyaltyProjectModel.update(loyaltyProject);
         const investors = await taskProgressModel.findUniqueInvestorsIDsByLoyaltyProjectId(loyaltyProject.id);
         if (loyaltyProject.projectType === QuestType.Scoreboard) {

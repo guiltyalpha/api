@@ -1,12 +1,11 @@
 import { NotFoundError, NotFoundErrorKeys } from '../../server/errors/NotFoundError';
 import { CreateNotificationDto } from '../../db/types/interfaces/notifications.types';
 import { notificationModel } from '../../db/models/Notification.model';
-import { luckyDrawProgressModel } from '../../db/models/luckyDrawProgress.model';
 import axios from 'axios';
 import { getConfig } from '../config';
 import { logger } from './logger';
 import { LoyaltyProject, NotificationEntity } from '../../db/entity';
-import { taskProgressModel } from '../../db/models';
+import { loyaltyProjectModel, taskProgressModel } from '../../db/models';
 import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
 
 const log = logger(__filename);
@@ -27,11 +26,13 @@ export namespace AdminNotificationsService {
     }
     if (data.payload.questId) {
       const investors = await taskProgressModel.findUniqueInvestorsIDsByLoyaltyProjectId(data.payload.questId);
+      const quest = await loyaltyProjectModel.getById(data.payload.questId);
       return notificationModel
         .createByInvestorIDs(
           {
             title: data.title,
             description: data.message,
+            questLinkTitle: quest?.linkTitle,
             type: data.type,
           },
           investors,

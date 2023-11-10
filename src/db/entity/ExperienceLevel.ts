@@ -10,6 +10,43 @@ export class ExperienceLevel {
   })
   name!: string;
 
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  image!: string;
+
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  linkTitle!: string;
+
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  nftImage!: string;
+
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  contractAddress!: string;
+
+  @Column('varchar', {
+    unique: false,
+    default: '',
+  })
+  chainId!: string;
+
+  @Column({
+    type: 'jsonb',
+    array: true,
+    default: () => '[]',
+  })
+  benefits: string[];
+
   @Column('numeric')
   pointsFrom!: number;
 
