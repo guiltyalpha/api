@@ -23,7 +23,7 @@ export class ExperienceTask {
   @Column('varchar', {
     unique: false,
   })
-  type: ExperienceTaskType;
+  type!: ExperienceTaskType;
 
   @CreateDateColumn()
   createdAt!: Date;
