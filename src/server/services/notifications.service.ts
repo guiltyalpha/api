@@ -18,13 +18,6 @@ export namespace NotificationsServerService {
     };
   }
 
-  interface ICreateNotifcation {
-    investorIDs: number[];
-    type: TNotificationTypes;
-    title: string;
-    description: string;
-  }
-
   export const getNotifications = async ({ investorId, viewed, pagination }: IGetNotifications) => {
     const where = {
       investorId,
@@ -93,27 +86,16 @@ export namespace NotificationsServerService {
     }
   };
 
-  export const createNotificationByInvestorIDs = async ({
-    investorIDs,
-    title,
-    type,
-    description,
-  }: ICreateNotifcation) => {
-    const notifications = await notificationModel.createByInvestorIDs(
-      {
-        title,
-        description,
-        type,
+  export const addOnBoardingNotification = async (investorId: number) => {
+    const title = 'Complete onboarding quest to start earning experience';
+    const type = 'onBoarding' as TNotificationTypes;
+    return notificationModel.create({
+      title,
+      type,
+      investorId,
+      payload: {
+        message: title,
       },
-      investorIDs,
-    );
-    const filteredInvestorIDs = await investorModel.getWithRecentActivity(investorIDs);
-    const NOTIFICATION_SERVICE_HOST = getConfig().NOTIFICATION_SERVICE_HOST;
-    const notificationsWithFilteredUsers = Promise.all(
-      filteredInvestorIDs.map((investor) =>
-        notifications.find((notification) => notification.investorId === investor.id),
-      ),
-    );
-    return axios.post(`${NOTIFICATION_SERVICE_HOST}/notify`, { notifications: notificationsWithFilteredUsers });
+    });
   };
 }
