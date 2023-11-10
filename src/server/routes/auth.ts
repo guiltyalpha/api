@@ -126,6 +126,7 @@ auth.post('/auth/login/:entryType', async (req, res, next) => {
       const upperCaseEntryType = getUpperCaseEntryType(req.params.entryType as EntryTypesEnum);
       const experienceTaskType: ExperienceTaskType = `registerWith${upperCaseEntryType}`;
       addExperience(result.investorId, { experienceType: experienceTaskType });
+      await NotificationsServerService.addOnBoardingNotification(result.investorId);
     } else {
       addExperience(result.investorId, { experienceType: 'dailyLogin' });
     }
