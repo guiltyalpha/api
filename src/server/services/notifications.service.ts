@@ -89,19 +89,23 @@ export namespace NotificationsServerService {
 
   export const addOnBoardingNotification = async (investorId: number) => {
     const title = 'Complete onboarding quest';
+    const description = 'Complete onboarding quest to start earning experience';
     const type = 'onBoarding' as TNotificationTypes;
     const isExists = await notificationModel.findOne({ where: { investorId, type } });
     if (isExists) {
       return;
     }
-    return notificationModel.create({
-      title,
-      type,
-      investorId,
-      payload: {
-        message: title,
-        questLinkTitle: (await getOnboardingQuestLinkTitle()).linkTitle,
-      },
-    });
+
+    return notificationModel
+      .createByInvestorIDs(
+        {
+          title,
+          description,
+          questLinkTitle: (await getOnboardingQuestLinkTitle()).linkTitle,
+          type,
+        },
+        [investorId],
+      )
+      .then(notifyBySocket);
   };
 }
