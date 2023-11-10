@@ -1,10 +1,11 @@
 import { notificationModel } from '../../db/models/Notification.model';
 import { TNotificationTypes } from '../../db/types/interfaces/notifications.types';
-import { investorModel, taskProgressModel } from '../../db/models';
+import { taskProgressModel } from '../../db/models';
 import axios from 'axios';
 import { getConfig } from '../config';
 import { LoyaltyProject, NotificationEntity } from '../../db/entity';
 import { Logger } from './logger';
+import { getOnboardingQuestLinkTitle } from './loyalty/loyaltyProject';
 
 const log = new Logger();
 
@@ -87,7 +88,7 @@ export namespace NotificationsServerService {
   };
 
   export const addOnBoardingNotification = async (investorId: number) => {
-    const title = 'Complete onboarding quest to start earning experience';
+    const title = 'Complete onboarding quest';
     const type = 'onBoarding' as TNotificationTypes;
     const isExists = await notificationModel.findOne({ where: { investorId, type } });
     if (isExists) {
@@ -99,6 +100,7 @@ export namespace NotificationsServerService {
       investorId,
       payload: {
         message: title,
+        questLinkTitle: (await getOnboardingQuestLinkTitle()).linkTitle,
       },
     });
   };
