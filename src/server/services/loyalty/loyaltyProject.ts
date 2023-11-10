@@ -30,7 +30,6 @@ import {
   UpdateLoyaltyProjectDto,
 } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { getConfig } from '../../config';
-import { checkPartnerProjectOwnership } from './partnerProject';
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
 import { MoreThan } from 'typeorm';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
@@ -870,3 +869,11 @@ export async function getProjectRewards(loyaltyProject: LoyaltyProject) {
 
   return rewards;
 }
+
+export const getOnboardingQuestLinkTitle = async () => {
+  const {
+    loyaltyProject: { linkTitle },
+  } = await loyaltyTaskModel.getByType(LoyaltyTaskType.SignUp, ['loyaltyProject']);
+
+  return { linkTitle };
+};

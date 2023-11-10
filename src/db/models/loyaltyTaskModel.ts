@@ -2,6 +2,7 @@ import { getRepository } from 'typeorm';
 
 import { LoyaltyTask } from '../../db/entity';
 import { NotFoundError, NotFoundErrorKeys } from '../../server/errors/NotFoundError';
+import { LoyaltyTaskType } from '../types/interfaces/loyalty';
 
 export class LoyaltyTaskModel {
   getByLoyaltyTaskId(loyaltyTaskId: number): Promise<LoyaltyTask> {
@@ -28,6 +29,14 @@ export class LoyaltyTaskModel {
         },
       );
       return loyaltyTask;
+    } catch (error) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, error.message);
+    }
+  }
+
+  getByType(type: LoyaltyTaskType, relations?: string[]) {
+    try {
+      return getRepository(LoyaltyTask).findOneOrFail({ type }, { relations: relations || [] });
     } catch (error) {
       throw new NotFoundError(NotFoundErrorKeys.NotFound, error.message);
     }
