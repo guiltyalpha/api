@@ -10,7 +10,8 @@ import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { investorModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
-import { getConcurentLoginCount } from './experience';
+import { getConcurentVisitCount } from './experience';
+import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
 const logger = new RequestLogger();
 
 export const getRewardsByInvestor = async (
@@ -18,8 +19,17 @@ export const getRewardsByInvestor = async (
   filterOptions: LoyaltyProjectFilterOptions,
   isClaimed: string | undefined,
 ): Promise<any> => {
+  // TODO: should be refactored
+  const search = filterOptions.search;
+  filterOptions.search = '';
+
+  filterOptions.reward =
+    filterOptions.reward.length == 0
+      ? [LoyaltyProjectRewards.NFT, LoyaltyProjectRewards.Token, LoyaltyProjectRewards.Whitelist]
+      : filterOptions.reward;
   const investorQuests = await getQuestsByInvestor(investorId, filterOptions);
   const investorQuestIds = investorQuests.filter((quest) => quest.isWinner).map((quest) => quest.id);
+
   const investorRewards = await loyaltyRewardModel.getByConditionsWithRelations(
     {
       loyaltyProjectId: In(investorQuestIds),
@@ -34,6 +44,10 @@ export const getRewardsByInvestor = async (
       isClaimed: false,
     };
 
+    if (!reward.contract.name.toLocaleLowerCase().includes(search.toLocaleLowerCase())) {
+      continue;
+    }
+
     try {
       reward.isClaimed = await getClaimingStatus(
         reward.contract.chainId,
@@ -45,7 +59,9 @@ export const getRewardsByInvestor = async (
       logger.error(err);
     }
 
-    rewards.push(reward);
+    if ((filterOptions.reward as string[]).includes(reward.contract.type)) {
+      rewards.push(reward);
+    }
   }
 
   if (isClaimed === 'true' || isClaimed === 'false') {
@@ -61,14 +77,17 @@ export const getQuestsByInvestor = async (
   filterOptions: LoyaltyProjectFilterOptions,
   projetType = 'scoreboard,guaranteed,luckydraw',
 ): Promise<any> => {
-  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || `'expired','participating','win'`;
+  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || ``;
   const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',') || `'nft','token','whitelist','aq'`;
   const search = filterOptions.search;
   const visible = filterOptions.visible;
   const projectType = projetType.split(',');
 
   const manager = getManager();
-  const loyaltyProjectWins = await manager.query(generateGetQuests(rewardTypes, status, search, visible), [investorId]);
+  const loyaltyProjectWins = await manager.query(
+    generateGetQuests(rewardTypes, `'expired','participating','win'`, search, visible),
+    [investorId],
+  );
 
   const quests: Array<object> = [];
   for (let i = 0; i < loyaltyProjectWins.length; i++) {
@@ -78,11 +97,21 @@ export const getQuestsByInvestor = async (
     }
 
     currElem.isWinner =
-      currElem.isWinner || // lucky draw check
-      currElem.threshold <= currElem.earnedPoints || // guaranteed check
-      (currElem.startPlace <= currElem.place && currElem.endPlace >= currElem.place); // scoreboard check
+      (currElem.isWinner || // lucky draw check
+        (currElem.threshold && currElem.threshold <= currElem.earnedPoints) || // guaranteed check
+        (currElem.startPlace <= Number(currElem.place) && Number(currElem.endPlace >= currElem.place))) &&
+      currElem.endAt <= new Date(); // scoreboard check
 
-    quests.push(currElem);
+    // TODO: should be refactored for sure
+    if (currElem.isWinner) {
+      currElem.status = 'win';
+    }
+
+    if (status && status.includes(currElem.status)) {
+      quests.push(currElem);
+    } else if (!status) {
+      quests.push(currElem);
+    }
   }
 
   return quests;
@@ -93,7 +122,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
   const investor = await investorModel.findOneByParams({ id: investorId }, ['experienceLevel']);
 
   if (!investor) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound);
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor ${investorId} do not have experienceLevel`);
   }
 
   const levels: (ExperienceLevel & { isClaimed: boolean })[] = [];
@@ -112,9 +141,11 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
 
   const allExperieceTasks = await experienceTaskModel.findByParams({});
 
-  const dailyLoginExperieceTask = allExperieceTasks.find((elem) => elem.type === 'dailyLogin');
+  const dailyVisitExperieceTask = allExperieceTasks.find((elem) => elem.type === 'dailyVisit');
   const totalExpPoints = experienceProgresses.reduce((total, progress) => total + progress.earnedPoints, 0);
+  const dailyExperienceProgresses = experienceProgresses.filter((progress) => progress.type == 'dailyVisit');
 
+  experienceProgresses;
   const uniqueCompletedTypes: string[] = [
     ...new Set(experienceProgresses.map((progress) => progress.experienceTask.type)),
   ];
@@ -122,29 +153,30 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
   const notCompletedExpTasks = allExperieceTasks.filter((exTask) => !uniqueCompletedTypes.includes(exTask.type));
 
   if (
-    !dailyLoginExperieceTask ||
-    !dailyLoginExperieceTask.body ||
-    !dailyLoginExperieceTask.body.concurrentDailyLoginPoints
+    !dailyVisitExperieceTask ||
+    !dailyVisitExperieceTask.body ||
+    !dailyVisitExperieceTask.body.concurrentDailyVisitPoints
   ) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound);
   }
 
-  const consecutiveDays = await getConcurentLoginCount(investorId);
-  const dailyLoginData: { points: number; completed: boolean }[] = [];
+  const consecutiveDays = await getConcurentVisitCount(investorId);
+  const dailyVisitData: { points: number; completed: boolean; isClaimed: boolean }[] = [];
 
   for (let i = 0; i < Math.max(consecutiveDays, 7); i++) {
-    dailyLoginData.push({
+    dailyVisitData.push({
       points:
         i < 7
-          ? dailyLoginExperieceTask.body.concurrentDailyLoginPoints[i]
-          : dailyLoginExperieceTask.body.concurrentDailyLoginPoints[6],
+          ? dailyVisitExperieceTask.body.concurrentDailyVisitPoints[i]
+          : dailyVisitExperieceTask.body.concurrentDailyVisitPoints[6],
       completed: i < consecutiveDays ? true : false,
+      isClaimed: dailyExperienceProgresses[i] ? dailyExperienceProgresses[i].earnedPoints != 0 : false,
     });
   }
 
   return {
     notCompletedExpTasks,
-    dailyLoginData,
+    dailyVisitData,
     totalExpPoints,
     levels,
   };

@@ -14,7 +14,7 @@ export const twitterGetLoginUrlService = () => {
 export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: TwitterEntryDto, investorId: number) => {
   const twitterOathData = await twitterApiService.fetchAuthData(twitterOauthDto);
 
-  const existedTwitterUser = await twitterUserModel.getByInvestorId(investorId);
+  const existedTwitterUser = await twitterUserModel.getByTwitterId(twitterOathData.results.user_id);
 
   if (existedTwitterUser) {
     throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, twitterOathData.results.screen_name);

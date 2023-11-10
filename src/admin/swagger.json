@@ -273,6 +273,13 @@
 			},
 			"ExperienceBodyType": {
 				"properties": {
+					"concurrentDailyVisitPoints": {
+						"items": {
+							"type": "number",
+							"format": "double"
+						},
+						"type": "array"
+					},
 					"concurrentDailyLoginPoints": {
 						"items": {
 							"type": "number",
@@ -304,6 +311,7 @@
 					"connect2fa",
 					"winGame",
 					"dailyLogin",
+					"dailyVisit",
 					"inviteReferral",
 					"completeFirstTask",
 					"completeAllTasks",
@@ -386,6 +394,9 @@
 					"image": {
 						"type": "string"
 					},
+					"linkTitle": {
+						"type": "string"
+					},
 					"nftImage": {
 						"type": "string"
 					},
@@ -438,6 +449,7 @@
 					"id",
 					"name",
 					"image",
+					"linkTitle",
 					"nftImage",
 					"contractAddress",
 					"chainId",
@@ -486,6 +498,9 @@
 					"image": {
 						"type": "string"
 					},
+					"linkTitle": {
+						"type": "string"
+					},
 					"nftImage": {
 						"type": "string"
 					},
@@ -505,6 +520,7 @@
 					"questLimit",
 					"level",
 					"image",
+					"linkTitle",
 					"nftImage",
 					"benefits"
 				],
@@ -2403,9 +2419,6 @@
 					"claimingEndAt": {
 						"type": "string",
 						"format": "date-time"
-					},
-					"completed": {
-						"type": "boolean"
 					},
 					"featured": {
 						"type": "boolean"
@@ -5995,6 +6008,9 @@
 					},
 					"preview_img": {
 						"type": "string"
+					},
+					"questStatus": {
+						"$ref": "#/components/schemas/QuestStatus"
 					}
 				},
 				"type": "object",
@@ -10313,6 +10329,61 @@
 					}
 				},
 				"description": "Create new loyaltyReward",
+				"tags": [
+					"loyalty-reward"
+				],
+				"security": [
+					{
+						"jwt": []
+					}
+				],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "projectId",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"items": {
+									"$ref": "#/components/schemas/CreateLoyaltyRewardDto"
+								},
+								"type": "array"
+							}
+						}
+					}
+				}
+			},
+			"put": {
+				"operationId": "UpdateLoyaltyReward",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
 				"tags": [
 					"loyalty-reward"
 				],

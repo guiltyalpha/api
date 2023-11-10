@@ -327,6 +327,17 @@ const alphaTreasuryAbi = [
   {
     inputs: [
       { internalType: 'uint256', name: 'questId_', type: 'uint256' },
+      { internalType: 'uint256', name: 'rewardId_', type: 'uint256' },
+      { internalType: 'uint256', name: 'userId_', type: 'uint256' },
+    ],
+    name: 'getClaimingStatus',
+    outputs: [{ internalType: 'bool', name: '', type: 'bool' }],
+    stateMutability: 'view',
+    type: 'function',
+  },
+  {
+    inputs: [
+      { internalType: 'uint256', name: 'questId_', type: 'uint256' },
       {
         internalType: 'uint256[]',
         name: 'rewardIds_',

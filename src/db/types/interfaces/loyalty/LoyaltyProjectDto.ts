@@ -174,6 +174,10 @@ export class UpdateLoyaltyProjectDto {
   @IsOptional()
   @IsString()
   preview_img?: string;
+
+  @IsOptional()
+  @IsString()
+  questStatus?: QuestStatus;
 }
 
 export class ClaimDto {

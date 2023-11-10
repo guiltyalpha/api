@@ -14,6 +14,7 @@ export class createExperienceLevelDto {
   questLimit!: number;
   level!: number;
   image!: string;
+  linkTitle!: string;
   nftImage!: string;
   benefits!: string[];
 }
@@ -33,6 +34,7 @@ export type ExperienceTaskType =
   | 'connect2fa'
   | 'winGame'
   | 'dailyLogin'
+  | 'dailyVisit'
   | 'inviteReferral'
   | 'completeFirstTask'
   | 'completeAllTasks'
@@ -44,4 +46,5 @@ export type ExperienceTaskType =
 export type ExperienceBodyType = {
   concurrentReferralPoints?: number;
   concurrentDailyLoginPoints?: number[];
+  concurrentDailyVisitPoints?: number[];
 };

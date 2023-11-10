@@ -21,7 +21,7 @@ export class ExperienceTask {
   body?: ExperienceBodyType;
 
   @Column('varchar', {
-    unique: true,
+    unique: false,
   })
   type!: ExperienceTaskType;
 

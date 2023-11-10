@@ -51,6 +51,7 @@ export class InvestorModel {
       .leftJoinAndSelect('investor.tokensStorage', 'tokensStorage')
       .leftJoinAndSelect('investor.walletUser', 'walletUser')
       .leftJoinAndSelect('investor.twoFactorAuth', 'twoFactorAuth')
+      .leftJoinAndSelect('investor.googleUser', 'googleUser')
       .leftJoinAndSelect('tokensStorage.tokensStorageHistory', 'tokensStorageHistory')
       .leftJoinAndSelect('tokensStorageHistory.loyaltyProject', 'loyaltyProject')
       .where(`investor.id = ${investorId}`)
@@ -140,10 +141,13 @@ export class InvestorModel {
     return entityManager.query(InvestorQueries.getWithRecentActivity(investorIDs), [currentDate]);
   }
 
-  async getExpLevelById(investorId: number): Promise<ExperienceLevel> {
-    const manager = getManager();
-    const results: ExperienceLevel[] = await manager.query(InvestorQueries.getLevelByInvestorId(investorId));
-    return results[0];
+  async getExpLevelById(investorId: number): Promise<ExperienceLevel | undefined> {
+    const investor = await getRepository(Investor).findOne({
+      where: { id: investorId },
+      relations: ['experienceLevel'],
+    });
+
+    return investor?.experienceLevel;
   }
 
   findOneByParams(params: any, relations?: string[]) {

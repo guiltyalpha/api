@@ -18,6 +18,7 @@ import {
   emailUserModel,
   phoneUserModel,
   telegramUserModel,
+  discordTokenModel,
 } from '../../db/models/';
 
 import {
@@ -107,6 +108,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
       email: investor.emailUser?.email || null,
+      google: investor.googleUser?.email || null,
     },
     referralInfo: referralInfo,
     questInfo: {
@@ -175,7 +177,7 @@ export const deleteInvestor = async (investorId: number, deleteToken: string | u
     throw new BadRequestError(BadRequestErrorKeys.WrongDeleteToken);
   }
 
-  await discordUserModel.deleteByInvestorId(investorId);
+  await discordTokenModel.deleteByInvestorId(investorId);
   await emailUserModel.deleteByInvestorId(investorId);
   await googleUserModel.deleteByInvestorId(investorId);
   await phoneUserModel.deleteByInvestorId(investorId);
