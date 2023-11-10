@@ -36,6 +36,8 @@ experience.post('/experience/level/verify', authMiddleware, async (req, res, nex
   try {
     const investorId = req['investorId'] as number;
     const result = await verifyExperienceLevel(investorId);
+    // create first daily visit, concurent visits will be posted by frontend
+    await addExperience(investorId, { experienceType: 'dailyVisit' });
     res.send({
       isProfileMinted: result,
     });
