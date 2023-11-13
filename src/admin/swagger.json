@@ -3024,7 +3024,8 @@
 					"manual",
 					"update",
 					"luckyDraw",
-					"guaranteed"
+					"guaranteed",
+					"onBoarding"
 				]
 			},
 			"NotificationEntity": {
@@ -9721,6 +9722,33 @@
 						"jwt": []
 					}
 				],
+				"parameters": []
+			}
+		},
+		"/admin/clear-test-quest": {
+			"get": {
+				"operationId": "ClearTestQuest",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"success": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"success"
+									],
+									"type": "object"
+								}
+							}
+						}
+					}
+				},
+				"security": [],
 				"parameters": []
 			}
 		},

@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, validate } from 'class-validator';
+import { IsInt, IsNotEmpty, IsNumber, IsOptional, IsString, validate } from 'class-validator';
 import { Expose, plainToClass } from 'class-transformer';
 
 class ConfigDto {
@@ -255,6 +255,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   NOTIFICATION_SERVICE_HOST!: string;
+
+  @Expose()
+  @IsNumber()
+  @IsOptional()
+  ADMIN_CLEARABLE_QUEST_ID?: number;
 }
 
 export const getConfig = (): ConfigDto => {
