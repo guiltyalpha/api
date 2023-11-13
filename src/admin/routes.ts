@@ -35,6 +35,8 @@ import { TokenController } from './controllers/admin/token';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { TwitterController } from './controllers/admin/twitter';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { ClearTestQuestController } from './controllers/admin/loyalty/clearTestQuest';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { LoyaltyEventsController } from './controllers/admin/loyalty/loyaltyEvent';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { LoyaltyProjectController } from './controllers/admin/loyalty/loyaltyProject';
@@ -1101,7 +1103,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TNotificationTypes": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["scoreboard"]},{"dataType":"enum","enums":["manual"]},{"dataType":"enum","enums":["update"]},{"dataType":"enum","enums":["luckyDraw"]},{"dataType":"enum","enums":["guaranteed"]}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["scoreboard"]},{"dataType":"enum","enums":["manual"]},{"dataType":"enum","enums":["update"]},{"dataType":"enum","enums":["luckyDraw"]},{"dataType":"enum","enums":["guaranteed"]},{"dataType":"enum","enums":["onBoarding"]}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "NotificationEntity": {
@@ -3848,6 +3850,30 @@ export function RegisterRoutes(app: express.Router) {
 
 
               const promise = controller.sendAllCompletedTasksToTwitterService.apply(controller, validatedArgs as any);
+              promiseHandler(controller, promise, response, undefined, next);
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        app.get('/admin/clear-test-quest',
+            ...(fetchMiddlewares<RequestHandler>(ClearTestQuestController)),
+            ...(fetchMiddlewares<RequestHandler>(ClearTestQuestController.prototype.clearTestQuest)),
+
+            function ClearTestQuestController_clearTestQuest(request: any, response: any, next: any) {
+            const args = {
+            };
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = getValidatedArgs(args, request, response);
+
+                const controller = new ClearTestQuestController();
+
+
+              const promise = controller.clearTestQuest.apply(controller, validatedArgs as any);
               promiseHandler(controller, promise, response, undefined, next);
             } catch (err) {
                 return next(err);
