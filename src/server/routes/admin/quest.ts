@@ -109,6 +109,15 @@ quest.put(
   },
 );
 
+quest.get('/admin/quest/checkIsBotInvited', async (req, res, next) => {
+  try {
+    const inviteLink = req.query.groupId;
+    res.send({ success: true, isBotInvited: await isTelegramBotInvited(inviteLink as string) });
+  } catch (error) {
+    next(error);
+  }
+});
+
 quest.get('/admin/quest/:link', authMiddleware, async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
@@ -369,15 +378,6 @@ quest.put('/admin/quest/:link/rewards', authMiddleware, async (req, res, next) =
 
     logger.info(req, { loyaltyProject });
     res.send({ success: true });
-  } catch (error) {
-    next(error);
-  }
-});
-
-quest.get('/admin/quest/checkIsBotInvited', authMiddleware, async (req, res, next) => {
-  try {
-    const inviteLink = req.query.groupId;
-    res.send({ success: true, isBotInvited: await isTelegramBotInvited(inviteLink as string) });
   } catch (error) {
     next(error);
   }
