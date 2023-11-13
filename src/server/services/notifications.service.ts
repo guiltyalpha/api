@@ -44,7 +44,14 @@ export namespace NotificationsServerService {
   };
 
   export const viewNotifications = async (IDs: number[], investorId: number) => {
-    await Promise.all(IDs.map((id) => notificationModel.update(id, { viewed: true })));
+    await Promise.all(
+      IDs.map(async (id) => {
+        const notification = await notificationModel.findOneById(id);
+        if (notification?.type !== 'onBoarding') {
+          await notificationModel.update(id, { viewed: true });
+        }
+      }),
+    );
     return notificationModel.findNotViewedNotificationsByInvestorId(investorId);
   };
 
@@ -108,4 +115,19 @@ export namespace NotificationsServerService {
       )
       .then(notifyBySocket);
   };
+
+  export const findAndReadOnBoardingNotification = async (investorId: number) => {
+    try {
+      const notification = await notificationModel.findOneByTypeAndInvestorId(investorId, 'onBoarding');
+      if (notification) {
+        await notificationModel.update(notification.id, { viewed: true });
+      }
+    } catch (e) {
+      log.error(`Failed NotificationsServerService.findAndReadOnBoardingNotification => ${e.message || e}`);
+      console.log(`Failed NotificationsServerService.findAndReadOnBoardingNotification => ${e.message || e}`);
+    }
+  };
+
+  export const isNewNotificationsExistByInvestorId = async (investorId: number) =>
+    notificationModel.findNotViewedNotificationsByInvestorId(investorId).then((res) => !!res.length);
 }

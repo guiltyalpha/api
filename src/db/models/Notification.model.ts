@@ -44,6 +44,16 @@ export class NotificationModel extends BaseRepositoryService<NotificationEntity>
       },
     });
   }
+
+  findOneByTypeAndInvestorId(investorId: number, type: TNotificationTypes): Promise<NotificationEntity | undefined> {
+    return this.repository.findOne({
+      where: {
+        investorId,
+        type,
+        viewed: false,
+      },
+    });
+  }
 }
 
 export const notificationModel = new NotificationModel();

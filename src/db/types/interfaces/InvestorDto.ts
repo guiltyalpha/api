@@ -37,6 +37,7 @@ export interface ResponseInvestorAnalyticsInfoDto {
   username: string | null;
   referrerCode: string | null;
   experienceLevel: ExperienceLevel | null;
+  isNewNotificationsExist: boolean;
 }
 
 export interface ResponseInvestorProfileDto {

@@ -14,7 +14,6 @@ import {
   twitterUserModel,
   walletUserModel,
   googleUserModel,
-  discordUserModel,
   emailUserModel,
   phoneUserModel,
   telegramUserModel,
@@ -40,6 +39,7 @@ import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 import { verifyMessage } from 'ethers';
 import { constants } from '../config/constants';
 import { confirmDisconnect2FARecord } from './2fa/2faCode';
+import { NotificationsServerService } from './notifications.service';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -70,6 +70,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
     isReferral: !!referrerCode,
     username: investor.username,
     referrerCode: referrerCode || null,
+    isNewNotificationsExist: await NotificationsServerService.isNewNotificationsExistByInvestorId(investorId),
   };
 };
 
