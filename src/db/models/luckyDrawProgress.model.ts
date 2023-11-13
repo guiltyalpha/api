@@ -42,6 +42,20 @@ export class LuckyDrawProgressModel {
       where: criteria,
     });
   }
+
+  async getLuckDrawWinners(loyaltyProjectId: number) {
+    return getRepository(LuckyDrawProgress).find({
+      where: {
+        loyaltyProjectId,
+      },
+      join: {
+        alias: 'luckyDrawProgress',
+        leftJoinAndSelect: {
+          investor: 'luckyDrawProgress.investor',
+        },
+      },
+    });
+  }
 }
 
 export const luckyDrawProgressModel = new LuckyDrawProgressModel();
