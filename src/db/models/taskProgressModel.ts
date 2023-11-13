@@ -1,4 +1,4 @@
-import { FindConditions, ObjectID, ObjectLiteral, getManager, getRepository } from 'typeorm';
+import { FindConditions, In, ObjectID, ObjectLiteral, getManager, getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
 import {
