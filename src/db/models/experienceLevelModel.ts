@@ -14,6 +14,14 @@ export class ExperienceLevelModel extends BaseRepositoryService<ExperienceLevel>
       where: criteria,
     });
   }
+
+  async getFirstLevel() {
+    return await getRepository(ExperienceLevel).findOne({
+      order: {
+        pointsFrom: 'ASC',
+      },
+    });
+  }
 }
 
 export const experienceLevelModel = new ExperienceLevelModel();
