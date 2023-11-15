@@ -1,6 +1,7 @@
 import { emailUserModel, phoneUserModel, twitterUserModel, walletUserModel } from '../../../db/models';
 import { googleUserModel } from '../../../db/models/googleUserModel';
 import { EntryTypesEnum } from '../../../db/types/interfaces/entry';
+import { ChangePasswordDto } from '../../../db/types/interfaces/entry/changePasswordDto';
 import { DiscordEntryDto } from '../../../db/types/interfaces/entry/discordDto';
 import { EmailVerificationDto } from '../../../db/types/interfaces/entry/emailEntryDto';
 import { GoogleEntryDto } from '../../../db/types/interfaces/entry/googleDto';
@@ -14,7 +15,9 @@ import { bodyValidator } from '../../helpers';
 import { registrationEmailConfirmEntryService } from '../entry/emailEntryService';
 import { sendPhoneVerificationCode, verifyPhoneEntryService } from '../entry/phoneEntryService';
 import { discordAccessTokenService, discordDisconnectUserService, discordLoginService } from './discord';
+import { emailChangePasswordService, emailDisconnectUserService } from './email';
 import { googleAccessTokenService, googleDisconnectUserService, googleLoginService } from './google';
+import { phoneChangePasswordService, phoneDisconnectUserService } from './phone';
 import { telegramAccessTokenService, telegramDisconnectUserService, telegramLoginService } from './telegram';
 import { twitterDisconnectUserService, twitterGetAuthTokenAndUserService, twitterGetLoginUrlService } from './twitter';
 import { connectWallet, walletDisconnectUserService } from './wallet';
@@ -107,7 +110,7 @@ export const confirmAuth = async (entryType: EntryTypesEnum, body, investorId) =
   }
 };
 
-export const disconnectAuth = async (entryType: EntryTypesEnum, investorId) => {
+export const disconnectAuth = async (entryType: EntryTypesEnum, investorId: number) => {
   switch (entryType) {
     case EntryTypesEnum.Google:
       return googleDisconnectUserService(investorId);
@@ -115,6 +118,10 @@ export const disconnectAuth = async (entryType: EntryTypesEnum, investorId) => {
       return twitterDisconnectUserService(investorId);
     case EntryTypesEnum.Wallet:
       return walletDisconnectUserService(investorId);
+    case EntryTypesEnum.Email:
+      return emailDisconnectUserService(investorId);
+    case EntryTypesEnum.Phone:
+      return phoneDisconnectUserService(investorId);
     default:
       throw new BadRequestError(
         BadRequestErrorKeys.NotValidDataProvided,
@@ -171,6 +178,21 @@ export const bodyValidatorVerifyCode = (entryType: EntryTypesEnum, body) => {
       return bodyValidator(PhoneVerificationDto, body);
     default:
       throw new NotFoundError(NotFoundErrorKeys.NotFound, `bodyValidatorVerifyCode: ${entryType} is not implemented`);
+  }
+};
+
+export const authChangePassword = async (
+  entryType: EntryTypesEnum,
+  changePasswordDto: ChangePasswordDto,
+  investorId: number,
+) => {
+  switch (entryType) {
+    case EntryTypesEnum.Email:
+      return emailChangePasswordService(changePasswordDto, investorId);
+    case EntryTypesEnum.Phone:
+      return phoneChangePasswordService(changePasswordDto, investorId);
+    default:
+      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
 };
 

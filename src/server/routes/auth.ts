@@ -12,6 +12,7 @@ import { ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 const logger = new RequestLogger();
 
 import {
+  authChangePassword,
   authVerifyCode,
   authVerifyCodeResend,
   bodyValidatorAuth,
@@ -23,6 +24,8 @@ import {
 import { authMiddleware } from '../middlewares/authValidating';
 import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
 import { NotificationsServerService } from '../services/notifications.service';
+import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
+import { ChangePasswordDto } from '../../db/types/interfaces/entry/changePasswordDto';
 
 export const auth = express.Router();
 
@@ -77,6 +80,22 @@ auth.post('/auth/:entryType/disconnect', authMiddleware, async (req, res, next) 
     next(err);
   }
 });
+
+auth.post(
+  '/auth/:entryType/change-password',
+  authMiddleware,
+  dtoValidationMiddleware(ChangePasswordDto),
+  async (req, res, next) => {
+    try {
+      await authChangePassword(req.params.entryType as EntryTypesEnum, req.body, req['investorId']);
+
+      logger.info(req, { response: { success: true } });
+      res.send({ success: true });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 // registration flow
 auth.post('/auth/register/:entryType', async (req, res, next) => {
