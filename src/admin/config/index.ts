@@ -260,6 +260,11 @@ class ConfigDto {
   @IsNumber()
   @IsOptional()
   ADMIN_CLEARABLE_QUEST_ID?: number;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  LUCKY_DRAW_WINNERS_PERIOD?: string;
 }
 
 export const getConfig = (): ConfigDto => {

@@ -324,14 +324,14 @@ export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
     SELECT
         tp."loyaltyProjectId",
         tp."investorId",
-        CASE
+        (CASE
             WHEN el."bonusLuckyDrawPercentage" IS NULL THEN 0
             ELSE el."bonusLuckyDrawPercentage"
-            END AS "bonusLuckyDrawPercentage",
+        END) AS "bonusLuckyDrawPercentage",
         SUM(tp."earnedPoints") AS "earnedPoints"
     FROM
         task_progress AS tp
-            JOIN (
+           	LEFT JOIN (
             SELECT
                 ep."investorId",
                 SUM(ep."earnedPoints") AS "earnedPoints"
@@ -356,26 +356,15 @@ export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
              random() * (1.0 + "bonusLuckyDrawPercentage" / 100.0) AS "randomBonusAdjusted"
          FROM
              levels
-     ),
-     ranked_winners AS (
-         SELECT
-             "investorId",
-             "loyaltyProjectId",
-             "earnedPoints",
-             "bonusLuckyDrawPercentage",
-             "randomBonusAdjusted",
-             ROW_NUMBER() OVER (PARTITION BY "investorId" ORDER BY "randomBonusAdjusted") AS rn
-         FROM
-             random_with_bonus
      )
 SELECT
-    "investorId",
+   	"investorId",
     "loyaltyProjectId",
     "earnedPoints",
     "bonusLuckyDrawPercentage",
     "randomBonusAdjusted"
 FROM
-    ranked_winners
+    random_with_bonus
 GROUP BY
     "investorId", "loyaltyProjectId", "bonusLuckyDrawPercentage", "randomBonusAdjusted", "earnedPoints"
 HAVING

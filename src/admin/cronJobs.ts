@@ -19,6 +19,7 @@ const EVERY_DAY = '0 0 * * *';
 const {
   LOYALTY_HANDLER_PERIOD,
   UPDATE_LOYALTY_PROJECTS_TRENDING_PERIOD,
+  LUCKY_DRAW_WINNERS_PERIOD,
   TWITTER_MESSAGE_CONSUMPTION_RATE,
   UPDATE_TWEET_IDS_PERIOD,
   CHECK_TG_DS_TASKS_PERIOD,
@@ -54,7 +55,7 @@ export const runCronJobs = () => {
   //   }
   // });
 
-  schedule(EVERY_5_MINUTE, async () => {
+  schedule(LUCKY_DRAW_WINNERS_PERIOD || EVERY_5_MINUTE, async () => {
     try {
       await addWinnersToLuckyDraw();
     } catch (e) {
