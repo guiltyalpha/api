@@ -26,7 +26,7 @@ class TelegramAuthService {
     const { hash: checkHash } = telegramOauthDto;
 
     const dataCheckArr = Object.keys(telegramOauthDto)
-      .filter((key) => key !== 'hash')
+      .filter((key) => key !== 'hash' && telegramOauthDto[key])
       .map((key) => `${key}=${telegramOauthDto[key]}`)
       .sort()
       .join('\n');
