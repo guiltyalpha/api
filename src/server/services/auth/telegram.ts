@@ -21,7 +21,10 @@ export const telegramLoginService = () => {
 
 export const telegramAccessTokenService = async (telegramData: any, investorId: number) => {
   if (!telegramAuthService.isValid(telegramData))
-    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'parameters is not valid');
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidParameter,
+      `parameters is not valid: ${JSON.stringify(telegramData)}`,
+    );
 
   const accountUsed = await telegramUserModel.isAccountUsed(telegramData.id);
   if (accountUsed) throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, getUsername(telegramData));
