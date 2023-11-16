@@ -319,7 +319,8 @@ export const getCountAndGroupByProjectIdsQuery = (loyaltyProjectIds: number[], d
     GROUP BY tp."loyaltyProjectId";
   `;
 
-export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
+export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => {
+  const query = `
  WITH levels AS (
     SELECT
         tp."loyaltyProjectId",
@@ -343,7 +344,7 @@ export const getRandomForLuckyDrawQuery = (excludedInvestorIds: number[]) => `
             LEFT JOIN "experience_level" AS el ON ep_sum."earnedPoints" BETWEEN el."pointsFrom" AND el."pointsTo"
     WHERE
             tp."loyaltyProjectId" = $1
- ${excludedInvestorIds.length ? `AND tp."investorId" NOT IN (${excludedInvestorIds})` : ''}
+  AND (tp."investorId" NOT IN (${excludedInvestorIds.length ? excludedInvestorIds : [0]}))
  GROUP BY
         tp."loyaltyProjectId", tp."investorId", el."bonusLuckyDrawPercentage"
 ),
@@ -372,6 +373,10 @@ HAVING
 ORDER BY
     "randomBonusAdjusted" DESC
 LIMIT $3`;
+  console.log('LD winners query');
+
+  return query;
+};
 
 export const GET_ELIGIBLE_USERS_COUNT = `
     SELECT
