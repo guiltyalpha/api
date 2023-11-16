@@ -40,7 +40,7 @@ import { verifyMessage } from 'ethers';
 import { constants } from '../config/constants';
 import { confirmDisconnect2FARecord } from './2fa/2faCode';
 import { NotificationsServerService } from './notifications.service';
-import { experienceLevelModel } from '../../db/models/experienceLevelModel';
+import { getCurrentExperienceLevel } from './experience';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -48,11 +48,7 @@ const log = new Logger();
 
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
-  let experienceLevel = await investorModel.getExpLevelById(investorId);
-
-  if (!experienceLevel) {
-    experienceLevel = ((await experienceLevelModel.getFirstLevel()) || null)!;
-  }
+  const experienceLevel = await getCurrentExperienceLevel(investorId);
 
   let referrerCode;
   try {
