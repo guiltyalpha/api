@@ -14,6 +14,8 @@ export const addWinnersToLuckyDraw = async () => {
       .map(async (project) => {
         const { threshold, eligibleUsersCount } = project;
 
+        console.log('luckyDraw winners', project.id);
+
         if (!eligibleUsersCount) {
           throw Error('projects does not have eligibleUsersCount');
         }
@@ -23,6 +25,14 @@ export const addWinnersToLuckyDraw = async () => {
         );
         if (eligibleUsersCount >= countOfLuckyDrawProgress.length) {
           const maxCountOfUsersToBeAddEligible = eligibleUsersCount - countOfLuckyDrawProgress.length;
+
+          console.log(
+            'luckyDraw winners',
+            project.id,
+            threshold || 0,
+            maxCountOfUsersToBeAddEligible,
+            countOfLuckyDrawProgress.map((luckyDrawProgress) => luckyDrawProgress.investorId),
+          );
 
           const winners = await taskProgressModel.getRandomForLuckyDraw(
             project.id,
