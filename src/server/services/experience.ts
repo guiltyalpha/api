@@ -391,7 +391,7 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
 
 export const getCurrentExperienceLevel = async (investorId: number): Promise<ExperienceLevel | null> => {
   const { sum } = await experienceProgressModel.getSumOfEarnedPointsByInvestorId(investorId);
-  const experienceLevel = experienceLevelModel.findCurrentLevelByPoints(sum || 0);
+  const experienceLevel = await experienceLevelModel.findCurrentLevelByPoints(sum || 0);
   if (!experienceLevel) {
     return (await experienceLevelModel.getFirstLevel()) || null;
   }
