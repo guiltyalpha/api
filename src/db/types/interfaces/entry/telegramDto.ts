@@ -15,6 +15,11 @@ export class TelegramEntryDto {
   @Expose()
   @IsString()
   @IsOptional()
+  last_name?: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
   hash?: string;
 
   @Expose()
