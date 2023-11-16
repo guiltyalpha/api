@@ -388,3 +388,12 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
 
   return isProfileMinted;
 };
+
+export const getCurrentExperienceLevel = async (investorId: number): Promise<ExperienceLevel | null> => {
+  const { sum } = await experienceProgressModel.getSumOfEarnedPointsByInvestorId(investorId);
+  const experienceLevel = experienceLevelModel.findCurrentLevelByPoints(sum || 0);
+  if (!experienceLevel) {
+    return (await experienceLevelModel.getFirstLevel()) || null;
+  }
+  return experienceLevel as unknown as ExperienceLevel;
+};
