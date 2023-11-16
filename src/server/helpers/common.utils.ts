@@ -1,3 +1,6 @@
+import { LoyaltyReward } from '../../db/entity';
+import { TokenType } from '../../db/types/interfaces/loyalty';
+
 export const fixNumber = (rawNum: string | number): number => {
   const num = +rawNum;
   return Number.isInteger(num) ? num : +num.toFixed(2);
@@ -21,3 +24,5 @@ export const exponentToNumber = (x: number | string) => {
   }
   return x;
 };
+
+export const isWhiteList = (reward: LoyaltyReward) => reward.contract.type === TokenType.Whitelist;

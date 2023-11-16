@@ -35,7 +35,7 @@ import { MoreThan } from 'typeorm';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
-import { fixNumber } from '../../helpers/common.utils';
+import { fixNumber, isWhiteList } from '../../helpers/common.utils';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getClaimingDates } from '../../../db/helpers/claimingDates';
 import { TokenStandardDto } from '../../../db/types/interfaces/contractDto';
@@ -548,7 +548,7 @@ const getRewardsPlacementTable = async (rewards: LoyaltyReward[], questType: Que
       }
     }
 
-    const iTableString = `${fixNumber(iSortedReward.amount)} ${iSymbol}`;
+    const iTableString = `${isWhiteList(iSortedReward) ? '' : fixNumber(iSortedReward.amount)} ${iSymbol}`;
 
     rewardsTable[i].placeRewards = iTableString;
 
@@ -607,7 +607,7 @@ const getRewardsPlacementTable = async (rewards: LoyaltyReward[], questType: Que
           const newAmount = existedReward.amount + jSortedReward.amount;
 
           const jRewardTableString = existedReward.withPlus
-            ? ` + ${fixNumber(newAmount)} ${existedReward.symbol}`
+            ? ` + ${isWhiteList(existedReward as any) ? fixNumber(newAmount) : ''} ${existedReward.symbol}`
             : `${fixNumber(newAmount)} ${existedReward.symbol}`;
 
           rewardsTable[i].placeRewards = rewardsTable[i].placeRewards?.replace(
@@ -618,7 +618,9 @@ const getRewardsPlacementTable = async (rewards: LoyaltyReward[], questType: Que
           existedReward.amount = newAmount;
           existedReward.rewardTableString = jRewardTableString;
         } else {
-          const jRewardTableString = ` + ${fixNumber(jSortedReward.amount)} ${jSymbol}`;
+          const jRewardTableString = ` + ${
+            isWhiteList(jSortedReward) ? '' : fixNumber(jSortedReward.amount)
+          } ${jSymbol}`;
 
           rewardsTable[i].placeRewards += jRewardTableString;
 
