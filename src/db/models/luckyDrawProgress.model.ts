@@ -1,5 +1,12 @@
 import { LuckyDrawProgress } from '../entity';
 import { getRepository, Repository } from 'typeorm';
+import { GET_LUCKY_DRAW_WINNERS } from '../queries/taskProgressQueries';
+
+interface IGetLuckDrawWinners {
+  investorId: number;
+  username: string;
+  image: string;
+}
 
 export class LuckyDrawProgressModel {
   async add(loyaltyProjectId: number, investorId: number) {
@@ -43,18 +50,9 @@ export class LuckyDrawProgressModel {
     });
   }
 
-  async getLuckDrawWinners(loyaltyProjectId: number) {
-    return getRepository(LuckyDrawProgress).find({
-      where: {
-        loyaltyProjectId,
-      },
-      join: {
-        alias: 'luckyDrawProgress',
-        leftJoinAndSelect: {
-          investor: 'luckyDrawProgress.investor',
-        },
-      },
-    });
+  async getLuckDrawWinners(loyaltyProjectId: number): Promise<IGetLuckDrawWinners> {
+    const manager = getRepository(LuckyDrawProgress).manager;
+    return await manager.query(GET_LUCKY_DRAW_WINNERS, [loyaltyProjectId]);
   }
 }
 
