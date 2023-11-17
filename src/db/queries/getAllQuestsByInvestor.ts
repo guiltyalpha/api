@@ -19,7 +19,7 @@ export const generateGetQuests = function (contractType, status, search: string,
                     tp."investorId",
                     SUM(tp."earnedPoints") AS "earnedPoints",
                     ROW_NUMBER() OVER (
-                        PARTITION BY tp."loyaltyProjectId" 
+                        PARTITION BY tp."loyaltyProjectId"
                         ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
                     ) AS "place"
                 FROM task_progress AS tp
@@ -33,7 +33,7 @@ export const generateGetQuests = function (contractType, status, search: string,
         JOIN loyalty_project AS tablex
         ON cte."loyaltyProjectId" = tablex."id"
       )
-      SELECT 
+      SELECT
         rlp."loyaltyProjectId",
         rlp."place",
         rlp."earnedPoints",
@@ -127,7 +127,10 @@ export const generateGetQuests = function (contractType, status, search: string,
         json_agg(
             json_build_object(
                 'id', loyalty_reward."id",
-                'amount', loyalty_reward."amount",
+                'amount', CASE
+                            WHEN result."projectType" = 'scoreboard' THEN loyalty_reward."amount" * loyalty_reward."endPlace"
+                            ELSE loyalty_reward."amount"
+                  END,
                 'isClaimable', loyalty_reward."isClaimable",
                 'description', loyalty_reward."description",
                 'startPlace', loyalty_reward."startPlace",
@@ -138,7 +141,7 @@ export const generateGetQuests = function (contractType, status, search: string,
                 'tokenIds', loyalty_reward."tokenIds",
                 'investorId', loyalty_reward."investorId",
                 'contract', (
-                    SELECT 
+                    SELECT
                         json_build_object(
                             'id', contract."id",
                             'name', contract."name",

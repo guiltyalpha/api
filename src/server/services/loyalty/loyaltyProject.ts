@@ -671,7 +671,7 @@ const getRewardsPlacementTable = async (rewards: LoyaltyReward[], questType: Que
   return { rewardsTable: result, nftOrder };
 };
 
-const getCurrentPrizePool = ({
+export const getCurrentPrizePool = ({
   rewards,
   investorPlace,
   earnedPoints,

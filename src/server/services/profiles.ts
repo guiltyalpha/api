@@ -1,24 +1,29 @@
-import { In, getManager } from 'typeorm';
+import { In } from 'typeorm';
 import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
-import { ExperienceLevel, ExperienceProgress, ExperienceTask, Investor, LoyaltyReward } from '../../db/entity';
-import { generateGetQuests } from '../../db/queries/getAllQuestsByInvestor';
+import { ExperienceLevel, LoyaltyProject, LoyaltyReward } from '../../db/entity';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { RequestLogger } from './logger';
 import { LoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
-import { investorModel } from '../../db/models';
+import { investorModel, loyaltyProjectModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
 import { getConcurentVisitCount } from './experience';
 import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
+import { getCurrentPrizePool, getInvestorProgress } from './loyalty/loyaltyProject';
 const logger = new RequestLogger();
+
+interface IGetQuestsByInvestor extends LoyaltyReward {
+  isClaimed: boolean;
+  loyaltyProject: LoyaltyProject;
+}
 
 export const getRewardsByInvestor = async (
   investorId: number,
   filterOptions: LoyaltyProjectFilterOptions,
   isClaimed: string | undefined,
-): Promise<any> => {
+): Promise<IGetQuestsByInvestor[]> => {
   // TODO: should be refactored
   const search = filterOptions.search;
   filterOptions.search = '';
@@ -37,30 +42,44 @@ export const getRewardsByInvestor = async (
     ['contract', 'loyaltyProject'],
   );
 
-  let rewards: (LoyaltyReward & { isClaimed: boolean })[] = [];
+  let rewards: IGetQuestsByInvestor[] = [];
   for (let i = 0; i < investorRewards.length; i++) {
+    const projectRewards = await loyaltyRewardModel.getAllByProjectId(investorRewards[i].loyaltyProject.id, true);
+    const investorProgress = await getInvestorProgress(investorRewards[i].loyaltyProject.id, investorId);
+
+    const currentPrizePool = await getCurrentPrizePool({
+      rewards: projectRewards,
+      investorPlace: investorProgress.place,
+      earnedPoints: investorProgress.earnedPoints,
+      questType: investorRewards[i].loyaltyProject.projectType,
+    });
+
     const reward = {
       ...investorRewards[i],
       isClaimed: false,
+      currentPrizePool,
     };
 
     if (!reward.contract.name.toLocaleLowerCase().includes(search.toLocaleLowerCase())) {
       continue;
     }
 
-    try {
-      reward.isClaimed = await getClaimingStatus(
-        reward.contract.chainId,
-        reward.loyaltyProjectId || 0,
-        reward.id,
-        investorId,
-      );
-    } catch (err) {
-      logger.error(err);
-    }
-
     if ((filterOptions.reward as string[]).includes(reward.contract.type)) {
-      rewards.push(reward);
+      rewards = [
+        ...rewards,
+        ...(await Promise.all(
+          currentPrizePool.rewards.map(async (reward) => ({
+            ...reward,
+            loyaltyProject: investorRewards[i].loyaltyProject,
+            isClaimed: !!(await getClaimingStatus(
+              reward.contract.chainId,
+              reward.loyaltyProjectId || 0,
+              reward.id,
+              investorId,
+            ).catch(logger.error)),
+          })),
+        )),
+      ];
     }
   }
 
@@ -83,11 +102,12 @@ export const getQuestsByInvestor = async (
   const visible = filterOptions.visible;
   const projectType = projetType.split(',');
 
-  const manager = getManager();
-  const loyaltyProjectWins = await manager.query(
-    generateGetQuests(rewardTypes, `'expired','participating','win'`, search, visible),
-    [investorId],
-  );
+  const loyaltyProjectWins = await loyaltyProjectModel.getWonProjectsByInvestorId({
+    investorId,
+    rewardTypes,
+    search,
+    visible,
+  });
 
   const quests: Array<object> = [];
   for (let i = 0; i < loyaltyProjectWins.length; i++) {
