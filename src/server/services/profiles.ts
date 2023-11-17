@@ -32,45 +32,29 @@ export const getRewardsByInvestor = async (
     filterOptions.reward.length == 0
       ? [LoyaltyProjectRewards.NFT, LoyaltyProjectRewards.Token, LoyaltyProjectRewards.Whitelist]
       : filterOptions.reward;
-  const investorQuests = await getQuestsByInvestor(investorId, filterOptions);
-  const investorQuestIds = investorQuests.filter((quest) => quest.isWinner).map((quest) => quest.id);
-
-  const investorRewards = await loyaltyRewardModel.getByConditionsWithRelations(
-    {
-      loyaltyProjectId: In(investorQuestIds),
-    },
-    ['contract', 'loyaltyProject'],
-  );
+  const investorQuests = (await getQuestsByInvestor(investorId, filterOptions)).filter(
+    (quest) => quest.isWinner,
+  ) as LoyaltyProject[];
 
   let rewards: IGetQuestsByInvestor[] = [];
-  for (let i = 0; i < investorRewards.length; i++) {
-    const projectRewards = await loyaltyRewardModel.getAllByProjectId(investorRewards[i].loyaltyProject.id, true);
-    const investorProgress = await getInvestorProgress(investorRewards[i].loyaltyProject.id, investorId);
+  for (let i = 0; i < investorQuests.length; i++) {
+    const projectRewards = await loyaltyRewardModel.getAllByProjectId(investorQuests[i].id, true);
+    const investorProgress = await getInvestorProgress(investorQuests[i].id, investorId);
 
     const currentPrizePool = await getCurrentPrizePool({
       rewards: projectRewards,
       investorPlace: investorProgress.place,
       earnedPoints: investorProgress.earnedPoints,
-      questType: investorRewards[i].loyaltyProject.projectType,
+      questType: investorQuests[i].projectType,
     });
 
-    const reward = {
-      ...investorRewards[i],
-      isClaimed: false,
-      currentPrizePool,
-    };
-
-    if (!reward.contract.name.toLocaleLowerCase().includes(search.toLocaleLowerCase())) {
-      continue;
-    }
-
-    if ((filterOptions.reward as string[]).includes(reward.contract.type)) {
-      rewards = [
-        ...rewards,
-        ...(await Promise.all(
+    rewards = [
+      ...rewards,
+      ...(
+        await Promise.all(
           currentPrizePool.rewards.map(async (reward) => ({
             ...reward,
-            loyaltyProject: investorRewards[i].loyaltyProject,
+            loyaltyProject: investorQuests[i],
             isClaimed: !!(await getClaimingStatus(
               reward.contract.chainId,
               reward.loyaltyProjectId || 0,
@@ -78,9 +62,9 @@ export const getRewardsByInvestor = async (
               investorId,
             ).catch(logger.error)),
           })),
-        )),
-      ];
-    }
+        )
+      ).filter((item) => item.contract.name.toLowerCase().includes(search.toLowerCase())),
+    ];
   }
 
   if (isClaimed === 'true' || isClaimed === 'false') {
@@ -102,7 +86,7 @@ export const getQuestsByInvestor = async (
   const visible = filterOptions.visible;
   const projectType = projetType.split(',');
 
-  const loyaltyProjectWins = await loyaltyProjectModel.getWonProjectsByInvestorId({
+  const loyaltyProjectWins = await loyaltyProjectModel.getInvestorParticipatingQuests({
     investorId,
     rewardTypes,
     search,

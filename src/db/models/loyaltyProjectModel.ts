@@ -303,7 +303,7 @@ class LoyaltyProjectModel {
     });
   }
 
-  async getWonProjectsByInvestorId({
+  async getInvestorParticipatingQuests({
     investorId,
     rewardTypes,
     search,
