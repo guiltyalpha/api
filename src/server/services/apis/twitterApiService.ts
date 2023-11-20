@@ -11,8 +11,8 @@ const log = new Logger();
 const { TWITTER_APP_BEARER_TOKEN, SCRAPERAPI_KEY } = getConfig();
 
 class TwitterApiService {
-  async fetchAuthUrl() {
-    const { oauthRequestToken, oauthRequestTokenSecret } = await twitterApiRequests.fetchAuthRequestToken();
+  async fetchAuthUrl(redirectPath?: string) {
+    const { oauthRequestToken, oauthRequestTokenSecret } = await twitterApiRequests.fetchAuthRequestToken(redirectPath);
 
     return {
       authorizationUrl: `${constants.twitter.oauthRedirectLink}?oauth_token=${oauthRequestToken}`,
