@@ -26,7 +26,7 @@ export const generateGetQuests = function (contractType, status, search: string,
           WHERE tp."earnedPoints" > 0
           GROUP BY tp."loyaltyProjectId", tp."investorId"
         ) AS "subQuery" ON l."loyaltyProjectId" = "subQuery"."loyaltyProjectId"
-        WHERE "subQuery"."investorId" = $
+        WHERE "subQuery"."investorId" = $1
       )
       SELECT *
       FROM cte
@@ -95,20 +95,21 @@ export const generateGetQuests = function (contractType, status, search: string,
       ldp."id"
   ), reward_data AS (
     SELECT * FROM result
-  ), aggregated_rewards AS (
-    SELECT
-      lr."contractId",
-      SUM(CASE
-            WHEN r."projectType" = 'scoreboard' THEN CEIL(lr."amount" * (lr."endPlace" - lr."startPlace" + 1))
-            WHEN r."projectType" = 'luckyDraw' THEN CEIL(lr."amount" * r."eligibleUsersCount")
-            ELSE lr."amount"
-        END) AS total_amount
-    FROM loyalty_reward lr
-           JOIN reward_data r ON r."loyaltyProjectId" = lr."loyaltyProjectId"
-    GROUP BY lr."contractId"
-  )
+  ),
+               aggregated_rewards AS (
+                 SELECT
+                   lr."loyaltyProjectId",
+                   SUM(CASE
+                         WHEN rd."projectType" = 'scoreboard' THEN CEIL(lr."amount" * (lr."endPlace" - lr."startPlace" + 1))
+                         WHEN rd."projectType" = 'luckyDraw' THEN CEIL(lr."amount" * rd."eligibleUsersCount")
+                         ELSE lr."amount"
+                     END) AS total_amount
+                 FROM loyalty_reward lr
+                        INNER JOIN reward_data rd ON rd."loyaltyProjectId" = lr."loyaltyProjectId"
+                 GROUP BY lr."loyaltyProjectId"
+               )
           SELECT
-            rd."loyaltyProjectId",
+            DISTINCT ON (rd."loyaltyProjectId")
             rd."place",
             rd."earnedPoints",
             rd."id",
@@ -171,14 +172,15 @@ export const generateGetQuests = function (contractType, status, search: string,
               ) AS rewards
           FROM reward_data rd
                  LEFT JOIN loyalty_reward lr ON rd."loyaltyProjectId" = lr."loyaltyProjectId"
-                 LEFT JOIN aggregated_rewards ar ON lr."contractId" = ar."contractId"
                  LEFT JOIN contract ON lr."contractId" = contract."id"
+                 LEFT JOIN aggregated_rewards ar ON rd."loyaltyProjectId" = ar."loyaltyProjectId"
                  LEFT JOIN loyalty_project_partner_projects_partner_project lpp ON rd."loyaltyProjectId" = lpp."loyaltyProjectId"
                  LEFT JOIN partner_project ON lpp."partnerProjectId" = partner_project."id"
+
           WHERE contract."type" IN (${contractType})
-            AND result."status" IN (${status})
-            AND (LOWER(result."title") LIKE '%${search}%')
-            AND result."visible" = ${visible}
+            AND rd."status" IN (${status})
+            AND (LOWER(rd."title") LIKE '%${search}%')
+            AND rd."visible" = ${visible}
           GROUP BY
             rd."loyaltyProjectId",
             rd."place",
