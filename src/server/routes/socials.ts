@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { SocialTypesEnum } from '../../db/types/interfaces/socials';
-import { confirmSocials, disconnectSocials, socialsBodyValidator, сonnectSocials } from '../services/auth';
+import { confirmSocials, disconnectSocials, socialsBodyValidator, connectSocials } from '../services/auth';
 import { authMiddleware } from '../middlewares/authValidating';
 import { RequestLogger } from '../services/logger';
 import { addExperience, subtractExperiencePoints } from '../services/experience';
@@ -12,7 +12,9 @@ export const socials = express.Router();
 
 socials.get('/socials/:socialsType/connect', async (req, res, next) => {
   try {
-    const loginObject = await сonnectSocials(req.params.socialsType as SocialTypesEnum);
+    const redirectPath = req.query.redirect_to as string | undefined;
+
+    const loginObject = await connectSocials(req.params.socialsType as SocialTypesEnum, redirectPath);
     res.send(loginObject);
   } catch (error) {
     next(error);

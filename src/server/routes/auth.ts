@@ -19,7 +19,7 @@ import {
   bodyValidatorVerifyCode,
   confirmAuth,
   disconnectAuth,
-  сonnectAuth,
+  connectAuth,
 } from '../services/auth';
 import { authMiddleware } from '../middlewares/authValidating';
 import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
@@ -32,7 +32,9 @@ export const auth = express.Router();
 // auth connection flow
 auth.get('/auth/:entryType/connect', async (req, res, next) => {
   try {
-    const authObject = await сonnectAuth(req.params.entryType as EntryTypesEnum);
+    const redirectPath = req.query.redirect_to as string | undefined;
+
+    const authObject = await connectAuth(req.params.entryType as EntryTypesEnum, redirectPath);
     logger.info(req, { response: { authObject } });
     res.send(authObject);
   } catch (err) {
