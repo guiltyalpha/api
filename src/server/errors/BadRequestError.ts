@@ -32,6 +32,7 @@ export const BadRequestErrorKeys = Object.freeze({
   CannotFetchTokenNameAndSymbol: 'CannotFetchTokenNameAndSymbol',
   ImageUploadFileTooLarge: 'ImageUploadFileTooLarge',
   InsufficientTokenAmount: 'InsufficientTokenAmount',
+  TypeormBadRequest: 'TypeormBadRequest',
 });
 
 export const BadRequestErrorData = {
@@ -166,6 +167,10 @@ export const BadRequestErrorData = {
   InsufficientTokenAmount: {
     errorCode: 1032,
     message: 'Insufficient tokens amount',
+  },
+  TypeormBadRequest: {
+    errorCode: 1033,
+    message: 'Typeorm bad request',
   },
 };
 

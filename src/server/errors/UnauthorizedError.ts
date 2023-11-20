@@ -4,6 +4,7 @@ export const UnauthorizedErrorKeys = Object.freeze({
   OAuthError: 'OAuthError',
   SessionExpired: 'SessionExpired',
   WalletNotConnected: 'WalletNotConnected',
+  TypeormAuthError: 'TypeormAuthError',
 });
 
 const UnauthorizedErrorData = {
@@ -26,6 +27,10 @@ const UnauthorizedErrorData = {
   WalletNotConnected: {
     errorCode: 5004,
     message: 'WalletNotConnected error',
+  },
+  TypeormAuthError: {
+    errorCode: 5005,
+    message: 'TypeormAuthError error',
   },
 };
 
