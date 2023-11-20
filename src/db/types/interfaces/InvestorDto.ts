@@ -28,7 +28,6 @@ export class DeleteInvestorDto {
 export interface ResponseInvestorAnalyticsInfoDto {
   analytics_id: string;
   wallet: string | null;
-  currentLevel: { tokensFrom: number; name: string; number: number; avatar: string };
   activeQuests: number;
   totalQuests: number;
   investorCreatingTime: number;
@@ -37,6 +36,7 @@ export interface ResponseInvestorAnalyticsInfoDto {
   username: string | null;
   referrerCode: string | null;
   experienceLevel: ExperienceLevel | null;
+  isNewNotificationsExist: boolean;
 }
 
 export interface ResponseInvestorProfileDto {
@@ -46,6 +46,7 @@ export interface ResponseInvestorProfileDto {
     discord: string | null;
     telegram: string | null;
     email: string | null;
+    phone: string | null;
     google: string | null;
   };
   referralInfo: {

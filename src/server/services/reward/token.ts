@@ -4,7 +4,7 @@ import { contractModel } from '../../../db/models';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { CreateTokenRewardDto } from '../../../db/types/interfaces/loyalty/reward';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { getErc20Hash, getAdditionHash } from '../blockchain/reward/alphaTreasury';
+import { getErc20Hash, getAdditionHash, getRewardVerified } from '../blockchain/reward/alphaTreasury';
 import { checkLoyaltyProjectOwnership } from '../loyalty/loyaltyProject';
 import { getConfig } from '../../config';
 import { exponentToNumber } from '../../helpers/common.utils';
@@ -24,6 +24,13 @@ export const createTokenRewards = async (investorId: number, data: CreateTokenRe
 
   for (const rewardItem of data.rewards) {
     if (rewardItem.id && !rewardItem.verified) {
+      const [verified] = await getRewardVerified(contract.chainId, [rewardItem.id]);
+
+      if (verified) {
+        await loyaltyRewardModel.updateById(rewardItem.id, { verified: true });
+        continue;
+      }
+
       await loyaltyRewardModel.deleteById(rewardItem.id);
     }
 

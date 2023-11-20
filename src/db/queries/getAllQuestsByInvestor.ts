@@ -1,198 +1,214 @@
 export const generateGetQuests = function (contractType, status, search: string, visible: boolean): string {
-  return `WITH result as (
-        WITH rlp AS (
-        WITH cte AS (
-            SELECT
-                l."loyaltyProjectId",
-                "place",
-                "earnedPoints"
-            FROM (
-                SELECT
-                    "loyaltyProjectId"
-                FROM task_progress
-                WHERE "earnedPoints" > 0
-                GROUP BY "loyaltyProjectId"
-            ) AS l
-            RIGHT JOIN (
-                SELECT
-                    tp."loyaltyProjectId",
-                    tp."investorId",
-                    SUM(tp."earnedPoints") AS "earnedPoints",
-                    ROW_NUMBER() OVER (
-                        PARTITION BY tp."loyaltyProjectId" 
-                        ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
-                    ) AS "place"
-                FROM task_progress AS tp
-                WHERE tp."earnedPoints" > 0
-                GROUP BY tp."loyaltyProjectId", tp."investorId"
-            ) AS "subQuery" ON l."loyaltyProjectId" = "subQuery"."loyaltyProjectId"
-            WHERE "subQuery"."investorId" = $1
-        )
-        SELECT *
-        FROM cte
-        JOIN loyalty_project AS tablex
-        ON cte."loyaltyProjectId" = tablex."id"
+  return `WITH result AS (
+    WITH rlp AS (
+      WITH cte AS (
+        SELECT
+          l."loyaltyProjectId",
+          "place",
+          "earnedPoints"
+        FROM (
+               SELECT
+                 "loyaltyProjectId"
+               FROM task_progress
+               WHERE "earnedPoints" > 0
+               GROUP BY "loyaltyProjectId"
+             ) AS l
+               RIGHT JOIN (
+          SELECT
+            tp."loyaltyProjectId",
+            tp."investorId",
+            SUM(tp."earnedPoints") AS "earnedPoints",
+            ROW_NUMBER() OVER (
+              PARTITION BY tp."loyaltyProjectId"
+              ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+              ) AS "place"
+          FROM task_progress AS tp
+          WHERE tp."earnedPoints" > 0
+          GROUP BY tp."loyaltyProjectId", tp."investorId"
+        ) AS "subQuery" ON l."loyaltyProjectId" = "subQuery"."loyaltyProjectId"
+        WHERE "subQuery"."investorId" = $1
       )
-      SELECT 
-        rlp."loyaltyProjectId",
-        rlp."place",
-        rlp."earnedPoints",
-        rlp."id",
-        rlp."linkTitle",
-        rlp."projectName",
-        rlp."backgroundImage",
-        rlp."previewImage",
-        rlp."description",
-        rlp."startAt",
-        rlp."endAt",
-        rlp."claimingStartAt",
-        rlp."claimingEndAt",
-        rlp."socialDescription",
-        rlp."title",
-        rlp."sortOrder",
-        rlp."featured",
-        rlp."preview_img",
-        rlp."visible",
-        rlp."projectType",
-        rlp."threshold",
-        rlp."eligibleUsersCount",
-        ldp."id" as "isWinner",
-        MIN(loyalty_reward."startPlace") as "startPlace",
-        MAX(loyalty_reward."endPlace") as "endPlace",
-        CASE
-            WHEN rlp."startAt" <= NOW() AND rlp."endAt" >= NOW() THEN 'participating'
-            WHEN ldp."id" IS NOT NULL THEN 'win'
-            WHEN rlp."endAt" < NOW() THEN 'expired'
+      SELECT *
+      FROM cte
+             JOIN loyalty_project AS tablex
+                  ON cte."loyaltyProjectId" = tablex."id"
+    )
+    SELECT
+      rlp."loyaltyProjectId",
+      rlp."place",
+      rlp."earnedPoints",
+      rlp."id",
+      rlp."linkTitle",
+      rlp."projectName",
+      rlp."backgroundImage",
+      rlp."previewImage",
+      rlp."description",
+      rlp."startAt",
+      rlp."endAt",
+      rlp."claimingStartAt",
+      rlp."claimingEndAt",
+      rlp."socialDescription",
+      rlp."title",
+      rlp."sortOrder",
+      rlp."featured",
+      rlp."preview_img",
+      rlp."visible",
+      rlp."projectType",
+      rlp."threshold",
+      rlp."eligibleUsersCount",
+      ldp."id" as "isWinner",
+      MIN(loyalty_reward."startPlace") as "startPlace",
+      MAX(loyalty_reward."endPlace") as "endPlace",
+      CASE
+        WHEN rlp."startAt" <= NOW() AND rlp."endAt" >= NOW() THEN 'participating'
+        WHEN ldp."id" IS NOT NULL THEN 'win'
+        WHEN rlp."endAt" < NOW() THEN 'expired'
         END AS status
-      FROM rlp AS rlp
-      LEFT JOIN lucky_draw_progress AS ldp
-      ON rlp."loyaltyProjectId" = ldp."loyaltyProjectId" AND ldp."investorId" = $1
-      JOIN loyalty_reward AS loyalty_reward
-      ON rlp."loyaltyProjectId" = loyalty_reward."loyaltyProjectId"
-      GROUP BY
-        rlp."loyaltyProjectId",
-        rlp."place",
-        rlp."earnedPoints",
-        rlp."id",
-        rlp."linkTitle",
-        rlp."projectName",
-        rlp."backgroundImage",
-        rlp."previewImage",
-        rlp."description",
-        rlp."startAt",
-        rlp."endAt",
-        rlp."claimingStartAt",
-        rlp."claimingEndAt",
-        rlp."socialDescription",
-        rlp."title",
-        rlp."sortOrder",
-        rlp."featured",
-        rlp."preview_img",
-        rlp."visible",
-        rlp."projectType",
-        rlp."threshold",
-        rlp."eligibleUsersCount",
-        ldp."id"
-    ), reward_data AS (
-        select * from result
-    ) SELECT
-        result."loyaltyProjectId",
-        result."place",
-        result."earnedPoints",
-        result."id",
-        result."linkTitle",
-        result."projectName",
-        result."backgroundImage",
-        result."previewImage",
-        result."description",
-        result."startAt",
-        result."endAt",
-        result."claimingStartAt",
-        result."claimingEndAt",
-        result."socialDescription",
-        result."title",
-        result."sortOrder",
-        result."featured",
-        result."preview_img",
-        result."visible",
-        result."projectType",
-        result."threshold",
-        result."eligibleUsersCount",
-        result."isWinner",
-        result."startPlace",
-        result."endPlace",
-        result."status",
-        partner_project."name" as "projectName",
-        partner_project."projectDescription",
-        json_agg(
-            json_build_object(
-                'id', loyalty_reward."id",
-                'amount', loyalty_reward."amount",
-                'isClaimable', loyalty_reward."isClaimable",
-                'description', loyalty_reward."description",
-                'startPlace', loyalty_reward."startPlace",
-                'endPlace', loyalty_reward."endPlace",
-                'loyaltyProjectId', loyalty_reward."loyaltyProjectId",
-                'contractId', loyalty_reward."contractId",
-                'verified', loyalty_reward."verified",
-                'tokenIds', loyalty_reward."tokenIds",
-                'investorId', loyalty_reward."investorId",
-                'contract', (
-                    SELECT 
-                        json_build_object(
-                            'id', contract."id",
-                            'name', contract."name",
-                            'symbol', contract."symbol",
-                            'logo', contract."logo",
-                            'investorId', contract."investorId",
-                            'type', contract."type",
-                            'chainId', contract."chainId",
-                            'address', contract."address",
-                            'standard', contract."standard",
-                            'isVerified', contract."isVerified",
-                            'decimals', contract."decimals"
-                        )
-                    FROM contract
-                    WHERE contract."id" = loyalty_reward."contractId"
-                )
-            )
-        ) AS rewards
-    FROM result
-    LEFT JOIN loyalty_reward ON result."loyaltyProjectId" = loyalty_reward."loyaltyProjectId"
-    LEFT JOIN contract ON loyalty_reward."contractId" = contract."id"
-    LEFT JOIN loyalty_project_partner_projects_partner_project AS lpp ON result."loyaltyProjectId" = lpp."loyaltyProjectId"
-    LEFT JOIN partner_project ON lpp."partnerProjectId" = partner_project."id"
-    WHERE contract."type" IN (${contractType})
-    AND result."status" IN (${status})
-    AND (LOWER(result."title") LIKE '%${search}%')
-    AND result."visible" = ${visible}
+    FROM rlp AS rlp
+           LEFT JOIN lucky_draw_progress AS ldp
+                     ON rlp."loyaltyProjectId" = ldp."loyaltyProjectId" AND ldp."investorId" = $1
+           JOIN loyalty_reward AS loyalty_reward
+                ON rlp."loyaltyProjectId" = loyalty_reward."loyaltyProjectId"
     GROUP BY
-        partner_project."name",
-        partner_project."projectDescription",
-        result."loyaltyProjectId",
-        result."place",
-        result."earnedPoints",
-        result."id",
-        result."linkTitle",
-        result."projectName",
-        result."backgroundImage",
-        result."previewImage",
-        result."description",
-        result."startAt",
-        result."endAt",
-        result."claimingStartAt",
-        result."claimingEndAt",
-        result."socialDescription",
-        result."title",
-        result."sortOrder",
-        result."featured",
-        result."preview_img",
-        result."visible",
-        result."projectType",
-        result."threshold",
-        result."eligibleUsersCount",
-        result."isWinner",
-        result."startPlace",
-        result."endPlace",
-        result."status";`;
+      rlp."loyaltyProjectId",
+      rlp."place",
+      rlp."earnedPoints",
+      rlp."id",
+      rlp."linkTitle",
+      rlp."projectName",
+      rlp."backgroundImage",
+      rlp."previewImage",
+      rlp."description",
+      rlp."startAt",
+      rlp."endAt",
+      rlp."claimingStartAt",
+      rlp."claimingEndAt",
+      rlp."socialDescription",
+      rlp."title",
+      rlp."sortOrder",
+      rlp."featured",
+      rlp."preview_img",
+      rlp."visible",
+      rlp."projectType",
+      rlp."threshold",
+      rlp."eligibleUsersCount",
+      ldp."id"
+  ), reward_data AS (
+    SELECT * FROM result
+  ),
+               aggregated_rewards AS (
+                 SELECT
+                   lr."loyaltyProjectId",
+                   SUM(CASE
+                         WHEN rd."projectType" = 'scoreboard' THEN CEIL(lr."amount" * (lr."endPlace" - lr."startPlace" + 1))
+                         WHEN rd."projectType" = 'luckyDraw' THEN CEIL(lr."amount" * rd."eligibleUsersCount")
+                         ELSE lr."amount"
+                     END) AS total_amount
+                 FROM loyalty_reward lr
+                        INNER JOIN reward_data rd ON rd."loyaltyProjectId" = lr."loyaltyProjectId"
+                 GROUP BY lr."loyaltyProjectId"
+               )
+          SELECT
+            DISTINCT ON (rd."loyaltyProjectId")
+            rd."place",
+            rd."earnedPoints",
+            rd."id",
+            rd."linkTitle",
+            rd."projectName",
+            rd."backgroundImage",
+            rd."previewImage",
+            rd."description",
+            rd."startAt",
+            rd."endAt",
+            rd."claimingStartAt",
+            rd."claimingEndAt",
+            rd."socialDescription",
+            rd."title",
+            rd."sortOrder",
+            rd."featured",
+            rd."preview_img",
+            rd."visible",
+            rd."projectType",
+            rd."threshold",
+            rd."eligibleUsersCount",
+            rd."isWinner",
+            rd."startPlace",
+            rd."endPlace",
+            rd."status",
+            partner_project."name" AS "projectName",
+            partner_project."projectDescription",
+            json_agg(
+              json_build_object(
+                'id', lr."id",
+                'amount', COALESCE(ar.total_amount, lr."amount"),
+                'isClaimable', lr."isClaimable",
+                'description', lr."description",
+                'startPlace', lr."startPlace",
+                'endPlace', lr."endPlace",
+                'loyaltyProjectId', lr."loyaltyProjectId",
+                'contractId', lr."contractId",
+                'verified', lr."verified",
+                'tokenIds', lr."tokenIds",
+                'investorId', lr."investorId",
+                'contract', (
+                  SELECT
+                    json_build_object(
+                      'id', c."id",
+                      'name', c."name",
+                      'symbol', c."symbol",
+                      'logo', c."logo",
+                      'investorId', c."investorId",
+                      'type', c."type",
+                      'chainId', c."chainId",
+                      'address', c."address",
+                      'standard', c."standard",
+                      'isVerified', c."isVerified",
+                      'decimals', c."decimals"
+                      )
+                  FROM contract c
+                  WHERE c."id" = lr."contractId"
+                )
+                )
+              ) AS rewards
+          FROM reward_data rd
+                 LEFT JOIN loyalty_reward lr ON rd."loyaltyProjectId" = lr."loyaltyProjectId"
+                 LEFT JOIN contract ON lr."contractId" = contract."id"
+                 LEFT JOIN aggregated_rewards ar ON rd."loyaltyProjectId" = ar."loyaltyProjectId"
+                 LEFT JOIN loyalty_project_partner_projects_partner_project lpp ON rd."loyaltyProjectId" = lpp."loyaltyProjectId"
+                 LEFT JOIN partner_project ON lpp."partnerProjectId" = partner_project."id"
+
+          WHERE contract."type" IN (${contractType})
+            AND rd."status" IN (${status})
+            AND (LOWER(rd."title") LIKE '%${search}%')
+            AND rd."visible" = ${visible}
+          GROUP BY
+            rd."loyaltyProjectId",
+            rd."place",
+            rd."earnedPoints",
+            rd."id",
+            rd."linkTitle",
+            rd."projectName",
+            rd."backgroundImage",
+            rd."previewImage",
+            rd."description",
+            rd."startAt",
+            rd."endAt",
+            rd."claimingStartAt",
+            rd."claimingEndAt",
+            rd."socialDescription",
+            rd."title",
+            rd."sortOrder",
+            rd."featured",
+            rd."preview_img",
+            rd."visible",
+            rd."projectType",
+            rd."threshold",
+            rd."eligibleUsersCount",
+            rd."isWinner",
+            rd."startPlace",
+            rd."endPlace",
+            rd."status",
+            partner_project."name",
+            partner_project."projectDescription";
+  `;
 };

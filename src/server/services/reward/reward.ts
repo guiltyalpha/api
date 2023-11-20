@@ -44,7 +44,17 @@ export const updateVerified = async (questId: number) => {
 export const deleteReward = async (investorId: number, rewardId: number) => {
   const reward = await loyaltyRewardModel.getById(rewardId, ['contract']);
 
-  if (!reward || reward.investorId !== investorId) {
+  if (!reward?.contract?.chainId) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Quest reward not found');
+  }
+
+  const [verified] = await getRewardVerified(reward.contract.chainId, [rewardId]);
+
+  if (verified && !reward.verified) {
+    await loyaltyRewardModel.updateById(rewardId, { verified: true });
+  }
+
+  if (!reward || reward.investorId !== investorId || reward.verified || verified) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Quest reward not found');
   }
 
