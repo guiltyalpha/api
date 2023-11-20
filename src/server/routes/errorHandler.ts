@@ -13,6 +13,7 @@ import {
   InternalServerErrorKeys,
   BadRequestErrorKeys,
   NotFoundError,
+  NotFoundErrorKeys,
 } from '../errors';
 import { MulterError } from 'multer';
 
@@ -21,6 +22,15 @@ const logger = new RequestLogger();
 const ignoredRoutes = ['/loyalty-tasks/:loyaltyTaskId/checkTask'];
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
+  // Handle sql/typeorm request errors
+  if (err && err.code && (err.code.startsWith('42') || err.code.startsWith('22'))) {
+    err = new BadRequestError(BadRequestErrorKeys.TypeormBadRequest, err.message);
+  } else if (err && err.code && err.code.startsWith('02')) {
+    err = new NotFoundError(NotFoundErrorKeys.NotFound, err.message);
+  } else if (err && err.message && err.message.includes('not find any entity of type')) {
+    err = new NotFoundError(NotFoundErrorKeys.NotFound, err.message);
+  }
+
   if (req.route && req.route.path && ignoredRoutes.includes(req.route.path)) {
     return res.status(400).send({ ...err.body });
   }
