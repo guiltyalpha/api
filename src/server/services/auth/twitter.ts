@@ -1,5 +1,5 @@
 import { BadRequestError, BadRequestErrorKeys, ConflictError, ConflictErrorKeys } from '../../errors';
-import { taskProgressModel, twitterUserModel } from '../../../db/models';
+import { taskProgressModel, twitterUserModel, walletUserModel } from '../../../db/models';
 import { TwitterEntryDto } from '../../../db/types/interfaces/entry/twitterDto';
 import { twitterApiService } from '../apis/twitterApiService';
 import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
@@ -7,8 +7,8 @@ import { In, Raw } from 'typeorm';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { countLoginConnections } from '.';
 
-export const twitterGetLoginUrlService = (redirectPath?: string) => {
-  return twitterApiService.fetchAuthUrl(redirectPath);
+export const twitterGetLoginUrlService = () => {
+  return twitterApiService.fetchAuthUrl();
 };
 
 export const twitterGetAuthTokenAndUserService = async (twitterOauthDto: TwitterEntryDto, investorId: number) => {

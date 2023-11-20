@@ -35,7 +35,6 @@ export const constants = {
   },
   discord: {
     oauthTokenUrl: 'https://discord.com/api/oauth2/token',
-    authUrl: 'https://discord.com/api/oauth2/authorize',
     grandType: 'authorization_code',
     refreshGrantType: 'refresh_token',
     getApiUrl: 'https://discord.com/api/',

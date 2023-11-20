@@ -10,9 +10,8 @@ import {
   UnauthorizedError,
   UnauthorizedErrorKeys,
 } from '../../errors';
-import { URLSearchParams } from 'url';
 
-const { TWITTER_CONSUMER_KEY, TWITTER_CALLBACK_URL, TWITTER_CONSUMER_SECRET, FRONTEND_DOMAIN } = getConfig();
+const { TWITTER_CONSUMER_KEY, TWITTER_CALLBACK_URL, TWITTER_CONSUMER_SECRET } = getConfig();
 
 interface AuthAccessTokenInDto {
   oauthRequestToken: string;
@@ -45,21 +44,9 @@ class TwitterApiRequests {
     );
   }
 
-  fetchAuthRequestToken(redirectPath?: string): Promise<AuthRequestTokenOutDto> {
-    const oauthConsumer = new OAuth(
-      constants.twitter.oauthRequest,
-      constants.twitter.oauthAccess,
-      TWITTER_CONSUMER_KEY,
-      TWITTER_CONSUMER_SECRET,
-      '1.0A',
-      `${FRONTEND_DOMAIN}/twitter/callback?${new URLSearchParams({
-        redirect_to: redirectPath,
-      }).toString()}`,
-      'HMAC-SHA1',
-    );
-
+  fetchAuthRequestToken(): Promise<AuthRequestTokenOutDto> {
     return new Promise((resolve, reject) => {
-      oauthConsumer.getOAuthRequestToken((error, oauthRequestToken, oauthRequestTokenSecret, results) => {
+      this.oauthConsumer.getOAuthRequestToken((error, oauthRequestToken, oauthRequestTokenSecret, results) => {
         return error
           ? reject(new UnauthorizedError(UnauthorizedErrorKeys.OAuthError, 'Error getting OAuth request token'))
           : resolve({ oauthRequestToken, oauthRequestTokenSecret });

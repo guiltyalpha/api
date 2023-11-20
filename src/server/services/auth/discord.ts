@@ -7,8 +7,8 @@ import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
 import { In, Raw } from 'typeorm';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
-export const discordLoginService = (redirectPath?: string) => {
-  return discordApiService.getAuthUrl(redirectPath);
+export const discordLoginService = () => {
+  return discordApiService.getAuthUrl();
 };
 
 export const discordAccessTokenService = async (discordOauthDto: DiscordEntryDto, investorId: number) => {

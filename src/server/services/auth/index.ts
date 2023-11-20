@@ -24,10 +24,10 @@ import { connectWallet, walletDisconnectUserService } from './wallet';
 
 /* Social connect flow methods */
 
-export const connectSocials = async (socialsType: SocialTypesEnum, redirectPath?: string) => {
+export const сonnectSocials = async (socialsType: SocialTypesEnum) => {
   switch (socialsType) {
     case SocialTypesEnum.Discord:
-      return discordLoginService(redirectPath);
+      return discordLoginService();
     case SocialTypesEnum.Telegram:
       return telegramLoginService();
     default:
@@ -80,12 +80,12 @@ export const socialsBodyValidator = (socialsType: SocialTypesEnum, body) => {
 
 /* Auth connect flow methods */
 
-export const connectAuth = async (entryType: EntryTypesEnum, redirectPath?: string) => {
+export const сonnectAuth = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
     case EntryTypesEnum.Google:
       return googleLoginService();
     case EntryTypesEnum.Twitter:
-      return twitterGetLoginUrlService(redirectPath);
+      return twitterGetLoginUrlService();
     default:
       throw new BadRequestError(
         BadRequestErrorKeys.NotValidDataProvided,

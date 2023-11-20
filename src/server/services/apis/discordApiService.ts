@@ -9,7 +9,8 @@ import { discordDisconnectUserService } from '../auth/discord';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
-const { FRONTEND_DOMAIN, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } = getConfig();
+const { DISCORD_LOGIN_URL, DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI, DISCORD_SCOPE } =
+  getConfig();
 
 const log = new Logger();
 
@@ -19,7 +20,7 @@ interface DiscordGuilds {
 }
 
 class DiscordApiService {
-  async fetchUserInfo(token: string) {
+  async fetchUserInfo(token: string, investorId?: number) {
     try {
       const { data } = await axios.get(constants.discord.getApiUrl + 'users/@me', {
         headers: {
@@ -33,20 +34,9 @@ class DiscordApiService {
     }
   }
 
-  getAuthUrl(redirectPath?: string) {
-    const rootUrl = constants.discord.authUrl;
-
-    const options = {
-      client_id: DISCORD_CLIENT_ID,
-      response_type: 'code',
-      scope: 'identify guilds guilds.members.read',
-      redirect_uri: `${FRONTEND_DOMAIN}/discord/callback?${new URLSearchParams({
-        redirect_to: redirectPath,
-      }).toString()}`,
-    };
-
+  getAuthUrl() {
     return {
-      authorizationUrl: `${rootUrl}?${new URLSearchParams(options).toString()}`,
+      authorizationUrl: DISCORD_LOGIN_URL,
     };
   }
 
