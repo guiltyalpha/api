@@ -12,7 +12,7 @@ import { CreateNftRewardDto } from '../../../db/types/interfaces/loyalty/reward'
 import { nftModel } from '../../../db/models/nftModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { getMessageHash as getCollectionMessageHash } from '../blockchain/reward/alphaCollection';
-import { getAdditionHash as getTreasuryAdditionHash } from '../blockchain/reward/alphaTreasury';
+import { getRewardVerified, getAdditionHash as getTreasuryAdditionHash } from '../blockchain/reward/alphaTreasury';
 import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 const { CONTRACT_PRIVATE_KEY } = getConfig();
 
@@ -91,6 +91,13 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
 
   for (const reward of data.rewards) {
     if (reward.id && !reward.verified) {
+      const [verified] = await getRewardVerified(contract.chainId, [reward.id]);
+
+      if (verified) {
+        await loyaltyRewardModel.updateById(reward.id, { verified: true });
+        continue;
+      }
+
       await loyaltyRewardModel.deleteById(reward.id);
     }
     const newLastNftIndex = lastNftIndex + (reward.endPlace - reward.startPlace + 1) * reward.amount;
