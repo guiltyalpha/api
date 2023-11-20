@@ -19,6 +19,34 @@ interface IGetFilterOptionsQuery {
   page?: string;
 }
 
+export const getProfileFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectFilterOptions => {
+  const filterOptions: LoyaltyProjectFilterOptions = {
+    campaign: [],
+    reward: [],
+    status: (query.status as string).split(',') as LoyaltyProjectStatuses[],
+    partner: null,
+    visible: !query.visible || query.visible === 'true',
+    featured: query.featured === 'true',
+    trending: query.trending === 'true',
+    paginate: !query.paginate || query.paginate === 'true',
+    full: query.full === 'true',
+    page: 1,
+    search: query.search || '',
+  };
+
+  const stringPage = query.page;
+  filterOptions.page = isNaN(Number(stringPage)) || Number(stringPage) < 1 ? 1 : Number(stringPage);
+
+  if (query.partner) filterOptions.partner = query.partner;
+
+  if (query.campaign)
+    filterOptions.campaign = addOptions<LoyaltyProjectCampaign>(query.campaign, LoyaltyProjectCampaign);
+
+  if (query.reward) filterOptions.reward = addOptions<LoyaltyProjectRewards>(query.reward, LoyaltyProjectRewards);
+
+  return filterOptions;
+};
+
 export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectFilterOptions => {
   const filterOptions: LoyaltyProjectFilterOptions = {
     campaign: [],
