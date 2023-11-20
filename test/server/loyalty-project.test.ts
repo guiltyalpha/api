@@ -13,7 +13,7 @@ describe('/api/loyalty-projects Endpoint Tests', () => {
     const emailUser = await emailUserRepository.findOne({});
 
     const loginResponse = await request(server)
-      .post('/api/entry/login/email')
+      .post('/api/auth/login/email')
       .send({
         email: emailUser?.email,
         password: 'securepassword1',
