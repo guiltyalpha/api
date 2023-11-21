@@ -33,7 +33,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { isTelegramBotInvited } from '../../services/auth/telegram';
 import { customAlphabet } from 'nanoid';
-const generateShortID = customAlphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 6);
+const generateShortID = customAlphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 8);
 
 const logger = new RequestLogger();
 
@@ -137,10 +137,12 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
 
     const data = req.body as CreateLoyaltyProjectDto;
 
-    // const isLoyaltyProjectExists = await loyaltyProjectModel.getByParams({ linkTitle: req.body.linkTitle });
-    // if (isLoyaltyProjectExists) {
-    //   data.linkTitle += generateShortID();
-    // }
+    const isLoyaltyProjectExists = await loyaltyProjectModel.getByParams({ linkTitle: req.body.linkTitle });
+    if (isLoyaltyProjectExists) {
+      // short id is not unique, collision once every 238K ID generations
+      data.linkTitle += '-' + generateShortID();
+    }
+
     const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
     const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
