@@ -136,11 +136,15 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
     const investorId = req['investorId'];
 
     const data = req.body as CreateLoyaltyProjectDto;
+    data.title += ' Quest';
+    data.linkTitle += '-quest';
 
     const isLoyaltyProjectExists = await loyaltyProjectModel.getByParams({ linkTitle: req.body.linkTitle });
-    if (isLoyaltyProjectExists) {
-      // short id is not unique, collision once every 238K ID generations
-      data.linkTitle += '-' + generateShortID();
+    if (isLoyaltyProjectExists.length != 0) {
+      // short id is not unique, collision once every 1K ID generations
+      const shortId = generateShortID();
+      data.linkTitle += '-' + shortId;
+      data.title += '-' + shortId;
     }
 
     const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
