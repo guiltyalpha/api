@@ -100,6 +100,12 @@ export const getQuestsByInvestor = async (
       continue;
     }
 
+    currElem.rewards = currElem.rewards.reduce((acc, item) => {
+      if (!acc.find((elem) => elem.contract.id === item.contract.id)) {
+        acc.push(item);
+      }
+      return acc;
+    }, []);
     currElem.isWinner =
       (currElem.isWinner || // lucky draw check
         (currElem.threshold && currElem.threshold <= currElem.earnedPoints) || // guaranteed check
