@@ -13,8 +13,8 @@ export class TelegramUser {
   @Column('varchar', { nullable: true })
   telegramUsername!: string | null;
 
-  @Column('varchar', { unique: true })
-  tempCode!: string;
+  @Column('varchar', { nullable: true, unique: true })
+  tempCode!: string | null;
 
   @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
