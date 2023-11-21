@@ -4,8 +4,12 @@ import { IsOptional, IsString } from 'class-validator';
 export class TelegramEntryDto {
   @Expose()
   @IsString()
+  id!: string;
+
+  @Expose()
+  @IsString()
   @IsOptional()
-  auth_date?: string;
+  username?: string;
 
   @Expose()
   @IsString()
@@ -20,19 +24,9 @@ export class TelegramEntryDto {
   @Expose()
   @IsString()
   @IsOptional()
-  hash?: string;
-
-  @Expose()
-  @IsString()
-  id!: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
-  username?: string;
-
-  @Expose()
-  @IsString()
-  @IsOptional()
   photo_url?: string;
+
+  @Expose()
+  @IsString()
+  tempCode!: string;
 }

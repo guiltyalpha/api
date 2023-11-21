@@ -9,9 +9,27 @@ class TelegramUserModel {
     await this.save(telegramId, username, investorId);
   }
 
+  async create(authCode: string, investorId: number) {
+    const savedTelegramTokenUser = await this.getByInvestorId(investorId);
+    if (savedTelegramTokenUser) return;
+
+    const telegramUser = new TelegramUser();
+
+    telegramUser.investorId = investorId;
+    telegramUser.tempCode = authCode;
+
+    return getRepository(TelegramUser).save(telegramUser);
+  }
+
   getByInvestorId(investorId: number) {
     return getRepository(TelegramUser).findOne({
       where: { investorId },
+    });
+  }
+
+  getByTempCode(tempCode: string) {
+    return getRepository(TelegramUser).findOne({
+      where: { tempCode },
     });
   }
 
