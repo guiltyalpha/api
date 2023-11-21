@@ -44,15 +44,14 @@ export const telegramAccessTokenService = async (telegramData: TelegramEntryDto,
     throw new UnauthorizedError(UnauthorizedErrorKeys.WrongToken, 'Wrong tg bot token');
   }
 
+  const telegramUser = await telegramUserModel.getByTempCode(telegramData.tempCode);
+  if (!telegramUser || telegramUser.telegramId) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Invalid auth code');
+  }
+
   const accountUsed = await telegramUserModel.isAccountUsed(telegramData.id);
   if (accountUsed) {
     throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, 'This tg account is already in use');
-  }
-
-  const telegramUser = await telegramUserModel.getByTempCode(telegramData.tempCode);
-
-  if (!telegramUser || telegramUser.telegramId) {
-    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Invalid auth code');
   }
 
   telegramUser.telegramId = telegramData.id;
@@ -101,7 +100,7 @@ export const isTelegramBotInvited = (group: string) => {
 export const verifyTelegram = async (investorId: number) => {
   const telegramUser = await telegramUserModel.getByInvestorId(investorId);
 
-  if (!telegramUser?.id) {
+  if (!telegramUser?.telegramId) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Telegram user not found');
   }
 
