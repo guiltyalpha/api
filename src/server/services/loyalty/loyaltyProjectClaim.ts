@@ -30,6 +30,7 @@ import { getInvestorProgress } from './loyaltyProject';
 import Web3 from 'web3';
 import { OnchainTransactionsHistory } from '../../../db/entity/OnchainTransactionHistory';
 import { exponentToNumber } from '../../helpers/common.utils';
+import { NotificationsServerService } from '../notifications.service';
 
 const web3 = new Web3();
 
@@ -160,6 +161,8 @@ const claimNftReward = async (reward: LoyaltyReward, investorId: number, transac
 
   const { signature } = signer.sign(claimHash);
 
+  await NotificationsServerService.findAndReadOnBoardingNotification(investorId);
+
   return {
     questId_: reward.loyaltyProjectId,
     rewardId_: reward.id,
@@ -219,6 +222,8 @@ const claimTokenReward = async (reward: LoyaltyReward, investorId: number, trans
   const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
 
   const { signature } = signer.sign(claimHash);
+
+  await NotificationsServerService.findAndReadOnBoardingNotification(investorId);
 
   return {
     questId_: reward.loyaltyProjectId,

@@ -397,3 +397,28 @@ export const GET_UNIQUE_INVESTORS_OF_LOYALTY_PROJECT = `
     FROM "task_progress"
     WHERE "loyaltyProjectId" = $1
   `;
+
+export const GET_LUCKY_DRAW_WINNERS = `
+WITH SummedPoints AS (
+    SELECT
+        ep."investorId",
+        SUM(ep."earnedPoints") AS TotalPoints
+    FROM experience_progress ep
+    GROUP BY ep."investorId"
+)
+SELECT
+    ldp."investorId",
+    COALESCE(el."image", first_level."image") AS Image,
+    i.username
+FROM lucky_draw_progress ldp
+         LEFT JOIN SummedPoints sp ON sp."investorId" = ldp."investorId"
+         LEFT JOIN experience_level el ON sp.TotalPoints BETWEEN el."pointsFrom" AND el."pointsTo"
+         LEFT JOIN investor i on ldp."investorId" = i.id
+         CROSS JOIN (
+    SELECT "image"
+    FROM experience_level
+    ORDER BY "pointsFrom"
+    LIMIT 1
+) AS first_level
+WHERE ldp."loyaltyProjectId" = $1;
+`;

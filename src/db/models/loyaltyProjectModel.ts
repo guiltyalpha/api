@@ -25,6 +25,7 @@ import {
   QuestType,
 } from '../types/interfaces/loyalty';
 import { getLoyaltyProjectLocalizedQuery, getLoyaltyProjectQuery } from '../queries/loyaltyProjectQueries';
+import { generateGetQuests } from '../queries/getAllQuestsByInvestor';
 
 class LoyaltyProjectModel {
   getNotCompleted() {
@@ -300,6 +301,23 @@ class LoyaltyProjectModel {
     return await getRepository(LoyaltyProject).find({
       where: criteria,
     });
+  }
+
+  async getInvestorParticipatingQuests({
+    investorId,
+    rewardTypes,
+    search,
+    visible,
+  }: {
+    investorId: number;
+    rewardTypes: string;
+    search: string;
+    visible: boolean;
+  }) {
+    const manager = getManager();
+    return await manager.query(generateGetQuests(rewardTypes, `'expired','participating','win'`, search, visible), [
+      investorId,
+    ]);
   }
 }
 

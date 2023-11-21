@@ -3,14 +3,6 @@ import { ExperienceProgress } from '../entity';
 import { ExperienceTaskType } from '../types/interfaces/ExperienceDto';
 import { BaseRepositoryService } from './BaseRepository';
 
-type ExperienceProgressCreateDto = {
-  experienceTaskId: number;
-  investorId: number;
-  type: ExperienceTaskType;
-  earnedPoints: number;
-  body?: any;
-};
-
 export class ExperienceProgressModel extends BaseRepositoryService<ExperienceProgress> {
   constructor() {
     super(ExperienceProgress);
@@ -64,14 +56,12 @@ export class ExperienceProgressModel extends BaseRepositoryService<ExperiencePro
     return getRepository(ExperienceProgress).delete(criteria);
   }
 
-  async getByInvestorAndTypes(investorId: number, types: ExperienceTaskType[]) {
-    const taskProgresses = await getRepository(ExperienceProgress)
-      .createQueryBuilder('experieceProgress')
-      .where('experieceProgress.type IN (:...types)', { types })
-      .andWhere('taskProgress.investorId = :investorId', { investorId })
-      .getMany();
-
-    return taskProgresses;
+  async getSumOfEarnedPointsByInvestorId(investorId: number): Promise<{ sum: number }> {
+    return (await this.repository
+      .createQueryBuilder('exp')
+      .select('SUM(exp.earnedPoints)', 'sum')
+      .where('exp.investorId = :investorId', { investorId })
+      .getRawOne()) as any;
   }
 }
 

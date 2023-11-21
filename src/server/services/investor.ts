@@ -14,7 +14,6 @@ import {
   twitterUserModel,
   walletUserModel,
   googleUserModel,
-  discordUserModel,
   emailUserModel,
   phoneUserModel,
   telegramUserModel,
@@ -40,6 +39,8 @@ import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
 import { verifyMessage } from 'ethers';
 import { constants } from '../config/constants';
 import { confirmDisconnect2FARecord } from './2fa/2faCode';
+import { NotificationsServerService } from './notifications.service';
+import { getCurrentExperienceLevel } from './experience';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -47,8 +48,7 @@ const log = new Logger();
 
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
-  const currentLevel = await getCurrentLevelByInvestor(investor);
-  const experienceLevel = await investorModel.getExpLevelById(investorId);
+  const experienceLevel = await getCurrentExperienceLevel(investorId);
 
   let referrerCode;
   try {
@@ -59,10 +59,9 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
   }
 
   return {
-    experienceLevel: experienceLevel || null,
+    experienceLevel,
     analytics_id: investor.analytics_id,
     wallet: investor.walletUser?.address || null,
-    currentLevel,
     activeQuests: await calculateActiveQuests(investorId),
     totalQuests: await calculateTotalQuests(investorId),
     investorCreatingTime: new Date(investor.createdAt).getTime(),
@@ -70,6 +69,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
     isReferral: !!referrerCode,
     username: investor.username,
     referrerCode: referrerCode || null,
+    isNewNotificationsExist: await NotificationsServerService.isNewNotificationsExistByInvestorId(investorId),
   };
 };
 
@@ -108,6 +108,7 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
       discord: investor.discordTokens?.discordUsername || null,
       telegram: investor.telegramUser?.telegramUsername || null,
       email: investor.emailUser?.email || null,
+      phone: investor.phoneUser?.phone || null,
       google: investor.googleUser?.email || null,
     },
     referralInfo: referralInfo,

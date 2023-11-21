@@ -1,6 +1,8 @@
-import { LoyaltyProjectsScoreboardResponse } from '../../../db/types/interfaces/loyalty';
+import { LoyaltyProjectsScoreboardResponse, QuestType } from '../../../db/types/interfaces/loyalty';
 import { IPaginationQuery } from '../../../db/types/interfaces/common/common.types';
-import { taskProgressModel } from '../../../db/models';
+import { loyaltyProjectModel, taskProgressModel } from '../../../db/models';
+import { BadRequestError, BadRequestErrorKeys, NotFoundError, NotFoundErrorKeys } from '../../errors';
+import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 
 export const getLoyaltyProjectsScoreboard = async (
   linkTitle: string,
@@ -44,4 +46,27 @@ export const getLoyaltyProjectsScoreboardByProject = async (
   };
 
   return response;
+};
+
+export const getWinnersOfProject = async (linkTitle: string) => {
+  const quest = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+
+  if (!quest) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `Quest with linkTitle ${linkTitle} not found`);
+  }
+
+  switch (quest.projectType) {
+    case QuestType.LuckyDraw:
+      return luckyDrawProgressModel.getLuckDrawWinners(quest.id);
+    case QuestType.Scoreboard:
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `Quest with linkTitle ${linkTitle} is not implemented for winners yet`,
+      );
+    case QuestType.Guaranteed:
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `Quest with linkTitle ${linkTitle} is not implemented for winners yet`,
+      );
+  }
 };

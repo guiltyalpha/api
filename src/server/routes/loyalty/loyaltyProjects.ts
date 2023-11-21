@@ -8,7 +8,7 @@ import {
   generateInvestorInfo,
   getOnboardingQuestLinkTitle,
 } from '../../services/loyalty/loyaltyProject';
-import { getLoyaltyProjectsScoreboard } from '../../services/loyalty/loyaltyProjectScoreboard';
+import { getLoyaltyProjectsScoreboard, getWinnersOfProject } from '../../services/loyalty/loyaltyProjectScoreboard';
 import { getFilterOptions } from '../../helpers/routerHelpers';
 import { RequestLogger } from '../../services/logger';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
@@ -84,6 +84,20 @@ loyaltyProject.get('/loyalty-project/:link/scoreboard', async (req, res, next) =
     res.send(loyaltyProjectsScoreboard);
   } catch (err) {
     next(err);
+  }
+});
+
+loyaltyProject.get('/loyalty-project/:link/winners', async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
+
+    const winners = await getWinnersOfProject(projectLinkTitle);
+    logger.info(req, { response: { winners } });
+    res.send(winners);
+  } catch (e) {
+    next(e);
   }
 });
 
