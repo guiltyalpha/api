@@ -33,7 +33,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { isTelegramBotInvited } from '../../services/auth/telegram';
 import { customAlphabet } from 'nanoid';
-const generateShortID = customAlphabet('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', 8);
+const generateShortID = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 8);
 
 const logger = new RequestLogger();
 
