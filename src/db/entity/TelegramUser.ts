@@ -7,11 +7,14 @@ export class TelegramUser {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column('varchar')
-  telegramId!: string;
+  @Column('varchar', { nullable: true })
+  telegramId!: string | null;
 
   @Column('varchar', { nullable: true })
   telegramUsername!: string | null;
+
+  @Column('varchar', { unique: true })
+  tempCode!: string;
 
   @OneToOne(() => Investor, { nullable: false, cascade: true, eager: true, onDelete: 'CASCADE' })
   @JoinColumn()

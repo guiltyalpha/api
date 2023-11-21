@@ -539,6 +539,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   EXPERIENCE_LEVEL_RPC_NODE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TG_AUTH_BOT_API_TOKEN!: string;
 }
 
 export const getConfig = (): ConfigDto => {
