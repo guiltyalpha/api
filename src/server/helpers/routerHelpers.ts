@@ -23,7 +23,7 @@ export const getProfileFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyP
   const filterOptions: LoyaltyProjectFilterOptions = {
     campaign: [],
     reward: [],
-    status: (query.status as string).split(',') as LoyaltyProjectStatuses[],
+    status: query.status ? ((query.status as string).split(',') as LoyaltyProjectStatuses[]) : [],
     partner: null,
     visible: !query.visible || query.visible === 'true',
     featured: query.featured === 'true',

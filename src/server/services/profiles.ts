@@ -82,30 +82,37 @@ export const getQuestsByInvestor = async (
 ): Promise<any> => {
   const status = filterOptions.status.map((value) => `'${value}'`).join(',') || ``;
   const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',') || `'nft','token','whitelist','aq'`;
-  const search = filterOptions.search;
-  const visible = filterOptions.visible;
-  const projectType = projetType.split(',');
+  const questType =
+    projetType
+      .split(',')
+      .map((value) => `'${value}'`)
+      .join(',') || ``;
 
-  const loyaltyProjectWins = await loyaltyProjectModel.getInvestorParticipatingQuests({
+  const loyaltyProjects = await loyaltyProjectModel.getInvestorQuests({
     investorId,
     rewardTypes,
-    search,
-    visible,
+    search: filterOptions.search,
+    visible: filterOptions.visible,
+    questType,
   });
 
-  const quests: Array<object> = [];
-  for (let i = 0; i < loyaltyProjectWins.length; i++) {
-    const currElem = loyaltyProjectWins[i];
-    if (!projectType.includes(currElem.projectType.toLocaleLowerCase())) {
-      continue;
-    }
+  // filter only when project type is in projetType value
 
+  const quests: Array<object> = [];
+  for (let i = 0; i < loyaltyProjects.length; i++) {
+    const currElem = loyaltyProjects[i];
+    // if (!questType.includes(currElem.projectType.toLocaleLowerCase())) {
+    //   continue;
+    // }
+
+    // todo: why we neex to remove duplicates?
     currElem.rewards = currElem.rewards.reduce((acc, item) => {
       if (!acc.find((elem) => elem.contract.id === item.contract.id)) {
         acc.push(item);
       }
       return acc;
     }, []);
+
     currElem.isWinner =
       (currElem.isWinner || // lucky draw check
         (currElem.threshold && currElem.threshold <= currElem.earnedPoints) || // guaranteed check

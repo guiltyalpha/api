@@ -303,21 +303,24 @@ class LoyaltyProjectModel {
     });
   }
 
-  async getInvestorParticipatingQuests({
+  async getInvestorQuests({
     investorId,
     rewardTypes,
     search,
     visible,
+    questType,
   }: {
     investorId: number;
     rewardTypes: string;
     search: string;
     visible: boolean;
+    questType: string;
   }) {
     const manager = getManager();
-    return await manager.query(generateGetQuests(rewardTypes, `'expired','participating','win'`, search, visible), [
-      investorId,
-    ]);
+    return await manager.query(
+      generateGetQuests(rewardTypes, `'expired','participating','win'`, search, visible, questType),
+      [investorId],
+    );
   }
 }
 
