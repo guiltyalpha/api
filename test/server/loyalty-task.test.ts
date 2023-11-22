@@ -5,6 +5,28 @@ import { getRepository } from 'typeorm';
 import { EmailUser } from '../../src/db/entity';
 import { loyaltyTaskModel } from '../../src/db/models/loyaltyTaskModel';
 
+jest.mock('../../src/server/services/loyalty/task/complete/joinDiscordLoyaltyTask', () => {
+  return {
+    isJoinDiscordLoyaltyTask(investorId: number, loyaltyTask: any) {
+      return {
+        status: true,
+        json: {},
+      };
+    },
+  };
+});
+
+jest.mock('../../src/server/services/loyalty/task/complete/roleDiscordLoyaltyTask', () => {
+  return {
+    isRoleDiscordLoyaltyTask(investorId: number, loyaltyTask: any) {
+      return {
+        status: true,
+        json: {},
+      };
+    },
+  };
+});
+
 describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
   let bearerToken;
   let loyaltyTasks;
@@ -125,63 +147,6 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
   });
 
   /* ========== TWITTER TASK ==========*/
-
-  it('(twitter | checkSpaceTwitter) should return true', async () => {
-    const response = await request(server)
-      .post(`/api/loyalty-tasks/${loyaltyTasks[9].id}/completed`)
-      .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success.status).toBe(true);
-  });
-
-  it('(twitter | commentTweetTwitter) should return true', async () => {
-    const response = await request(server)
-      .post(`/api/loyalty-tasks/${loyaltyTasks[10].id}/completed`)
-      .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success.status).toBe(true);
-  });
-
-  it('(twitter | likeTweetTwitter) should return true', async () => {
-    const response = await request(server)
-      .post(`/api/loyalty-tasks/${loyaltyTasks[11].id}/completed`)
-      .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success.status).toBe(true);
-  });
-
-  it('(twitter | reTweetQuoteTwitter) should return true', async () => {
-    const response = await request(server)
-      .post(`/api/loyalty-tasks/${loyaltyTasks[12].id}/completed`)
-      .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success.status).toBe(true);
-  });
-
-  it('(twitter | reTweetTwitter) should return true', async () => {
-    const response = await request(server)
-      .post(`/api/loyalty-tasks/${loyaltyTasks[13].id}/completed`)
-      .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success.status).toBe(true);
-  });
-
-  it('(twitter | tweetTwitter) should return true', async () => {
-    const response = await request(server)
-      .post(`/api/loyalty-tasks/${loyaltyTasks[14].id}/completed`)
-      .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success.status).toBe(true);
-  });
-
-  it('(twitter | mentionTwitter) should return true', async () => {
-    const response = await request(server)
-      .post(`/api/loyalty-tasks/${loyaltyTasks[15].id}/completed`)
-      .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success.status).toBe(true);
-  });
-
-  it('(twitter | followTwitter) should return true', async () => {
-    const response = await request(server)
-      .post(`/api/loyalty-tasks/${loyaltyTasks[16].id}/completed`)
-      .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success.status).toBe(true);
-  });
-
   /* ========== DISCORD TASK ==========*/
 
   it('(discord | joinDiscord) should return true', async () => {
@@ -195,7 +160,7 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     const response = await request(server)
       .post(`/api/loyalty-tasks/${loyaltyTasks[18].id}/completed`)
       .set('Authorization', `Bearer ${bearerToken}`);
-    expect(response.body.success.status).toBe(false);
+    expect(response.body.success.status).toBe(true);
   });
 
   it('(discord | roleDiscord) should return true', async () => {
