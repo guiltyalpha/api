@@ -3,6 +3,7 @@ import {
   LoyaltyProjectRewards,
   LoyaltyProjectStatuses,
   LoyaltyProjectCampaign,
+  ProfileLoyaltyProjectFilterOptions,
 } from '../../db/types/interfaces/loyalty';
 
 interface IGetFilterOptionsQuery {
@@ -19,11 +20,28 @@ interface IGetFilterOptionsQuery {
   page?: string;
 }
 
-export const getProfileFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectFilterOptions => {
-  const filterOptions: LoyaltyProjectFilterOptions = {
+interface IGetProfileFilterOptionsQuery {
+  campaign?: string;
+  reward?: string;
+  status?: string;
+  partner?: string;
+  visible?: string;
+  featured?: string;
+  trending?: string;
+  paginate?: string;
+  full?: string;
+  search?: string;
+  page?: string;
+  projectType?: string;
+}
+
+export const getProfileFilterOptions = (query: IGetProfileFilterOptionsQuery): ProfileLoyaltyProjectFilterOptions => {
+  const filterOptions: ProfileLoyaltyProjectFilterOptions = {
     campaign: [],
     reward: [],
-    status: query.status ? ((query.status as string).split(',') as LoyaltyProjectStatuses[]) : [],
+    status: query.status
+      ? ((query.status as string).split(',') as LoyaltyProjectStatuses[]).map((value) => `'${value}'`).join(',')
+      : '',
     partner: null,
     visible: !query.visible || query.visible === 'true',
     featured: query.featured === 'true',
@@ -32,6 +50,18 @@ export const getProfileFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyP
     full: query.full === 'true',
     page: 1,
     search: query.search || '',
+    rewardTypes: query.reward
+      ? query.reward
+          .split(',')
+          .map((value) => `'${value}'`)
+          .join(',')
+      : `'nft','token','whitelist','aq'`,
+    questTypes: query.projectType
+      ? query.projectType
+          .split(',')
+          .map((value) => `'${value}'`)
+          .join(',')
+      : `'scoreboard','guaranteed','luckydraw'`,
   };
 
   const stringPage = query.page;

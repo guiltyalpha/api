@@ -1,9 +1,8 @@
-import { In } from 'typeorm';
 import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
 import { ExperienceLevel, LoyaltyProject, LoyaltyReward } from '../../db/entity';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { RequestLogger } from './logger';
-import { LoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
+import { ProfileLoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
@@ -21,7 +20,7 @@ interface IGetQuestsByInvestor extends LoyaltyReward {
 
 export const getRewardsByInvestor = async (
   investorId: number,
-  filterOptions: LoyaltyProjectFilterOptions,
+  filterOptions: ProfileLoyaltyProjectFilterOptions,
   isClaimed: string | undefined,
 ): Promise<IGetQuestsByInvestor[]> => {
   // TODO: should be refactored
@@ -77,35 +76,21 @@ export const getRewardsByInvestor = async (
 
 export const getQuestsByInvestor = async (
   investorId: number,
-  filterOptions: LoyaltyProjectFilterOptions,
-  projetType = 'scoreboard,guaranteed,luckydraw',
+  filterOptions: ProfileLoyaltyProjectFilterOptions,
 ): Promise<any> => {
-  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || ``;
-  const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',') || `'nft','token','whitelist','aq'`;
-  const questType =
-    projetType
-      .split(',')
-      .map((value) => `'${value}'`)
-      .join(',') || ``;
-
   const loyaltyProjects = await loyaltyProjectModel.getInvestorQuests({
     investorId,
-    rewardTypes,
+    rewardTypes: filterOptions.rewardTypes,
     search: filterOptions.search,
     visible: filterOptions.visible,
-    questType,
+    questType: filterOptions.questTypes,
   });
-
-  // filter only when project type is in projetType value
 
   const quests: Array<object> = [];
   for (let i = 0; i < loyaltyProjects.length; i++) {
     const currElem = loyaltyProjects[i];
-    // if (!questType.includes(currElem.projectType.toLocaleLowerCase())) {
-    //   continue;
-    // }
 
-    // todo: why we neex to remove duplicates?
+    // todo: why we need to remove duplicates?
     currElem.rewards = currElem.rewards.reduce((acc, item) => {
       if (!acc.find((elem) => elem.contract.id === item.contract.id)) {
         acc.push(item);
@@ -119,14 +104,11 @@ export const getQuestsByInvestor = async (
         (currElem.startPlace <= Number(currElem.place) && Number(currElem.endPlace >= currElem.place))) &&
       currElem.endAt <= new Date(); // scoreboard check
 
-    // TODO: should be refactored for sure
     if (currElem.isWinner) {
       currElem.status = 'win';
     }
 
-    if (status && status.includes(currElem.status)) {
-      quests.push(currElem);
-    } else if (!status) {
+    if (filterOptions.status && filterOptions.status.includes(currElem.status)) {
       quests.push(currElem);
     }
   }
