@@ -23,9 +23,7 @@ export const getRewardsByInvestor = async (
   filterOptions: ProfileLoyaltyProjectFilterOptions,
   isClaimed: string | undefined,
 ): Promise<IGetQuestsByInvestor[]> => {
-  // TODO: should be refactored
-  const search = filterOptions.search;
-  filterOptions.search = '';
+  filterOptions.status = 'win';
 
   filterOptions.reward =
     filterOptions.reward.length == 0
@@ -51,24 +49,36 @@ export const getRewardsByInvestor = async (
       ...rewards,
       ...(
         await Promise.all(
-          currentPrizePool.rewards.map(async (reward) => ({
-            ...reward,
-            loyaltyProject: investorQuests[i],
-            isClaimed: !!(await getClaimingStatus(
-              reward.contract.chainId,
-              reward.loyaltyProjectId || 0,
-              reward.id,
-              investorId,
-            ).catch(logger.error)),
-          })),
+          currentPrizePool.rewards.map(async (reward) => {
+            try {
+              const isClaimed = !!(await getClaimingStatus(
+                reward.contract.chainId,
+                reward.loyaltyProjectId || 0,
+                reward.id,
+                investorId,
+              ));
+
+              return {
+                ...reward,
+                loyaltyProject: investorQuests[i],
+                isClaimed,
+              };
+            } catch (error) {
+              logger.error(error);
+              return {
+                ...reward,
+                loyaltyProject: investorQuests[i],
+                isClaimed: false,
+              };
+            }
+          }),
         )
-      ).filter((item) => item.contract.name.toLowerCase().includes(search.toLowerCase())),
+      ).filter((item) => item.contract.name.toLowerCase().includes(filterOptions.search.toLowerCase())),
     ];
   }
 
   if (isClaimed === 'true' || isClaimed === 'false') {
-    const isClaimedBool = isClaimed === 'true';
-    rewards = rewards.filter((reward) => reward.isClaimed === isClaimedBool);
+    rewards = rewards.filter((reward) => reward.isClaimed === true);
   }
 
   return rewards;
