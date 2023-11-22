@@ -1,4 +1,10 @@
-export const generateGetQuests = function (contractType, status, search: string, visible: boolean): string {
+export const generateGetQuests = function (
+  contractType,
+  status,
+  search: string,
+  visible: boolean,
+  questType: string,
+): string {
   return `WITH result AS (
     WITH rlp AS (
       WITH cte AS (
@@ -181,6 +187,7 @@ export const generateGetQuests = function (contractType, status, search: string,
             AND rd."status" IN (${status})
             AND (LOWER(rd."title") LIKE '%${search}%')
             AND rd."visible" = ${visible}
+            AND rd."projectType" IN (${questType})
           GROUP BY
             rd."loyaltyProjectId",
             rd."place",

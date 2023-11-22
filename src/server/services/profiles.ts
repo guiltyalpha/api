@@ -1,9 +1,8 @@
-import { In } from 'typeorm';
 import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
 import { ExperienceLevel, LoyaltyProject, LoyaltyReward } from '../../db/entity';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { RequestLogger } from './logger';
-import { LoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
+import { ProfileLoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
@@ -21,12 +20,10 @@ interface IGetQuestsByInvestor extends LoyaltyReward {
 
 export const getRewardsByInvestor = async (
   investorId: number,
-  filterOptions: LoyaltyProjectFilterOptions,
+  filterOptions: ProfileLoyaltyProjectFilterOptions,
   isClaimed: string | undefined,
 ): Promise<IGetQuestsByInvestor[]> => {
-  // TODO: should be refactored
-  const search = filterOptions.search;
-  filterOptions.search = '';
+  filterOptions.status = 'win';
 
   filterOptions.reward =
     filterOptions.reward.length == 0
@@ -52,24 +49,36 @@ export const getRewardsByInvestor = async (
       ...rewards,
       ...(
         await Promise.all(
-          currentPrizePool.rewards.map(async (reward) => ({
-            ...reward,
-            loyaltyProject: investorQuests[i],
-            isClaimed: !!(await getClaimingStatus(
-              reward.contract.chainId,
-              reward.loyaltyProjectId || 0,
-              reward.id,
-              investorId,
-            ).catch(logger.error)),
-          })),
+          currentPrizePool.rewards.map(async (reward) => {
+            try {
+              const isClaimed = !!(await getClaimingStatus(
+                reward.contract.chainId,
+                reward.loyaltyProjectId || 0,
+                reward.id,
+                investorId,
+              ));
+
+              return {
+                ...reward,
+                loyaltyProject: investorQuests[i],
+                isClaimed,
+              };
+            } catch (error) {
+              logger.error(error);
+              return {
+                ...reward,
+                loyaltyProject: investorQuests[i],
+                isClaimed: false,
+              };
+            }
+          }),
         )
-      ).filter((item) => item.contract.name.toLowerCase().includes(search.toLowerCase())),
+      ).filter((item) => item.contract.name.toLowerCase().includes(filterOptions.search.toLowerCase())),
     ];
   }
 
   if (isClaimed === 'true' || isClaimed === 'false') {
-    const isClaimedBool = isClaimed === 'true';
-    rewards = rewards.filter((reward) => reward.isClaimed === isClaimedBool);
+    rewards = rewards.filter((reward) => reward.isClaimed === true);
   }
 
   return rewards;
@@ -77,28 +86,19 @@ export const getRewardsByInvestor = async (
 
 export const getQuestsByInvestor = async (
   investorId: number,
-  filterOptions: LoyaltyProjectFilterOptions,
-  projetType = 'scoreboard,guaranteed,luckydraw',
+  filterOptions: ProfileLoyaltyProjectFilterOptions,
 ): Promise<any> => {
-  const status = filterOptions.status.map((value) => `'${value}'`).join(',') || ``;
-  const rewardTypes = filterOptions.reward.map((value) => `'${value}'`).join(',') || `'nft','token','whitelist','aq'`;
-  const search = filterOptions.search;
-  const visible = filterOptions.visible;
-  const projectType = projetType.split(',');
-
-  const loyaltyProjectWins = await loyaltyProjectModel.getInvestorParticipatingQuests({
+  const loyaltyProjects = await loyaltyProjectModel.getInvestorQuests({
     investorId,
-    rewardTypes,
-    search,
-    visible,
+    rewardTypes: filterOptions.rewardTypes,
+    search: filterOptions.search,
+    visible: filterOptions.visible,
+    questType: filterOptions.questTypes,
   });
 
   const quests: Array<object> = [];
-  for (let i = 0; i < loyaltyProjectWins.length; i++) {
-    const currElem = loyaltyProjectWins[i];
-    if (!projectType.includes(currElem.projectType.toLocaleLowerCase())) {
-      continue;
-    }
+  for (let i = 0; i < loyaltyProjects.length; i++) {
+    const currElem = loyaltyProjects[i];
 
     currElem.rewards = currElem.rewards.reduce((acc, item) => {
       if (!acc.find((elem) => elem.contract.id === item.contract.id)) {
@@ -106,20 +106,18 @@ export const getQuestsByInvestor = async (
       }
       return acc;
     }, []);
+
     currElem.isWinner =
       (currElem.isWinner || // lucky draw check
         (currElem.threshold && currElem.threshold <= currElem.earnedPoints) || // guaranteed check
         (currElem.startPlace <= Number(currElem.place) && Number(currElem.endPlace >= currElem.place))) &&
       currElem.endAt <= new Date(); // scoreboard check
 
-    // TODO: should be refactored for sure
     if (currElem.isWinner) {
       currElem.status = 'win';
     }
 
-    if (status && status.includes(currElem.status)) {
-      quests.push(currElem);
-    } else if (!status) {
+    if (filterOptions.status && filterOptions.status.includes(currElem.status)) {
       quests.push(currElem);
     }
   }
