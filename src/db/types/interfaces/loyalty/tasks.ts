@@ -78,6 +78,7 @@ export interface CheckSpaceTwitterLoyaltyTaskBody {
 export interface SuggestionLoyaltyTaskBody {
   description: string;
   regex?: string;
+  uniqueOnly?: boolean;
 }
 
 export interface EmailLoyaltyTaskBody {

@@ -249,6 +249,15 @@ export class TaskProgressModel {
       .getMany();
   }
 
+  getSuggestionTaskByBodyDescription(description: string) {
+    return getRepository(TaskProgress)
+      .createQueryBuilder('taskProgress')
+      .leftJoinAndSelect('taskProgress.loyaltyTask', 'loyaltyTask')
+      .where('loyaltyTask.type = :type', { type: LoyaltyTaskType.Suggestion })
+      .andWhere('taskProgress.json ::jsonb @> :json', { json: { description } })
+      .getOne();
+  }
+
   getTwitterUnlimitedTasksForChecking() {
     return getRepository(TaskProgress)
       .createQueryBuilder('taskProgress')
