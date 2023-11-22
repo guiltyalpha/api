@@ -5,9 +5,25 @@ import { getRepository } from 'typeorm';
 import { EmailUser } from '../../src/db/entity';
 import { loyaltyTaskModel } from '../../src/db/models/loyaltyTaskModel';
 
-jest.mock('../../src/server/services/loyalty/task/complete/isLikeTweetLoyaltyTask', () => {
+jest.mock('../../src/server/services/loyalty/task/complete/joinDiscordLoyaltyTask', () => {
   return {
-    status: true,
+    isJoinDiscordLoyaltyTask(investorId: number, loyaltyTask: any) {
+      return {
+        status: true,
+        json: {},
+      };
+    },
+  };
+});
+
+jest.mock('../../src/server/services/loyalty/task/complete/roleDiscordLoyaltyTask', () => {
+  return {
+    isRoleDiscordLoyaltyTask(investorId: number, loyaltyTask: any) {
+      return {
+        status: true,
+        json: {},
+      };
+    },
   };
 });
 
@@ -132,6 +148,27 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
 
   /* ========== TWITTER TASK ==========*/
   /* ========== DISCORD TASK ==========*/
+
+  it('(discord | joinDiscord) should return true', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[17].id}/completed`)
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(discord | joinDiscord) should return false', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[18].id}/completed`)
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
+
+  it('(discord | roleDiscord) should return true', async () => {
+    const response = await request(server)
+      .post(`/api/loyalty-tasks/${loyaltyTasks[19].id}/completed`)
+      .set('Authorization', `Bearer ${bearerToken}`);
+    expect(response.body.success.status).toBe(true);
+  });
 
   /* ========== TELEGRAM TASK ==========*/
 

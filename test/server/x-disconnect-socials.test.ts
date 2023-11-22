@@ -3,8 +3,9 @@ import { server } from '../../src/server/app';
 import { dbConnection } from '../testDb';
 import { getRepository } from 'typeorm';
 import { EmailUser } from '../../src/db/entity';
+import { taskProgressModel } from '../../src/db/models';
 
-describe('/api/socials/:socialsType/disconnect Endpoint Tests', () => {
+describe('/api/socials/discord/disconnect Endpoint Tests', () => {
   let bearerToken;
   beforeAll(async () => {
     await dbConnection();
@@ -23,10 +24,25 @@ describe('/api/socials/:socialsType/disconnect Endpoint Tests', () => {
     bearerToken = loginResponse['_body'].accessToken;
   });
 
-  it('disconnect socials should get status 200', async () => {
+  it('disconnect discord should get status 200', async () => {
     const response = await request(server)
-      .get(`/api/socials/:socialsType/disconnect`)
+      .post(`/api/socials/discord/disconnect`)
       .set('Authorization', `Bearer ${bearerToken}`);
     expect(response.status).toBe(200);
+  });
+
+  it('disconnect discord should clear only discord task progresses', async () => {
+    const taskProgress = await taskProgressModel.findAll();
+    expect(taskProgress.length).toEqual(7);
+  });
+
+  it('disconnect telegram should get status 200 and clear only telegram task progresses', async () => {
+    const response = await request(server)
+      .post(`/api/socials/telegram/disconnect`)
+      .set('Authorization', `Bearer ${bearerToken}`);
+
+    const taskProgress = await taskProgressModel.findAll();
+    expect(response.status).toBe(200);
+    expect(taskProgress.length).toEqual(6);
   });
 });
