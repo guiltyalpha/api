@@ -100,7 +100,6 @@ export const getQuestsByInvestor = async (
   for (let i = 0; i < loyaltyProjects.length; i++) {
     const currElem = loyaltyProjects[i];
 
-    // todo: why we need to remove duplicates?
     currElem.rewards = currElem.rewards.reduce((acc, item) => {
       if (!acc.find((elem) => elem.contract.id === item.contract.id)) {
         acc.push(item);
