@@ -14,6 +14,7 @@ export const main: () => void = async () => {
   await dbConnection();
   await dbTruncateAll();
   await populateInvestor();
+  await populateWalletUsers();
   await populateDiscordUsers();
   await populateTelegramUsers();
   await populateEmailUsers();
@@ -22,7 +23,6 @@ export const main: () => void = async () => {
   await populateTokens();
   await populateLoyaltyRewards();
   await populateTokensStorage();
-  await populateWalletUsers();
 };
 
 main();
