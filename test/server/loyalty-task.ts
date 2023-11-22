@@ -16,7 +16,7 @@ describe('/api/loyalty-tasks/onboarding Endpoint Tests', () => {
     loyaltyTasks = await loyaltyTaskModel.getAll();
 
     const loginResponse = await request(server)
-      .post('/api/entry/login/email')
+      .post('/api/auth/login/email')
       .send({
         email: emailUser?.email,
         password: 'securepassword1',
