@@ -40,7 +40,7 @@ export function errorHandler(err, _req: Request, res: Response, next: NextFuncti
       break;
 
     case err instanceof ValidateError:
-    case err instanceof ValidationError:
+      // case err instanceof ValidationError:
       // eslint-disable-next-line no-case-declarations
       const errMessage = err.fields
         ? Object.keys(err.fields).reduce((previousValue, key) => previousValue + err.fields[key].message, '')
