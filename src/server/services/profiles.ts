@@ -8,9 +8,11 @@ import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { investorModel, loyaltyProjectModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
-import { getConcurentVisitCount } from './experience';
+import { getConcurentVisitCount, verifyExperienceLevel } from './experience';
 import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
 import { getCurrentPrizePool, getInvestorProgress } from './loyalty/loyaltyProject';
+import { getConfig } from '../config';
+const { EXPERIENCE_LEVEL_CHAIN_ID, EXPERIENCE_LEVEL_CONTRACT_ADDRESS } = getConfig();
 const logger = new RequestLogger();
 
 interface IGetQuestsByInvestor extends LoyaltyReward {
@@ -79,6 +81,40 @@ export const getRewardsByInvestor = async (
 
   if (isClaimed === 'true' || isClaimed === 'false') {
     rewards = rewards.filter((reward) => reward.isClaimed === true);
+  }
+
+  const investor = await investorModel.getByInvestorId(investorId);
+  if (investor?.experienceLevelId) {
+    const profileNftReward = {
+      id: 1,
+      amount: 1,
+      isClaimable: true,
+      description: '',
+      startPlace: 1,
+      endPlace: 3,
+      loyaltyProjectId: null,
+      investorId: investorId,
+      contractId: null,
+      verified: true,
+      tokenIds: null,
+      contract: {
+        id: 1,
+        name: investor.experienceLevel?.name,
+        symbol: investor.experienceLevel?.name,
+        logo: investor.experienceLevel?.image,
+        chainId: EXPERIENCE_LEVEL_CHAIN_ID,
+        isVerified: true,
+        address: EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
+        standard: 'erc20',
+        decimals: 6,
+        type: 'nft',
+        investorId: investorId,
+      },
+      loyaltyProject: null,
+      isClaimed: true,
+    };
+
+    rewards.push(profileNftReward as any);
   }
 
   return rewards;
