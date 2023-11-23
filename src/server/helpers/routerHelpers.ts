@@ -41,7 +41,7 @@ export const getProfileFilterOptions = (query: IGetProfileFilterOptionsQuery): P
     reward: [],
     status: query.status
       ? ((query.status as string).split(',') as LoyaltyProjectStatuses[]).map((value) => `'${value}'`).join(',')
-      : '',
+      : `'expired','participating','win'`,
     partner: null,
     visible: !query.visible || query.visible === 'true',
     featured: query.featured === 'true',
