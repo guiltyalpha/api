@@ -2,7 +2,7 @@ import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
 import { ExperienceLevel, LoyaltyProject, LoyaltyReward } from '../../db/entity';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { RequestLogger } from './logger';
-import { ProfileLoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
+import { LoyaltyTaskType, ProfileLoyaltyProjectFilterOptions } from '../../db/types/interfaces/loyalty';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
@@ -12,6 +12,8 @@ import { getConcurentVisitCount, verifyExperienceLevel } from './experience';
 import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
 import { getCurrentPrizePool, getInvestorProgress } from './loyalty/loyaltyProject';
 import { getConfig } from '../config';
+import { loyaltyTasks } from '../routes/loyalty/tasks';
+import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
 const { EXPERIENCE_LEVEL_CHAIN_ID, EXPERIENCE_LEVEL_CONTRACT_ADDRESS } = getConfig();
 const logger = new RequestLogger();
 
@@ -84,6 +86,8 @@ export const getRewardsByInvestor = async (
   }
 
   const investor = await investorModel.getByInvestorId(investorId);
+  const loyaltyTask = await loyaltyTaskModel.getByType(LoyaltyTaskType.SignUp, ['loyaltyProject']);
+
   if (investor?.experienceLevelId) {
     const profileNftReward = {
       id: 1,
@@ -96,7 +100,7 @@ export const getRewardsByInvestor = async (
       investorId: investorId,
       contractId: null,
       verified: true,
-      tokenIds: null,
+      tokenIds: [],
       contract: {
         id: 1,
         name: investor.experienceLevel?.name,
@@ -110,7 +114,7 @@ export const getRewardsByInvestor = async (
         type: 'nft',
         investorId: investorId,
       },
-      loyaltyProject: null,
+      loyaltyProject: loyaltyTask.loyaltyProject,
       isClaimed: true,
     };
 
