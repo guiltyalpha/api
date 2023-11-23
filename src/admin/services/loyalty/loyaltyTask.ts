@@ -95,6 +95,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
         regex: data.regex || null,
+        uniqueOnly: data.uniqueOnly,
       };
     case LoyaltyTaskType.Email:
       return {
