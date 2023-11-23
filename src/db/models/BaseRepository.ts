@@ -14,6 +14,7 @@ export interface IFindAllBaseRepository<T> {
   where?: FindConditions<T>[] | FindConditions<T> | ObjectLiteral | string;
   order?: 'ASC' | 'DESC';
   join?: JoinOptions;
+  relations?: string[];
 }
 
 export class BaseRepositoryService<Entity extends ObjectLiteral> {

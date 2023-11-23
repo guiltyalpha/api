@@ -1,6 +1,6 @@
 import { PartnerProject } from '../../../db/entity';
 import { Logger } from '../logger';
-import { partnerProjectModel, taskProgressModel } from '../../../db/models';
+import { emailUserModel, partnerProjectModel, taskProgressModel } from '../../../db/models';
 import { PartnerProjectBaseInfo } from '../../../db/types/interfaces/partnerProject';
 import { getLocalization } from '../localization';
 import { getConfig } from '../../config';
@@ -12,6 +12,9 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { saveImage } from '../image';
 import { plainToClass } from 'class-transformer';
 import { ImageDto } from '../../../db/types/interfaces/ImageDto';
+import { invitesToPartnerProjectModel } from '../../../db/models/invitesToPartnerProject.model';
+import { InvitesToPartnerProjectTypes } from '../../../db/types/interfaces/invitesToPartnerProject.types';
+import { InvitesToPartnerProject } from '../../../db/entity/InvitesToPartnerProject';
 
 const log = new Logger();
 
@@ -104,14 +107,32 @@ export const updatePartnerProject = async (
   return getPartnerProjectBaseInfo(newPartnerProject);
 };
 
-export const checkPartnerProjectOwnership = async (partnerProjectLinkTitle: string, investorId: number) => {
+export const checkPartnerProjectOwnership = async (
+  partnerProjectLinkTitle: string,
+  investorId: number,
+  isInvited?: boolean,
+) => {
   const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(partnerProjectLinkTitle, investorId);
-  if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Partner project not found');
+
+  if (!partnerProject && isInvited) {
+    const partnerProjectByInvite = await invitesToPartnerProjectModel.findOne({
+      where: {
+        investorId,
+        partnerProject: {
+          linkTitle: partnerProjectLinkTitle,
+        },
+      },
+    });
+    if (partnerProjectByInvite) {
+      return partnerProjectByInvite.partnerProject;
+    }
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Partner project not found');
+  }
 
   return partnerProject;
 };
 
-export const getInvestorPartnerProjects = async (investorId: number) => {
+export const getInvestorPartnerProjects = async (investorId: number, invited?: boolean) => {
   const partnerProjects = await partnerProjectModel.getByInvestorId(investorId);
 
   const result: PartnerProjectBaseInfo[] = [];
@@ -119,6 +140,20 @@ export const getInvestorPartnerProjects = async (investorId: number) => {
   for (const item of partnerProjects) {
     const partnerProject = await getPartnerProjectBaseInfo(item);
     result.push(partnerProject);
+  }
+
+  if (invited) {
+    const invites = await invitesToPartnerProjectModel.findAll({
+      where: {
+        investorId,
+      },
+      relations: ['partnerProject'],
+    });
+
+    for (const item of invites) {
+      const partnerProject = await getPartnerProjectBaseInfo(item.partnerProject);
+      result.push(partnerProject);
+    }
   }
 
   return result;
@@ -156,3 +191,43 @@ async function getPartnerProjectBaseInfo(
 
   return result;
 }
+
+export const inviteToPartnerProjectByEmail = async (
+  linkTitle: string,
+  { email }: InvitesToPartnerProjectTypes.InviteToPartnerProjectDTO,
+): Promise<InvitesToPartnerProject> => {
+  const partnerProject = await partnerProjectModel.getByLinkTitle(linkTitle);
+  if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
+
+  const emailUser = await emailUserModel.getByEmail(email);
+  if (!emailUser) {
+  }
+
+  // emailUser?.investorId
+
+  return await invitesToPartnerProjectModel.create({
+    status: 'pending',
+    investorId: emailUser?.investorId,
+    partnerProjectId: partnerProject.id,
+  });
+};
+
+export const leaveInvestorFromPartnerProjectByInvestorId = async (
+  linkTitle: string,
+  investorId: number,
+): Promise<InvitesToPartnerProject | undefined> => {
+  const invite = await invitesToPartnerProjectModel.findOne({
+    where: {
+      investorId,
+      partnerProject: {
+        linkTitle,
+      },
+    },
+  });
+
+  if (!invite) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'You are not invited to this project');
+
+  return await invitesToPartnerProjectModel.update(invite.id, {
+    status: 'leaved',
+  });
+};

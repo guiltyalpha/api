@@ -4,15 +4,33 @@ import {
   CreatePartnerProjectDto,
   UpdatePartnerProjectDto,
 } from '../../../db/types/interfaces/loyalty/PartnerProjectDto';
-import { createPartnerProject, updatePartnerProject } from '../../services/loyalty/partnerProject';
+import {
+  checkPartnerProjectOwnership,
+  createPartnerProject,
+  inviteToPartnerProjectByEmail,
+  leaveInvestorFromPartnerProjectByInvestorId,
+  updatePartnerProject,
+} from '../../services/loyalty/partnerProject';
 import { fileUpload } from '../../middlewares/fileUpload';
 import { getConfig } from '../../config';
 import { RequestLogger } from '../../services/logger';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { bodyValidator } from '../../helpers';
+import { InvitesToPartnerProjectTypes } from '../../../db/types/interfaces/invitesToPartnerProject.types';
 const logger = new RequestLogger();
 
 export const project = Router();
+
+project.get('/admin/project', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const partnerProjects = await checkPartnerProjectOwnership
+    logger.info(req, { response: { partnerProjects } });
+    res.send({ projects: partnerProjects });
+  } catch (error) {
+    next(error);
+  }
+});
 
 project.post('/admin/project', authMiddleware, fileUpload('file').single('logo'), async (req, res, next) => {
   try {
@@ -55,6 +73,39 @@ project.get('/admin/project/default-logo', authMiddleware, async (req, res, next
 
     logger.info(req, { response: config.DEFAULT_PARTNER_PROJECT_LOGO });
     res.send(config.DEFAULT_PARTNER_PROJECT_LOGO);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Admin Access Sharing Routes
+
+project.post('/admin/project/:linkTitle/invite', authMiddleware, async (req, res, next) => {
+  try {
+    const data: InvitesToPartnerProjectTypes.InviteToPartnerProjectDTO = JSON.parse(req.body.data);
+    const investorId = req['investorId'];
+    await checkPartnerProjectOwnership(req.params.linkTitle, investorId, true);
+    const validatedDtoData = await bodyValidator(InvitesToPartnerProjectTypes.InviteToPartnerProjectDTO, data);
+
+    const invitesToPartnerProject = await inviteToPartnerProjectByEmail(req.params.linkTitle, validatedDtoData);
+    logger.info(req, { response: { invitesToPartnerProject } });
+    res.send({ project: invitesToPartnerProject });
+  } catch (error) {
+    next(error);
+  }
+});
+
+project.delete('/admin/project/:linkTitle/invite', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+
+    const leaveInvestorFromPartnerProject = await leaveInvestorFromPartnerProjectByInvestorId(
+      req.params.linkTitle,
+      investorId,
+    );
+
+    logger.info(req, { project: leaveInvestorFromPartnerProject });
+    res.send({ project: leaveInvestorFromPartnerProject });
   } catch (error) {
     next(error);
   }
