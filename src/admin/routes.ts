@@ -2802,6 +2802,7 @@ const models: TsoaRoute.Models = {
             "chainId": {"dataType":"string"},
             "abi": {"dataType":"string"},
             "eventName": {"dataType":"string"},
+            "eventsQuantity": {"dataType":"union","subSchemas":[{"dataType":"double"},{"dataType":"enum","enums":[null]}]},
             "conditions": {"dataType":"array","array":{"dataType":"nestedObjectLiteral","nestedProperties":{"lt":{"dataType":"double","required":true},"gt":{"dataType":"double","required":true},"fieldName":{"dataType":"string","required":true}}}},
         },
         "additionalProperties": false,
