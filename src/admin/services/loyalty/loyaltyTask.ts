@@ -204,6 +204,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         chainId: data.chainId,
         methodAbi: data.methodAbi,
+        eventsQuantity: data.eventsQuantity || null,
       };
     case LoyaltyTaskType.ImageUpload:
       return {
@@ -222,6 +223,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         abi: data.abi,
         eventName: data.eventName,
         conditions: data.conditions,
+        eventsQuantity: data.eventsQuantity || null,
       };
     case LoyaltyTaskType.Bridge:
       return {
