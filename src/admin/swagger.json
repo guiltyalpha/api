@@ -1123,6 +1123,11 @@
 					"methodAbi": {
 						"items": {},
 						"type": "array"
+					},
+					"eventsQuantity": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
 					}
 				},
 				"required": [
@@ -1613,6 +1618,11 @@
 					},
 					"eventName": {
 						"type": "string"
+					},
+					"eventsQuantity": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
 					},
 					"conditions": {
 						"items": {
@@ -2849,13 +2859,15 @@
 						"type": "number",
 						"format": "double"
 					},
-					"transaction": {
-						"type": "string"
+					"transactions": {
+						"items": {
+							"type": "string"
+						},
+						"type": "array"
 					}
 				},
 				"required": [
-					"wallet",
-					"amount"
+					"wallet"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -5407,6 +5419,11 @@
 						"items": {},
 						"type": "array"
 					},
+					"eventsQuantity": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.DEXLiquidityProvider"
 					}
@@ -5685,6 +5702,11 @@
 					},
 					"eventName": {
 						"type": "string"
+					},
+					"eventsQuantity": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
 					},
 					"conditions": {
 						"items": {
@@ -7691,6 +7713,11 @@
 							"type": "string"
 						},
 						"type": "array"
+					},
+					"eventsQuantity": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
 					},
 					"type": {
 						"$ref": "#/components/schemas/LoyaltyTaskType.DEXLiquidityProvider"
@@ -11478,6 +11505,10 @@
 														"type": "number",
 														"format": "double"
 													},
+													"eventsQuantity": {
+														"type": "number",
+														"format": "double"
+													},
 													"methodAbi": {
 														"items": {},
 														"type": "array"
@@ -12076,6 +12107,10 @@
 															"type": "object"
 														},
 														"type": "array"
+													},
+													"eventsQuantity": {
+														"type": "number",
+														"format": "double"
 													},
 													"eventName": {
 														"type": "string"
