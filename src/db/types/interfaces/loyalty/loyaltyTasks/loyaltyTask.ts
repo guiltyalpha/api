@@ -245,6 +245,7 @@ export class CreateDEXLiquidityProviderTaskDTO extends CreatingLoyaltyTaskDto im
   description: string;
   chainId: Networks;
   methodAbi: any[];
+  eventsQuantity?: number | null;
   type!: LoyaltyTaskType.DEXLiquidityProvider;
 }
 
@@ -304,6 +305,7 @@ export class CreateOnChainEventTaskDTO extends CreatingLoyaltyTaskDto {
   chainId!: string;
   abi!: string;
   eventName!: string;
+  eventsQuantity?: number | null;
   conditions!: {
     fieldName: string;
     gt: number;

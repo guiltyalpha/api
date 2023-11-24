@@ -13,7 +13,7 @@ export interface OnChainEventLoyaltyTaskBody {
   chainId: string;
   abi: string;
   eventName: string;
-  eventsQuantity?: number;
+  eventsQuantity?: number | null;
   conditions: {
     fieldName: string;
     gt: number;
@@ -249,7 +249,7 @@ export interface DEXTaskBody {
   description: string;
   chainId: Networks;
   methodAbi: any[];
-  eventsQuantity?: number;
+  eventsQuantity?: number | null;
 }
 
 export interface BridgeTaskBody {
