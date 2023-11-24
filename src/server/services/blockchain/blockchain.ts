@@ -74,7 +74,7 @@ export class BlockchainService {
     contractAddress,
     chainId,
   }: IGetTransactionsOfWalletByContractAddressAndFilter) {
-    const transactions: TransactionReceipt = await this.getTransactions(wallet, chainId)
+    const transactions: TransactionReceipt[] = await this.getTransactions(wallet, chainId)
       .then((res) => res.filter((item) => item.to.toLowerCase() === contractAddress.toLowerCase() && item.isError != 1))
       .then((res) =>
         Promise.all(
@@ -83,7 +83,7 @@ export class BlockchainService {
           }),
         ),
       )
-      .then((res) => res.find((transaction) => transaction.to?.toLowerCase() === contractAddress.toLowerCase()));
+      .then((res) => res.filter((transaction) => transaction.to?.toLowerCase() === contractAddress.toLowerCase()));
 
     return transactions;
   }
