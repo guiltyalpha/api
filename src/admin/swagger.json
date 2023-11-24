@@ -7983,6 +7983,11 @@
 					"eventName": {
 						"type": "string"
 					},
+					"eventsQuantity": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
 					"conditions": {
 						"items": {
 							"properties": {
