@@ -1,8 +1,8 @@
 import axios from 'axios';
 import { loyaltyProjectModel } from '../../db/models';
 import { getConfig } from '../config';
-import { TaskProgress } from '../../db/entity';
-import { TaskProgressModel, taskProgressModel } from '../../db/models/taskProgressModel';
+import { taskProgressModel } from '../../db/models/taskProgressModel';
+import { NotFoundError, NotFoundErrorKeys } from '../errors';
 const config = getConfig();
 
 export const getQuestAnalytics = async (questLinkTitle: string, investorId: number) => {
@@ -35,4 +35,63 @@ export const getQuestAnalytics = async (questLinkTitle: string, investorId: numb
     participants, // number; - get count of task progresses with unique investorId
     geography: countryVisits, // - get from analytics api
   };
+};
+
+export const getTasksCompletionAnalytics = async ({
+  loyaltyProjectLinkTitle,
+}: {
+  loyaltyProjectLinkTitle: string;
+}): Promise<{
+  tasksCompletion: {
+    id: number;
+    title: string;
+    completionCount: number;
+    percentage: number;
+  }[];
+  tasksCountCompletion: {
+    tasksCount: number;
+    completionCount: number;
+    percentage: number;
+  }[];
+}> => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
+
+  if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound);
+
+  const participants = await taskProgressModel.getParticipants(loyaltyProject.id);
+
+  const tasksCompletion = await taskProgressModel.getTasksCompletion(loyaltyProject.id);
+
+  const tasksCountCompletion = await taskProgressModel.getTasksCountCompletion(loyaltyProject.id);
+
+  return {
+    tasksCompletion: tasksCompletion.map((item) => ({
+      ...item,
+      percentage: Number(((item.completionCount * 100) / participants).toFixed()),
+    })),
+    tasksCountCompletion: tasksCountCompletion.map((item) => ({
+      ...item,
+      percentage: Number(((item.completionCount * 100) / participants).toFixed(1)),
+    })),
+  };
+};
+
+export const getTasksCompletionByDates = async ({
+  loyaltyProjectLinkTitle,
+  start,
+  end,
+}: {
+  loyaltyProjectLinkTitle: string;
+  start?: number;
+  end?: number;
+}) => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
+
+  if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound);
+
+  const startDate = start || new Date(loyaltyProject.startAt).getTime();
+
+  const endDate = end || new Date(loyaltyProject.endAt).getTime();
+
+  return taskProgressModel.getTasksCompletionByDates(loyaltyProject.id, startDate, endDate);
 };
