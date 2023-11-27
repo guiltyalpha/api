@@ -1,6 +1,7 @@
 import express from 'express';
 import { RequestLogger } from '../services/logger';
-import { getTasksCompletionAnalytics, getTasksCompletionByDates } from '../services/analytics';
+import { getQuestAnalytics, getTasksCompletionAnalytics, getTasksCompletionByDates } from '../services/analytics';
+import { authMiddleware } from '../middlewares/authValidating';
 
 const logger = new RequestLogger();
 
@@ -30,6 +31,20 @@ analytics.get('/analytics/:linkTitle/tasks-completion', async (req, res, next) =
 
     res.send(result);
   } catch (error) {
+    next(error);
+  }
+});
+
+analytics.get('/analytics/:linkTitle', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const result = await getQuestAnalytics({ questLinkTitle: req.params.linkTitle, investorId });
+
+    logger.info(req, { response: result });
+
+    res.send(result);
+  } catch (error) {
+    console.log(error);
     next(error);
   }
 });

@@ -5,24 +5,14 @@ import { taskProgressModel } from '../../db/models/taskProgressModel';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 const config = getConfig();
 
-export const getQuestAnalytics = async (questLinkTitle: string, investorId: number) => {
+export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
   const quest = await loyaltyProjectModel.getByLinkTitle(questLinkTitle);
-  const countryVisits = await axios.get(
-    `${config.ANALYTICS_DOMAIN}/events/countries?page_path=/quest/${questLinkTitle}`,
-    {
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-    },
-  );
 
+  const countryVisits = await axios.get(
+    `${config.ANALYTICS_DOMAIN}/api/events/countries?page_path=/quest/${questLinkTitle}`,
+  );
   const visitsCountByInvestor = await axios.get(
-    `${config.ANALYTICS_DOMAIN}/events/visits?page_path=/quest/${questLinkTitle}&investor_id=${investorId}`,
-    {
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-    },
+    `${config.ANALYTICS_DOMAIN}/api/events/visits?page_path=/quest/${questLinkTitle}&investor_id=${investorId}`,
   );
 
   const participants = await taskProgressModel.getCountOfParticipantsByQuestId(quest.id);
@@ -30,10 +20,9 @@ export const getQuestAnalytics = async (questLinkTitle: string, investorId: numb
   return {
     linkTitle: quest.linkTitle,
     title: quest.title,
-    partnerProjects: [], // { title: string; linkTitle: string } []
-    visits: visitsCountByInvestor,
-    participants, // number; - get count of task progresses with unique investorId
-    geography: countryVisits, // - get from analytics api
+    visits: visitsCountByInvestor.data,
+    participants,
+    geography: countryVisits.data,
   };
 };
 

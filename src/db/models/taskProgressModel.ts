@@ -688,12 +688,11 @@ export class TaskProgressModel {
     const result = await taskProgressRepository
       .createQueryBuilder('taskProgress')
       .select('taskProgress.investorId', 'investorId')
-      .addSelect('COUNT(taskProgress.investorId)', 'progressCount')
       .where('taskProgress.loyaltyProjectId = :questId', { questId })
       .groupBy('taskProgress.investorId')
       .getRawMany();
 
-    return result;
+    return result.length;
   }
 }
 
