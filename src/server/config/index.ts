@@ -568,6 +568,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TG_AUTH_BOT_API_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  FIREBASE_API_KEY: string;
 }
 
 export const getConfig = (): ConfigDto => {
