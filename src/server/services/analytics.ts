@@ -15,7 +15,7 @@ export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
     `${config.ANALYTICS_DOMAIN}/api/events/visits?page_path=/quest/${questLinkTitle}&investor_id=${investorId}`,
   );
 
-  const participants = await taskProgressModel.getCountOfParticipantsByQuestId(quest.id);
+  const participants = await taskProgressModel.getParticipants(quest.id);
 
   return {
     linkTitle: quest.linkTitle,
