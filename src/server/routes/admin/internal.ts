@@ -1,0 +1,36 @@
+import { Router } from 'express';
+import { RequestLogger } from '../../services/logger';
+import { getQuest, updateQuest } from '../../services/internalAdmin';
+
+const logger = new RequestLogger();
+
+export const internalAdmin = Router();
+
+internalAdmin.get('/admin/internal/quest/:linkTitle', async (req, res, next) => {
+  try {
+    const token = req.query.token;
+    const linkTitle = req.params.linkTitle;
+
+    const quest = await getQuest(token as string, linkTitle);
+
+    logger.info(req, { response: quest });
+
+    res.send(quest);
+  } catch (error) {
+    next(error);
+  }
+});
+
+internalAdmin.put('/admin/internal/quest/:linkTitle', async (req, res, next) => {
+  try {
+    const token = req.query.token;
+    const linkTitle = req.params.linkTitle;
+    const data = req.body;
+
+    await updateQuest(token as string, linkTitle, data);
+
+    res.send({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
