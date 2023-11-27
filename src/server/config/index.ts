@@ -544,6 +544,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   TG_AUTH_BOT_API_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_DOMAIN!: string;
 }
 
 export const getConfig = (): ConfigDto => {
