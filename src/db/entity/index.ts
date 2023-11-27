@@ -34,6 +34,7 @@ import { ExperienceTask } from './ExperienceTask';
 import { ExperienceLevel } from './ExperienceLevel';
 import { ExperienceProgress } from './ExperienceProgress';
 import { OnchainTransactionsHistory } from './OnchainTransactionHistory';
+import { UserModalSettings } from './UserModalSettings';
 
 export const entities = [
   EmailSubscription,
@@ -72,6 +73,7 @@ export const entities = [
   ExperienceLevel,
   ExperienceProgress,
   OnchainTransactionsHistory,
+  UserModalSettings,
 ];
 
 export {
@@ -111,4 +113,5 @@ export {
   ExperienceLevel,
   ExperienceProgress,
   OnchainTransactionsHistory,
+  UserModalSettings,
 };

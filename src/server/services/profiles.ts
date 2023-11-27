@@ -8,12 +8,13 @@ import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { investorModel, loyaltyProjectModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
-import { getConcurentVisitCount, verifyExperienceLevel } from './experience';
+import { getConcurentVisitCount } from './experience';
 import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
 import { getCurrentPrizePool, getInvestorProgress } from './loyalty/loyaltyProject';
 import { getConfig } from '../config';
-import { loyaltyTasks } from '../routes/loyalty/tasks';
 import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
+import { UserModalSettingsTypes } from '../../db/types/interfaces/UserModalSettings.types';
+import { userModalSettingsModel } from '../../db/models/UserModalSettings.model';
 const { EXPERIENCE_LEVEL_CHAIN_ID, EXPERIENCE_LEVEL_CONTRACT_ADDRESS } = getConfig();
 const logger = new RequestLogger();
 
@@ -228,4 +229,15 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     totalExpPoints,
     levels,
   };
+};
+
+export const getUserModalSettingsByTypeAndInvestorId = (type: UserModalSettingsTypes, investorId: number) => {
+  return userModalSettingsModel.findByTypeAndInvestorId(type, investorId);
+};
+
+export const createUserModalSettingsByTypeAndInvestorId = (type: UserModalSettingsTypes, investorId: number) => {
+  return userModalSettingsModel.create({
+    investorId,
+    type,
+  });
 };
