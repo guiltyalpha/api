@@ -1,4 +1,4 @@
-import { FindConditions, In, ObjectID, ObjectLiteral, getManager, getRepository } from 'typeorm';
+import { FindConditions, ObjectID, ObjectLiteral, getManager, getRepository } from 'typeorm';
 import { LoyaltyTask, TaskProgress } from '../entity';
 import { DailyStatus, DailyTaskProgressBody } from '../types/interfaces/taskProgress/dailyTask.types';
 import {
@@ -24,6 +24,9 @@ import {
   GET_PARTNER_PROJECT_PARTICIPANTS,
   GET_SCOREBOARD,
   GET_SCOREBOARD_PAGINATE,
+  GET_TASKS_COMPLETION,
+  GET_TASKS_COMPLETION_BY_DATES,
+  GET_TASKS_COUNT_COMPLETION,
   GET_UNIQUE_INVESTORS_OF_LOYALTY_PROJECT,
   getCountAndGroupByProjectIdsQuery,
   getRandomForLuckyDrawQuery,
@@ -314,6 +317,34 @@ export class TaskProgressModel {
     const [{ participants }] = await manager.query(GET_PARTNER_PROJECT_PARTICIPANTS, [partnerProjectId]);
 
     return participants;
+  }
+
+  async getTasksCountCompletion(loyaltyProjectId: number) {
+    const manager = getManager();
+
+    const data = await manager.query(GET_TASKS_COUNT_COMPLETION, [loyaltyProjectId]);
+
+    return data as { tasksCount: number; completionCount: number }[];
+  }
+
+  async getTasksCompletion(loyaltyProjectId: number) {
+    const manager = getManager();
+
+    const data = await manager.query(GET_TASKS_COMPLETION, [loyaltyProjectId]);
+
+    return data as { id: number; title: string; completionCount: number }[];
+  }
+
+  async getTasksCompletionByDates(loyaltyProjectId: number, start: number, end: number) {
+    const manager = getManager();
+
+    const data = await manager.query(GET_TASKS_COMPLETION_BY_DATES, [
+      loyaltyProjectId,
+      new Date(start).toUTCString(),
+      new Date(end).toUTCString(),
+    ]);
+
+    return data as { id: number; title: string; completionCount: number }[];
   }
 
   getWithUniqueLoyaltyProjectIds(investorId: number) {
