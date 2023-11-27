@@ -1,5 +1,30 @@
-import { loyaltyProjectModel, taskProgressModel } from '../../db/models';
+import axios from 'axios';
+import { loyaltyProjectModel } from '../../db/models';
+import { getConfig } from '../config';
+import { taskProgressModel } from '../../db/models/taskProgressModel';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
+const config = getConfig();
+
+export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
+  const quest = await loyaltyProjectModel.getByLinkTitle(questLinkTitle);
+
+  const countryVisits = await axios.get(
+    `${config.ANALYTICS_DOMAIN}/api/events/countries?page_path=/quest/${questLinkTitle}`,
+  );
+  const visitsCountByInvestor = await axios.get(
+    `${config.ANALYTICS_DOMAIN}/api/events/visits?page_path=/quest/${questLinkTitle}&investor_id=${investorId}`,
+  );
+
+  const participants = await taskProgressModel.getParticipants(quest.id);
+
+  return {
+    linkTitle: quest.linkTitle,
+    title: quest.title,
+    visits: visitsCountByInvestor.data,
+    participants,
+    geography: countryVisits.data,
+  };
+};
 
 export const getTasksCompletionAnalytics = async ({
   loyaltyProjectLinkTitle,

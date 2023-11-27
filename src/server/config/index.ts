@@ -572,6 +572,11 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  ANALYTICS_DOMAIN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   FIREBASE_API_KEY: string;
 }
 

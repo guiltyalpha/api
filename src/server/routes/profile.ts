@@ -1,9 +1,16 @@
 import express from 'express';
 import { RequestLogger } from '../services/logger';
-import { getProfileExperience, getQuestsByInvestor, getRewardsByInvestor } from '../services/profiles';
+import {
+  createUserModalSettingsByTypeAndInvestorId,
+  getProfileExperience,
+  getQuestsByInvestor,
+  getRewardsByInvestor,
+  getUserModalSettingsByTypeAndInvestorId,
+} from '../services/profiles';
 import { authMiddleware } from '../middlewares/authValidating';
 import { getProfileFilterOptions } from '../helpers/routerHelpers';
 import { getExperienceHistory } from '../services/experience';
+import { UserModalSettingsTypes } from '../../db/types/interfaces/UserModalSettings.types';
 
 const logger = new RequestLogger();
 
@@ -59,5 +66,33 @@ profile.get('/profiles/experiences', authMiddleware, async (req, res, next) => {
     res.send(result);
   } catch (err) {
     next(err);
+  }
+});
+
+profile.get('/profiles/userModalSetting', authMiddleware, async (err, req, res, next) => {
+  try {
+    const investorId = req['investorId'] as number;
+    const type = req['type'] as UserModalSettingsTypes;
+
+    const modal = await getUserModalSettingsByTypeAndInvestorId(type, investorId);
+    logger.info(req, { response: { modal } });
+
+    res.send(modal);
+  } catch (e) {
+    next(e);
+  }
+});
+
+profile.post('/profiles/userModalSetting', authMiddleware, async (err, req, res, next) => {
+  try {
+    const investorId = req['investorId'] as number;
+    const type = req['type'] as UserModalSettingsTypes;
+
+    const createdModal = await createUserModalSettingsByTypeAndInvestorId(type, investorId);
+    logger.info(req, { response: { createdModal } });
+
+    res.send(createdModal);
+  } catch (e) {
+    next(e);
   }
 });
