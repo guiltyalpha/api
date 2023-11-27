@@ -416,6 +416,14 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA86A_RPC_URL: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA86A_DEPLOYER: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA86A_TREASURY: string;
   // ARBITRUM;
   @Expose()
   @IsString()
@@ -429,6 +437,14 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA4B1_RPC_URL: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA4B1_DEPLOYER: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA4B1_TREASURY: string;
   //OPTIMISM;
   @Expose()
   @IsString()
@@ -442,6 +458,14 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA_RPC_URL: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA_DEPLOYER: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA_TREASURY: string;
   //KCC EXPLORER;
   @Expose()
   @IsString()
