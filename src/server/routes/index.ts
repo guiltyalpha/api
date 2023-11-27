@@ -38,6 +38,7 @@ import { security } from './security';
 import { profile } from './profile';
 import { socials } from './socials';
 import { experience } from './experience';
+import { analytics } from './analytics';
 
 const session = createNamespace('cls-session');
 
@@ -120,4 +121,5 @@ api.use(games);
 api.use(advertisement);
 api.use(ambassadorRouter);
 api.use(notifications);
+api.use(analytics);
 router.use(errorRequestHandler);

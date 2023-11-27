@@ -1,0 +1,35 @@
+import express from 'express';
+import { RequestLogger } from '../services/logger';
+import { getTasksCompletionAnalytics, getTasksCompletionByDates } from '../services/analytics';
+
+const logger = new RequestLogger();
+
+export const analytics = express.Router();
+
+analytics.get('/analytics/:linkTitle/tasks', async (req, res, next) => {
+  try {
+    const result = await getTasksCompletionAnalytics({ loyaltyProjectLinkTitle: req.params.linkTitle });
+
+    logger.info(req, { response: result });
+
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+analytics.get('/analytics/:linkTitle/tasks-completion', async (req, res, next) => {
+  try {
+    const result = await getTasksCompletionByDates({
+      loyaltyProjectLinkTitle: req.params.linkTitle,
+      start: isNaN(Number(req.query.start)) ? 0 : Number(req.query.start),
+      end: isNaN(Number(req.query.end)) ? 0 : Number(req.query.end),
+    });
+
+    logger.info(req, { response: result });
+
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
