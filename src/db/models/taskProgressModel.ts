@@ -680,6 +680,20 @@ export class TaskProgressModel {
 
     return uniqueIds;
   }
+
+  // get count of task progresses with unique investorId
+  async getCountOfParticipantsByQuestId(questId) {
+    const taskProgressRepository = getRepository(TaskProgress);
+
+    const result = await taskProgressRepository
+      .createQueryBuilder('taskProgress')
+      .select('taskProgress.investorId', 'investorId')
+      .where('taskProgress.loyaltyProjectId = :questId', { questId })
+      .groupBy('taskProgress.investorId')
+      .getRawMany();
+
+    return result.length;
+  }
 }
 
 export const taskProgressModel = new TaskProgressModel();
