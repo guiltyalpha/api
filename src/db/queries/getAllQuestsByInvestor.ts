@@ -21,13 +21,15 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
     lr.*,
     gu.email as "emailUserEmail",
     eu.email as "googleUserEmail",
-    wu.address as "walletAddress"
+    wu.address as "walletAddress",
+    investor.*
   FROM RankedPoints rp
   JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId" AND lr."startPlace" <= rp."place" AND lr."endPlace" >= rp."place"
   JOIN contract ON lr."contractId" = contract."id"
   LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
   LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
-  LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"`;
+  LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"
+  LEFT JOIN investor ON investor."id" = rp."investorId"`;
 };
 
 export const getLuckyDrawWinnersByQuestId = function (questId: number) {
@@ -51,12 +53,14 @@ SELECT
     lr.*,
     gu.email as "emailUserEmail",
     eu.email as "googleUserEmail",
-    wu.address as "walletAddress"
+    wu.address as "walletAddress",
+    investor.*
 FROM RankedPoints rp
 JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
 LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
 LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
-LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"`;
+LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId",
+LEFT JOIN investor ON investor."id" = rp."investorId"`;
 };
 
 export const generateGetQuests = function (

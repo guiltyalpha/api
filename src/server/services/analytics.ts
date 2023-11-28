@@ -6,6 +6,8 @@ import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { getManager } from 'typeorm';
 import { getLuckyDrawWinnersByQuestId, getScoreboardWinnersByQuestId } from '../../db/queries/getAllQuestsByInvestor';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
+import { decryptData } from '../../db/helpers/crypto';
+import { encrypt } from '../../db/helpers';
 const config = getConfig();
 
 export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
@@ -102,11 +104,15 @@ export const getQuestWinnersAnalytics = async ({ questLinkTitle }) => {
       try {
         return {
           ...elem,
+          emailUserEmail: encrypt.from(elem.emailUserEmail),
+          walletAddress: encrypt.from(elem.walletAddress),
           isClaimed: !!(await getClaimingStatus(elem.contractId, elem.loyaltyProjectId || 0, elem.id, elem.investorId)),
         };
       } catch (error) {
         return {
           ...elem,
+          emailUserEmail: encrypt.from(elem.emailUserEmail),
+          walletAddress: encrypt.from(elem.walletAddress),
           isClaimed: false,
         };
       }
