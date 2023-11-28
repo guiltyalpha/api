@@ -3,6 +3,9 @@ import { loyaltyProjectModel } from '../../db/models';
 import { getConfig } from '../config';
 import { taskProgressModel } from '../../db/models/taskProgressModel';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
+import { getManager } from 'typeorm';
+import { getLuckyDrawWinnersByQuestId, getScoreboardWinnersByQuestId } from '../../db/queries/getAllQuestsByInvestor';
+import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 const config = getConfig();
 
 export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
@@ -83,4 +86,32 @@ export const getTasksCompletionByDates = async ({
   const endDate = end || new Date(loyaltyProject.endAt).getTime();
 
   return taskProgressModel.getTasksCompletionByDates(loyaltyProject.id, startDate, endDate);
+};
+
+export const getQuestWinnersAnalytics = async ({ questLinkTitle }) => {
+  const manager = getManager();
+  const quest = await loyaltyProjectModel.getByLinkTitle(questLinkTitle);
+
+  const result =
+    quest.projectType == 'scoreboard'
+      ? await manager.query(getScoreboardWinnersByQuestId(quest.id))
+      : await manager.query(getLuckyDrawWinnersByQuestId(quest.id));
+
+  const winners = await Promise.all(
+    result.map(async (elem) => {
+      try {
+        return {
+          ...elem,
+          isClaimed: !!(await getClaimingStatus(elem.contractId, elem.loyaltyProjectId || 0, elem.id, elem.investorId)),
+        };
+      } catch (error) {
+        return {
+          ...elem,
+          isClaimed: false,
+        };
+      }
+    }),
+  );
+
+  return winners;
 };
