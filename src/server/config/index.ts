@@ -359,6 +359,10 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  X1_SCAN_API_KEY_V2: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   X1_RPC_URL: string;
   // POLYGONSCAN
   @Expose()

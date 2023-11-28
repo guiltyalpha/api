@@ -95,12 +95,24 @@ export class BlockchainService {
     return transactions;
   }
 
+  private beforeUsedApiKey: string;
+  private computeBlockchainConf(chainId: Networks) {
+    if (chainId === Networks.Ethereum || chainId === Networks.Goerli) {
+      const apiKey = !this.beforeUsedApiKey || this.beforeUsedApiKey === 'apiKeyV2' ? 'apiKey' : 'apiKeyV2';
+      this.beforeUsedApiKey = apiKey;
+      return {
+        scanLink: constants.blockchain[chainId].scanLink,
+        apiKey,
+      };
+    }
+    return constants.blockchain[chainId];
+  }
   async getTransactionsOfContractByMethodABI(
     contractAddress: string,
     functionName: string,
     chainId: Networks,
   ): Promise<IEtherscanTx[]> {
-    const { scanLink, apiKey } = constants.blockchain[chainId];
+    const { scanLink, apiKey } = this.computeBlockchainConf(chainId);
 
     const response: any = await axios
       .get(`${scanLink}/api?module=account&action=txlist&address=${contractAddress}&sort=asc&apikey=${apiKey}`)
