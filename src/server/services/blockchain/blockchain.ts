@@ -79,11 +79,18 @@ export class BlockchainService {
       .then((res) =>
         Promise.all(
           res.map(async (item) => {
-            return await this.getTransactionsReceipts(item.hash, chainId);
+            try {
+              return await this.getTransactionsReceipts(item.hash, chainId);
+            } catch (e) {
+              log.error(`Error when trying to get Transaction receipt ${e.message}`);
+              return null;
+            }
           }),
         ),
       )
-      .then((res) => res.filter((transaction) => transaction.to?.toLowerCase() === contractAddress.toLowerCase()));
+      .then((res) =>
+        res.filter((transaction) => transaction && transaction.to?.toLowerCase() === contractAddress.toLowerCase()),
+      );
 
     return transactions;
   }
