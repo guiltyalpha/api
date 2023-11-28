@@ -146,9 +146,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
         videoId: data.videoId,
-        onboardingTitle: data.onboardingTitle,
-        onboardingDescription: data.onboardingDescription,
-        isOnboardingTask: data.isOnboardingTask,
       };
     }
     case LoyaltyTaskType.CompletedOnboarding:
@@ -362,6 +359,9 @@ export const updateLoyaltyTask = async (
       break;
   }
 
+  console.log('updateTaskDto', updateTaskDto);
+  console.log('updateTaskDto.type !== loyaltyTask.type', updateTaskDto.type !== loyaltyTask.type);
+  console.log('!isBodyValid(updateTaskDto)', !isBodyValid(updateTaskDto));
   if (updateTaskDto.type !== loyaltyTask.type || !isBodyValid(updateTaskDto)) {
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
