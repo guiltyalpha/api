@@ -1,6 +1,11 @@
 import express from 'express';
 import { RequestLogger } from '../services/logger';
-import { getQuestAnalytics, getTasksCompletionAnalytics, getTasksCompletionByDates } from '../services/analytics';
+import {
+  getQuestAnalytics,
+  getQuestWinnersAnalytics,
+  getTasksCompletionAnalytics,
+  getTasksCompletionByDates,
+} from '../services/analytics';
 import { authMiddleware } from '../middlewares/authValidating';
 
 const logger = new RequestLogger();
@@ -27,6 +32,17 @@ analytics.get('/analytics/:linkTitle/tasks-completion', async (req, res, next) =
       end: isNaN(Number(req.query.end)) ? 0 : Number(req.query.end),
     });
 
+    logger.info(req, { response: result });
+
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+analytics.get('/analytics/:linkTitle/winners', authMiddleware, async (req, res, next) => {
+  try {
+    const result = await getQuestWinnersAnalytics({ questLinkTitle: req.params.linkTitle });
     logger.info(req, { response: result });
 
     res.send(result);
