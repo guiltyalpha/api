@@ -3046,7 +3046,8 @@
 					"update",
 					"luckyDraw",
 					"guaranteed",
-					"onBoarding"
+					"onBoarding",
+					"experience"
 				]
 			},
 			"NotificationEntity": {
