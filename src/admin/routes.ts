@@ -1105,7 +1105,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TNotificationTypes": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["scoreboard"]},{"dataType":"enum","enums":["manual"]},{"dataType":"enum","enums":["update"]},{"dataType":"enum","enums":["luckyDraw"]},{"dataType":"enum","enums":["guaranteed"]},{"dataType":"enum","enums":["onBoarding"]}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["scoreboard"]},{"dataType":"enum","enums":["manual"]},{"dataType":"enum","enums":["update"]},{"dataType":"enum","enums":["luckyDraw"]},{"dataType":"enum","enums":["guaranteed"]},{"dataType":"enum","enums":["onBoarding"]},{"dataType":"enum","enums":["experience"]}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "NotificationEntity": {
