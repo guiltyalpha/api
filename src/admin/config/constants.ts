@@ -28,10 +28,6 @@ export const constants = {
   botometer: {
     checkUrl: 'https://botometer-pro.p.rapidapi.com/4/check_account',
   },
-  telegram: {
-    getApiGetMembership: 'https://tg.alphaguilty.io/getMembership',
-    baseUrl: 'https://tg.alphaguilty.io',
-  },
   google: {
     authScope: ['https://www.googleapis.com/auth/userinfo.profile', 'https://www.googleapis.com/auth/userinfo.email'],
     getApiUserInfo: 'https://www.googleapis.com/oauth2/v1/userinfo',

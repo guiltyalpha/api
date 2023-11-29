@@ -149,6 +149,11 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  TELEGRAM_BOT_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   GOOGLE_CLIENT_ID!: string;
 
   @Expose()
