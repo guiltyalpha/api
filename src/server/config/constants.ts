@@ -39,10 +39,6 @@ export const constants = {
     refreshGrantType: 'refresh_token',
     getApiUrl: 'https://discord.com/api/',
   },
-  telegram: {
-    getApiGetMembership: 'https://tg.pultik.xyz/getMembership',
-    baseUrl: 'https://tg.alphaguilty.io',
-  },
   defaultAQtoken: { symbol: 'AQ', name: 'AlphaQuest' },
   google: {
     authScope: ['https://www.googleapis.com/auth/userinfo.profile', 'https://www.googleapis.com/auth/userinfo.email'],
