@@ -3,7 +3,7 @@ import { getConfig } from '../../config';
 import { logger } from '../logger';
 import { constants } from '../../config/constants';
 
-const { TELEGRAM_API_KEY } = getConfig();
+const { TELEGRAM_API_KEY, TELEGRAM_BOT_URL } = getConfig();
 
 const log = logger(__filename);
 
@@ -15,7 +15,7 @@ class TelegramApiService {
 
   private async checkMembership(user_id: string, group: string): Promise<{ ok: boolean }> {
     try {
-      const { data } = await axios.post(constants.telegram.getApiGetMembership, {
+      const { data } = await axios.post(`${TELEGRAM_BOT_URL}/getMembership`, {
         access_token: TELEGRAM_API_KEY,
         chat_handle: group,
         user_id,
