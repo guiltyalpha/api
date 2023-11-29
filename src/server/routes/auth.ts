@@ -116,6 +116,7 @@ auth.post('/auth/register/:entryType', async (req, res, next) => {
       const experienceTaskType: ExperienceTaskType = `registerWith${upperCaseEntryType}`;
       addExperience(result.investorId, { experienceType: experienceTaskType });
       await NotificationsServerService.addOnBoardingNotification(result.investorId);
+      await NotificationsServerService.addExperienceNotification(result.investorId);
     } else if (result && result.investorId) {
       addExperience(result.investorId, { experienceType: 'dailyLogin' });
     }
@@ -146,6 +147,7 @@ auth.post('/auth/login/:entryType', async (req, res, next) => {
       const experienceTaskType: ExperienceTaskType = `registerWith${upperCaseEntryType}`;
       addExperience(result.investorId, { experienceType: experienceTaskType });
       await NotificationsServerService.addOnBoardingNotification(result.investorId);
+      await NotificationsServerService.addExperienceNotification(result.investorId);
     } else {
       addExperience(result.investorId, { experienceType: 'dailyLogin' });
     }
