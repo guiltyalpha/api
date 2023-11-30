@@ -10,6 +10,8 @@ import {
 } from '../errors';
 import { loyaltyProjectModel } from '../../db/models';
 import { QuestStatus, QuestType } from '../../db/types/interfaces/loyalty';
+import { getQuestParticipantsByLinkTitle } from '../../db/queries/internalAdmin';
+import { getManager } from 'typeorm';
 
 const { FIREBASE_API_KEY } = getConfig();
 
@@ -88,4 +90,20 @@ export const updateQuest = async (
     startAt,
     endAt,
   });
+};
+
+export const getQuestParticipants = async (token: string, linkTitle: string) => {
+  if (!token || !(await validateToken(token as string))) {
+    throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
+  }
+
+  const quest = await loyaltyProjectModel.getByLinkTitle(linkTitle);
+  if (!quest) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound);
+  }
+
+  const manager = getManager();
+  const result = await manager.query(getQuestParticipantsByLinkTitle, [quest.id]);
+
+  return result;
 };
