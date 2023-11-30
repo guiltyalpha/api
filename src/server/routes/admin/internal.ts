@@ -27,9 +27,8 @@ internalAdmin.put('/admin/internal/quest/:linkTitle', async (req, res, next) => 
     const linkTitle = req.params.linkTitle;
     const data = req.body;
 
-    await updateQuest(token as string, linkTitle, data);
-
-    res.send({ success: true });
+    const quest = await updateQuest(token as string, linkTitle, data);
+    res.send(quest);
   } catch (error) {
     next(error);
   }

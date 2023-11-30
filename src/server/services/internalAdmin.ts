@@ -1,7 +1,15 @@
 import axios from 'axios';
 import { getConfig } from '../config';
-import { ForbiddenError, ForbiddenErrorKeys, NotFoundError, NotFoundErrorKeys } from '../errors';
+import {
+  BadRequestError,
+  BadRequestErrorKeys,
+  ForbiddenError,
+  ForbiddenErrorKeys,
+  NotFoundError,
+  NotFoundErrorKeys,
+} from '../errors';
 import { loyaltyProjectModel } from '../../db/models';
+import { QuestStatus, QuestType } from '../../db/types/interfaces/loyalty';
 
 const { FIREBASE_API_KEY } = getConfig();
 
@@ -35,7 +43,25 @@ export const getQuest = async (token: string, linkTitle: string) => {
 export const updateQuest = async (
   token: string,
   linkTitle: string,
-  { visible, featured }: { visible: boolean; featured: boolean },
+  {
+    visible,
+    featured,
+    title,
+    description,
+    projectType,
+    questStatus,
+    startAt,
+    endAt,
+  }: {
+    visible: boolean;
+    featured: boolean;
+    title: string;
+    description: string;
+    projectType: QuestType;
+    questStatus: QuestStatus;
+    startAt: Date;
+    endAt: Date;
+  },
 ) => {
   if (!token || !(await validateToken(token as string))) {
     throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
@@ -43,9 +69,23 @@ export const updateQuest = async (
 
   const quest = await loyaltyProjectModel.getByLinkTitle(linkTitle);
 
+  if (startAt && endAt && new Date(startAt) > new Date(endAt)) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, `startAt can not be grater than endAt`);
+  }
+
   if (!quest) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound);
   }
 
-  await loyaltyProjectModel.update({ ...quest, visible, featured });
+  return await loyaltyProjectModel.update({
+    ...quest,
+    visible,
+    featured,
+    title,
+    description,
+    projectType,
+    questStatus,
+    startAt,
+    endAt,
+  });
 };
