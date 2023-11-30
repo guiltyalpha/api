@@ -49,7 +49,7 @@ describe('test phone registration endpoint', () => {
 
   it('Create user with phone', async () => {
     const res = await request(server)
-      .post(`/api/entry/registration/phone`)
+      .post(`/api/auth/register/phone`)
       .send(emailUserBody[0])
       .set('Accept', 'application/json');
 
@@ -58,7 +58,7 @@ describe('test phone registration endpoint', () => {
 
   test('Create user with phone', async () => {
     const res = await request(server)
-      .post(`/api/entry/registration/phone`)
+      .post(`/api/auth/register/phone`)
       .send(emailUserBody[1])
       .set('Accept', 'application/json');
 

@@ -1,0 +1,123 @@
+import axios from 'axios';
+import { loyaltyProjectModel } from '../../db/models';
+import { getConfig } from '../config';
+import { taskProgressModel } from '../../db/models/taskProgressModel';
+import { NotFoundError, NotFoundErrorKeys } from '../errors';
+import { getManager } from 'typeorm';
+import { getLuckyDrawWinnersByQuestId, getScoreboardWinnersByQuestId } from '../../db/queries/getAllQuestsByInvestor';
+import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
+import { decryptData } from '../../db/helpers/crypto';
+import { encrypt } from '../../db/helpers';
+const config = getConfig();
+
+export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
+  const quest = await loyaltyProjectModel.getByLinkTitle(questLinkTitle);
+
+  const countryVisits = await axios.get(
+    `${config.ANALYTICS_DOMAIN}/api/events/countries?page_path=/quest/${questLinkTitle}`,
+  );
+  const visitsCountByInvestor = await axios.get(
+    `${config.ANALYTICS_DOMAIN}/api/events/visits?page_path=/quest/${questLinkTitle}&investor_id=${investorId}`,
+  );
+
+  const participants = await taskProgressModel.getParticipants(quest.id);
+
+  return {
+    linkTitle: quest.linkTitle,
+    title: quest.title,
+    visits: visitsCountByInvestor.data,
+    participants,
+    geography: countryVisits.data,
+  };
+};
+
+export const getTasksCompletionAnalytics = async ({
+  loyaltyProjectLinkTitle,
+}: {
+  loyaltyProjectLinkTitle: string;
+}): Promise<{
+  tasksCompletion: {
+    id: number;
+    title: string;
+    completionCount: number;
+    percentage: number;
+  }[];
+  tasksCountCompletion: {
+    tasksCount: number;
+    completionCount: number;
+    percentage: number;
+  }[];
+}> => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
+
+  if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound);
+
+  const participants = await taskProgressModel.getParticipants(loyaltyProject.id);
+
+  const tasksCompletion = await taskProgressModel.getTasksCompletion(loyaltyProject.id);
+
+  const tasksCountCompletion = await taskProgressModel.getTasksCountCompletion(loyaltyProject.id);
+
+  return {
+    tasksCompletion: tasksCompletion.map((item) => ({
+      ...item,
+      percentage: Number(((item.completionCount * 100) / participants).toFixed()),
+    })),
+    tasksCountCompletion: tasksCountCompletion.map((item) => ({
+      ...item,
+      percentage: Number(((item.completionCount * 100) / participants).toFixed(1)),
+    })),
+  };
+};
+
+export const getTasksCompletionByDates = async ({
+  loyaltyProjectLinkTitle,
+  start,
+  end,
+}: {
+  loyaltyProjectLinkTitle: string;
+  start?: number;
+  end?: number;
+}) => {
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
+
+  if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound);
+
+  const startDate = start || new Date(loyaltyProject.startAt).getTime();
+
+  const endDate = end || new Date(loyaltyProject.endAt).getTime();
+
+  return taskProgressModel.getTasksCompletionByDates(loyaltyProject.id, startDate, endDate);
+};
+
+export const getQuestWinnersAnalytics = async ({ questLinkTitle }) => {
+  const manager = getManager();
+  const quest = await loyaltyProjectModel.getByLinkTitle(questLinkTitle);
+
+  const result =
+    quest.projectType == 'scoreboard'
+      ? await manager.query(getScoreboardWinnersByQuestId(quest.id))
+      : await manager.query(getLuckyDrawWinnersByQuestId(quest.id));
+
+  const winners = await Promise.all(
+    result.map(async (elem) => {
+      try {
+        return {
+          ...elem,
+          emailUserEmail: encrypt.from(elem.emailUserEmail),
+          walletAddress: encrypt.from(elem.walletAddress),
+          isClaimed: !!(await getClaimingStatus(elem.contractId, elem.loyaltyProjectId || 0, elem.id, elem.investorId)),
+        };
+      } catch (error) {
+        return {
+          ...elem,
+          emailUserEmail: encrypt.from(elem.emailUserEmail),
+          walletAddress: encrypt.from(elem.walletAddress),
+          isClaimed: false,
+        };
+      }
+    }),
+  );
+
+  return winners;
+};

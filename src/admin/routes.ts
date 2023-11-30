@@ -385,6 +385,7 @@ const models: TsoaRoute.Models = {
         "properties": {
             "description": {"dataType":"string","required":true},
             "regex": {"dataType":"string"},
+            "uniqueOnly": {"dataType":"boolean"},
         },
         "additionalProperties": false,
     },
@@ -778,8 +779,9 @@ const models: TsoaRoute.Models = {
         "dataType": "refObject",
         "properties": {
             "id": {"dataType":"double","required":true},
-            "telegramId": {"dataType":"string","required":true},
+            "telegramId": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "telegramUsername": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "tempCode": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
             "investor": {"ref":"Investor"},
             "investorId": {"dataType":"double"},
         },
@@ -1105,7 +1107,7 @@ const models: TsoaRoute.Models = {
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TNotificationTypes": {
         "dataType": "refAlias",
-        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["scoreboard"]},{"dataType":"enum","enums":["manual"]},{"dataType":"enum","enums":["update"]},{"dataType":"enum","enums":["luckyDraw"]},{"dataType":"enum","enums":["guaranteed"]},{"dataType":"enum","enums":["onBoarding"]}],"validators":{}},
+        "type": {"dataType":"union","subSchemas":[{"dataType":"enum","enums":["scoreboard"]},{"dataType":"enum","enums":["manual"]},{"dataType":"enum","enums":["update"]},{"dataType":"enum","enums":["luckyDraw"]},{"dataType":"enum","enums":["guaranteed"]},{"dataType":"enum","enums":["onBoarding"]},{"dataType":"enum","enums":["experience"]}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "NotificationEntity": {
@@ -1786,6 +1788,7 @@ const models: TsoaRoute.Models = {
             "type": {"ref":"LoyaltyTaskType.Suggestion","required":true},
             "description": {"dataType":"string","required":true},
             "regex": {"dataType":"string"},
+            "uniqueOnly": {"dataType":"boolean"},
         },
         "additionalProperties": false,
     },
@@ -2536,6 +2539,7 @@ const models: TsoaRoute.Models = {
             "experienceTaskId": {"dataType":"double"},
             "type": {"ref":"LoyaltyTaskType.Suggestion"},
             "description": {"dataType":"string"},
+            "uniqueOnly": {"dataType":"boolean"},
         },
         "additionalProperties": false,
     },

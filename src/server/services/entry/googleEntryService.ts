@@ -11,19 +11,30 @@ export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
   const emailUser = await emailUserModel.getByEmail(googleOauthData.email);
   const existedGoogleUser = await googleUserModel.getByGoogleId(googleOauthData.id);
 
-  if (
-    !existedGoogleUser &&
-    emailUser?.confirmed &&
-    emailUser?.investor?.twoFactorAuth?.confirmed &&
-    emailUser?.investorId
-  ) {
-    return generate2FAEntryResponse(
-      emailUser.investorId,
-      '', // TODO: username not exist, refactor generate function
-      emailUser.investor.twoFactorAuth.phoneNumber,
-    );
-  } else if (!existedGoogleUser && emailUser?.confirmed && emailUser?.investorId) {
-    return generateEntryResponse(emailUser.investorId, EntryFlowEnum.Login);
+  // if (
+  //   !existedGoogleUser &&
+  //   emailUser?.confirmed &&
+  //   emailUser?.investor?.twoFactorAuth?.confirmed &&
+  //   emailUser?.investorId
+  // ) {
+  //   return generate2FAEntryResponse(
+  //     emailUser.investorId,
+  //     '', // TODO: username not exist, refactor generate function
+  //     emailUser.investor.twoFactorAuth.phoneNumber,
+  //   );
+  // } else if (!existedGoogleUser && emailUser?.confirmed && emailUser?.investorId) {
+  //   return generateEntryResponse(emailUser.investorId, EntryFlowEnum.Login);
+  // }
+
+  if (!existedGoogleUser && emailUser?.confirmed && emailUser?.investorId) {
+    const googleUser = await googleUserModel.create({
+      investorId: emailUser.investorId,
+      googleId: googleOauthData.id,
+      googleUsername: googleOauthData.name,
+      email: googleOauthData.email,
+    });
+
+    return generateEntryResponse(googleUser.investorId, EntryFlowEnum.Create, googleUser.googleUsername);
   }
 
   if (existedGoogleUser) {

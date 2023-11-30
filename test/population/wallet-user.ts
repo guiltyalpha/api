@@ -4,7 +4,11 @@ import { Investor, WalletUser } from '../../src/db/entity';
 export const populateWalletUsers = async () => {
   const walletUserModel = getRepository(WalletUser);
   const investorRepository = getRepository(Investor);
-  const investors = await investorRepository.find({});
+  const investors = await investorRepository.find({
+    order: {
+      id: 'ASC', // or 'DESC' for descending order
+    },
+  });
 
   const walletUser = [
     {

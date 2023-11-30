@@ -1,4 +1,75 @@
-export const generateGetQuests = function (contractType, status, search: string, visible: boolean): string {
+export const getScoreboardWinnersByQuestId = function (questId: number) {
+  return `WITH RankedPoints AS (
+    SELECT
+      tp."loyaltyProjectId",
+      tp."investorId",
+      SUM(tp."earnedPoints") AS "earnedPoints",
+      ROW_NUMBER() OVER (
+        PARTITION BY tp."loyaltyProjectId"
+        ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+      ) AS "place"
+    FROM task_progress AS tp
+    WHERE tp."earnedPoints" > 0 AND tp."loyaltyProjectId" = ${questId}
+    GROUP BY tp."loyaltyProjectId", tp."investorId"
+  )
+  
+  SELECT
+    rp."loyaltyProjectId",
+    rp."investorId",
+    rp."earnedPoints",
+    rp."place",
+    lr.*,
+    gu.email as "emailUserEmail",
+    eu.email as "googleUserEmail",
+    wu.address as "walletAddress",
+    investor.*
+  FROM RankedPoints rp
+  JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId" AND lr."startPlace" <= rp."place" AND lr."endPlace" >= rp."place"
+  JOIN contract ON lr."contractId" = contract."id"
+  LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
+  LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
+  LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"
+  LEFT JOIN investor ON investor."id" = rp."investorId"`;
+};
+
+export const getLuckyDrawWinnersByQuestId = function (questId: number) {
+  return `WITH RankedPoints AS (
+    SELECT
+        tp."loyaltyProjectId",
+        tp."investorId",
+        SUM(tp."earnedPoints") AS "earnedPoints",
+        ROW_NUMBER() OVER (
+            PARTITION BY tp."loyaltyProjectId"
+            ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+        ) AS "place"
+    FROM task_progress AS tp
+    WHERE tp."earnedPoints" > 0 AND tp."loyaltyProjectId" = ${questId}
+    GROUP BY tp."loyaltyProjectId", tp."investorId"
+)
+SELECT
+    rp."loyaltyProjectId",
+    rp."investorId",
+    rp."earnedPoints",
+    lr.*,
+    gu.email as "emailUserEmail",
+    eu.email as "googleUserEmail",
+    wu.address as "walletAddress",
+    investor.*
+FROM RankedPoints rp
+JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
+LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
+LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
+LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId",
+LEFT JOIN investor ON investor."id" = rp."investorId"`;
+};
+
+export const generateGetQuests = function (
+  contractType,
+  status,
+  search: string,
+  visible: boolean,
+  questType: string,
+): string {
   return `WITH result AS (
     WITH rlp AS (
       WITH cte AS (
@@ -181,6 +252,7 @@ export const generateGetQuests = function (contractType, status, search: string,
             AND rd."status" IN (${status})
             AND (LOWER(rd."title") LIKE '%${search}%')
             AND rd."visible" = ${visible}
+            AND rd."projectType" IN (${questType})
           GROUP BY
             rd."loyaltyProjectId",
             rd."place",

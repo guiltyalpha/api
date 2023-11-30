@@ -9,11 +9,13 @@ import { populateTokensStorage } from './token-storage';
 import { populateWalletUsers } from './wallet-user';
 import { populateDiscordUsers } from './discord-user';
 import { populateTelegramUsers } from './telegram-user';
+import { populatePartnerProject } from './partner-project';
 
 export const main: () => void = async () => {
   await dbConnection();
   await dbTruncateAll();
   await populateInvestor();
+  await populateWalletUsers();
   await populateDiscordUsers();
   await populateTelegramUsers();
   await populateEmailUsers();
@@ -22,7 +24,7 @@ export const main: () => void = async () => {
   await populateTokens();
   await populateLoyaltyRewards();
   await populateTokensStorage();
-  await populateWalletUsers();
+  await populatePartnerProject();
 };
 
 main();

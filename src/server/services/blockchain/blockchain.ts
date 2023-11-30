@@ -79,21 +79,40 @@ export class BlockchainService {
       .then((res) =>
         Promise.all(
           res.map(async (item) => {
-            return await this.getTransactionsReceipts(item.hash, chainId);
+            try {
+              return await this.getTransactionsReceipts(item.hash, chainId);
+            } catch (e) {
+              log.error(`Error when trying to get Transaction receipt ${e.message}`);
+              return null;
+            }
           }),
         ),
       )
-      .then((res) => res.filter((transaction) => transaction.to?.toLowerCase() === contractAddress.toLowerCase()));
+      .then((res) =>
+        res.filter((transaction) => transaction && transaction.to?.toLowerCase() === contractAddress.toLowerCase()),
+      );
 
     return transactions;
   }
 
+  private beforeUsedApiKey: string;
+  private computeBlockchainConf(chainId: Networks) {
+    if (chainId === Networks.Ethereum || chainId === Networks.Goerli) {
+      const apiKey = !this.beforeUsedApiKey || this.beforeUsedApiKey === 'apiKeyV2' ? 'apiKey' : 'apiKeyV2';
+      this.beforeUsedApiKey = apiKey;
+      return {
+        scanLink: constants.blockchain[chainId].scanLink,
+        apiKey,
+      };
+    }
+    return constants.blockchain[chainId];
+  }
   async getTransactionsOfContractByMethodABI(
     contractAddress: string,
     functionName: string,
     chainId: Networks,
   ): Promise<IEtherscanTx[]> {
-    const { scanLink, apiKey } = constants.blockchain[chainId];
+    const { scanLink, apiKey } = this.computeBlockchainConf(chainId);
 
     const response: any = await axios
       .get(`${scanLink}/api?module=account&action=txlist&address=${contractAddress}&sort=asc&apikey=${apiKey}`)

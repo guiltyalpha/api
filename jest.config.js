@@ -10,4 +10,5 @@ module.exports = {
   testResultsProcessor: 'jest-sonar-reporter',
   coveragePathIgnorePatterns: ['/node_modules/', '/data_volumes/', '/data_volumes_test/', '/terraform/', '/test/'],
   testTimeout: 200000,
+  testSequencer: './test/testSequencer.js',
 };
