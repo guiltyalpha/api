@@ -33,7 +33,7 @@ export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyT
       contractInterface.parseLog({ data: log.data, topics: log.topics.filter((log) => !!log) as string[] }),
     );
     if (trx) {
-      completedTransactionHashes.push(transaction.transactionHash);
+      completedTransactionHashes.push(transaction['hash']);
     }
   });
 
@@ -54,6 +54,7 @@ export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyT
     status = true;
   }
 
+  console.log('completedTransactionHashes', completedTransactionHashes);
   const amount = completedTransactionHashes.length;
   return {
     status,
