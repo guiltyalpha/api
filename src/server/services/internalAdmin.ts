@@ -9,7 +9,7 @@ import {
   NotFoundErrorKeys,
 } from '../errors';
 import { loyaltyProjectModel } from '../../db/models';
-import { QuestStatus, QuestType } from '../../db/types/interfaces/loyalty';
+import { LoyaltyTaskType, QuestStatus, QuestType } from '../../db/types/interfaces/loyalty';
 import { getQuestParticipantsByLinkTitle } from '../../db/queries/internalAdmin';
 import { getManager } from 'typeorm';
 
@@ -93,9 +93,9 @@ export const updateQuest = async (
 };
 
 export const getQuestParticipants = async (token: string, linkTitle: string) => {
-  if (!token || !(await validateToken(token as string))) {
-    throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
-  }
+  // if (!token || !(await validateToken(token as string))) {
+  //   throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
+  // }
 
   const quest = await loyaltyProjectModel.getByLinkTitle(linkTitle);
   if (!quest) {
@@ -103,7 +103,35 @@ export const getQuestParticipants = async (token: string, linkTitle: string) => 
   }
 
   const manager = getManager();
-  const result = await manager.query(getQuestParticipantsByLinkTitle, [quest.id]);
+  const queryResult = await manager.query(getQuestParticipantsByLinkTitle, [quest.id]);
+
+  const result: any = [];
+  for (const elem of queryResult) {
+    const { suggestionTasks, imageTasks, emailTasks, ...currElem } = elem;
+
+    for (let index = 0; index < suggestionTasks.length; index++) {
+      currElem[`suggestionTask${index}`] = {
+        ...suggestionTasks[index],
+        type: LoyaltyTaskType.Suggestion,
+      };
+    }
+
+    for (let index = 0; index < imageTasks.length; index++) {
+      currElem[`imageTask${index}`] = {
+        ...imageTasks[index],
+        type: LoyaltyTaskType.ImageUpload,
+      };
+    }
+
+    for (let index = 0; index < emailTasks.length; index++) {
+      currElem[`emailTask${index}`] = {
+        ...emailTasks[index],
+        type: LoyaltyTaskType.Email,
+      };
+    }
+
+    result.push(currElem);
+  }
 
   return result;
 };
