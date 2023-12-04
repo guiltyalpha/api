@@ -12,6 +12,7 @@ import { loyaltyProjectModel } from '../../db/models';
 import { LoyaltyTaskType, QuestStatus, QuestType } from '../../db/types/interfaces/loyalty';
 import { getQuestParticipantsByLinkTitle } from '../../db/queries/internalAdmin';
 import { getManager } from 'typeorm';
+import { decryptData } from '../../admin/helpers/crypto';
 
 const { FIREBASE_API_KEY } = getConfig();
 
@@ -136,6 +137,7 @@ export const getQuestParticipants = async (token: string, linkTitle: string) => 
       };
     }
 
+    currElem.address = elem.address ? decryptData(elem.address) : elem.address;
     result.push(currElem);
   }
 
