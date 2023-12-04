@@ -110,22 +110,28 @@ export const getQuestParticipants = async (token: string, linkTitle: string) => 
     const { suggestionTasks, imageTasks, emailTasks, ...currElem } = elem;
 
     for (let index = 0; index < suggestionTasks.length; index++) {
+      const { json, ...rest } = suggestionTasks[index];
       currElem[`suggestionTask${index}`] = {
-        ...suggestionTasks[index],
+        ...rest,
+        ...json,
         type: LoyaltyTaskType.Suggestion,
       };
     }
 
     for (let index = 0; index < imageTasks.length; index++) {
+      const { json, ...rest } = imageTasks[index];
       currElem[`imageTask${index}`] = {
-        ...imageTasks[index],
+        ...rest,
+        ...json,
         type: LoyaltyTaskType.ImageUpload,
       };
     }
 
     for (let index = 0; index < emailTasks.length; index++) {
+      const { json, ...rest } = emailTasks[index];
       currElem[`emailTask${index}`] = {
-        ...emailTasks[index],
+        ...json,
+        ...rest,
         type: LoyaltyTaskType.Email,
       };
     }
