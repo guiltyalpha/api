@@ -93,9 +93,9 @@ export const updateQuest = async (
 };
 
 export const getQuestParticipants = async (token: string, linkTitle: string) => {
-  // if (!token || !(await validateToken(token as string))) {
-  //   throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
-  // }
+  if (!token || !(await validateToken(token as string))) {
+    throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
+  }
 
   const quest = await loyaltyProjectModel.getByLinkTitle(linkTitle);
   if (!quest) {
