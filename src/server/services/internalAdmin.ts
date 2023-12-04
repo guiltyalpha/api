@@ -12,6 +12,7 @@ import { loyaltyProjectModel } from '../../db/models';
 import { QuestStatus, QuestType } from '../../db/types/interfaces/loyalty';
 import { getQuestParticipantsByLinkTitle } from '../../db/queries/internalAdmin';
 import { getManager } from 'typeorm';
+import { decryptData } from '../../admin/helpers/crypto';
 
 const { FIREBASE_API_KEY } = getConfig();
 
