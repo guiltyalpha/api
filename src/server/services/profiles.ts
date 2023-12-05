@@ -220,7 +220,9 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
           : dailyVisitExperieceTask.body.concurrentDailyVisitPoints[6],
       completed: i < consecutiveDays ? true : false,
       isClaimed:
-        dailyExperienceProgresses[i] && i < consecutiveDays ? dailyExperienceProgresses[i].earnedPoints != 0 : false,
+        dailyExperienceProgresses[consecutiveDays - 1 - i] && i < consecutiveDays
+          ? dailyExperienceProgresses[consecutiveDays - 1 - i].earnedPoints != 0
+          : false,
     });
   }
 
