@@ -1400,6 +1400,7 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	"resultLoyaltyProject" AS (
 	   	SELECT
 	   		lp."id" AS "id",
+			lp."questStatus" AS "questStatus",
 	   		jsonb_agg(
 				jsonb_build_object(
 	   				'logo', pp."logo",
@@ -1470,6 +1471,7 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 		rlp."preview_img",
 		rlp."eligibleUsersCount",
 		rlp."threshold",
-		rlp."participants"
+		rlp."participants",
+		rlp."questStatus"
 	FROM "resultLoyaltyProject" AS rlp
 `;

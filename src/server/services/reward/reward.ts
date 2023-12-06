@@ -44,21 +44,25 @@ export const updateVerified = async (questId: number) => {
 export const deleteReward = async (investorId: number, rewardId: number) => {
   const reward = await loyaltyRewardModel.getById(rewardId, ['contract']);
 
-  if (!reward?.contract?.chainId) {
+  if (
+    !reward ||
+    (!reward.contract.chainId && reward.contract.type !== TokenType.Whitelist) ||
+    reward.investorId !== investorId
+  ) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Quest reward not found');
   }
 
-  const [verified] = await getRewardVerified(reward.contract.chainId, [rewardId]);
+  let verified = false;
 
-  if (verified && !reward.verified) {
-    await loyaltyRewardModel.updateById(rewardId, { verified: true });
+  if (reward.contract.chainId) {
+    [verified] = await getRewardVerified(reward.contract.chainId, [rewardId]);
+
+    if (verified && !reward.verified) {
+      await loyaltyRewardModel.updateById(rewardId, { verified: true });
+    }
   }
 
-  if (!reward || reward.investorId !== investorId || reward.verified || verified) {
-    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Quest reward not found');
-  }
-
-  if (reward.verified && reward.contract.type !== TokenType.Whitelist) {
+  if ((reward.verified || verified) && reward.contract.type !== TokenType.Whitelist) {
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'Reward is already verified, unable to delete');
   }
 

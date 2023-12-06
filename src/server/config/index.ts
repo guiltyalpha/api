@@ -364,6 +364,10 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  X1_SCAN_API_KEY_V2: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   X1_RPC_URL: string;
   // POLYGONSCAN
   @Expose()
@@ -421,6 +425,14 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA86A_RPC_URL: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA86A_DEPLOYER: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA86A_TREASURY: string;
   // ARBITRUM;
   @Expose()
   @IsString()
@@ -434,6 +446,14 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA4B1_RPC_URL: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA4B1_DEPLOYER: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA4B1_TREASURY: string;
   //OPTIMISM;
   @Expose()
   @IsString()
@@ -447,6 +467,14 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   XA_RPC_URL: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA_DEPLOYER: string;
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  XA_TREASURY: string;
   //KCC EXPLORER;
   @Expose()
   @IsString()
@@ -544,6 +572,21 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   EXPERIENCE_LEVEL_RPC_NODE!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  TG_AUTH_BOT_API_TOKEN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ANALYTICS_DOMAIN!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  FIREBASE_API_KEY: string;
 }
 
 export const getConfig = (): ConfigDto => {

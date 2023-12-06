@@ -52,6 +52,7 @@ export const constants = {
       scanLink: 'https://api.etherscan.io/',
       apiKey: getConfig().X1_SCAN_API_KEY,
       rpcUrl: getConfig().X1_RPC_URL,
+      apiKeyV2: getConfig().X1_SCAN_API_KEY_V2,
       alphaDeployerContract: '',
       treasuryContract: '',
     },
@@ -73,22 +74,22 @@ export const constants = {
       scanLink: 'https://api.explorer.avax.network/',
       apiKey: getConfig().XA86A_SCAN_API_KEY,
       rpcUrl: getConfig().XA86A_RPC_URL,
-      alphaDeployerContract: '',
-      treasuryContract: '',
+      alphaDeployerContract: getConfig().XA86A_DEPLOYER,
+      treasuryContract: getConfig().XA86A_TREASURY,
     },
     [Networks.Arbitrum]: {
       scanLink: 'https://api.arbiscan.io/',
       apiKey: getConfig().XA4B1_SCAN_API_KEY,
       rpcUrl: getConfig().XA4B1_RPC_URL,
-      alphaDeployerContract: '',
-      treasuryContract: '',
+      alphaDeployerContract: getConfig().XA4B1_DEPLOYER,
+      treasuryContract: getConfig().XA4B1_TREASURY,
     },
     [Networks.Optimism]: {
       scanLink: 'https://api-optimistic.etherscan.io/',
       apiKey: getConfig().XA_SCAN_API_KEY,
       rpcUrl: getConfig().XA_RPC_URL,
-      alphaDeployerContract: '',
-      treasuryContract: '',
+      alphaDeployerContract: getConfig().XA_DEPLOYER,
+      treasuryContract: getConfig().XA_TREASURY,
     },
     [Networks.KCC]: {
       scanLink: 'https://scan.kcc.io/',
@@ -100,6 +101,7 @@ export const constants = {
     [Networks.Goerli]: {
       scanLink: 'https://api-goerli.etherscan.io/',
       apiKey: getConfig().X1_SCAN_API_KEY,
+      apiKeyV2: getConfig().X1_SCAN_API_KEY_V2,
       rpcUrl: getConfig().X5_RPC_URL,
       alphaDeployerContract: getConfig().X5_DEPLOYER,
       treasuryContract: getConfig().X5_TREASURY,
@@ -132,6 +134,7 @@ export const constants = {
     {
       scanLink: string;
       apiKey: string;
+      apiKeyV2?: string;
       rpcUrl: string;
       alphaDeployerContract?: string;
       isCustom?: boolean;

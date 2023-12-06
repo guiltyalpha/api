@@ -51,7 +51,7 @@ describe('test email registration endpoint', () => {
 
   it('Create user with email', async () => {
     const res = await request(server)
-      .post(`/api/entry/registration/email`)
+      .post(`/api/auth/register/email`)
       .send(emailUserBody[0])
       .set('Accept', 'application/json');
 
@@ -60,7 +60,7 @@ describe('test email registration endpoint', () => {
 
   test('Create user with email', async () => {
     const res = await request(server)
-      .post(`/api/entry/registration/email`)
+      .post(`/api/auth/register/email`)
       .send(emailUserBody[1])
       .set('Accept', 'application/json');
 

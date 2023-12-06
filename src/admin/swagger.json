@@ -889,6 +889,9 @@
 					},
 					"regex": {
 						"type": "string"
+					},
+					"uniqueOnly": {
+						"type": "boolean"
 					}
 				},
 				"required": [
@@ -2127,9 +2130,14 @@
 						"format": "double"
 					},
 					"telegramId": {
-						"type": "string"
+						"type": "string",
+						"nullable": true
 					},
 					"telegramUsername": {
+						"type": "string",
+						"nullable": true
+					},
+					"tempCode": {
 						"type": "string",
 						"nullable": true
 					},
@@ -2144,7 +2152,8 @@
 				"required": [
 					"id",
 					"telegramId",
-					"telegramUsername"
+					"telegramUsername",
+					"tempCode"
 				],
 				"type": "object",
 				"additionalProperties": false
@@ -4891,6 +4900,9 @@
 					},
 					"regex": {
 						"type": "string"
+					},
+					"uniqueOnly": {
+						"type": "boolean"
 					}
 				},
 				"required": [
@@ -7167,6 +7179,9 @@
 					},
 					"description": {
 						"type": "string"
+					},
+					"uniqueOnly": {
+						"type": "boolean"
 					}
 				},
 				"type": "object",
@@ -11080,6 +11095,9 @@
 													"id": {
 														"type": "number",
 														"format": "double"
+													},
+													"uniqueOnly": {
+														"type": "boolean"
 													},
 													"regex": {
 														"type": "string"

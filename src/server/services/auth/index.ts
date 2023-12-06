@@ -24,12 +24,12 @@ import { connectWallet, walletDisconnectUserService } from './wallet';
 
 /* Social connect flow methods */
 
-export const сonnectSocials = async (socialsType: SocialTypesEnum) => {
+export const connectSocials = async (socialsType: SocialTypesEnum, investorId: number) => {
   switch (socialsType) {
     case SocialTypesEnum.Discord:
       return discordLoginService();
     case SocialTypesEnum.Telegram:
-      return telegramLoginService();
+      return telegramLoginService(investorId);
     default:
       throw new BadRequestError(
         BadRequestErrorKeys.NotValidDataProvided,
@@ -38,12 +38,13 @@ export const сonnectSocials = async (socialsType: SocialTypesEnum) => {
   }
 };
 
-export const confirmSocials = async (socialsType: SocialTypesEnum, body, investorId) => {
+export const confirmSocials = async (socialsType: SocialTypesEnum, body, investorId?: number, apiKey?: string) => {
   switch (socialsType) {
     case SocialTypesEnum.Discord:
+      if (!investorId) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
       return discordAccessTokenService(body, investorId);
     case SocialTypesEnum.Telegram:
-      return telegramAccessTokenService(body, investorId);
+      return telegramAccessTokenService(body, apiKey);
     default:
       throw new BadRequestError(
         BadRequestErrorKeys.NotValidDataProvided,
