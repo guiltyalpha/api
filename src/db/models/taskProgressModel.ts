@@ -344,7 +344,7 @@ export class TaskProgressModel {
       new Date(end).toUTCString(),
     ]);
 
-    return data as { id: number; title: string; completionCount: number }[];
+    return data as { id: number; title: string; completionCount: number; total: number }[];
   }
 
   getWithUniqueLoyaltyProjectIds(investorId: number) {
