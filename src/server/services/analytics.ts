@@ -90,14 +90,14 @@ export const getTasksCompletionByDates = async ({
   return taskProgressModel.getTasksCompletionByDates(loyaltyProject.id, startDate, endDate);
 };
 
-export const getQuestWinnersAnalytics = async ({ questLinkTitle }) => {
+export const getQuestWinnersAnalytics = async ({ questLinkTitle, username }) => {
   const manager = getManager();
   const quest = await loyaltyProjectModel.getByLinkTitle(questLinkTitle);
 
   const result =
-    quest.projectType == 'scoreboard'
-      ? await manager.query(getScoreboardWinnersByQuestId(quest.id))
-      : await manager.query(getLuckyDrawWinnersByQuestId(quest.id));
+    quest.projectType == 'luckyDraw'
+      ? await manager.query(getLuckyDrawWinnersByQuestId(quest.id))
+      : await manager.query(getScoreboardWinnersByQuestId(quest.id));
 
   const winners = await Promise.all(
     result.map(async (elem) => {
@@ -119,5 +119,17 @@ export const getQuestWinnersAnalytics = async ({ questLinkTitle }) => {
     }),
   );
 
-  return winners;
+  const filteredWinners = winners.filter(
+    (item) =>
+      item.emailUserEmail == username ||
+      item.googleUserEmail == username ||
+      item.walletAddress == username ||
+      item.twitterUsername == username ||
+      item.discordUsername == username ||
+      item.phone == username ||
+      item.telegramUsername == username ||
+      item.username == username,
+  );
+
+  return filteredWinners;
 };

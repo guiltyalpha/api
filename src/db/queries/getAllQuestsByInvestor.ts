@@ -22,6 +22,10 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
     gu.email as "emailUserEmail",
     eu.email as "googleUserEmail",
     wu.address as "walletAddress",
+    tu."twitterUsername" as "twitterUsername",
+    du."discordUsername" as "discordUsername",
+    pu.phone as "phone",
+    tlu."telegramUsername" as "telegramUsername",
     investor.*
   FROM RankedPoints rp
   JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId" AND lr."startPlace" <= rp."place" AND lr."endPlace" >= rp."place"
@@ -29,6 +33,10 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
   LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
   LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
   LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"
+  LEFT JOIN twitter_user tu ON tu."investorId" = rp."investorId"
+  LEFT JOIN discord_user du ON du."investorId" = rp."investorId"
+  LEFT JOIN phone_user pu ON pu."investorId" = rp."investorId"
+  LEFT JOIN telegram_user tlu ON tlu."investorId" = rp."investorId"
   LEFT JOIN investor ON investor."id" = rp."investorId"`;
 };
 
@@ -54,12 +62,20 @@ SELECT
     gu.email as "emailUserEmail",
     eu.email as "googleUserEmail",
     wu.address as "walletAddress",
+    tu."twitterUsername" as "twitterUsername",
+    du."discordUsername" as "discordUsername",
+    pu.phone as "phone",
+    tlu."telegramUsername" as "telegramUsername",
     investor.*
 FROM RankedPoints rp
 JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
 LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
 LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
 LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId",
+LEFT JOIN twitter_user tu ON tu."investorId" = rp."investorId"
+LEFT JOIN discord_user du ON du."investorId" = rp."investorId"
+LEFT JOIN phone_user pu ON pu."investorId" = rp."investorId"
+LEFT JOIN telegram_user tlu ON tlu."investorId" = rp."investorId"
 LEFT JOIN investor ON investor."id" = rp."investorId"`;
 };
 
