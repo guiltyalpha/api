@@ -80,6 +80,14 @@ export const updateQuest = async (
     throw new NotFoundError(NotFoundErrorKeys.NotFound);
   }
 
+  const currentDate = new Date(endAt);
+
+  const claimingStartAt = new Date(currentDate);
+  claimingStartAt.setDate(currentDate.getDate() + 3);
+
+  const claimingEndAt = new Date(currentDate);
+  claimingEndAt.setDate(currentDate.getDate() + 30);
+
   return await loyaltyProjectModel.update({
     ...quest,
     visible,
@@ -90,6 +98,8 @@ export const updateQuest = async (
     questStatus,
     startAt,
     endAt,
+    claimingStartAt: startAt && endAt ? claimingStartAt : quest.claimingStartAt,
+    claimingEndAt: startAt && endAt ? claimingEndAt : quest.claimingEndAt,
   });
 };
 
