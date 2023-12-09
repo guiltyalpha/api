@@ -42,7 +42,10 @@ analytics.get('/analytics/:linkTitle/tasks-completion', async (req, res, next) =
 
 analytics.get('/analytics/:linkTitle/winners', authMiddleware, async (req, res, next) => {
   try {
-    const result = await getQuestWinnersAnalytics({ questLinkTitle: req.params.linkTitle });
+    const result = await getQuestWinnersAnalytics({
+      questLinkTitle: req.params.linkTitle,
+      username: req.query.username,
+    });
     logger.info(req, { response: result });
 
     res.send(result);
