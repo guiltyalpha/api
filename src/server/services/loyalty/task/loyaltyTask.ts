@@ -33,11 +33,17 @@ const getTweetId = ({ tweetId, tweetLink }: { tweetId?: string; tweetLink?: stri
   if (tweetLink) {
     const split = tweetLink.split('/');
 
-    return split[split.length - 1];
+    return extractBaseString(split[split.length - 1]);
   }
 
   return '';
 };
+
+function extractBaseString(input: string): string {
+  const pattern = /^([^?]+)/;
+  const match = input.match(pattern);
+  return match ? match[1] : input;
+}
 
 const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
   switch (type) {
