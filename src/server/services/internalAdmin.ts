@@ -112,7 +112,7 @@ export const getQuestParticipants = async (token: string, linkTitle: string) => 
 
     for (let index = 0; index < suggestionTasks.length; index++) {
       const { json, ...rest } = suggestionTasks[index];
-      currElem[`suggestionTask${index}`] = {
+      currElem[suggestionTasks[index].title] = {
         ...rest,
         ...json,
         type: LoyaltyTaskType.Suggestion,
@@ -121,7 +121,7 @@ export const getQuestParticipants = async (token: string, linkTitle: string) => 
 
     for (let index = 0; index < imageTasks.length; index++) {
       const { json, ...rest } = imageTasks[index];
-      currElem[`imageTask${index}`] = {
+      currElem[imageTasks[index].title] = {
         ...rest,
         ...json,
         type: LoyaltyTaskType.ImageUpload,
@@ -130,7 +130,7 @@ export const getQuestParticipants = async (token: string, linkTitle: string) => 
 
     for (let index = 0; index < emailTasks.length; index++) {
       const { json, ...rest } = emailTasks[index];
-      currElem[`emailTask${index}`] = {
+      currElem[emailTasks[index].title] = {
         ...json,
         ...rest,
         type: LoyaltyTaskType.Email,
