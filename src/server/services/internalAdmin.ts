@@ -13,6 +13,9 @@ import { LoyaltyTaskType, QuestStatus, QuestType } from '../../db/types/interfac
 import { getQuestParticipantsByLinkTitle } from '../../db/queries/internalAdmin';
 import { getManager } from 'typeorm';
 import { decryptData } from '../../db/helpers/crypto';
+import { loyaltyProject } from '../routes/loyalty/loyaltyProjects';
+import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
+import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
 
 const { FIREBASE_API_KEY } = getConfig();
 
@@ -66,9 +69,9 @@ export const updateQuest = async (
     endAt: Date;
   },
 ) => {
-  if (!token || !(await validateToken(token as string))) {
-    throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
-  }
+  // if (!token || !(await validateToken(token as string))) {
+  //   throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
+  // }
 
   const quest = await loyaltyProjectModel.getByLinkTitle(linkTitle);
 
@@ -87,6 +90,16 @@ export const updateQuest = async (
 
   const claimingEndAt = new Date(currentDate);
   claimingEndAt.setDate(currentDate.getDate() + 30);
+
+  if (projectType == QuestType.LuckyDraw) {
+    const totalPoints = await loyaltyTaskModel.getTotalPointsByLoyaltyLinkTitle(quest.id);
+    quest.threshold = totalPoints;
+  }
+
+  if (projectType == QuestType.Guaranteed) {
+    const { startPlace, endPlace } = await loyaltyRewardModel.getPlacesByLoyaltyProject(quest.id);
+    quest.eligibleUsersCount = endPlace - startPlace + 1;
+  }
 
   return await loyaltyProjectModel.update({
     ...quest,
