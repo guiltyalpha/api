@@ -24,7 +24,7 @@ socials.post('/socials/:socialsType/confirm', async (req, res, next) => {
   try {
     const oauthDto = await socialsBodyValidator(req.params.socialsType as SocialTypesEnum, req.body);
 
-    const apiKey = req.headers['bot_access_token'];
+    const apiKey = req.query['bot_access_token'];
 
     const results = await confirmSocials(
       req.params.socialsType as SocialTypesEnum,
