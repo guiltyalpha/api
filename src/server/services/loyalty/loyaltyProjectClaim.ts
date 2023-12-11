@@ -31,6 +31,7 @@ import Web3 from 'web3';
 import { OnchainTransactionsHistory } from '../../../db/entity/OnchainTransactionHistory';
 import { exponentToNumber } from '../../helpers/common.utils';
 import { NotificationsServerService } from '../notifications.service';
+import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
 
 const web3 = new Web3();
 
@@ -76,6 +77,12 @@ export const claimReward = async (questLinkTitle: string, investorId: number, re
 
   if (quest.projectType === QuestType.Scoreboard) {
     if (place > reward.endPlace || place < reward.startPlace) throw new ForbiddenError(ForbiddenErrorKeys.NotAWinner);
+    return claim(reward, investorId, transaction?.id);
+  } else if (quest.projectType === QuestType.LuckyDraw) {
+    const luckyDrawProgress = await luckyDrawProgressModel.getByInvestorIdAndLoyaltyProjectId(investorId, quest.id);
+
+    if (!luckyDrawProgress) throw new ForbiddenError(ForbiddenErrorKeys.NotAWinner);
+
     return claim(reward, investorId, transaction?.id);
   } else {
     if (!quest.threshold || earnedPoints < quest.threshold) throw new ForbiddenError(ForbiddenErrorKeys.NotAWinner);

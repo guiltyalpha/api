@@ -40,6 +40,7 @@ export const telegramLoginService = async (investorId: number) => {
 };
 
 export const telegramAccessTokenService = async (telegramData: TelegramEntryDto, apiKey?: string) => {
+  console.log(apiKey, TG_AUTH_BOT_API_TOKEN);
   if (apiKey !== TG_AUTH_BOT_API_TOKEN) {
     throw new UnauthorizedError(UnauthorizedErrorKeys.WrongToken, 'Wrong tg bot token');
   }
