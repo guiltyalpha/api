@@ -19,6 +19,7 @@ const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
   loyaltyTask.startAt = data.startAt || null;
   loyaltyTask.endAt = data.endAt || null;
   loyaltyTask.type = data.type;
+  loyaltyTask.sortOrder = data.sortOrder || 0;
   loyaltyTask.body = bodyMapping(data.type, data);
 
   return loyaltyTask;
@@ -365,9 +366,6 @@ export const updateLoyaltyTask = async (
       break;
   }
 
-  console.log('updateTaskDto', updateTaskDto);
-  console.log('updateTaskDto.type !== loyaltyTask.type', updateTaskDto.type !== loyaltyTask.type);
-  console.log('!isBodyValid(updateTaskDto)', !isBodyValid(updateTaskDto));
   if (updateTaskDto.type !== loyaltyTask.type || !isBodyValid(updateTaskDto)) {
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
