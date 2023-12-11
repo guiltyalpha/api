@@ -28,17 +28,19 @@ export const getQuestParticipantsByLinkTitle = `WITH RankedPoints AS (
       ) FILTER (WHERE lt."type" = 'email') AS "email_tasks",
       tu."twitterUsername",
       du."discordUsername",
+      tgu."telegramUsername",
       wu."address"
     FROM task_progress AS tp
     LEFT JOIN loyalty_task lt ON lt."id" = tp."loyaltyTaskId"
     LEFT JOIN twitter_user tu ON tu."investorId" = tp."investorId"
+    LEFT JOIN telegram_user tgu on tgu."investorId" = tp."investorId"
     LEFT JOIN discord_user du ON du."investorId" = tp."investorId"
     LEFT JOIN wallet_user wu ON wu."investorId" = tp."investorId"
     LEFT JOIN investor ON investor."id" = tp."investorId"
     WHERE tp."earnedPoints" > 0 AND tp."loyaltyProjectId" = $1
-    GROUP BY tp."loyaltyProjectId", tp."investorId", tu."twitterUsername", du."discordUsername", wu."address", investor."username"
+    GROUP BY tp."loyaltyProjectId", tp."investorId", tu."twitterUsername", du."discordUsername", tgu."telegramUsername", wu."address", investor."username"
   )
-  
+
   SELECT
     rp."loyaltyProjectId",
     rp."investorId",
@@ -46,6 +48,7 @@ export const getQuestParticipantsByLinkTitle = `WITH RankedPoints AS (
     "place" as "scoreboardPlace",
     "twitterUsername" as "twitter",
     "discordUsername" as "discord",
+    "telegramUsername" as "telegram",
     "address",
     "username",
     COALESCE("suggestion_tasks", '[]'::jsonb) AS "suggestionTasks",
