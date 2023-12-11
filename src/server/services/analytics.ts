@@ -4,10 +4,14 @@ import { getConfig } from '../config';
 import { taskProgressModel } from '../../db/models/taskProgressModel';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { getManager } from 'typeorm';
-import { getLuckyDrawWinnersByQuestId, getScoreboardWinnersByQuestId } from '../../db/queries/getAllQuestsByInvestor';
+import {
+  getLuckyDrawWinnersByQuestId,
+  getParticipantsByQuestId,
+  getScoreboardWinnersByQuestId,
+} from '../../db/queries/getAllQuestsByInvestor';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
-import { decryptData } from '../../db/helpers/crypto';
 import { encrypt } from '../../db/helpers';
+import { QuestType } from '../../db/types/interfaces/loyalty';
 const config = getConfig();
 
 export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
@@ -132,4 +136,46 @@ export const getQuestWinnersAnalytics = async ({ questLinkTitle, username }) => 
   );
 
   return filteredWinners;
+};
+
+export const getQuestEligibleUsersAnalytics = async ({ questLinkTitle, username }) => {
+  const manager = getManager();
+  const quest = await loyaltyProjectModel.getByLinkTitle(questLinkTitle);
+  const result = await manager.query(getParticipantsByQuestId(quest.id));
+
+  const eligibleUsers: any = [];
+  for (const elem of result) {
+    if (
+      (!quest || !quest.threshold ? 0 : quest.threshold) <= elem.earnedPoints &&
+      (quest.projectType == QuestType.Guaranteed || quest.projectType == QuestType.LuckyDraw)
+    ) {
+      eligibleUsers.push({
+        ...elem,
+        emailUserEmail: encrypt.from(elem.emailUserEmail),
+        walletAddress: encrypt.from(elem.walletAddress),
+        isClaimed: false,
+      });
+    } else if (quest.projectType == QuestType.Scoreboard) {
+      eligibleUsers.push({
+        ...elem,
+        emailUserEmail: encrypt.from(elem.emailUserEmail),
+        walletAddress: encrypt.from(elem.walletAddress),
+        isClaimed: false,
+      });
+    }
+  }
+
+  const filteredEligibleUsers = eligibleUsers.filter(
+    (item) =>
+      item.emailUserEmail == username ||
+      item.googleUserEmail == username ||
+      item.walletAddress == username ||
+      item.twitterUsername == username ||
+      item.discordUsername == username ||
+      item.phone == username ||
+      item.telegramUsername == username ||
+      item.username == username,
+  );
+
+  return filteredEligibleUsers;
 };
