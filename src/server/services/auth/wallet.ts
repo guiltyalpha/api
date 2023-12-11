@@ -59,10 +59,12 @@ export const walletDisconnectUserService = async (investorId: number) => {
           LoyaltyTaskType.Token,
           LoyaltyTaskType.ValueHolder,
         ]),
+      },
+      loyaltyProject: {
         endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
       },
     },
-    ['loyaltyTask'],
+    ['loyaltyTask', 'loyaltyProject'],
   );
 
   await taskProgressModel.removeTaskProgresses(taskProgresses);

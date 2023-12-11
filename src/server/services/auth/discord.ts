@@ -66,10 +66,12 @@ export const clearDiscordProgresses = async (investorId: number) => {
       investorId: investorId,
       loyaltyTask: {
         type: In([LoyaltyTaskType.JoinDiscord, LoyaltyTaskType.RoleDiscord]),
+      },
+      loyaltyProject: {
         endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
       },
     },
-    ['loyaltyTask'],
+    ['loyaltyTask', 'loyaltyProject'],
   );
 
   await taskProgressModel.removeTaskProgresses(discordCompletedTasks);

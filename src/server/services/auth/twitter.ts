@@ -54,10 +54,12 @@ export const twitterDisconnectUserService = async (investorId: number) => {
           LoyaltyTaskType.CommentTweetTwitter,
           LoyaltyTaskType.CheckSpaceTwitter,
         ]),
+      },
+      loyaltyProject: {
         endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
       },
     },
-    ['loyaltyTask'],
+    ['loyaltyTask', 'loyaltyProject'],
   );
 
   await taskProgressModel.removeTaskProgresses(questTwitterTasks);
