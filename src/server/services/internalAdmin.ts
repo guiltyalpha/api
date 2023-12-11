@@ -69,9 +69,9 @@ export const updateQuest = async (
     endAt: Date;
   },
 ) => {
-  // if (!token || !(await validateToken(token as string))) {
-  //   throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
-  // }
+  if (!token || !(await validateToken(token as string))) {
+    throw new ForbiddenError(ForbiddenErrorKeys.NotCorrectCredentials);
+  }
 
   const quest = await loyaltyProjectModel.getByLinkTitle(linkTitle);
 
