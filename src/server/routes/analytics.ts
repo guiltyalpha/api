@@ -2,6 +2,7 @@ import express from 'express';
 import { RequestLogger } from '../services/logger';
 import {
   getQuestAnalytics,
+  getQuestEligibleUsersAnalytics,
   getQuestWinnersAnalytics,
   getTasksCompletionAnalytics,
   getTasksCompletionByDates,
@@ -43,6 +44,20 @@ analytics.get('/analytics/:linkTitle/tasks-completion', async (req, res, next) =
 analytics.get('/analytics/:linkTitle/winners', authMiddleware, async (req, res, next) => {
   try {
     const result = await getQuestWinnersAnalytics({
+      questLinkTitle: req.params.linkTitle,
+      username: req.query.username,
+    });
+    logger.info(req, { response: result });
+
+    res.send(result);
+  } catch (error) {
+    next(error);
+  }
+});
+
+analytics.get('/analytics/:linkTitle/eligibleUsers', authMiddleware, async (req, res, next) => {
+  try {
+    const result = await getQuestEligibleUsersAnalytics({
       questLinkTitle: req.params.linkTitle,
       username: req.query.username,
     });
