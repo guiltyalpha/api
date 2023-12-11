@@ -13,6 +13,9 @@ import { LoyaltyTaskType, QuestStatus, QuestType } from '../../db/types/interfac
 import { getQuestParticipantsByLinkTitle } from '../../db/queries/internalAdmin';
 import { getManager } from 'typeorm';
 import { decryptData } from '../../db/helpers/crypto';
+import { loyaltyProject } from '../routes/loyalty/loyaltyProjects';
+import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
+import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
 
 const { FIREBASE_API_KEY } = getConfig();
 
@@ -80,6 +83,24 @@ export const updateQuest = async (
     throw new NotFoundError(NotFoundErrorKeys.NotFound);
   }
 
+  const questEndDate = new Date(endAt);
+
+  const claimingStartAt = new Date(questEndDate);
+  claimingStartAt.setDate(questEndDate.getDate() + 3);
+
+  const claimingEndAt = new Date(questEndDate);
+  claimingEndAt.setDate(questEndDate.getDate() + 30);
+
+  if (projectType == QuestType.LuckyDraw) {
+    const totalPoints = await loyaltyTaskModel.getTotalPointsByLoyaltyLinkTitle(quest.id);
+    quest.threshold = totalPoints;
+  }
+
+  if (projectType == QuestType.Guaranteed) {
+    const { startPlace, endPlace } = await loyaltyRewardModel.getPlacesByLoyaltyProject(quest.id);
+    quest.eligibleUsersCount = endPlace - startPlace + 1;
+  }
+
   return await loyaltyProjectModel.update({
     ...quest,
     visible,
@@ -90,6 +111,8 @@ export const updateQuest = async (
     questStatus,
     startAt,
     endAt,
+    claimingStartAt: startAt && endAt ? claimingStartAt : quest.claimingStartAt,
+    claimingEndAt: startAt && endAt ? claimingEndAt : quest.claimingEndAt,
   });
 };
 

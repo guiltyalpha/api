@@ -20,6 +20,17 @@ export class LoyaltyTaskModel {
     return getRepository(LoyaltyTask).find({});
   }
 
+  async getTotalPointsByLoyaltyLinkTitle(loyaltyProjectId: number) {
+    const result = await getRepository(LoyaltyTask)
+      .createQueryBuilder('loyaltyTask')
+      .where('loyaltyTask.loyaltyProjectId = :loyaltyProjectId', { loyaltyProjectId })
+      .select('SUM(loyaltyTask.points)', 'totalPoints')
+      .groupBy('loyaltyTask.loyaltyProjectId')
+      .getRawMany();
+
+    return result[0].totalPoints;
+  }
+
   async getById(id: number) {
     try {
       const loyaltyTask = await getRepository(LoyaltyTask).findOneOrFail(
