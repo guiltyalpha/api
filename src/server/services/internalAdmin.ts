@@ -83,13 +83,13 @@ export const updateQuest = async (
     throw new NotFoundError(NotFoundErrorKeys.NotFound);
   }
 
-  const currentDate = new Date(endAt);
+  const questEndDate = new Date(endAt);
 
-  const claimingStartAt = new Date(currentDate);
-  claimingStartAt.setDate(currentDate.getDate() + 3);
+  const claimingStartAt = new Date(questEndDate);
+  claimingStartAt.setDate(questEndDate.getDate() + 3);
 
-  const claimingEndAt = new Date(currentDate);
-  claimingEndAt.setDate(currentDate.getDate() + 30);
+  const claimingEndAt = new Date(questEndDate);
+  claimingEndAt.setDate(questEndDate.getDate() + 30);
 
   if (projectType == QuestType.LuckyDraw) {
     const totalPoints = await loyaltyTaskModel.getTotalPointsByLoyaltyLinkTitle(quest.id);
