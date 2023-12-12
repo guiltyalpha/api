@@ -1,5 +1,5 @@
 export interface OnChainTaskProgressBody {
   wallet: string;
-  amount: number;
-  transaction?: string;
+  amount?: number;
+  transactions?: string[];
 }

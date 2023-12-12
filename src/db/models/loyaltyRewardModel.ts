@@ -1,5 +1,6 @@
 import { FindConditions, ObjectLiteral, getRepository } from 'typeorm';
 import { LoyaltyReward } from '../entity/LoyaltyReward';
+import { LoyaltyProject } from '../entity';
 
 class LoyaltyRewardModel {
   create(loyaltyReward: Partial<LoyaltyReward>) {
@@ -64,6 +65,21 @@ class LoyaltyRewardModel {
       where: conditions,
       relations,
     });
+  }
+
+  async getPlacesByLoyaltyProject(loyaltyProjectId) {
+    const result = await getRepository(LoyaltyReward)
+      .createQueryBuilder('LoyaltyReward')
+      .where('LoyaltyReward.loyaltyProjectId = :loyaltyProjectId', { loyaltyProjectId })
+      .select('MIN(LoyaltyReward.startPlace)', 'startPlace')
+      .addSelect('MAX(LoyaltyReward.endPlace)', 'endPlace')
+      .groupBy('LoyaltyReward.loyaltyProjectId')
+      .getRawMany();
+
+    return {
+      startPlace: result[0].startPlace,
+      endPlace: result[0].endPlace,
+    };
   }
 }
 

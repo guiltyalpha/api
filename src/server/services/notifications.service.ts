@@ -116,6 +116,27 @@ export namespace NotificationsServerService {
       .then(notifyBySocket);
   };
 
+  export const addExperienceNotification = async (investorId: number) => {
+    const title = 'Get experience points';
+    const description = 'We launched a new experience system!';
+    const type = 'experience' as TNotificationTypes;
+    const isExists = await notificationModel.findOne({ where: { investorId, type } });
+    if (isExists) {
+      return;
+    }
+
+    return notificationModel
+      .createByInvestorIDs(
+        {
+          title,
+          description,
+          type,
+        },
+        [investorId],
+      )
+      .then(notifyBySocket);
+  };
+
   export const findAndReadOnBoardingNotification = async (investorId: number) => {
     try {
       const notification = await notificationModel.findOneByTypeAndInvestorId(investorId, 'onBoarding');

@@ -103,6 +103,22 @@ export interface LoyaltyProjectFilterOptions {
   search: string;
 }
 
+export interface ProfileLoyaltyProjectFilterOptions {
+  campaign: LoyaltyProjectCampaign[];
+  reward: LoyaltyProjectRewards[];
+  status: string;
+  partner: string | null;
+  visible: boolean;
+  featured: boolean;
+  trending: boolean;
+  paginate: boolean;
+  full: boolean;
+  page: number;
+  search: string;
+  rewardTypes: any;
+  questTypes: any;
+}
+
 export interface QuestShort {
   // common
   id: number;

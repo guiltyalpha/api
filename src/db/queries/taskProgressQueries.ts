@@ -422,3 +422,44 @@ FROM lucky_draw_progress ldp
 ) AS first_level
 WHERE ldp."loyaltyProjectId" = $1;
 `;
+
+export const GET_TASKS_COUNT_COMPLETION = `
+	WITH "completedTasks" AS (
+		SELECT
+			tp."investorId",
+        	COUNT(tp.id) AS "completedCount"
+		FROM task_progress AS tp
+		WHERE tp."completedAt" IS NOT NULL AND tp."loyaltyProjectId" = $1
+		GROUP BY tp."investorId"
+	)
+	SELECT
+ 		ct."completedCount" AS "tasksCount",
+ 		COUNT(ct."investorId") AS "completionCount"
+	FROM "completedTasks" AS ct
+	GROUP BY ct."completedCount"
+	ORDER BY ct."completedCount"
+`;
+
+export const GET_TASKS_COMPLETION = `
+	SELECT
+		lt."id" AS "id",
+		lt."title" AS "title",
+		COUNT(tp."investorId") AS "completionCount"
+	FROM task_progress AS tp
+		LEFT JOIN loyalty_task AS lt ON tp."loyaltyTaskId" = lt."id"
+	WHERE tp."loyaltyProjectId" = $1
+	GROUP BY lt."id", lt."title"
+	ORDER BY "completionCount"
+`;
+
+export const GET_TASKS_COMPLETION_BY_DATES = `
+	SELECT
+		lt."id" AS "id",
+		lt."title" AS "title",
+		COUNT(tp."investorId") FILTER (WHERE tp."createdDate" >= $2::timestamptz AND tp."createdDate" <= $3::timestamptz) AS "completionCount",
+		COUNT(tp."investorId") AS "total"
+	FROM task_progress AS tp
+		LEFT JOIN loyalty_task AS lt ON tp."loyaltyTaskId" = lt."id"
+	WHERE tp."loyaltyProjectId" = $1
+	GROUP BY lt."id", lt."title"
+`;

@@ -52,7 +52,7 @@ export const populateLoyaltyTasks = async () => {
       endAt: null,
       type: LoyaltyTaskType.TweetTwitter,
       body: {
-        isOnboardingTask: true,
+        isOnboardingTask: false,
       },
       sortOrder: 3,
       required: false,
@@ -66,7 +66,7 @@ export const populateLoyaltyTasks = async () => {
       endAt: null,
       type: LoyaltyTaskType.TweetTwitter,
       body: {
-        isOnboardingTask: true,
+        isOnboardingTask: false,
       },
       sortOrder: 3,
       required: false,
@@ -86,7 +86,7 @@ export const populateLoyaltyTasks = async () => {
         minTokenAmount: 1,
       },
       sortOrder: 3,
-      required: true,
+      required: false,
       loyaltyProjectId: loyaltyProjects[2].id,
     },
     {
@@ -104,7 +104,7 @@ export const populateLoyaltyTasks = async () => {
         minTokenAmount: 1,
       },
       sortOrder: 3,
-      required: true,
+      required: false,
       loyaltyProjectId: loyaltyProjects[2].id,
     },
     {
@@ -120,7 +120,7 @@ export const populateLoyaltyTasks = async () => {
         minTransactions: 1,
       },
       sortOrder: 3,
-      required: true,
+      required: false,
       loyaltyProjectId: loyaltyProjects[2].id,
     },
     {
@@ -136,7 +136,7 @@ export const populateLoyaltyTasks = async () => {
         description: '<p>Hold more than 0,1 Goerli ETH on your wallet and get your points!</p>',
       },
       sortOrder: 3,
-      required: true,
+      required: false,
       loyaltyProjectId: loyaltyProjects[2].id,
     },
     {

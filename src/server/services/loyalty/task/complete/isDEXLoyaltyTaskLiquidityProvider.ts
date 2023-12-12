@@ -9,14 +9,14 @@ export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyT
   const body = loyaltyTask.body as DEXTaskBody;
 
   const { contractAddress, methodAbi, chainId } = body;
-  const transaction = await blockchainService.getTransactionOfWalletByContractAddressAndFilter({
+  const transactions = await blockchainService.getTransactionOfWalletByContractAddressAndFilter({
     wallet,
     chainId: chainId,
     contractAddress: contractAddress,
   });
   const contractInterface = new Interface(methodAbi);
 
-  if (!transaction) {
+  if (!transactions || transactions.length === 0) {
     logger.info(
       { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
       { additionalData: `Transaction not found for wallet ${wallet} in task with ID ${loyaltyTask.id}` },
@@ -26,11 +26,18 @@ export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyT
     };
   }
 
-  const result = transaction.logs.some((log) =>
-    contractInterface.parseLog({ data: log.data, topics: log.topics.filter((log) => !!log) as string[] }),
-  );
+  const completedTransactionHashes: string[] = [];
 
-  if (!result) {
+  transactions.forEach((transaction) => {
+    const trx = transaction.logs.some((log) =>
+      contractInterface.parseLog({ data: log.data, topics: log.topics.filter((log) => !!log) as string[] }),
+    );
+    if (trx) {
+      completedTransactionHashes.push(transaction['hash']);
+    }
+  });
+
+  if (!completedTransactionHashes.length) {
     logger.info(
       { originalUrl: `/api/loyalty-tasks/${loyaltyTask.id}/completed` },
       { additionalData: `Wallet ${wallet} is not a liquidity provider` },
@@ -40,13 +47,21 @@ export const isDEXLoyaltyTaskLiquidityProvider = async (wallet: string, loyaltyT
     };
   }
 
-  const amount = (transaction.logs || []).length;
+  let status = true;
+  if (body.eventsQuantity && completedTransactionHashes.length < body.eventsQuantity) {
+    status = false;
+  } else {
+    status = true;
+  }
+
+  console.log('completedTransactionHashes', completedTransactionHashes);
+  const amount = completedTransactionHashes.length;
   return {
-    status: true,
+    status,
     json: {
       wallet,
       amount,
-      transaction: transaction.transactionHash,
+      transactions: completedTransactionHashes,
     },
   };
 };

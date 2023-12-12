@@ -6,11 +6,13 @@ export class CreateSuggestionLoyaltyTaskDto extends CreatingLoyaltyTaskDto {
   type!: LoyaltyTaskType.Suggestion;
   description!: string;
   regex?: string;
+  uniqueOnly?: boolean;
 }
 
 export class UpdateSuggestionLoyaltyTaskDto extends UpdatingLoyaltyTaskDto {
   type?: LoyaltyTaskType.Suggestion;
   description?: string;
+  uniqueOnly?: boolean;
 }
 // Suggestion --------- END
 

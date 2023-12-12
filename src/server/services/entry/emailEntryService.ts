@@ -34,10 +34,9 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
     throw new BadRequestError(BadRequestErrorKeys.ReCaptchaTokenInvalid);
   }
 
-  const googleUser = await googleUserModel.getByEmail(emailEntryDto.email);
-  if (googleUser) {
-    throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
-  }
+  // if (googleUser) {
+  //   throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
+  // }
   if (!emailUser) {
     const password = await bcrypt.hash(emailEntryDto.password, 10);
     emailUser = await emailUserModel.create({
@@ -103,13 +102,18 @@ export const registrationEmailConfirmEntryService = async (emailVerificationDto:
 
   const emailUser = await emailUserModel.getOneById(emailUserId);
 
+  if (!emailUser) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, `email user with id ${emailUserId} not found`);
+  }
+
   if (emailUser && !emailUser.confirmed) {
+    const googleUser = await googleUserModel.getByEmail(emailUser?.email as string);
     const investor = await createInvestor();
     log.info(`create investor and referral profile  ${investor.id}`);
 
     emailUser.confirmed = true;
-    emailUser.investor = investor;
-    emailUser.investorId = investor.id;
+    emailUser.investor = googleUser ? googleUser.investor : investor;
+    emailUser.investorId = googleUser ? googleUser.investorId : investor.id;
     await emailUserModel.update(emailUser);
     log.info(`created investor: ${investor.id} for emailUserId: ${emailUserId}`);
 

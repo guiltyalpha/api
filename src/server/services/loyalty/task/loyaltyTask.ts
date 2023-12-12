@@ -19,6 +19,7 @@ const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
   loyaltyTask.startAt = data.startAt || null;
   loyaltyTask.endAt = data.endAt || null;
   loyaltyTask.type = data.type;
+  loyaltyTask.sortOrder = data.sortOrder || 0;
   loyaltyTask.body = bodyMapping(data.type, data);
 
   return loyaltyTask;
@@ -33,11 +34,17 @@ const getTweetId = ({ tweetId, tweetLink }: { tweetId?: string; tweetLink?: stri
   if (tweetLink) {
     const split = tweetLink.split('/');
 
-    return split[split.length - 1];
+    return extractBaseString(split[split.length - 1]);
   }
 
   return '';
 };
+
+function extractBaseString(input: string): string {
+  const pattern = /^([^?]+)/;
+  const match = input.match(pattern);
+  return match ? match[1] : input;
+}
 
 const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
   switch (type) {
@@ -146,9 +153,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
         videoId: data.videoId,
-        onboardingTitle: data.onboardingTitle,
-        onboardingDescription: data.onboardingDescription,
-        isOnboardingTask: data.isOnboardingTask,
       };
     }
     case LoyaltyTaskType.CompletedOnboarding:
@@ -206,6 +210,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         chainId: data.chainId,
         methodAbi: typeof data.methodAbi === 'string' ? JSON.parse(data.methodAbi) : data.methodAbi,
+        eventsQuantity: data.eventsQuantity || null,
       };
     case LoyaltyTaskType.ImageUpload:
       return {
@@ -240,6 +245,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         abi: data.abi,
         eventName: data.eventName,
         conditions: data.conditions,
+        eventsQuantity: data.eventsQuantity || null,
       };
   }
 };
