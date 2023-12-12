@@ -4,21 +4,24 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
       tp."loyaltyProjectId",
       tp."investorId",
       SUM(tp."earnedPoints") AS "earnedPoints",
+      MAX(lr."endPlace") as "maxEndPlace",
+      MIN(lr."startPlace") as "minStartPlace",
       ROW_NUMBER() OVER (
         PARTITION BY tp."loyaltyProjectId"
         ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
       ) AS "place"
     FROM task_progress AS tp
+    JOIN loyalty_reward lr ON tp."loyaltyProjectId" = lr."loyaltyProjectId"
     WHERE tp."earnedPoints" > 0 AND tp."loyaltyProjectId" = ${questId}
     GROUP BY tp."loyaltyProjectId", tp."investorId"
   )
   
   SELECT
     rp."loyaltyProjectId",
-    rp."investorId",
     rp."earnedPoints",
     rp."place",
-    lr.*,
+    rp."minStartPlace",
+    rp."maxEndPlace",
     gu.email as "emailUserEmail",
     eu.email as "googleUserEmail",
     wu.address as "walletAddress",
@@ -26,11 +29,10 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
     du."discordUsername" as "discordUsername",
     pu.phone as "phone",
     tlu."telegramUsername" as "telegramUsername",
+    investor.id as "investorId",
     investor.*,
     experience_level.image as "experienceLevelImage"
   FROM RankedPoints rp
-  JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId" AND lr."startPlace" <= rp."place" AND lr."endPlace" >= rp."place"
-  JOIN contract ON lr."contractId" = contract."id"
   LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
   LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
   LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"
@@ -39,7 +41,8 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
   LEFT JOIN phone_user pu ON pu."investorId" = rp."investorId"
   LEFT JOIN telegram_user tlu ON tlu."investorId" = rp."investorId"
   LEFT JOIN investor ON investor."id" = rp."investorId"
-  LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"`;
+  LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"
+  WHERE rp."place" <= rp."maxEndPlace" AND rp."place" >= rp."minStartPlace"`;
 };
 
 export const getLuckyDrawWinnersByQuestId = function (questId: number) {
@@ -58,7 +61,6 @@ export const getLuckyDrawWinnersByQuestId = function (questId: number) {
 )
 SELECT
     rp."loyaltyProjectId",
-    rp."investorId",
     rp."earnedPoints",
     lr.*,
     gu.email as "emailUserEmail",
@@ -68,19 +70,21 @@ SELECT
     du."discordUsername" as "discordUsername",
     pu.phone as "phone",
     tlu."telegramUsername" as "telegramUsername",
+    investor.id as "investorId",
     investor.*,
     experience_level.image as "experienceLevelImage"
 FROM RankedPoints rp
-JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
 LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
 LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
-LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId",
+LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"
 LEFT JOIN twitter_user tu ON tu."investorId" = rp."investorId"
 LEFT JOIN discord_user du ON du."investorId" = rp."investorId"
 LEFT JOIN phone_user pu ON pu."investorId" = rp."investorId"
 LEFT JOIN telegram_user tlu ON tlu."investorId" = rp."investorId"
 LEFT JOIN investor ON investor."id" = rp."investorId"
-LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"`;
+LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"
+LEFT JOIN lucky_draw_progress ON lucky_draw_progress."investorId" = investor."id"
+LEFT JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"`;
 };
 
 export const getParticipantsByQuestId = function (questId: number) {
@@ -100,7 +104,6 @@ export const getParticipantsByQuestId = function (questId: number) {
   
   SELECT
     rp."loyaltyProjectId",
-    rp."investorId",
     rp."earnedPoints",
     rp."place",
     lr.*,
@@ -111,6 +114,7 @@ export const getParticipantsByQuestId = function (questId: number) {
     du."discordUsername" as "discordUsername",
     pu.phone as "phone",
     tlu."telegramUsername" as "telegramUsername",
+    investor.id as "investorId",
     investor.*,
     experience_level.image as "experienceLevelImage"
   FROM RankedPoints rp
