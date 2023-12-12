@@ -18,7 +18,6 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
   
   SELECT
     rp."loyaltyProjectId",
-    rp."investorId",
     rp."earnedPoints",
     rp."place",
     rp."minStartPlace",
@@ -30,6 +29,7 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
     du."discordUsername" as "discordUsername",
     pu.phone as "phone",
     tlu."telegramUsername" as "telegramUsername",
+    investor.id as "investorId",
     investor.*,
     experience_level.image as "experienceLevelImage"
   FROM RankedPoints rp
@@ -104,7 +104,6 @@ export const getParticipantsByQuestId = function (questId: number) {
   
   SELECT
     rp."loyaltyProjectId",
-    rp."investorId",
     rp."earnedPoints",
     rp."place",
     lr.*,
@@ -115,6 +114,7 @@ export const getParticipantsByQuestId = function (questId: number) {
     du."discordUsername" as "discordUsername",
     pu.phone as "phone",
     tlu."telegramUsername" as "telegramUsername",
+    investor.id as "investorId",
     investor.*,
     experience_level.image as "experienceLevelImage"
   FROM RankedPoints rp
