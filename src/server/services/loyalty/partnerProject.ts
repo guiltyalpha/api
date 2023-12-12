@@ -152,7 +152,10 @@ export const getInvestorPartnerProjects = async (investorId: number, invited?: b
 
     for (const item of invites) {
       const partnerProject = await getPartnerProjectBaseInfo(item.partnerProject);
-      result.push(partnerProject);
+      result.push({
+        ...partnerProject,
+        isDeleted: true,
+      });
     }
   }
 
@@ -179,6 +182,7 @@ async function getPartnerProjectBaseInfo(
     socialDescription: partnerProject.socialDescription,
     participants: 0,
     createdAt: null,
+    quests: [],
   };
 
   result.participants = await taskProgressModel.getPartnerProjectParticipants(partnerProject.id);
@@ -187,6 +191,7 @@ async function getPartnerProjectBaseInfo(
     if (!result.createdAt || new Date(result.createdAt).getTime() > new Date(loyaltyProject.startAt).getTime()) {
       result.createdAt = loyaltyProject.startAt;
     }
+    if (result.quests) result.quests?.push(loyaltyProject);
   });
 
   return result;
