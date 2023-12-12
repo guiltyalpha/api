@@ -5,10 +5,14 @@ import {
   UpdatePartnerProjectDto,
 } from '../../../db/types/interfaces/loyalty/PartnerProjectDto';
 import {
+  acceptInviteToPartnerProject,
   checkPartnerProjectOwnership,
   createPartnerProject,
+  declineInviteToPartnerProject,
+  getInvitedUsersOfPartnerProject,
   inviteToPartnerProjectByEmail,
   leaveInvestorFromPartnerProjectByInvestorId,
+  removeInvestorFromPartnerProjectByInvestorId,
   updatePartnerProject,
 } from '../../services/loyalty/partnerProject';
 import { fileUpload } from '../../middlewares/fileUpload';
@@ -23,7 +27,6 @@ export const project = Router();
 
 project.get('/admin/project', authMiddleware, async (req, res, next) => {
   try {
-    const investorId = req['investorId'];
     const partnerProjects = await checkPartnerProjectOwnership;
     logger.info(req, { response: { partnerProjects } });
     res.send({ projects: partnerProjects });
@@ -104,6 +107,63 @@ project.delete('/admin/project/:linkTitle/invite', authMiddleware, async (req, r
 
     logger.info(req, { project: leaveInvestorFromPartnerProject });
     res.send({ project: leaveInvestorFromPartnerProject });
+  } catch (error) {
+    next(error);
+  }
+});
+
+project.get('/admin/project/:linkTitle/invited-users', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const partnerProject = await checkPartnerProjectOwnership(req.params.linkTitle, investorId, true);
+    if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no project');
+
+    const invitesToPartnerProject = await getInvitedUsersOfPartnerProject(req.params.linkTitle);
+    logger.info(req, { response: { invitesToPartnerProject } });
+    res.send(invitesToPartnerProject);
+  } catch (error) {
+    next(error);
+  }
+});
+
+project.delete('/admin/project/:linkTitle/remove-invited-user/:investorId', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const partnerProject = await checkPartnerProjectOwnership(req.params.linkTitle, investorId, true);
+    if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no project');
+
+    const invitesToPartnerProject = await removeInvestorFromPartnerProjectByInvestorId(
+      req.params.linkTitle,
+      +req.params.investorId as number,
+    );
+    logger.info(req, { response: { invitesToPartnerProject } });
+    res.send(invitesToPartnerProject);
+  } catch (error) {
+    next(error);
+  }
+});
+
+project.patch('/admin/project/accept-invite', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const body = req.body as InvitesToPartnerProjectTypes.AcceptInviteToPartnerProjectDTO;
+
+    const invitesToPartnerProject = await acceptInviteToPartnerProject(body.projectId, investorId);
+    logger.info(req, { response: { invitesToPartnerProject } });
+    res.send(invitesToPartnerProject);
+  } catch (error) {
+    next(error);
+  }
+});
+
+project.patch('/admin/project/decline-invite', authMiddleware, async (req, res, next) => {
+  try {
+    const investorId = req['investorId'];
+    const body = req.body as InvitesToPartnerProjectTypes.AcceptInviteToPartnerProjectDTO;
+
+    const invitesToPartnerProject = await declineInviteToPartnerProject(body.projectId, investorId);
+    logger.info(req, { response: { invitesToPartnerProject } });
+    res.send(invitesToPartnerProject);
   } catch (error) {
     next(error);
   }

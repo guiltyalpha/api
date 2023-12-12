@@ -1,6 +1,6 @@
 import { PartnerProject } from '../../../db/entity';
 import { Logger } from '../logger';
-import { emailUserModel, partnerProjectModel, taskProgressModel } from '../../../db/models';
+import { partnerProjectModel, taskProgressModel } from '../../../db/models';
 import { PartnerProjectBaseInfo } from '../../../db/types/interfaces/partnerProject';
 import { getLocalization } from '../localization';
 import { getConfig } from '../../config';
@@ -15,6 +15,7 @@ import { ImageDto } from '../../../db/types/interfaces/ImageDto';
 import { invitesToPartnerProjectModel } from '../../../db/models/invitesToPartnerProject.model';
 import { InvitesToPartnerProjectTypes } from '../../../db/types/interfaces/invitesToPartnerProject.types';
 import { InvitesToPartnerProject } from '../../../db/entity/InvitesToPartnerProject';
+import { getUserByEmail, getUserEmailByInvestorId } from '../profiles';
 
 const log = new Logger();
 
@@ -132,7 +133,7 @@ export const checkPartnerProjectOwnership = async (
   return partnerProject;
 };
 
-export const getInvestorPartnerProjects = async (investorId: number, invited?: boolean) => {
+export const getInvestorPartnerProjects = async (investorId: number) => {
   const partnerProjects = await partnerProjectModel.getByInvestorId(investorId);
 
   const result: PartnerProjectBaseInfo[] = [];
@@ -142,21 +143,14 @@ export const getInvestorPartnerProjects = async (investorId: number, invited?: b
     result.push(partnerProject);
   }
 
-  if (invited) {
-    const invites = await invitesToPartnerProjectModel.findAll({
-      where: {
-        investorId,
-      },
-      relations: ['partnerProject'],
-    });
+  const invites = await invitesToPartnerProjectModel.getPartnerProjectsByInvestorId(investorId);
 
-    for (const item of invites) {
-      const partnerProject = await getPartnerProjectBaseInfo(item.partnerProject);
-      result.push({
-        ...partnerProject,
-        isDeleted: true,
-      });
-    }
+  for (const item of invites) {
+    const partnerProject = await getPartnerProjectBaseInfo(item.partnerProject);
+    result.push({
+      ...partnerProject,
+      isDelegated: true,
+    });
   }
 
   return result;
@@ -204,15 +198,14 @@ export const inviteToPartnerProjectByEmail = async (
   const partnerProject = await partnerProjectModel.getByLinkTitle(linkTitle);
   if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
 
-  const emailUser = await emailUserModel.getByEmail(email);
-  if (!emailUser) {
-  }
+  const emailUser = await getUserByEmail(email);
 
-  // emailUser?.investorId
+  if (!emailUser) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User not found');
+  if (!emailUser.investorId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User not complete registration');
 
   return await invitesToPartnerProjectModel.create({
     status: 'pending',
-    investorId: emailUser?.investorId,
+    investorId: emailUser.investorId,
     partnerProjectId: partnerProject.id,
   });
 };
@@ -221,12 +214,13 @@ export const leaveInvestorFromPartnerProjectByInvestorId = async (
   linkTitle: string,
   investorId: number,
 ): Promise<InvitesToPartnerProject | undefined> => {
+  const partnerProject = await partnerProjectModel.getByLinkTitle(linkTitle);
+  if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
+
   const invite = await invitesToPartnerProjectModel.findOne({
     where: {
       investorId,
-      partnerProject: {
-        linkTitle,
-      },
+      partnerProjectId: partnerProject.id,
     },
   });
 
@@ -234,5 +228,86 @@ export const leaveInvestorFromPartnerProjectByInvestorId = async (
 
   return await invitesToPartnerProjectModel.update(invite.id, {
     status: 'leaved',
+  });
+};
+
+export const getInvitedUsersOfPartnerProject = async (linkTitle: string) => {
+  const partnerProject = await partnerProjectModel.getByLinkTitle(linkTitle);
+  if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
+
+  const invites = await invitesToPartnerProjectModel.getActiveInvitedInvestorsByProjectLinkTitle(partnerProject.id);
+
+  return Promise.all(
+    invites.map(async (invite) => ({
+      investorId: invite.investorId,
+      status: invite.status,
+      email: await getUserEmailByInvestorId(invite.investorId).then((res) => (res ? res.email : '')),
+    })),
+  );
+};
+
+export const removeInvestorFromPartnerProjectByInvestorId = async (
+  linkTitle: string,
+  investorId: number,
+): Promise<InvitesToPartnerProject | undefined> => {
+  const partnerProject = await partnerProjectModel.getByLinkTitle(linkTitle);
+  if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
+
+  const invite = await invitesToPartnerProjectModel.findOne({
+    where: {
+      investorId,
+      partnerProject: {
+        id: partnerProject.id,
+      },
+    },
+  });
+
+  if (!invite) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'You are not invited to this project');
+
+  return await invitesToPartnerProjectModel.update(invite.id, {
+    status: 'deleted',
+  });
+};
+
+export const getPendingInvitesByInvestorId = async (investorId: number) => {
+  return await invitesToPartnerProjectModel.findAll({
+    where: {
+      investorId,
+      status: 'pending',
+    },
+  });
+};
+
+export const acceptInviteToPartnerProject = async (projectId: number, investorId: number) => {
+  const invite = await invitesToPartnerProjectModel.findOne({
+    where: {
+      investorId,
+      partnerProject: {
+        id: projectId,
+      },
+    },
+  });
+
+  if (!invite) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Invite not found');
+
+  return await invitesToPartnerProjectModel.update(invite.id, {
+    status: 'accepted',
+  });
+};
+
+export const declineInviteToPartnerProject = async (projectId: number, investorId: number) => {
+  const invite = await invitesToPartnerProjectModel.findOne({
+    where: {
+      investorId,
+      partnerProject: {
+        id: projectId,
+      },
+    },
+  });
+
+  if (!invite) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Invite not found');
+
+  return await invitesToPartnerProjectModel.update(invite.id, {
+    status: 'rejected',
   });
 };

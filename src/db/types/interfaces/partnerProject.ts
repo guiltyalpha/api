@@ -11,5 +11,5 @@ export interface PartnerProjectBaseInfo {
   participants: number;
   createdAt: Date | null;
   quests?: LoyaltyProject[];
-  isDeleted?: boolean;
+  isDelegated?: boolean;
 }

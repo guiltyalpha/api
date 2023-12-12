@@ -50,16 +50,17 @@ quest.get('/admin/quest/preview-image', authMiddleware, async (req, res, next) =
   }
 });
 
-quest.get('/admin/quest/getAdminTasksSettings', authMiddleware, async (req, res, next) => {
+quest.get('/admin/:partnerProjectLinkTitle/quest/getAdminTasksSettings', authMiddleware, async (req, res, next) => {
   try {
     const { ADMIN_TASK_LIMIT, TELEGRAM_BOT_TRACKER } = getConfig();
-    const investorId = req['investorId'];
-    const partnerProjec = await partnerProjectModel.getByInvestorId(investorId);
+    const partnerProjectLinkTitle = req.params.partnerProjectLinkTitle;
+
+    const partnerProject = await partnerProjectModel.getByLinkTitle(partnerProjectLinkTitle);
 
     const response = {
       limit: ADMIN_TASK_LIMIT,
       tgBotLink: TELEGRAM_BOT_TRACKER,
-      questsCount: partnerProjec[0].loyaltyProjects.length,
+      questsCount: partnerProject.loyaltyProjects.length,
     };
 
     logger.info(req, { response });

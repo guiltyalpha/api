@@ -66,7 +66,7 @@ investor.get('/investor/partner-projects', authMiddleware, async (req, res, next
   try {
     const investorId = req['investorId'];
 
-    const result = await getInvestorPartnerProjects(investorId, false);
+    const result = await getInvestorPartnerProjects(investorId);
     logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {

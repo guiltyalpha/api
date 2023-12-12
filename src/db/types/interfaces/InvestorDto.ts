@@ -1,6 +1,6 @@
 import { Expose } from 'class-transformer';
 import { IsOptional, IsString } from 'class-validator';
-import { ExperienceLevel } from '../../entity';
+import { ExperienceLevel, InvitesToPartnerProject } from '../../entity';
 
 export class UpdateInvestorDto {
   @Expose()
@@ -37,6 +37,7 @@ export interface ResponseInvestorAnalyticsInfoDto {
   referrerCode: string | null;
   experienceLevel: ExperienceLevel | null;
   isNewNotificationsExist: boolean;
+  pendingInvitesToPartnerProject: InvitesToPartnerProject[];
 }
 
 export interface ResponseInvestorProfileDto {
