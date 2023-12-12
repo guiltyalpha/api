@@ -24,7 +24,7 @@ export const project = Router();
 project.get('/admin/project', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
-    const partnerProjects = await checkPartnerProjectOwnership
+    const partnerProjects = await checkPartnerProjectOwnership;
     logger.info(req, { response: { partnerProjects } });
     res.send({ projects: partnerProjects });
   } catch (error) {
@@ -82,12 +82,10 @@ project.get('/admin/project/default-logo', authMiddleware, async (req, res, next
 
 project.post('/admin/project/:linkTitle/invite', authMiddleware, async (req, res, next) => {
   try {
-    const data: InvitesToPartnerProjectTypes.InviteToPartnerProjectDTO = JSON.parse(req.body.data);
+    const data: InvitesToPartnerProjectTypes.InviteToPartnerProjectDTO = req.body;
     const investorId = req['investorId'];
     await checkPartnerProjectOwnership(req.params.linkTitle, investorId, true);
-    const validatedDtoData = await bodyValidator(InvitesToPartnerProjectTypes.InviteToPartnerProjectDTO, data);
-
-    const invitesToPartnerProject = await inviteToPartnerProjectByEmail(req.params.linkTitle, validatedDtoData);
+    const invitesToPartnerProject = await inviteToPartnerProjectByEmail(req.params.linkTitle, data);
     logger.info(req, { response: { invitesToPartnerProject } });
     res.send({ project: invitesToPartnerProject });
   } catch (error) {
