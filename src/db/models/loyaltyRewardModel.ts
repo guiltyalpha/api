@@ -77,8 +77,8 @@ class LoyaltyRewardModel {
       .getRawMany();
 
     return {
-      startPlace: result[0].startPlace,
-      endPlace: result[0].endPlace,
+      startPlace: result[0] && result[0].startPlace ? result[0].startPlace : 1,
+      endPlace: result[0] && result[0].endPlace ? result[0].startPlace : 1,
     };
   }
 }

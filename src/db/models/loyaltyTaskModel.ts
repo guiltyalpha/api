@@ -28,7 +28,7 @@ export class LoyaltyTaskModel {
       .groupBy('loyaltyTask.loyaltyProjectId')
       .getRawMany();
 
-    return result[0].totalPoints;
+    return result[0] && result[0].totalPoints ? result[0].totalPoints : 0;
   }
 
   async getById(id: number) {
