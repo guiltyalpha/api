@@ -194,7 +194,7 @@ async function getPartnerProjectBaseInfo(
 export const inviteToPartnerProjectByEmail = async (
   linkTitle: string,
   { email }: InvitesToPartnerProjectTypes.InviteToPartnerProjectDTO,
-): Promise<InvitesToPartnerProject> => {
+): Promise<InvitesToPartnerProject | undefined> => {
   const partnerProject = await partnerProjectModel.getByLinkTitle(linkTitle);
   if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
 
@@ -202,6 +202,20 @@ export const inviteToPartnerProjectByEmail = async (
 
   if (!emailUser) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User not found');
   if (!emailUser.investorId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User not complete registration');
+
+  const invite = await invitesToPartnerProjectModel.findOne({
+    where: {
+      investorId: emailUser.investorId,
+      partnerProjectId: partnerProject.id,
+    },
+  });
+
+  if (invite) {
+    if (invite.status === 'accepted' || invite.status === 'pending') return invite;
+    return await invitesToPartnerProjectModel.update(invite.id as number, {
+      status: 'pending',
+    });
+  }
 
   return await invitesToPartnerProjectModel.create({
     status: 'pending',
@@ -311,3 +325,8 @@ export const declineInviteToPartnerProject = async (projectId: number, investorI
     status: 'rejected',
   });
 };
+
+
+export const inviteToPartnerProjectNotRegisteredUser = async () => {
+
+}
