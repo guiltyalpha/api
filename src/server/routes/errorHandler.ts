@@ -22,6 +22,8 @@ const logger = new RequestLogger();
 const ignoredRoutes = ['/loyalty-tasks/:loyaltyTaskId/checkTask'];
 
 export const errorRequestHandler: ErrorRequestHandler = async (err, req, res, next) => {
+  console.log('-------');
+  console.log(err);
   // Handle sql/typeorm request errors
   if (err && err.code && (err.code.startsWith('42') || err.code.startsWith('22') || err.code.startsWith('23'))) {
     err = new BadRequestError(BadRequestErrorKeys.TypeormBadRequest, err.message);
