@@ -29,7 +29,7 @@ export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
   return {
     linkTitle: quest.linkTitle,
     title: quest.title,
-    visits: visitsCountByInvestor.data.visists,
+    visits: visitsCountByInvestor.data.visists ? visitsCountByInvestor.data.visists : 0,
     participants,
     geography: countryVisits.data,
   };
