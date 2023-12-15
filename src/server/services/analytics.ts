@@ -20,8 +20,8 @@ export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
   const countryVisits = await axios.get(
     `${config.ANALYTICS_DOMAIN}/api/events/countries?page_path=/quest/${questLinkTitle}`,
   );
-  const visitsCountByInvestor = await axios.get(
-    `${config.ANALYTICS_DOMAIN}/api/events/visits?page_path=/quest/${questLinkTitle}&investor_id=${investorId}`,
+  const questVisits = await axios.get(
+    `${config.ANALYTICS_DOMAIN}/api/events/visits?page_path=/quest/${questLinkTitle}`,
   );
 
   const participants = await taskProgressModel.getParticipants(quest.id);
@@ -29,7 +29,7 @@ export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
   return {
     linkTitle: quest.linkTitle,
     title: quest.title,
-    visits: visitsCountByInvestor.data.visists ? visitsCountByInvestor.data.visists : 0,
+    visits: questVisits.data.visists ? questVisits.data.visists : 0,
     participants,
     geography: countryVisits.data,
   };
