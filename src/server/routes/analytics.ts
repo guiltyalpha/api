@@ -29,8 +29,8 @@ analytics.get('/analytics/:linkTitle/tasks-completion', async (req, res, next) =
   try {
     const result = await getTasksCompletionByDates({
       loyaltyProjectLinkTitle: req.params.linkTitle,
-      start: isNaN(Number(req.query.start)) ? 0 : Number(req.query.start),
-      end: isNaN(Number(req.query.end)) ? 0 : Number(req.query.end),
+      start: (req.query.start as string) || undefined,
+      end: (req.query.end as string) || undefined,
     });
 
     logger.info(req, { response: result });

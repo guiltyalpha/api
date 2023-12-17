@@ -80,16 +80,16 @@ export const getTasksCompletionByDates = async ({
   end,
 }: {
   loyaltyProjectLinkTitle: string;
-  start?: number;
-  end?: number;
+  start?: string;
+  end?: string;
 }) => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
 
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound);
 
-  const startDate = start || new Date(loyaltyProject.startAt).getTime();
+  const startDate = start ? new Date(start) : new Date(loyaltyProject.startAt);
 
-  const endDate = end || new Date(loyaltyProject.endAt).getTime();
+  const endDate = end ? new Date(end) : new Date(loyaltyProject.endAt);
 
   return taskProgressModel.getTasksCompletionByDates(loyaltyProject.id, startDate, endDate);
 };
