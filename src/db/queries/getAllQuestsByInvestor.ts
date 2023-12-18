@@ -22,6 +22,7 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
     rp."place",
     rp."minStartPlace",
     rp."maxEndPlace",
+    jsonb_agg(lr) AS "rewards",
     gu.email as "emailUserEmail",
     eu.email as "googleUserEmail",
     wu.address as "walletAddress",
@@ -42,7 +43,9 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
   LEFT JOIN telegram_user tlu ON tlu."investorId" = rp."investorId"
   LEFT JOIN investor ON investor."id" = rp."investorId"
   LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"
-  WHERE rp."place" <= rp."maxEndPlace" AND rp."place" >= rp."minStartPlace"`;
+  LEFT JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
+  WHERE rp."place" <= rp."maxEndPlace" AND rp."place" >= rp."minStartPlace"
+  GROUP BY rp."place", rp."minStartPlace", rp."maxEndPlace", rp."loyaltyProjectId", rp."earnedPoints", gu.email, eu.email, wu.address, tu."twitterUsername", du."discordUsername", pu.phone, tlu."telegramUsername", investor.id, experience_level.image;`;
 };
 
 export const getLuckyDrawWinnersByQuestId = function (questId: number) {
@@ -62,7 +65,7 @@ export const getLuckyDrawWinnersByQuestId = function (questId: number) {
 SELECT
     rp."loyaltyProjectId",
     rp."earnedPoints",
-    lr.*,
+    jsonb_agg(lr) AS "rewards",
     gu.email as "emailUserEmail",
     eu.email as "googleUserEmail",
     wu.address as "walletAddress",
@@ -84,7 +87,8 @@ LEFT JOIN telegram_user tlu ON tlu."investorId" = rp."investorId"
 LEFT JOIN investor ON investor."id" = rp."investorId"
 LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"
 LEFT JOIN lucky_draw_progress ON lucky_draw_progress."investorId" = investor."id"
-LEFT JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"`;
+LEFT JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
+GROUP BY rp."loyaltyProjectId", rp."earnedPoints", gu.email, eu.email, wu.address, tu."twitterUsername", du."discordUsername", pu.phone, tlu."telegramUsername", investor.id, experience_level.image;`;
 };
 
 export const getParticipantsByQuestId = function (questId: number) {
@@ -106,7 +110,6 @@ export const getParticipantsByQuestId = function (questId: number) {
     rp."loyaltyProjectId",
     rp."earnedPoints",
     rp."place",
-    lr.*,
     gu.email as "emailUserEmail",
     eu.email as "googleUserEmail",
     wu.address as "walletAddress",
@@ -118,8 +121,6 @@ export const getParticipantsByQuestId = function (questId: number) {
     investor.*,
     experience_level.image as "experienceLevelImage"
   FROM RankedPoints rp
-  JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId" AND lr."startPlace" <= rp."place" AND lr."endPlace" >= rp."place"
-  JOIN contract ON lr."contractId" = contract."id"
   LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
   LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
   LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"

@@ -102,24 +102,33 @@ export const getQuestWinnersAnalytics = async ({ questLinkTitle, username }) => 
     quest.projectType == 'luckyDraw'
       ? await manager.query(getLuckyDrawWinnersByQuestId(quest.id))
       : await manager.query(getScoreboardWinnersByQuestId(quest.id));
-
+  console.log(result);
   const winners = await Promise.all(
-    result.map(async (elem) => {
-      try {
-        return {
-          ...elem,
-          emailUserEmail: encrypt.from(elem.emailUserEmail),
-          walletAddress: encrypt.from(elem.walletAddress),
-          isClaimed: !!(await getClaimingStatus(elem.contractId, elem.loyaltyProjectId || 0, elem.id, elem.investorId)),
-        };
-      } catch (error) {
-        return {
-          ...elem,
-          emailUserEmail: encrypt.from(elem.emailUserEmail),
-          walletAddress: encrypt.from(elem.walletAddress),
-          isClaimed: false,
-        };
+    result.map(async (user) => {
+      let isClaimed = true;
+      for (const reward of user.rewards) {
+        try {
+          isClaimed = !!(await getClaimingStatus(
+            reward.contractId,
+            reward.loyaltyProjectId || 0,
+            reward.id,
+            reward.investorId,
+          ));
+        } catch (error) {
+          isClaimed = false;
+        }
+
+        if (!isClaimed) {
+          break;
+        }
       }
+
+      return {
+        ...user,
+        emailUserEmail: encrypt.from(user.emailUserEmail),
+        walletAddress: encrypt.from(user.walletAddress),
+        isClaimed,
+      };
     }),
   );
 
