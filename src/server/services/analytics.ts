@@ -87,9 +87,9 @@ export const getTasksCompletionByDates = async ({
 
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound);
 
-  const startDate = start ? new Date(start) : new Date(loyaltyProject.startAt);
+  const startDate = start && !isNaN(Number(start)) ? new Date(Number(start)) : new Date(loyaltyProject.startAt);
 
-  const endDate = end ? new Date(end) : new Date(loyaltyProject.endAt);
+  const endDate = end && !isNaN(Number(end)) ? new Date(Number(end)) : new Date(loyaltyProject.endAt);
 
   return taskProgressModel.getTasksCompletionByDates(loyaltyProject.id, startDate, endDate);
 };
