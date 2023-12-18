@@ -115,6 +115,7 @@ quest.get('/admin/quest/checkIsBotInvited', async (req, res, next) => {
     const inviteLink = req.query.groupId;
     res.send({ success: true, isBotInvited: await isTelegramBotInvited(inviteLink as string) });
   } catch (error) {
+    console.log('checkIsBotInvited', error);
     next(error);
   }
 });

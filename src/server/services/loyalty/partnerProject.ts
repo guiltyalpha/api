@@ -16,6 +16,7 @@ import { invitesToPartnerProjectModel } from '../../../db/models/invitesToPartne
 import { InvitesToPartnerProjectTypes } from '../../../db/types/interfaces/invitesToPartnerProject.types';
 import { InvitesToPartnerProject } from '../../../db/entity/InvitesToPartnerProject';
 import { getUserByEmail, getUserEmailByInvestorId } from '../profiles';
+import { twilioApiService } from '../apis/twilioApiService';
 
 const log = new Logger();
 
@@ -191,6 +192,15 @@ async function getPartnerProjectBaseInfo(
   return result;
 }
 
+export const getInviteByInviteId = async (id: number) => {
+  return await invitesToPartnerProjectModel.findOne({
+    where: {
+      id,
+    },
+    relations: ['partnerProject'],
+  });
+};
+
 export const inviteToPartnerProjectByEmail = async (
   linkTitle: string,
   { email }: InvitesToPartnerProjectTypes.InviteToPartnerProjectDTO,
@@ -203,6 +213,11 @@ export const inviteToPartnerProjectByEmail = async (
   if (!emailUser) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User not found');
   if (!emailUser.investorId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User not complete registration');
 
+  try {
+    await twilioApiService.sendCustomMessageToEmail(email, `Invite to project ${partnerProject.name}`);
+  } catch (e) {
+    log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
+  }
   const invite = await invitesToPartnerProjectModel.findOne({
     where: {
       investorId: emailUser.investorId,
@@ -326,7 +341,4 @@ export const declineInviteToPartnerProject = async (projectId: number, investorI
   });
 };
 
-
-export const inviteToPartnerProjectNotRegisteredUser = async () => {
-
-}
+export const inviteToPartnerProjectNotRegisteredUser = async () => {};

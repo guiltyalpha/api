@@ -9,6 +9,7 @@ import {
   checkPartnerProjectOwnership,
   createPartnerProject,
   declineInviteToPartnerProject,
+  getInviteByInviteId,
   getInvitedUsersOfPartnerProject,
   inviteToPartnerProjectByEmail,
   leaveInvestorFromPartnerProjectByInvestorId,
@@ -82,6 +83,17 @@ project.get('/admin/project/default-logo', authMiddleware, async (req, res, next
 });
 
 // Admin Access Sharing Routes
+
+project.get('/admin/project/invite/:inviteId', async (req, res, next) => {
+  try {
+    const inviteId = req.params.inviteId;
+    const invite = await getInviteByInviteId(+inviteId);
+    logger.info(req, { response: { invite } });
+    res.send(invite);
+  } catch (error) {
+    next(error);
+  }
+});
 
 project.post('/admin/project/:linkTitle/invite', authMiddleware, async (req, res, next) => {
   try {

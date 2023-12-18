@@ -24,6 +24,14 @@ class TwilioApiService {
     });
   }
 
+  sendCustomMessageToEmail(email: string, customMessage: string) {
+    return this.client.verify.v2.services(TWILIO_VERIFY_SERVICE).verifications.create({
+      to: email,
+      channel: 'email',
+      customMessage,
+    });
+  }
+
   fetchVerified(phoneNumber: string, code: string) {
     return this.client.verify.v2.services(TWILIO_VERIFY_SERVICE).verificationChecks.create({
       to: phoneNumber,
