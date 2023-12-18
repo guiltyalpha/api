@@ -102,7 +102,7 @@ export const getQuestWinnersAnalytics = async ({ questLinkTitle, username }) => 
     quest.projectType == 'luckyDraw'
       ? await manager.query(getLuckyDrawWinnersByQuestId(quest.id))
       : await manager.query(getScoreboardWinnersByQuestId(quest.id));
-  console.log(result);
+
   const winners = await Promise.all(
     result.map(async (user) => {
       let isClaimed = true;
