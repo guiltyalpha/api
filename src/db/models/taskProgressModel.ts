@@ -336,24 +336,15 @@ export class TaskProgressModel {
   }
 
   async getTasksCompletionByDates(loyaltyProjectId: number, startDate: Date, endDate: Date) {
-    const queryBuilder = getRepository(TaskProgress)
-      .createQueryBuilder('tp')
-      .select('lt.id', 'id')
-      .addSelect('lt.title', 'title')
-      .addSelect('COUNT(tp.investorId)', 'total')
-      .addSelect((subQuery) => {
-        return subQuery
-          .select('COUNT(tp.investorId)', 'completionCount')
-          .from(TaskProgress, 'tp')
-          .where('tp.createdDate >= :startDate', { startDate })
-          .andWhere('tp.createdDate <= :endDate', { endDate });
-      }, 'completionCount')
-      .leftJoin('tp.loyaltyTask', 'lt')
-      .where('tp.loyaltyProjectId = :projectId', { projectId: loyaltyProjectId })
-      .groupBy('lt.id')
-      .addGroupBy('lt.title');
+    const manager = getManager();
 
-    return queryBuilder.getRawMany();
+    const data = await manager.query(GET_TASKS_COMPLETION_BY_DATES, [
+      loyaltyProjectId,
+      new Date(startDate).toUTCString(),
+      new Date(endDate).toUTCString(),
+    ]);
+
+    return data as { id: number; title: string; completionCount: number; total: number }[];
   }
 
   getWithUniqueLoyaltyProjectIds(investorId: number) {
