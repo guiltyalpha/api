@@ -229,6 +229,7 @@ export const inviteToPartnerProjectByEmail = async (
       status: 'pending',
       partnerProjectId: partnerProject.id,
       email,
+      investorId: investorId || null,
     })) as InvitesToPartnerProject;
     try {
       await sendInvite(email, partnerProject.name, invite.id);
@@ -318,6 +319,7 @@ export const removeInvestorFromPartnerProjectByEmail = async (
 };
 
 export const getPendingInvitesByInvestorId = async (investorId: number) => {
+  console.log('investorId', investorId);
   return await invitesToPartnerProjectModel.findAll({
     where: {
       investorId,
