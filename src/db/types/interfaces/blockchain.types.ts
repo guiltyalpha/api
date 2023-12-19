@@ -10,6 +10,7 @@ export enum Networks {
   Bitgert = '0x7f08',
   ZetaTestnet = '0x1b59',
   GoerliArbitrum = '0x66eed',
+  Aurora = '0x4e454152',
 }
 
 export type NFTTypes = 'ERC721' | 'ERC1155';
