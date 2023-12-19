@@ -13,6 +13,7 @@ import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
 import { EmailEntryDto, EmailRegistrationDto } from '../../../db/types/interfaces/entry/emailEntryDto';
 import {
   loginEmailEntryService,
+  loginEmailWithConfirmEntryService,
   registrationEmailEntryService,
   registrationEmailWithConfirmEntryService,
 } from './emailEntryService';
@@ -108,4 +109,15 @@ export const registerByInviteToPartnerProject = async (entryBodyDto: EmailRegist
     );
 
   return await registrationEmailWithConfirmEntryService(entryBodyDto);
+};
+
+export const loginByInviteToPartnerProject = async (entryBodyDto: EmailEntryDto) => {
+  const isInviteByEmailExist = await invitesToPartnerProjectModel.getByEmail(entryBodyDto.email);
+  if (!isInviteByEmailExist)
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `No invite was found for email ${entryBodyDto.email}`,
+    );
+
+  return await loginEmailWithConfirmEntryService(entryBodyDto);
 };

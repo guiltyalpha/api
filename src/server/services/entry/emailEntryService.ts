@@ -176,3 +176,18 @@ export const registrationEmailWithConfirmEntryService = async (emailEntryDto: Em
 
   return generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create);
 };
+
+export const loginEmailWithConfirmEntryService = async (emailEntryDto: EmailEntryDto) => {
+  const emailUser = await emailUserModel.getByEmail(emailEntryDto.email);
+
+  if (!emailUser || !emailUser.confirmed) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.UserDoesNotExist,
+      `email user with email ${emailEntryDto.email} not found`,
+    );
+  }
+
+  await addExperience(emailUser.investorId as number, { experienceType: 'dailyLogin' });
+
+  return generateEntryResponse(emailUser.investorId as number, EntryFlowEnum.Login);
+};

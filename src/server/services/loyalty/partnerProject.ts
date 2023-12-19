@@ -219,7 +219,7 @@ export const inviteToPartnerProjectByEmail = async (
       email,
     })) as InvitesToPartnerProject;
     try {
-      await sendGridApiService.sendInviteToPartnerProject(email, partnerProject.name, invite.id);
+      await sendInvite(email, partnerProject.name, invite.id);
       return invite;
     } catch (e) {
       console.log('Error on inviteToPartnerProjectByEmail: ', e);
@@ -242,20 +242,15 @@ export const inviteToPartnerProjectByEmail = async (
       partnerProjectId: partnerProject.id,
       email,
     });
+    await sendInvite(email, partnerProject.name, invite?.id as number);
+    return invite;
   } else {
     if (invite.status === 'accepted' || invite.status === 'pending') return invite;
+    await sendInvite(email, partnerProject.name, invite?.id as number);
     return await invitesToPartnerProjectModel.update(invite.id as number, {
       status: 'pending',
     });
   }
-
-  try {
-    await sendGridApiService.sendInviteToPartnerProject(email, partnerProject.name, invite?.id as number);
-  } catch (e) {
-    log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
-  }
-
-  return invite;
 };
 
 export const leaveInvestorFromPartnerProjectByInvestorId = async (
@@ -360,14 +355,18 @@ export const declineInviteToPartnerProject = async (projectId: number, investorI
   });
 };
 
-export const inviteToPartnerProjectNotRegisteredUser = async (email: string) => {
-  // return await sendGridApiService.sendInviteToPartnerProject(email, 'Invite to project');
-};
-
 export const addInvestorToInviteByEmail = async (email: string, investorId: number) => {
   const invite = await invitesToPartnerProjectModel.getByEmail(email);
   if (!invite) return;
   return invitesToPartnerProjectModel.update(invite.id, {
     investorId,
   });
+};
+
+const sendInvite = async (email: string, partnerProjectName: string, id: number) => {
+  try {
+    await sendGridApiService.sendInviteToPartnerProject(email, partnerProjectName, id);
+  } catch (e) {
+    log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
+  }
 };
