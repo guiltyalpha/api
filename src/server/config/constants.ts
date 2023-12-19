@@ -129,6 +129,14 @@ export const constants = {
       alphaDeployerContract: '',
       treasuryContract: '',
     },
+    [Networks.Aurora]: {
+      isCustom: false,
+      scanLink: 'https://old.explorer.aurora.dev/',
+      apiKey: getConfig().X4E454152_SCAN_API_KEY,
+      rpcUrl: getConfig().X4E454152_RPC_URL,
+      alphaDeployerContract: '',
+      treasuryContract: '',
+    },
   } as unknown as Record<
     Networks,
     {
