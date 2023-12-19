@@ -86,7 +86,7 @@ LEFT JOIN phone_user pu ON pu."investorId" = rp."investorId"
 LEFT JOIN telegram_user tlu ON tlu."investorId" = rp."investorId"
 LEFT JOIN investor ON investor."id" = rp."investorId"
 LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"
-LEFT JOIN lucky_draw_progress ON lucky_draw_progress."investorId" = investor."id"
+INNER JOIN lucky_draw_progress ON lucky_draw_progress."investorId" = investor."id" AND lucky_draw_progress."loyaltyProjectId" = rp."loyaltyProjectId"
 LEFT JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
 GROUP BY rp."loyaltyProjectId", rp."earnedPoints", gu.email, eu.email, wu.address, tu."twitterUsername", du."discordUsername", pu.phone, tlu."telegramUsername", investor.id, experience_level.image;`;
 };
