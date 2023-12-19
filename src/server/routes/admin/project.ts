@@ -13,7 +13,7 @@ import {
   getInvitedUsersOfPartnerProject,
   inviteToPartnerProjectByEmail,
   leaveInvestorFromPartnerProjectByInvestorId,
-  removeInvestorFromPartnerProjectByInvestorId,
+  removeInvestorFromPartnerProjectByEmail,
   updatePartnerProject,
 } from '../../services/loyalty/partnerProject';
 import { fileUpload } from '../../middlewares/fileUpload';
@@ -100,7 +100,7 @@ project.post('/admin/project/:linkTitle/invite', authMiddleware, async (req, res
     const data: InvitesToPartnerProjectTypes.InviteToPartnerProjectDTO = req.body;
     const investorId = req['investorId'];
     await checkPartnerProjectOwnership(req.params.linkTitle, investorId, true);
-    const invitesToPartnerProject = await inviteToPartnerProjectByEmail(req.params.linkTitle, data);
+    const invitesToPartnerProject = await inviteToPartnerProjectByEmail(req.params.linkTitle, investorId, data);
     logger.info(req, { response: { invitesToPartnerProject } });
     res.send({ project: invitesToPartnerProject });
   } catch (error) {
@@ -138,15 +138,15 @@ project.get('/admin/project/:linkTitle/invited-users', authMiddleware, async (re
   }
 });
 
-project.delete('/admin/project/:linkTitle/remove-invited-user/:investorId', authMiddleware, async (req, res, next) => {
+project.delete('/admin/project/:linkTitle/remove-invited-user/:email', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'];
     const partnerProject = await checkPartnerProjectOwnership(req.params.linkTitle, investorId, true);
     if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no project');
 
-    const invitesToPartnerProject = await removeInvestorFromPartnerProjectByInvestorId(
+    const invitesToPartnerProject = await removeInvestorFromPartnerProjectByEmail(
       req.params.linkTitle,
-      +req.params.investorId as number,
+      req.params.email as string,
     );
     logger.info(req, { response: { invitesToPartnerProject } });
     res.send(invitesToPartnerProject);

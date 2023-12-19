@@ -7,7 +7,6 @@ import {
 } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { checkPartnerProjectOwnership } from '../../services/loyalty/partnerProject';
 import {
-  checkLoyaltyProjectExistsByLinkTitle,
   checkLoyaltyProjectOwnership,
   createLoyaltyProject,
   deleteById,
@@ -148,7 +147,7 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
       data.linkTitle += '-' + shortId;
     }
 
-    const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
+    const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId, true);
     const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
     logger.info(req, { response: { loyaltyProject } });

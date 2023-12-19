@@ -1,6 +1,6 @@
 import { PartnerProject } from '../../../db/entity';
 import { Logger } from '../logger';
-import { googleUserModel, partnerProjectModel, taskProgressModel } from '../../../db/models';
+import { investorModel, partnerProjectModel, taskProgressModel } from '../../../db/models';
 import { PartnerProjectBaseInfo } from '../../../db/types/interfaces/partnerProject';
 import { getLocalization } from '../localization';
 import { getConfig } from '../../config';
@@ -15,7 +15,7 @@ import { ImageDto } from '../../../db/types/interfaces/ImageDto';
 import { invitesToPartnerProjectModel } from '../../../db/models/invitesToPartnerProject.model';
 import { InvitesToPartnerProjectTypes } from '../../../db/types/interfaces/invitesToPartnerProject.types';
 import { InvitesToPartnerProject } from '../../../db/entity/InvitesToPartnerProject';
-import { getUserByEmail, getUserEmailByInvestorId } from '../profiles';
+import { getUserByEmail } from '../profiles';
 import { sendGridApiService } from '../apis/sendGridApiService';
 
 const log = new Logger();
@@ -124,12 +124,15 @@ export const checkPartnerProjectOwnership = async (
           linkTitle: partnerProjectLinkTitle,
         },
       },
+      relations: ['partnerProject'],
     });
     if (partnerProjectByInvite) {
       return partnerProjectByInvite.partnerProject;
     }
     throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Partner project not found');
   }
+
+  if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Partner project not found');
 
   return partnerProject;
 };
@@ -203,10 +206,19 @@ export const getInviteByInviteId = async (id: number) => {
   };
 };
 
+export const checkNotSelfInvite = async (investorId: number, email: string) => {
+  const fullInvestor = await investorModel.getInvestorProfileInfo(investorId);
+  if (fullInvestor.emailUser && fullInvestor.emailUser?.email.toLowerCase() === email.toLowerCase()) return false;
+  if (fullInvestor.googleUser && fullInvestor.googleUser.email.toLowerCase() === email.toLowerCase()) return false;
+  return true;
+};
+
 export const inviteToPartnerProjectByEmail = async (
   linkTitle: string,
+  investorId: number,
   { email }: InvitesToPartnerProjectTypes.InviteToPartnerProjectDTO,
 ): Promise<InvitesToPartnerProject | undefined> => {
+  if (!(await checkNotSelfInvite(investorId, email))) return;
   const partnerProject = await partnerProjectModel.getByLinkTitle(linkTitle);
   if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
 
@@ -289,21 +301,14 @@ export const getInvitedUsersOfPartnerProject = async (linkTitle: string) => {
   );
 };
 
-export const removeInvestorFromPartnerProjectByInvestorId = async (
+export const removeInvestorFromPartnerProjectByEmail = async (
   linkTitle: string,
-  investorId: number,
+  email: string,
 ): Promise<InvitesToPartnerProject | undefined> => {
   const partnerProject = await partnerProjectModel.getByLinkTitle(linkTitle);
   if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
 
-  const invite = await invitesToPartnerProjectModel.findOne({
-    where: {
-      investorId,
-      partnerProject: {
-        id: partnerProject.id,
-      },
-    },
-  });
+  const invite = await invitesToPartnerProjectModel.getByEmail(email);
 
   if (!invite) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'You are not invited to this project');
 
