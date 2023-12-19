@@ -202,7 +202,7 @@ export const getInviteByInviteId = async (id: number) => {
 
   return {
     ...invite,
-    flow: invite.investor ? 'login' : 'signUp',
+    flow: (await getUserByEmail(invite.email.toLowerCase())) ? 'login' : 'signUp',
   };
 };
 
