@@ -6,14 +6,14 @@ const {
   SENDGRID_EMAIL,
   SENDGRID_EMAIL_TEMPLATE_ID_CONFIRM_REGISTRATION,
   SENDGRID_EMAIL_TEMPLATE_ID_INVITE_TO_PARTNER_PROJECT,
-  APP_HOST,
+  FRONTEND_DOMAIN,
 } = getConfig();
 const sendGridClient = new MailService();
 sendGridClient.setApiKey(SENDGRID_API_KEY);
 
 class SendGridApiService {
   async sendInviteToPartnerProject(to: string, projectName: string, inviteId: number) {
-    const link = `${APP_HOST}?inviteToPartnerProjectId=${inviteId}&email=${to}`;
+    const link = `${FRONTEND_DOMAIN}?inviteToPartnerProjectId=${inviteId}&email=${to}`;
     const msg = {
       to,
       from: SENDGRID_EMAIL,
