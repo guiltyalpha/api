@@ -199,7 +199,6 @@ export const getInviteByInviteId = async (id: number) => {
 
   return {
     ...invite,
-    isGmail: !!invite.investor.googleUser,
     flow: invite.investor ? 'login' : 'signUp',
   };
 };

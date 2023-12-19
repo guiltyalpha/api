@@ -18,6 +18,11 @@ import { validateReferralCode } from '../referralProfile';
 import { taskProgressModel } from '../../../db/models';
 import { verifyReCaptcha } from '../recaptcha';
 import { addInvestorToInviteByEmail } from '../loyalty/partnerProject';
+import { getUpperCaseEntryType } from '../../helpers/entryValidator';
+import { EntryTypesEnum } from '../../../db/types/interfaces/entry';
+import { ExperienceTaskType } from '../../../db/types/interfaces/ExperienceDto';
+import { addExperience } from '../experience';
+import { NotificationsServerService } from '../notifications.service';
 const logger = new Logger();
 
 const { FRONTEND_DOMAIN, DISABLE_CAPTCHA } = getConfig();
@@ -124,4 +129,50 @@ export const registrationEmailConfirmEntryService = async (emailVerificationDto:
     log.error(`email user with id ${emailUserId} not found`);
     return { success: false };
   }
+};
+
+export const registrationEmailWithConfirmEntryService = async (emailEntryDto: EmailRegistrationDto) => {
+  let emailUser = await emailUserModel.getByEmail(emailEntryDto.email);
+
+  if (emailUser && emailUser.confirmed) {
+    throw new BadRequestError(BadRequestErrorKeys.UserAlreadyExist);
+  }
+
+  if (!emailUser) {
+    const password = await bcrypt.hash(emailEntryDto.password, 10);
+    emailUser = await emailUserModel.create({
+      email: emailEntryDto.email,
+      password,
+    });
+  }
+
+  log.info(`create new account via email, emailUserId: ${emailUser.id}`);
+
+  if (emailEntryDto.referralCode) {
+    const isValidReferralCode = await validateReferralCode(emailEntryDto.referralCode);
+    const isValidInviteCode = await taskProgressModel.getByInviteCode(emailEntryDto.referralCode);
+
+    if (emailEntryDto.referralCode && !isValidReferralCode && !isValidInviteCode) {
+      logger.warn(`Wrong referral code ${emailEntryDto}`);
+    }
+  }
+
+  const googleUser = await googleUserModel.getByEmail(emailUser?.email as string);
+  const investor = await createInvestor();
+  await addInvestorToInviteByEmail(emailUser.email, investor.id);
+  log.info(`create investor and referral profile  ${investor.id}`);
+
+  emailUser.confirmed = true;
+  emailUser.investor = googleUser ? googleUser.investor : investor;
+  emailUser.investorId = googleUser ? googleUser.investorId : investor.id;
+  await emailUserModel.update(emailUser);
+  log.info(`created investor: ${investor.id} for emailUserId: ${emailUser.id}`);
+
+  const upperCaseEntryType = getUpperCaseEntryType(EntryTypesEnum.Email);
+  const experienceTaskType: ExperienceTaskType = `registerWith${upperCaseEntryType}`;
+  await addExperience(investor.id, { experienceType: experienceTaskType });
+  await NotificationsServerService.addOnBoardingNotification(investor.id);
+  await NotificationsServerService.addExperienceNotification(investor.id);
+
+  return generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create);
 };
