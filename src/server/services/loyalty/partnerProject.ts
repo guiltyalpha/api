@@ -284,7 +284,7 @@ export const getInvitedUsersOfPartnerProject = async (linkTitle: string) => {
     invites.map(async (invite) => ({
       investorId: invite.investorId,
       status: invite.status,
-      email: await getUserEmailByInvestorId(invite.investorId).then((res) => (res ? res.email : '')),
+      email: invite.email,
     })),
   );
 };
