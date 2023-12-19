@@ -517,7 +517,6 @@ class ConfigDto {
   @IsNotEmpty()
   X5_RPC_URL: string;
 
-  // GOERLI
   @Expose()
   @IsString()
   @IsOptional()
@@ -527,6 +526,17 @@ class ConfigDto {
   @IsString()
   @IsOptional()
   X5_TREASURY: string;
+
+  // Aurora
+  @Expose()
+  @IsString()
+  @IsOptional()
+  X4E454152_SCAN_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  X4E454152_RPC_URL: string;
 
   @Expose()
   @IsString()
