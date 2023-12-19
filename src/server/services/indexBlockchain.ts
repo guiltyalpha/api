@@ -11,7 +11,7 @@ export const getTransactions = async (walletAddress, chainId) => {
   const network = constants.blockchain[chainId];
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   const { scanLink, apiKey } = network;
-  const url = `${scanLink}/api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${apiKey}`;
+  const url = `${scanLink}api?module=account&action=txlist&address=${walletAddress}&startblock=0&endblock=99999999&sort=asc&apikey=${apiKey}`;
 
   try {
     const response = await axios.get(url);
