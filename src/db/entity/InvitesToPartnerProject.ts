@@ -21,7 +21,7 @@ export class InvitesToPartnerProject {
   @JoinColumn()
   investor!: Investor;
   @Column({ nullable: true })
-  investorId!: number;
+  investorId!: null | number;
 
   @Column({ nullable: false })
   email!: string;
