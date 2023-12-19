@@ -17,9 +17,12 @@ export class InvitesToPartnerProject {
   @Column({ nullable: false })
   partnerProjectId: number;
 
-  @ManyToOne(() => Investor, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => Investor, { nullable: true, onDelete: 'CASCADE' })
   @JoinColumn()
   investor!: Investor;
-  @Column({ nullable: false })
+  @Column({ nullable: true })
   investorId!: number;
+
+  @Column({ nullable: false })
+  email!: string;
 }

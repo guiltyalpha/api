@@ -1,11 +1,32 @@
 import { MailService } from '@sendgrid/mail';
 import { getConfig } from '../../config';
 
-const { SENDGRID_API_KEY, SENDGRID_EMAIL, SENDGRID_EMAIL_TEMPLATE_ID_CONFIRM_REGISTRATION } = getConfig();
+const {
+  SENDGRID_API_KEY,
+  SENDGRID_EMAIL,
+  SENDGRID_EMAIL_TEMPLATE_ID_CONFIRM_REGISTRATION,
+  SENDGRID_EMAIL_TEMPLATE_ID_INVITE_TO_PARTNER_PROJECT,
+  APP_HOST,
+} = getConfig();
 const sendGridClient = new MailService();
 sendGridClient.setApiKey(SENDGRID_API_KEY);
 
 class SendGridApiService {
+  async sendInviteToPartnerProject(to: string, projectName: string, inviteId: number) {
+    const link = `${APP_HOST}?inviteToPartnerProjectId=${inviteId}&email=${to}`;
+    const msg = {
+      to,
+      from: SENDGRID_EMAIL,
+      templateId: SENDGRID_EMAIL_TEMPLATE_ID_INVITE_TO_PARTNER_PROJECT,
+      dynamicTemplateData: {
+        link,
+        projectName,
+      },
+    };
+
+    sendGridClient.send(msg);
+  }
+
   async sendToken(
     to: string,
     token: string,

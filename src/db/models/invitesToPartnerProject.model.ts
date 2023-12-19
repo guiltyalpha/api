@@ -8,6 +8,24 @@ export class InvitesToPartnerProjectModel extends BaseRepositoryService<InvitesT
     super(InvitesToPartnerProject);
   }
 
+  getByEmail(email: string) {
+    const query = this.repository
+      .createQueryBuilder('invitesToPartnerProject')
+      .where('LOWER(invitesToPartnerProject.email) = :email', { email: email.toLowerCase() });
+    return query.getOne();
+  }
+
+  getFullInfoById(id: number) {
+    const query = this.repository
+      .createQueryBuilder('invitesToPartnerProject')
+      .where('invitesToPartnerProject.id = :id', { id })
+      .leftJoinAndSelect('invitesToPartnerProject.partnerProject', 'partnerProject')
+      .leftJoinAndSelect('invitesToPartnerProject.investor', 'investor')
+      .leftJoinAndSelect('investor.emailUser', 'emailUser')
+      .leftJoinAndSelect('investor.googleUser', 'googleUser');
+    return query.getOne();
+  }
+
   getActiveInvitedInvestorsByProjectLinkTitle(partnerProjectId: number) {
     return this.repository.find({
       where: {

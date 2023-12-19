@@ -204,6 +204,11 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  SENDGRID_EMAIL_TEMPLATE_ID_INVITE_TO_PARTNER_PROJECT!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   MORALIS_WEB3_API_KEY: string;
 
   @Expose()

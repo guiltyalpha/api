@@ -1,6 +1,6 @@
 import { PartnerProject } from '../../../db/entity';
 import { Logger } from '../logger';
-import { partnerProjectModel, taskProgressModel } from '../../../db/models';
+import { googleUserModel, partnerProjectModel, taskProgressModel } from '../../../db/models';
 import { PartnerProjectBaseInfo } from '../../../db/types/interfaces/partnerProject';
 import { getLocalization } from '../localization';
 import { getConfig } from '../../config';
@@ -16,7 +16,7 @@ import { invitesToPartnerProjectModel } from '../../../db/models/invitesToPartne
 import { InvitesToPartnerProjectTypes } from '../../../db/types/interfaces/invitesToPartnerProject.types';
 import { InvitesToPartnerProject } from '../../../db/entity/InvitesToPartnerProject';
 import { getUserByEmail, getUserEmailByInvestorId } from '../profiles';
-import { twilioApiService } from '../apis/twilioApiService';
+import { sendGridApiService } from '../apis/sendGridApiService';
 
 const log = new Logger();
 
@@ -193,12 +193,15 @@ async function getPartnerProjectBaseInfo(
 }
 
 export const getInviteByInviteId = async (id: number) => {
-  return await invitesToPartnerProjectModel.findOne({
-    where: {
-      id,
-    },
-    relations: ['partnerProject'],
-  });
+  const invite = await invitesToPartnerProjectModel.getFullInfoById(id);
+
+  if (!invite) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Invite with id ${id} doesn't exist`);
+
+  return {
+    ...invite,
+    isGmail: !!invite.investor.googleUser,
+    flow: invite.investor ? 'login' : 'signUp',
+  };
 };
 
 export const inviteToPartnerProjectByEmail = async (
@@ -210,33 +213,50 @@ export const inviteToPartnerProjectByEmail = async (
 
   const emailUser = await getUserByEmail(email);
 
-  if (!emailUser) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User not found');
-  if (!emailUser.investorId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'User not complete registration');
-
-  try {
-    await twilioApiService.sendCustomMessageToEmail(email, `Invite to project ${partnerProject.name}`);
-  } catch (e) {
-    log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
+  if (!emailUser) {
+    const invite = (await invitesToPartnerProjectModel.create({
+      status: 'pending',
+      partnerProjectId: partnerProject.id,
+      email,
+    })) as InvitesToPartnerProject;
+    try {
+      await sendGridApiService.sendInviteToPartnerProject(email, partnerProject.name, invite.id);
+      return invite;
+    } catch (e) {
+      console.log('Error on inviteToPartnerProjectByEmail: ', e);
+      log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
+      return invite;
+    }
   }
-  const invite = await invitesToPartnerProjectModel.findOne({
+
+  let invite = await invitesToPartnerProjectModel.findOne({
     where: {
       investorId: emailUser.investorId,
       partnerProjectId: partnerProject.id,
     },
   });
 
-  if (invite) {
+  if (!invite) {
+    invite = await invitesToPartnerProjectModel.create({
+      status: 'pending',
+      investorId: emailUser.investorId,
+      partnerProjectId: partnerProject.id,
+      email,
+    });
+  } else {
     if (invite.status === 'accepted' || invite.status === 'pending') return invite;
     return await invitesToPartnerProjectModel.update(invite.id as number, {
       status: 'pending',
     });
   }
 
-  return await invitesToPartnerProjectModel.create({
-    status: 'pending',
-    investorId: emailUser.investorId,
-    partnerProjectId: partnerProject.id,
-  });
+  try {
+    await sendGridApiService.sendInviteToPartnerProject(email, partnerProject.name, invite?.id as number);
+  } catch (e) {
+    log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
+  }
+
+  return invite;
 };
 
 export const leaveInvestorFromPartnerProjectByInvestorId = async (
@@ -341,4 +361,14 @@ export const declineInviteToPartnerProject = async (projectId: number, investorI
   });
 };
 
-export const inviteToPartnerProjectNotRegisteredUser = async () => {};
+export const inviteToPartnerProjectNotRegisteredUser = async (email: string) => {
+  // return await sendGridApiService.sendInviteToPartnerProject(email, 'Invite to project');
+};
+
+export const addInvestorToInviteByEmail = async (email: string, investorId: number) => {
+  const invite = await invitesToPartnerProjectModel.getByEmail(email);
+  if (!invite) return;
+  return invitesToPartnerProjectModel.update(invite.id, {
+    investorId,
+  });
+};
