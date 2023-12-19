@@ -6,7 +6,7 @@ export class addEmailColumnToInviteToPartnerProject1702958331225 implements Migr
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`ALTER TABLE "invites_to_partner_project" ADD "email" character varying NOT NULL`);
     await queryRunner.query(
-      `ALTER TABLE "f" DROP CONSTRAINT "FK_5f168969bfd5537398d3c56734b"`,
+      `ALTER TABLE "invites_to_partner_project" DROP CONSTRAINT "FK_5f168969bfd5537398d3c56734b"`,
     );
     await queryRunner.query(`ALTER TABLE "invites_to_partner_project" ALTER COLUMN "investorId" DROP NOT NULL`);
     await queryRunner.query(
