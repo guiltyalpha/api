@@ -5,6 +5,7 @@ import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { createInvestor } from '../investor';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { emailUserModel } from '../../../db/models/emailUserModel';
+import { addInvestorToInviteByEmail } from '../loyalty/partnerProject';
 
 export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
   const googleOauthData = await googleApiService.fetchAccessTokenAndUser(googleEntryDto.code);
@@ -49,6 +50,8 @@ export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
   }
 
   const investor = await createInvestor();
+
+  await addInvestorToInviteByEmail(googleOauthData.email, investor.id);
 
   const googleUser = await googleUserModel.create({
     investorId: investor.id,

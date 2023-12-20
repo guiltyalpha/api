@@ -4,32 +4,48 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
       tp."loyaltyProjectId",
       tp."investorId",
       SUM(tp."earnedPoints") AS "earnedPoints",
+      MAX(lr."endPlace") as "maxEndPlace",
+      MIN(lr."startPlace") as "minStartPlace",
       ROW_NUMBER() OVER (
         PARTITION BY tp."loyaltyProjectId"
         ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
       ) AS "place"
     FROM task_progress AS tp
+    JOIN loyalty_reward lr ON tp."loyaltyProjectId" = lr."loyaltyProjectId"
     WHERE tp."earnedPoints" > 0 AND tp."loyaltyProjectId" = ${questId}
     GROUP BY tp."loyaltyProjectId", tp."investorId"
   )
   
   SELECT
     rp."loyaltyProjectId",
-    rp."investorId",
     rp."earnedPoints",
     rp."place",
-    lr.*,
+    rp."minStartPlace",
+    rp."maxEndPlace",
+    jsonb_agg(lr) AS "rewards",
     gu.email as "emailUserEmail",
     eu.email as "googleUserEmail",
     wu.address as "walletAddress",
-    investor.*
+    tu."twitterUsername" as "twitterUsername",
+    du."discordUsername" as "discordUsername",
+    pu.phone as "phone",
+    tlu."telegramUsername" as "telegramUsername",
+    investor.id as "investorId",
+    investor.*,
+    experience_level.image as "experienceLevelImage"
   FROM RankedPoints rp
-  JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId" AND lr."startPlace" <= rp."place" AND lr."endPlace" >= rp."place"
-  JOIN contract ON lr."contractId" = contract."id"
   LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
   LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
   LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"
-  LEFT JOIN investor ON investor."id" = rp."investorId"`;
+  LEFT JOIN twitter_user tu ON tu."investorId" = rp."investorId"
+  LEFT JOIN discord_token du ON du."investorId" = rp."investorId"
+  LEFT JOIN phone_user pu ON pu."investorId" = rp."investorId"
+  LEFT JOIN telegram_user tlu ON tlu."investorId" = rp."investorId"
+  LEFT JOIN investor ON investor."id" = rp."investorId"
+  LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"
+  LEFT JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
+  WHERE rp."place" <= rp."maxEndPlace" AND rp."place" >= rp."minStartPlace"
+  GROUP BY rp."place", rp."minStartPlace", rp."maxEndPlace", rp."loyaltyProjectId", rp."earnedPoints", gu.email, eu.email, wu.address, tu."twitterUsername", du."discordUsername", pu.phone, tlu."telegramUsername", investor.id, experience_level.image;`;
 };
 
 export const getLuckyDrawWinnersByQuestId = function (questId: number) {
@@ -48,19 +64,72 @@ export const getLuckyDrawWinnersByQuestId = function (questId: number) {
 )
 SELECT
     rp."loyaltyProjectId",
-    rp."investorId",
     rp."earnedPoints",
-    lr.*,
+    jsonb_agg(lr) AS "rewards",
     gu.email as "emailUserEmail",
     eu.email as "googleUserEmail",
     wu.address as "walletAddress",
-    investor.*
+    tu."twitterUsername" as "twitterUsername",
+    du."discordUsername" as "discordUsername",
+    pu.phone as "phone",
+    tlu."telegramUsername" as "telegramUsername",
+    investor.id as "investorId",
+    investor.*,
+    experience_level.image as "experienceLevelImage"
 FROM RankedPoints rp
-JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
 LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
 LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
-LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId",
-LEFT JOIN investor ON investor."id" = rp."investorId"`;
+LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"
+LEFT JOIN twitter_user tu ON tu."investorId" = rp."investorId"
+LEFT JOIN discord_token du ON du."investorId" = rp."investorId"
+LEFT JOIN phone_user pu ON pu."investorId" = rp."investorId"
+LEFT JOIN telegram_user tlu ON tlu."investorId" = rp."investorId"
+LEFT JOIN investor ON investor."id" = rp."investorId"
+LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"
+INNER JOIN lucky_draw_progress ON lucky_draw_progress."investorId" = investor."id" AND lucky_draw_progress."loyaltyProjectId" = rp."loyaltyProjectId"
+LEFT JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
+GROUP BY rp."loyaltyProjectId", rp."earnedPoints", gu.email, eu.email, wu.address, tu."twitterUsername", du."discordUsername", pu.phone, tlu."telegramUsername", investor.id, experience_level.image;`;
+};
+
+export const getParticipantsByQuestId = function (questId: number) {
+  return `WITH RankedPoints AS (
+    SELECT
+      tp."loyaltyProjectId",
+      tp."investorId",
+      SUM(tp."earnedPoints") AS "earnedPoints",
+      ROW_NUMBER() OVER (
+        PARTITION BY tp."loyaltyProjectId"
+        ORDER BY SUM(tp."earnedPoints") DESC, MAX(tp."completedAt") ASC, MAX(tp."createdDate") ASC
+      ) AS "place"
+    FROM task_progress AS tp
+    WHERE tp."earnedPoints" > 0 AND tp."loyaltyProjectId" = ${questId}
+    GROUP BY tp."loyaltyProjectId", tp."investorId"
+  )
+  
+  SELECT
+    rp."loyaltyProjectId",
+    rp."earnedPoints",
+    rp."place",
+    gu.email as "emailUserEmail",
+    eu.email as "googleUserEmail",
+    wu.address as "walletAddress",
+    tu."twitterUsername" as "twitterUsername",
+    du."discordUsername" as "discordUsername",
+    pu.phone as "phone",
+    tlu."telegramUsername" as "telegramUsername",
+    investor.id as "investorId",
+    investor.*,
+    experience_level.image as "experienceLevelImage"
+  FROM RankedPoints rp
+  LEFT JOIN google_user gu ON gu."investorId" = rp."investorId"
+  LEFT JOIN email_user eu ON eu."investorId" = rp."investorId"
+  LEFT JOIN wallet_user wu ON wu."investorId" = rp."investorId"
+  LEFT JOIN twitter_user tu ON tu."investorId" = rp."investorId"
+  LEFT JOIN discord_token du ON du."investorId" = rp."investorId"
+  LEFT JOIN phone_user pu ON pu."investorId" = rp."investorId"
+  LEFT JOIN telegram_user tlu ON tlu."investorId" = rp."investorId"
+  LEFT JOIN investor ON investor."id" = rp."investorId"
+  LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"`;
 };
 
 export const generateGetQuests = function (

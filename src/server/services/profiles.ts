@@ -6,7 +6,7 @@ import { LoyaltyTaskType, ProfileLoyaltyProjectFilterOptions } from '../../db/ty
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
-import { investorModel, loyaltyProjectModel } from '../../db/models';
+import { emailUserModel, googleUserModel, investorModel, loyaltyProjectModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
 import { getConcurentVisitCount } from './experience';
 import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
@@ -243,4 +243,32 @@ export const createUserModalSettingsByTypeAndInvestorId = (type: UserModalSettin
     investorId,
     type,
   });
+};
+
+export const getUserEmailByInvestorId = async (investorId: number) => {
+  const googleUser = await googleUserModel.getByInvestorId(investorId);
+  if (googleUser) {
+    return googleUser;
+  }
+
+  const emailUser = await emailUserModel.getByInvestorId(investorId);
+  if (emailUser) {
+    return emailUser;
+  }
+
+  return null;
+};
+
+export const getUserByEmail = async (email: string) => {
+  const googleUser = await googleUserModel.getByEmail(email);
+  if (googleUser) {
+    return googleUser;
+  }
+
+  const emailUser = await emailUserModel.getByEmail(email);
+  if (emailUser) {
+    return emailUser;
+  }
+
+  return null;
 };
