@@ -440,6 +440,7 @@ export const subtractInviteTaskPoints = async (
   } else if (type === 'twitter') {
     taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
       LoyaltyTaskType.TweetTwitter,
+      LoyaltyTaskType.LikeTweetTwitter,
       LoyaltyTaskType.FollowTwitter,
       LoyaltyTaskType.ReTweetQuoteTwitter,
       LoyaltyTaskType.ReTweetTwitter,
