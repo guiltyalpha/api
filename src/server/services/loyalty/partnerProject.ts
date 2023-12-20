@@ -229,7 +229,6 @@ export const inviteToPartnerProjectByEmail = async (
       status: 'pending',
       partnerProjectId: partnerProject.id,
       email,
-      investorId: investorId || null,
     })) as InvitesToPartnerProject;
     try {
       await sendInvite(email, partnerProject.name, invite.id);
