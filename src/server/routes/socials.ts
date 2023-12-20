@@ -59,9 +59,6 @@ socials.get('/socials/telegram/verify', authMiddleware, async (req, res, next) =
 
 socials.post('/socials/:socialsType/disconnect', authMiddleware, async (req, res, next) => {
   try {
-    const results = await disconnectSocials(req.params.socialsType as SocialTypesEnum, req['investorId'] as number);
-    logger.info(req, { response: { results } });
-
     if (req.params.socialsType == SocialTypesEnum.Telegram) {
       await subtractExperiencePoints(req['investorId'] as number, 'discord');
       await subtractInviteTaskPoints(req['investorId'] as number, 'discord');
@@ -69,6 +66,9 @@ socials.post('/socials/:socialsType/disconnect', authMiddleware, async (req, res
       await subtractExperiencePoints(req['investorId'] as number, 'telegram');
       await subtractInviteTaskPoints(req['investorId'] as number, 'telegram');
     }
+
+    const results = await disconnectSocials(req.params.socialsType as SocialTypesEnum, req['investorId'] as number);
+    logger.info(req, { response: { results } });
 
     res.send(results);
   } catch (error) {
