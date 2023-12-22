@@ -32,6 +32,7 @@ export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
     visits: questVisits.data.visits ? questVisits.data.visits : 0,
     participants,
     geography: countryVisits.data,
+    questType: quest.projectType,
   };
 };
 
