@@ -445,6 +445,7 @@ export const subtractInviteTaskPoints = async (
       LoyaltyTaskType.ReTweetQuoteTwitter,
       LoyaltyTaskType.ReTweetTwitter,
       LoyaltyTaskType.MentionTwitter,
+      LoyaltyTaskType.CommentTweetTwitter,
     ]);
   } else if (type === 'telegram') {
     taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
