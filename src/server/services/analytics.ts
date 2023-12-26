@@ -162,6 +162,7 @@ export const getQuestEligibleUsersAnalytics = async ({ questLinkTitle, username 
       eligibleUsers.push({
         ...elem,
         emailUserEmail: encrypt.from(elem.emailUserEmail),
+        googleUserEmail: encrypt.from(elem.googleUserEmail),
         walletAddress: encrypt.from(elem.walletAddress),
         isClaimed: false,
       });
@@ -169,6 +170,7 @@ export const getQuestEligibleUsersAnalytics = async ({ questLinkTitle, username 
       eligibleUsers.push({
         ...elem,
         emailUserEmail: encrypt.from(elem.emailUserEmail),
+        googleUserEmail: encrypt.from(elem.googleUserEmail),
         walletAddress: encrypt.from(elem.walletAddress),
         isClaimed: false,
       });
