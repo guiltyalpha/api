@@ -27,20 +27,10 @@ class SendGridApiService {
     sendGridClient.send(msg);
   }
 
-  async sendToken(
-    to: string,
-    token: string,
-    frontendDomain: string,
-    referralCode: string,
-    redirectUrl: string,
-    isValidReferralCode: boolean,
-  ) {
+  async sendToken(to: string, token: string, frontendDomain: string, referralCode: string, redirectUrl: string) {
     let link = `${frontendDomain}verify-email?token=${token}&email=${to}&redirect=${redirectUrl}`;
-    if (referralCode && isValidReferralCode) {
-      link = link + `&referral_code=${referralCode}`;
-    }
 
-    if (referralCode && !isValidReferralCode) {
+    if (referralCode) {
       link = link + `&quest_referral_code=${referralCode}`;
     }
 

@@ -32,9 +32,7 @@ export interface ResponseInvestorAnalyticsInfoDto {
   totalQuests: number;
   investorCreatingTime: number;
   investorId: number;
-  isReferral: boolean;
   username: string | null;
-  referrerCode: string | null;
   experienceLevel: ExperienceLevel | null;
   isNewNotificationsExist: boolean;
   pendingInvitesToPartnerProject: InvitesToPartnerProject[];
@@ -50,11 +48,6 @@ export interface ResponseInvestorProfileDto {
     phone: string | null;
     google: string | null;
   };
-  referralInfo: {
-    referralProfit: number;
-    claimableReferralProfit: number;
-    referralCode: string;
-  } | null;
   questInfo: {
     questProfit: number;
     completedQuests: CompletedQuest[];
