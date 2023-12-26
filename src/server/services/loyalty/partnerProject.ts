@@ -74,7 +74,8 @@ export const updatePartnerProject = async (
   linkTitle: string,
 ) => {
   log.info(`updatePartnerProject ${{ data, investorId, linkTitle }}`);
-  const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
+
+  const partnerProject = await getPartnerProjectByLinkTitleAndInvestorId(linkTitle, investorId);
 
   if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Project doesn't exist`);
 
@@ -106,7 +107,7 @@ export const updatePartnerProject = async (
 
   const newPartnerProject = await partnerProjectModel.getByLinkTitle(updatedProject.linkTitle);
 
-  return getPartnerProjectBaseInfo(newPartnerProject);
+  return getPartnerProjectBaseInfo(newPartnerProject, undefined, partnerProject.isDelegated);
 };
 
 export const checkPartnerProjectOwnership = async (
@@ -163,6 +164,7 @@ export const getInvestorPartnerProjects = async (investorId: number) => {
 async function getPartnerProjectBaseInfo(
   partnerProject: PartnerProject,
   language?: string,
+  isDelegated?: boolean,
 ): Promise<PartnerProjectBaseInfo> {
   const result: PartnerProjectBaseInfo = {
     linkTitle: partnerProject.linkTitle,
@@ -181,6 +183,7 @@ async function getPartnerProjectBaseInfo(
     participants: 0,
     createdAt: null,
     quests: [],
+    isDelegated: !!isDelegated,
   };
 
   result.participants = await taskProgressModel.getPartnerProjectParticipants(partnerProject.id);
@@ -318,7 +321,6 @@ export const removeInvestorFromPartnerProjectByEmail = async (
 };
 
 export const getPendingInvitesByInvestorId = async (investorId: number) => {
-  console.log('investorId', investorId);
   return await invitesToPartnerProjectModel.findAll({
     where: {
       investorId,
@@ -375,4 +377,27 @@ const sendInvite = async (email: string, partnerProjectName: string, id: number)
   } catch (e) {
     log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
   }
+};
+
+const getPartnerProjectByLinkTitleAndInvestorId = async (linkTitle: string, investorId: number) => {
+  let partnerProject: any = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
+  if (!partnerProject) {
+    partnerProject = await invitesToPartnerProjectModel
+      .findOne({
+        where: {
+          investorId,
+          partnerProject: {
+            linkTitle,
+          },
+        },
+        relations: ['partnerProject'],
+      })
+      .then((invite) => ({
+        ...invite?.partnerProject,
+        isDelegated: true,
+      }));
+  }
+
+  if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
+  return partnerProject;
 };

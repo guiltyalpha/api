@@ -61,7 +61,7 @@ export const getProfileFilterOptions = (query: IGetProfileFilterOptionsQuery): P
           .split(',')
           .map((value) => `'${value}'`)
           .join(',')
-      : `'scoreboard','guaranteed','luckydraw'`,
+      : `'scoreboard','guaranteed','luckyDraw'`,
   };
 
   const stringPage = query.page;

@@ -32,6 +32,7 @@ export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
     visits: questVisits.data.visits ? questVisits.data.visits : 0,
     participants,
     geography: countryVisits.data,
+    questType: quest.projectType,
   };
 };
 
@@ -105,11 +106,20 @@ export const getQuestWinnersAnalytics = async ({ questLinkTitle, username }) => 
 
   const winners = await Promise.all(
     result.map(async (user) => {
+      const rewardsHash = {};
+      for (const reward of user.rewards) {
+        for (const contract of user.ct) {
+          if (reward.contractId == contract.id) {
+            rewardsHash[reward.id] = contract;
+          }
+        }
+      }
+
       let isClaimed = true;
       for (const reward of user.rewards) {
         try {
           isClaimed = !!(await getClaimingStatus(
-            reward.contractId,
+            rewardsHash[reward.id].chainId,
             reward.loyaltyProjectId || 0,
             reward.id,
             reward.investorId,
@@ -161,6 +171,7 @@ export const getQuestEligibleUsersAnalytics = async ({ questLinkTitle, username 
       eligibleUsers.push({
         ...elem,
         emailUserEmail: encrypt.from(elem.emailUserEmail),
+        googleUserEmail: encrypt.from(elem.googleUserEmail),
         walletAddress: encrypt.from(elem.walletAddress),
         isClaimed: false,
       });
@@ -168,6 +179,7 @@ export const getQuestEligibleUsersAnalytics = async ({ questLinkTitle, username 
       eligibleUsers.push({
         ...elem,
         emailUserEmail: encrypt.from(elem.emailUserEmail),
+        googleUserEmail: encrypt.from(elem.googleUserEmail),
         walletAddress: encrypt.from(elem.walletAddress),
         isClaimed: false,
       });
