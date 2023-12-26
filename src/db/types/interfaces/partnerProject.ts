@@ -1,4 +1,4 @@
-import { PartnerProject } from '../../entity';
+import { LoyaltyProject, PartnerProject } from '../../entity';
 
 export interface PartnerProjectBaseInfo {
   linkTitle: PartnerProject['linkTitle'];
@@ -10,4 +10,6 @@ export interface PartnerProjectBaseInfo {
   socialDescription: PartnerProject['socialDescription'];
   participants: number;
   createdAt: Date | null;
+  quests?: LoyaltyProject[];
+  isDelegated?: boolean;
 }

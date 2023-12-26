@@ -25,7 +25,7 @@ class PartnerProjectModel {
       .createQueryBuilder('partnerProject')
       .where('partnerProject.linkTitle = :linkTitle', { linkTitle })
       .andWhere('partnerProject.investorId = :investorId', { investorId })
-      .getOneOrFail();
+      .getOne();
   }
 
   getByInvestorId(investorId: number) {

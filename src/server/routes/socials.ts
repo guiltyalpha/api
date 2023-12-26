@@ -24,7 +24,7 @@ socials.post('/socials/:socialsType/confirm', async (req, res, next) => {
   try {
     const oauthDto = await socialsBodyValidator(req.params.socialsType as SocialTypesEnum, req.body);
 
-    const apiKey = req.headers['bot_access_token'];
+    const apiKey = req.query['bot_access_token'];
 
     const results = await confirmSocials(
       req.params.socialsType as SocialTypesEnum,
@@ -59,10 +59,10 @@ socials.get('/socials/telegram/verify', authMiddleware, async (req, res, next) =
 
 socials.post('/socials/:socialsType/disconnect', authMiddleware, async (req, res, next) => {
   try {
-    if (req.params.socialsType == SocialTypesEnum.Telegram) {
+    if (req.params.socialsType == SocialTypesEnum.Discord) {
       await subtractExperiencePoints(req['investorId'] as number, 'discord');
       await subtractInviteTaskPoints(req['investorId'] as number, 'discord');
-    } else if (req.params.socialsType == SocialTypesEnum.Discord) {
+    } else if (req.params.socialsType == SocialTypesEnum.Telegram) {
       await subtractExperiencePoints(req['investorId'] as number, 'telegram');
       await subtractInviteTaskPoints(req['investorId'] as number, 'telegram');
     }

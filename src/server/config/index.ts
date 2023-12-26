@@ -204,6 +204,11 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  SENDGRID_EMAIL_TEMPLATE_ID_INVITE_TO_PARTNER_PROJECT!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   MORALIS_WEB3_API_KEY: string;
 
   @Expose()
@@ -512,7 +517,6 @@ class ConfigDto {
   @IsNotEmpty()
   X5_RPC_URL: string;
 
-  // GOERLI
   @Expose()
   @IsString()
   @IsOptional()
@@ -522,6 +526,17 @@ class ConfigDto {
   @IsString()
   @IsOptional()
   X5_TREASURY: string;
+
+  // Aurora
+  @Expose()
+  @IsString()
+  @IsOptional()
+  X4E454152_SCAN_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  X4E454152_RPC_URL: string;
 
   @Expose()
   @IsString()

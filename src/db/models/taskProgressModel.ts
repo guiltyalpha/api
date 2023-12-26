@@ -335,16 +335,16 @@ export class TaskProgressModel {
     return data as { id: number; title: string; completionCount: number }[];
   }
 
-  async getTasksCompletionByDates(loyaltyProjectId: number, start: number, end: number) {
+  async getTasksCompletionByDates(loyaltyProjectId: number, startDate: Date, endDate: Date) {
     const manager = getManager();
 
     const data = await manager.query(GET_TASKS_COMPLETION_BY_DATES, [
       loyaltyProjectId,
-      new Date(start).toUTCString(),
-      new Date(end).toUTCString(),
+      new Date(startDate).toUTCString(),
+      new Date(endDate).toUTCString(),
     ]);
 
-    return data as { id: number; title: string; completionCount: number }[];
+    return data as { id: number; title: string; completionCount: number; total: number }[];
   }
 
   getWithUniqueLoyaltyProjectIds(investorId: number) {

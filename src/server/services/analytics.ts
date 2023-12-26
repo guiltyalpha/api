@@ -4,10 +4,14 @@ import { getConfig } from '../config';
 import { taskProgressModel } from '../../db/models/taskProgressModel';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { getManager } from 'typeorm';
-import { getLuckyDrawWinnersByQuestId, getScoreboardWinnersByQuestId } from '../../db/queries/getAllQuestsByInvestor';
+import {
+  getLuckyDrawWinnersByQuestId,
+  getParticipantsByQuestId,
+  getScoreboardWinnersByQuestId,
+} from '../../db/queries/getAllQuestsByInvestor';
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
-import { decryptData } from '../../db/helpers/crypto';
 import { encrypt } from '../../db/helpers';
+import { QuestType } from '../../db/types/interfaces/loyalty';
 const config = getConfig();
 
 export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
@@ -16,8 +20,8 @@ export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
   const countryVisits = await axios.get(
     `${config.ANALYTICS_DOMAIN}/api/events/countries?page_path=/quest/${questLinkTitle}`,
   );
-  const visitsCountByInvestor = await axios.get(
-    `${config.ANALYTICS_DOMAIN}/api/events/visits?page_path=/quest/${questLinkTitle}&investor_id=${investorId}`,
+  const questVisits = await axios.get(
+    `${config.ANALYTICS_DOMAIN}/api/events/visits?page_path=/quest/${questLinkTitle}`,
   );
 
   const participants = await taskProgressModel.getParticipants(quest.id);
@@ -25,7 +29,7 @@ export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
   return {
     linkTitle: quest.linkTitle,
     title: quest.title,
-    visits: visitsCountByInvestor.data,
+    visits: questVisits.data.visits ? questVisits.data.visits : 0,
     participants,
     geography: countryVisits.data,
   };
@@ -76,48 +80,111 @@ export const getTasksCompletionByDates = async ({
   end,
 }: {
   loyaltyProjectLinkTitle: string;
-  start?: number;
-  end?: number;
+  start?: string;
+  end?: string;
 }) => {
   const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectLinkTitle);
 
   if (!loyaltyProject) throw new NotFoundError(NotFoundErrorKeys.NotFound);
 
-  const startDate = start || new Date(loyaltyProject.startAt).getTime();
+  const startDate = start && !isNaN(Number(start)) ? new Date(Number(start)) : new Date(loyaltyProject.startAt);
 
-  const endDate = end || new Date(loyaltyProject.endAt).getTime();
+  const endDate = end && !isNaN(Number(end)) ? new Date(Number(end)) : new Date(loyaltyProject.endAt);
 
   return taskProgressModel.getTasksCompletionByDates(loyaltyProject.id, startDate, endDate);
 };
 
-export const getQuestWinnersAnalytics = async ({ questLinkTitle }) => {
+export const getQuestWinnersAnalytics = async ({ questLinkTitle, username }) => {
   const manager = getManager();
   const quest = await loyaltyProjectModel.getByLinkTitle(questLinkTitle);
 
   const result =
-    quest.projectType == 'scoreboard'
-      ? await manager.query(getScoreboardWinnersByQuestId(quest.id))
-      : await manager.query(getLuckyDrawWinnersByQuestId(quest.id));
+    quest.projectType == 'luckyDraw'
+      ? await manager.query(getLuckyDrawWinnersByQuestId(quest.id))
+      : await manager.query(getScoreboardWinnersByQuestId(quest.id));
 
   const winners = await Promise.all(
-    result.map(async (elem) => {
-      try {
-        return {
-          ...elem,
-          emailUserEmail: encrypt.from(elem.emailUserEmail),
-          walletAddress: encrypt.from(elem.walletAddress),
-          isClaimed: !!(await getClaimingStatus(elem.contractId, elem.loyaltyProjectId || 0, elem.id, elem.investorId)),
-        };
-      } catch (error) {
-        return {
-          ...elem,
-          emailUserEmail: encrypt.from(elem.emailUserEmail),
-          walletAddress: encrypt.from(elem.walletAddress),
-          isClaimed: false,
-        };
+    result.map(async (user) => {
+      let isClaimed = true;
+      for (const reward of user.rewards) {
+        try {
+          isClaimed = !!(await getClaimingStatus(
+            reward.contractId,
+            reward.loyaltyProjectId || 0,
+            reward.id,
+            reward.investorId,
+          ));
+        } catch (error) {
+          isClaimed = false;
+        }
+
+        if (!isClaimed) {
+          break;
+        }
       }
+
+      return {
+        ...user,
+        emailUserEmail: encrypt.from(user.emailUserEmail),
+        walletAddress: encrypt.from(user.walletAddress),
+        isClaimed,
+      };
     }),
   );
 
-  return winners;
+  const filteredWinners = winners.filter(
+    (item) =>
+      item.emailUserEmail == username ||
+      item.googleUserEmail == username ||
+      item.walletAddress == username ||
+      item.twitterUsername == username ||
+      item.discordUsername == username ||
+      item.phone == username ||
+      item.telegramUsername == username ||
+      item.username == username,
+  );
+
+  return filteredWinners;
+};
+
+export const getQuestEligibleUsersAnalytics = async ({ questLinkTitle, username }) => {
+  const manager = getManager();
+  const quest = await loyaltyProjectModel.getByLinkTitle(questLinkTitle);
+  const result = await manager.query(getParticipantsByQuestId(quest.id));
+
+  const eligibleUsers: any = [];
+  for (const elem of result) {
+    if (
+      (!quest || !quest.threshold ? 0 : quest.threshold) <= elem.earnedPoints &&
+      (quest.projectType == QuestType.Guaranteed || quest.projectType == QuestType.LuckyDraw)
+    ) {
+      eligibleUsers.push({
+        ...elem,
+        emailUserEmail: encrypt.from(elem.emailUserEmail),
+        walletAddress: encrypt.from(elem.walletAddress),
+        isClaimed: false,
+      });
+    } else if (quest.projectType == QuestType.Scoreboard) {
+      eligibleUsers.push({
+        ...elem,
+        emailUserEmail: encrypt.from(elem.emailUserEmail),
+        walletAddress: encrypt.from(elem.walletAddress),
+        isClaimed: false,
+      });
+    }
+  }
+
+  const filteredEligibleUsers = eligibleUsers.filter(
+    (item) =>
+      item.emailUserEmail == username ||
+      item.googleUserEmail == username ||
+      item.walletAddress == username ||
+      item.twitterUsername == username ||
+      item.discordUsername == username ||
+      item.phone == username ||
+      item.telegramUsername == username ||
+      item.username == username,
+  );
+
+  return filteredEligibleUsers;
 };

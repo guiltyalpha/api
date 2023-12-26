@@ -9,9 +9,13 @@ import {
   NotFoundErrorKeys,
 } from '../errors';
 import { loyaltyProjectModel } from '../../db/models';
-import { QuestStatus, QuestType } from '../../db/types/interfaces/loyalty';
+import { LoyaltyTaskType, QuestStatus, QuestType } from '../../db/types/interfaces/loyalty';
 import { getQuestParticipantsByLinkTitle } from '../../db/queries/internalAdmin';
 import { getManager } from 'typeorm';
+import { decryptData } from '../../db/helpers/crypto';
+import { loyaltyProject } from '../routes/loyalty/loyaltyProjects';
+import { loyaltyTaskModel } from '../../db/models/loyaltyTaskModel';
+import { loyaltyRewardModel } from '../../db/models/loyaltyRewardModel';
 
 const { FIREBASE_API_KEY } = getConfig();
 
@@ -79,6 +83,24 @@ export const updateQuest = async (
     throw new NotFoundError(NotFoundErrorKeys.NotFound);
   }
 
+  const questEndDate = new Date(endAt);
+
+  const claimingStartAt = new Date(questEndDate);
+  claimingStartAt.setDate(questEndDate.getDate() + 3);
+
+  const claimingEndAt = new Date(questEndDate);
+  claimingEndAt.setDate(questEndDate.getDate() + 30);
+
+  if (projectType == QuestType.LuckyDraw) {
+    const totalPoints = await loyaltyTaskModel.getTotalPointsByLoyaltyLinkTitle(quest.id);
+    quest.threshold = totalPoints;
+  }
+
+  if (projectType == QuestType.Guaranteed) {
+    const { startPlace, endPlace } = await loyaltyRewardModel.getPlacesByLoyaltyProject(quest.id);
+    quest.eligibleUsersCount = endPlace - startPlace + 1;
+  }
+
   return await loyaltyProjectModel.update({
     ...quest,
     visible,
@@ -89,6 +111,8 @@ export const updateQuest = async (
     questStatus,
     startAt,
     endAt,
+    claimingStartAt: startAt && endAt ? claimingStartAt : quest.claimingStartAt,
+    claimingEndAt: startAt && endAt ? claimingEndAt : quest.claimingEndAt,
   });
 };
 
@@ -103,7 +127,42 @@ export const getQuestParticipants = async (token: string, linkTitle: string) => 
   }
 
   const manager = getManager();
-  const result = await manager.query(getQuestParticipantsByLinkTitle, [quest.id]);
+  const queryResult = await manager.query(getQuestParticipantsByLinkTitle, [quest.id]);
+
+  const result: any = [];
+  for (const elem of queryResult) {
+    const { suggestionTasks, imageTasks, emailTasks, ...currElem } = elem;
+
+    for (let index = 0; index < suggestionTasks.length; index++) {
+      const { json, ...rest } = suggestionTasks[index];
+      currElem[suggestionTasks[index].title] = {
+        ...rest,
+        ...json,
+        type: LoyaltyTaskType.Suggestion,
+      };
+    }
+
+    for (let index = 0; index < imageTasks.length; index++) {
+      const { json, ...rest } = imageTasks[index];
+      currElem[imageTasks[index].title] = {
+        ...rest,
+        ...json,
+        type: LoyaltyTaskType.ImageUpload,
+      };
+    }
+
+    for (let index = 0; index < emailTasks.length; index++) {
+      const { json, ...rest } = emailTasks[index];
+      currElem[emailTasks[index].title] = {
+        ...json,
+        ...rest,
+        type: LoyaltyTaskType.Email,
+      };
+    }
+
+    currElem.address = elem.address ? decryptData(elem.address) : elem.address;
+    result.push(currElem);
+  }
 
   return result;
 };

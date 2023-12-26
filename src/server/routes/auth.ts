@@ -1,6 +1,12 @@
 import express from 'express';
 import { bodyValidator } from '../helpers';
-import { entryLogin, entrySignUp, entryRefreshToken } from '../services/entry';
+import {
+  entryLogin,
+  entrySignUp,
+  entryRefreshToken,
+  registerByInviteToPartnerProject,
+  loginByInviteToPartnerProject,
+} from '../services/entry';
 import { EntryTypesEnum } from '../../db/types/interfaces/entry';
 import { RefreshEntryDto } from '../../db/types/interfaces/entry/refreshDto';
 import { RequestLogger } from '../services/logger';
@@ -204,6 +210,30 @@ auth.post('/auth/register/:entryType/retry', async (req, res, next) => {
     logger.info(req, { response: { result } });
     res.send(result);
   } catch (error) {
+    next(error);
+  }
+});
+
+// Register by Invite to Partner Project
+
+auth.post('/auth/partnerProject/register', async (req, res, next) => {
+  try {
+    const result = await registerByInviteToPartnerProject(req.body);
+
+    res.send(result);
+  } catch (error) {
+    console.log('registerByInviteToPartnerProject', error);
+    next(error);
+  }
+});
+
+auth.post('/auth/partnerProject/login', async (req, res, next) => {
+  try {
+    const result = await loginByInviteToPartnerProject(req.body);
+
+    res.send(result);
+  } catch (error) {
+    console.log('loginByInviteToPartnerProject', error);
     next(error);
   }
 });

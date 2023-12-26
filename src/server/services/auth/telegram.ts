@@ -40,6 +40,7 @@ export const telegramLoginService = async (investorId: number) => {
 };
 
 export const telegramAccessTokenService = async (telegramData: TelegramEntryDto, apiKey?: string) => {
+  console.log(apiKey, TG_AUTH_BOT_API_TOKEN);
   if (apiKey !== TG_AUTH_BOT_API_TOKEN) {
     throw new UnauthorizedError(UnauthorizedErrorKeys.WrongToken, 'Wrong tg bot token');
   }
@@ -74,10 +75,12 @@ export const telegramDisconnectUserService = async (investorId: number) => {
       investorId,
       loyaltyTask: {
         type: In([LoyaltyTaskType.JoinTelegram]),
+      },
+      loyaltyProject: {
         endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
       },
     },
-    ['loyaltyTask'],
+    ['loyaltyTask', 'loyaltyProject'],
   );
 
   await taskProgressModel.removeTaskProgresses(questTwitterTasks);
@@ -93,6 +96,7 @@ export const isTelegramBotInvited = (group: string) => {
     return telegramAuthService.isBotInvited(group);
   } catch (e) {
     log.error(`Error telegram custom api get membership: ${e}`);
+    console.log('Error telegram custom api get membership: ', e);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Internal server error');
   }
 };
