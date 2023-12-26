@@ -63,7 +63,6 @@ auth.post('/auth/:entryType/confirm', authMiddleware, async (req, res, next) => 
 
 auth.post('/auth/:entryType/disconnect', authMiddleware, async (req, res, next) => {
   try {
-    await disconnectAuth(req.params.entryType as EntryTypesEnum, req['investorId']);
     if (req.params.entryType == EntryTypesEnum.Google) {
       await subtractExperiencePoints(req['investorId'] as number, 'google');
     } else if (req.params.entryType == EntryTypesEnum.Twitter) {
@@ -73,6 +72,8 @@ auth.post('/auth/:entryType/disconnect', authMiddleware, async (req, res, next) 
       await subtractExperiencePoints(req['investorId'] as number, 'wallet');
       await subtractInviteTaskPoints(req['investorId'] as number, 'wallet');
     }
+
+    await disconnectAuth(req.params.entryType as EntryTypesEnum, req['investorId']);
 
     logger.info(req, { response: { success: true } });
     res.send({ success: true });
