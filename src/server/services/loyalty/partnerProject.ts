@@ -107,7 +107,7 @@ export const updatePartnerProject = async (
 
   const newPartnerProject = await partnerProjectModel.getByLinkTitle(updatedProject.linkTitle);
 
-  return getPartnerProjectBaseInfo(newPartnerProject);
+  return getPartnerProjectBaseInfo(newPartnerProject, undefined, partnerProject.isDelegated);
 };
 
 export const checkPartnerProjectOwnership = async (
@@ -164,6 +164,7 @@ export const getInvestorPartnerProjects = async (investorId: number) => {
 async function getPartnerProjectBaseInfo(
   partnerProject: PartnerProject,
   language?: string,
+  isDelegated?: boolean,
 ): Promise<PartnerProjectBaseInfo> {
   const result: PartnerProjectBaseInfo = {
     linkTitle: partnerProject.linkTitle,
@@ -182,6 +183,7 @@ async function getPartnerProjectBaseInfo(
     participants: 0,
     createdAt: null,
     quests: [],
+    isDelegated: !!isDelegated,
   };
 
   result.participants = await taskProgressModel.getPartnerProjectParticipants(partnerProject.id);
@@ -377,11 +379,8 @@ const sendInvite = async (email: string, partnerProjectName: string, id: number)
   }
 };
 
-const getPartnerProjectByLinkTitleAndInvestorId = async (
-  linkTitle: string,
-  investorId: number,
-): Promise<PartnerProject> => {
-  let partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
+const getPartnerProjectByLinkTitleAndInvestorId = async (linkTitle: string, investorId: number) => {
+  let partnerProject: any = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
   if (!partnerProject) {
     partnerProject = await invitesToPartnerProjectModel
       .findOne({
@@ -393,7 +392,10 @@ const getPartnerProjectByLinkTitleAndInvestorId = async (
         },
         relations: ['partnerProject'],
       })
-      .then((invite) => invite?.partnerProject);
+      .then((invite) => ({
+        ...invite?.partnerProject,
+        isDelegated: true,
+      }));
   }
 
   if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
