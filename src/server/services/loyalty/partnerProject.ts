@@ -74,7 +74,8 @@ export const updatePartnerProject = async (
   linkTitle: string,
 ) => {
   log.info(`updatePartnerProject ${{ data, investorId, linkTitle }}`);
-  const partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
+
+  const partnerProject = await getPartnerProjectByLinkTitleAndInvestorId(linkTitle, investorId);
 
   if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Project doesn't exist`);
 
@@ -318,7 +319,6 @@ export const removeInvestorFromPartnerProjectByEmail = async (
 };
 
 export const getPendingInvitesByInvestorId = async (investorId: number) => {
-  console.log('investorId', investorId);
   return await invitesToPartnerProjectModel.findAll({
     where: {
       investorId,
@@ -375,4 +375,27 @@ const sendInvite = async (email: string, partnerProjectName: string, id: number)
   } catch (e) {
     log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
   }
+};
+
+const getPartnerProjectByLinkTitleAndInvestorId = async (
+  linkTitle: string,
+  investorId: number,
+): Promise<PartnerProject> => {
+  let partnerProject = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
+  if (!partnerProject) {
+    partnerProject = await invitesToPartnerProjectModel
+      .findOne({
+        where: {
+          investorId,
+          partnerProject: {
+            linkTitle,
+          },
+        },
+        relations: ['partnerProject'],
+      })
+      .then((invite) => invite?.partnerProject);
+  }
+
+  if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
+  return partnerProject;
 };
