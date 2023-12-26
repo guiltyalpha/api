@@ -23,6 +23,7 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
     rp."minStartPlace",
     rp."maxEndPlace",
     jsonb_agg(lr) AS "rewards",
+    jsonb_agg(ct) AS "ct",
     gu.email as "googleUserEmail",
     eu.email as "emailUserEmail",
     wu.address as "walletAddress",
@@ -44,6 +45,7 @@ export const getScoreboardWinnersByQuestId = function (questId: number) {
   LEFT JOIN investor ON investor."id" = rp."investorId"
   LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"
   LEFT JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
+  LEFT JOIN contract ct ON ct."id" = lr."contractId"
   WHERE rp."place" <= rp."maxEndPlace" AND rp."place" >= rp."minStartPlace"
   GROUP BY rp."place", rp."minStartPlace", rp."maxEndPlace", rp."loyaltyProjectId", rp."earnedPoints", gu.email, eu.email, wu.address, tu."twitterUsername", du."discordUsername", pu.phone, tlu."telegramUsername", investor.id, experience_level.image;`;
 };
@@ -88,6 +90,7 @@ LEFT JOIN investor ON investor."id" = rp."investorId"
 LEFT JOIN experience_level ON experience_level."id" = investor."experienceLevelId"
 INNER JOIN lucky_draw_progress ON lucky_draw_progress."investorId" = investor."id" AND lucky_draw_progress."loyaltyProjectId" = rp."loyaltyProjectId"
 LEFT JOIN loyalty_reward lr ON rp."loyaltyProjectId" = lr."loyaltyProjectId"
+LEFT JOIN contract ct ON ct."id" = lr."contractId"
 GROUP BY rp."loyaltyProjectId", rp."earnedPoints", gu.email, eu.email, wu.address, tu."twitterUsername", du."discordUsername", pu.phone, tlu."telegramUsername", investor.id, experience_level.image;`;
 };
 

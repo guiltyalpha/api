@@ -106,11 +106,20 @@ export const getQuestWinnersAnalytics = async ({ questLinkTitle, username }) => 
 
   const winners = await Promise.all(
     result.map(async (user) => {
+      const rewardsHash = {};
+      for (const reward of user.rewards) {
+        for (const contract of user.ct) {
+          if (reward.contractId == contract.id) {
+            rewardsHash[reward.id] = contract;
+          }
+        }
+      }
+
       let isClaimed = true;
       for (const reward of user.rewards) {
         try {
           isClaimed = !!(await getClaimingStatus(
-            reward.contractId,
+            rewardsHash[reward.id].chainId,
             reward.loyaltyProjectId || 0,
             reward.id,
             reward.investorId,
