@@ -68,6 +68,7 @@ SELECT
     rp."loyaltyProjectId",
     rp."earnedPoints",
     jsonb_agg(lr) AS "rewards",
+    jsonb_agg(ct) AS "ct",
     gu.email as "googleUserEmail",
     eu.email as "emailUserEmail",
     wu.address as "walletAddress",
