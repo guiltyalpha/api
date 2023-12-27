@@ -19,6 +19,7 @@ const loyaltyTaskMapping = (loyaltyTask: LoyaltyTask, data) => {
   loyaltyTask.startAt = data.startAt || null;
   loyaltyTask.endAt = data.endAt || null;
   loyaltyTask.type = data.type;
+  loyaltyTask.sortOrder = data.sortOrder || 0;
   loyaltyTask.body = bodyMapping(data.type, data);
 
   return loyaltyTask;
@@ -33,11 +34,17 @@ const getTweetId = ({ tweetId, tweetLink }: { tweetId?: string; tweetLink?: stri
   if (tweetLink) {
     const split = tweetLink.split('/');
 
-    return split[split.length - 1];
+    return extractBaseString(split[split.length - 1]);
   }
 
   return '';
 };
+
+function extractBaseString(input: string): string {
+  const pattern = /^([^?]+)/;
+  const match = input.match(pattern);
+  return match ? match[1] : input;
+}
 
 const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
   switch (type) {
@@ -359,9 +366,6 @@ export const updateLoyaltyTask = async (
       break;
   }
 
-  console.log('updateTaskDto', updateTaskDto);
-  console.log('updateTaskDto.type !== loyaltyTask.type', updateTaskDto.type !== loyaltyTask.type);
-  console.log('!isBodyValid(updateTaskDto)', !isBodyValid(updateTaskDto));
   if (updateTaskDto.type !== loyaltyTask.type || !isBodyValid(updateTaskDto)) {
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidDataProvided,
@@ -436,10 +440,12 @@ export const subtractInviteTaskPoints = async (
   } else if (type === 'twitter') {
     taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [
       LoyaltyTaskType.TweetTwitter,
+      LoyaltyTaskType.LikeTweetTwitter,
       LoyaltyTaskType.FollowTwitter,
       LoyaltyTaskType.ReTweetQuoteTwitter,
       LoyaltyTaskType.ReTweetTwitter,
       LoyaltyTaskType.MentionTwitter,
+      LoyaltyTaskType.CommentTweetTwitter,
     ]);
   } else if (type === 'telegram') {
     taskProgresses = await taskProgressModel.getByInvestorAndTaskTypes(invitedInvestorId, [

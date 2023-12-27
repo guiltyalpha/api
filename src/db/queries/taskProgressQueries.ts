@@ -456,11 +456,10 @@ export const GET_TASKS_COMPLETION_BY_DATES = `
 	SELECT
 		lt."id" AS "id",
 		lt."title" AS "title",
-		COUNT(tp."investorId") AS "completionCount"
+		COUNT(tp."investorId") FILTER (WHERE tp."createdDate" >= $2::timestamptz AND tp."createdDate" <= $3::timestamptz) AS "completionCount",
+		COUNT(tp."investorId") AS "total"
 	FROM task_progress AS tp
 		LEFT JOIN loyalty_task AS lt ON tp."loyaltyTaskId" = lt."id"
 	WHERE tp."loyaltyProjectId" = $1
-		AND tp."createdDate" >= $2::timestamptz
-		AND tp."createdDate" <= $3::timestamptz
 	GROUP BY lt."id", lt."title"
 `;

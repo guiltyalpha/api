@@ -11,12 +11,18 @@ import { BadRequestError, BadRequestErrorKeys, ForbiddenError, ForbiddenErrorKey
 import { investorModel } from '../../../db/models/investorModel';
 import { generateAccessTokenResponse, verifyRefreshToken } from './jwt';
 import { EmailEntryDto, EmailRegistrationDto } from '../../../db/types/interfaces/entry/emailEntryDto';
-import { loginEmailEntryService, registrationEmailEntryService } from './emailEntryService';
+import {
+  loginEmailEntryService,
+  loginEmailWithConfirmEntryService,
+  registrationEmailEntryService,
+  registrationEmailWithConfirmEntryService,
+} from './emailEntryService';
 import { loginPhoneEntryService } from './phoneEntryService';
 import { PhoneEntryDto, PhoneRegistrationDto } from '../../../db/types/interfaces/entry/phoneEntryDto';
 import { registrationPhoneEntryService } from './phoneEntryService';
 import { walletEntryService } from './walletEntryService';
 import { WalletEntryDto } from '../../../db/types/interfaces/entry/walletEntryDto';
+import { invitesToPartnerProjectModel } from '../../../db/models/invitesToPartnerProject.model';
 
 export const getEntryUrl = async (entryType: EntryTypesEnum) => {
   switch (entryType) {
@@ -92,4 +98,26 @@ export const entrySignUp = async (entryType: EntryTypesEnum, entryBodyDto: Entry
     default:
       throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
   }
+};
+
+export const registerByInviteToPartnerProject = async (entryBodyDto: EmailRegistrationDto) => {
+  const isInviteByEmailExist = await invitesToPartnerProjectModel.getByEmail(entryBodyDto.email);
+  if (!isInviteByEmailExist)
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `No invite was found for email ${entryBodyDto.email}`,
+    );
+
+  return await registrationEmailWithConfirmEntryService(entryBodyDto);
+};
+
+export const loginByInviteToPartnerProject = async (entryBodyDto: EmailEntryDto) => {
+  const isInviteByEmailExist = await invitesToPartnerProjectModel.getByEmail(entryBodyDto.email);
+  if (!isInviteByEmailExist)
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `No invite was found for email ${entryBodyDto.email}`,
+    );
+
+  return await loginEmailWithConfirmEntryService(entryBodyDto);
 };

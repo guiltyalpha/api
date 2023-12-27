@@ -41,6 +41,7 @@ import { constants } from '../config/constants';
 import { confirmDisconnect2FARecord } from './2fa/2faCode';
 import { NotificationsServerService } from './notifications.service';
 import { getCurrentExperienceLevel } from './experience';
+import { getPendingInvitesByInvestorId } from './loyalty/partnerProject';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
@@ -70,6 +71,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
     username: investor.username,
     referrerCode: referrerCode || null,
     isNewNotificationsExist: await NotificationsServerService.isNewNotificationsExistByInvestorId(investorId),
+    pendingInvitesToPartnerProject: await getPendingInvitesByInvestorId(investorId),
   };
 };
 

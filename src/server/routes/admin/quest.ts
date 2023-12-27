@@ -7,7 +7,6 @@ import {
 } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { checkPartnerProjectOwnership } from '../../services/loyalty/partnerProject';
 import {
-  checkLoyaltyProjectExistsByLinkTitle,
   checkLoyaltyProjectOwnership,
   createLoyaltyProject,
   deleteById,
@@ -50,16 +49,17 @@ quest.get('/admin/quest/preview-image', authMiddleware, async (req, res, next) =
   }
 });
 
-quest.get('/admin/quest/getAdminTasksSettings', authMiddleware, async (req, res, next) => {
+quest.get('/admin/:partnerProjectLinkTitle/quest/getAdminTasksSettings', authMiddleware, async (req, res, next) => {
   try {
     const { ADMIN_TASK_LIMIT, TELEGRAM_BOT_TRACKER } = getConfig();
-    const investorId = req['investorId'];
-    const partnerProjec = await partnerProjectModel.getByInvestorId(investorId);
+    const partnerProjectLinkTitle = req.params.partnerProjectLinkTitle;
+
+    const partnerProject = await partnerProjectModel.getByLinkTitle(partnerProjectLinkTitle);
 
     const response = {
       limit: ADMIN_TASK_LIMIT,
       tgBotLink: TELEGRAM_BOT_TRACKER,
-      questsCount: partnerProjec[0].loyaltyProjects.length,
+      questsCount: partnerProject.loyaltyProjects.length,
     };
 
     logger.info(req, { response });
@@ -114,6 +114,7 @@ quest.get('/admin/quest/checkIsBotInvited', async (req, res, next) => {
     const inviteLink = req.query.groupId;
     res.send({ success: true, isBotInvited: await isTelegramBotInvited(inviteLink as string) });
   } catch (error) {
+    console.log('checkIsBotInvited', error);
     next(error);
   }
 });
@@ -146,7 +147,7 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
       data.linkTitle += '-' + shortId;
     }
 
-    const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId);
+    const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId, true);
     const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
     logger.info(req, { response: { loyaltyProject } });

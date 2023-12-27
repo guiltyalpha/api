@@ -723,8 +723,9 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 								'isOnboardingTask', td."isOnboardingTask",
 								'body', td."body",
 								'status', td."status",
-								'expPoints', td."expPoints"
-							)
+								'expPoints', td."expPoints",
+                'sortOrder', td."sortOrder"
+                ) ORDER BY td."sortOrder"
 						)
 					END
 				) AS "loyaltyTasks"
@@ -1353,8 +1354,9 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 								'isOnboardingTask', td."isOnboardingTask",
 								'body', td."body",
 								'status', td."status",
-								'expPoints', td."expPoints"
-							)
+								'expPoints', td."expPoints",
+                'sortOrder', td."sortOrder"
+              ) ORDER BY td."sortOrder"
 						)
 				END
 			) AS "loyaltyTasks"
