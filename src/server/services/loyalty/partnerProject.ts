@@ -379,7 +379,7 @@ const sendInvite = async (email: string, partnerProjectName: string, id: number)
   }
 };
 
-const getPartnerProjectByLinkTitleAndInvestorId = async (linkTitle: string, investorId: number) => {
+export const getPartnerProjectByLinkTitleAndInvestorId = async (linkTitle: string, investorId: number) => {
   let partnerProject: any = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
   if (!partnerProject) {
     partnerProject = await invitesToPartnerProjectModel
@@ -392,10 +392,14 @@ const getPartnerProjectByLinkTitleAndInvestorId = async (linkTitle: string, inve
         },
         relations: ['partnerProject'],
       })
-      .then((invite) => ({
-        ...invite?.partnerProject,
-        isDelegated: true,
-      }));
+      .then((invite) =>
+        invite
+          ? {
+              ...invite?.partnerProject,
+              isDelegated: true,
+            }
+          : null,
+      );
   }
 
   if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');
