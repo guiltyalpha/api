@@ -128,7 +128,15 @@ class DiscordApiService {
 
       return data;
     } catch (error) {
-      log.error(`discordApiService.fetchGuilds error: ${error.response?.data}`);
+      log.error(
+        `discordApiService.fetchAccessTokenAndUser error: ${
+          typeof error.response?.data === 'string'
+            ? error.response?.data
+            : error.response?.data
+            ? JSON.stringify(error.response?.data)
+            : error.response?.data
+        }`,
+      );
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.fetchGuilds error');
     }
   }
