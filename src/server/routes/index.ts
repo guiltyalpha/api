@@ -40,6 +40,7 @@ import { socials } from './socials';
 import { experience } from './experience';
 import { analytics } from './analytics';
 import { internalAdmin } from './admin/internal';
+import { constants } from '../config/constants';
 
 const session = createNamespace('cls-session');
 
@@ -49,7 +50,11 @@ export const router = express.Router();
 
 router.use(cors({ origin: '*' }));
 router.use(bodyParser.urlencoded({ extended: false }));
-router.use(bodyParser.json());
+router.use(
+  bodyParser.json({
+    limit: `${constants.maxImageSizeUploadTaskInMB}MB`,
+  }),
+);
 
 router.use((req, _res, next) => {
   try {
