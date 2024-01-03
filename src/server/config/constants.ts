@@ -9,6 +9,7 @@ export const constants = {
   },
   maxImageSize: Math.floor(2 * 1024 * 1024),
   maxImageSizeUploadTask: Math.floor(5 * 1024 * 1024),
+  maxImageSizeUploadTaskInMB: 5,
   reflinkAlgorithm: 'aes-256-cbc',
   smsRequestsLimit: 10,
   authTokenBufferLength: 24,
