@@ -239,11 +239,6 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  REFERRAL_SERVICE_HOST: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   DATADOG_API_KEY: string;
 
   @Expose()
