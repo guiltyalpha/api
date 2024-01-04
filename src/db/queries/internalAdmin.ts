@@ -27,14 +27,14 @@ export const getQuestParticipantsByLinkTitle = `WITH RankedPoints AS (
         )
       ) FILTER (WHERE lt."type" = 'email') AS "email_tasks",
       tu."twitterUsername",
-      du."discordUsername",
+      dt."discordUsername",
       tgu."telegramUsername",
       wu."address"
     FROM task_progress AS tp
     LEFT JOIN loyalty_task lt ON lt."id" = tp."loyaltyTaskId"
     LEFT JOIN twitter_user tu ON tu."investorId" = tp."investorId"
     LEFT JOIN telegram_user tgu on tgu."investorId" = tp."investorId"
-    LEFT JOIN discord_user du ON du."investorId" = tp."investorId"
+    LEFT JOIN discord_token dt ON dt."investorId" = tp."investorId"
     LEFT JOIN wallet_user wu ON wu."investorId" = tp."investorId"
     LEFT JOIN investor ON investor."id" = tp."investorId"
     WHERE tp."earnedPoints" > 0 AND tp."loyaltyProjectId" = $1
