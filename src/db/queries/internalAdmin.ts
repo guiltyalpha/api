@@ -38,7 +38,7 @@ export const getQuestParticipantsByLinkTitle = `WITH RankedPoints AS (
     LEFT JOIN wallet_user wu ON wu."investorId" = tp."investorId"
     LEFT JOIN investor ON investor."id" = tp."investorId"
     WHERE tp."earnedPoints" > 0 AND tp."loyaltyProjectId" = $1
-    GROUP BY tp."loyaltyProjectId", tp."investorId", tu."twitterUsername", du."discordUsername", tgu."telegramUsername", wu."address", investor."username"
+    GROUP BY tp."loyaltyProjectId", tp."investorId", tu."twitterUsername", dt."discordUsername", tgu."telegramUsername", wu."address", investor."username"
   )
 
   SELECT
