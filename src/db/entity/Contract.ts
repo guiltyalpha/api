@@ -58,4 +58,39 @@ export class Contract {
   investor!: Investor;
   @Column({ nullable: true })
   investorId!: number | null;
+
+  @Column({
+    type: 'jsonb',
+    nullable: false,
+    default: {
+      scores: 0,
+      votes: {
+        up: 0,
+        down: 0,
+      },
+      isContractVerified: false,
+      isHoneypot: false,
+      tax: {
+        buy: 0,
+        sell: 0,
+      },
+      description: '',
+      auditsLink: '',
+    },
+  })
+  metadata: {
+    scores: number;
+    votes: {
+      up: number;
+      down: number;
+    };
+    isContractVerified: boolean;
+    isHoneypot: boolean;
+    tax: {
+      buy: number;
+      sell: number;
+    };
+    description: string;
+    auditsLink: string;
+  };
 }
