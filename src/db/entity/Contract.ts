@@ -65,8 +65,8 @@ export class Contract {
     default: {
       scores: 0,
       votes: {
-        up: 0,
-        down: 0,
+        up: 1,
+        down: 1,
       },
       isContractVerified: false,
       isHoneypot: false,
