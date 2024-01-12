@@ -83,13 +83,13 @@ export const loginEmailEntryService = async (emailEntryDto: EmailEntryDto) => {
 
   if (existedEmailUser && existedEmailUser.investor && existedEmailUser.investorId) {
     const isPasswordMatch = await bcrypt.compare(emailEntryDto.password, existedEmailUser.password);
-    if (isPasswordMatch && existedEmailUser.investor.twoFactorAuth?.confirmed) {
-      return generate2FAEntryResponse(
-        existedEmailUser.investorId,
-        '', // TODO: username not exist, refactor generate function
-        existedEmailUser.investor.twoFactorAuth.phoneNumber,
-      );
-    }
+    // if (isPasswordMatch && existedEmailUser.investor.twoFactorAuth?.confirmed) {
+    //   return generate2FAEntryResponse(
+    //     existedEmailUser.investorId,
+    //     '', // TODO: username not exist, refactor generate function
+    //     existedEmailUser.investor.twoFactorAuth.phoneNumber,
+    //   );
+    // }
 
     if (isPasswordMatch) {
       return generateEntryResponse(existedEmailUser.investorId, EntryFlowEnum.Login);
