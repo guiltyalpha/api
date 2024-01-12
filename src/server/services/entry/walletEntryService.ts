@@ -18,13 +18,13 @@ export const walletEntryService = async (walletEntryDto: WalletEntryDto) => {
   const existedWalletUser = await walletUserModel.getByWallet(walletEntryDto.address.toLowerCase());
 
   if (existedWalletUser) {
-    if (existedWalletUser.investor.twoFactorAuth?.confirmed) {
-      return generate2FAEntryResponse(
-        existedWalletUser.investorId,
-        hideWallet(existedWalletUser.address),
-        existedWalletUser.investor.twoFactorAuth.phoneNumber,
-      );
-    }
+    // if (existedWalletUser.investor.twoFactorAuth?.confirmed) {
+    //   return generate2FAEntryResponse(
+    //     existedWalletUser.investorId,
+    //     hideWallet(existedWalletUser.address),
+    //     existedWalletUser.investor.twoFactorAuth.phoneNumber,
+    //   );
+    // }
 
     return generateEntryResponse(
       existedWalletUser.investorId,
