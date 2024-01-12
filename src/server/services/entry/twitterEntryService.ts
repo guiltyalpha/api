@@ -11,13 +11,13 @@ export const twitterEntryService = async (twitterEntryDto: TwitterEntryDto) => {
 
   const existedTwitterUser = await twitterUserModel.getByTwitterId(twitterOathData.results.user_id);
   if (existedTwitterUser) {
-    if (existedTwitterUser.investor.twoFactorAuth?.confirmed) {
-      return generate2FAEntryResponse(
-        existedTwitterUser.investorId,
-        existedTwitterUser.twitterUsername,
-        existedTwitterUser.investor.twoFactorAuth.phoneNumber,
-      );
-    }
+    // if (existedTwitterUser.investor.twoFactorAuth?.confirmed) {
+    //   return generate2FAEntryResponse(
+    //     existedTwitterUser.investorId,
+    //     existedTwitterUser.twitterUsername,
+    //     existedTwitterUser.investor.twoFactorAuth.phoneNumber,
+    //   );
+    // }
     return generateEntryResponse(
       existedTwitterUser.investorId,
       EntryFlowEnum.Login,
