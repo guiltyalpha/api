@@ -92,13 +92,13 @@ export const loginPhoneEntryService = async (phoneEntryDto: PhoneEntryDto) => {
 
   if (existedPhoneUser && existedPhoneUser.investor && existedPhoneUser.investorId) {
     const isPasswordMatch = await bcrypt.compare(phoneEntryDto.password, existedPhoneUser.password);
-    if (isPasswordMatch && existedPhoneUser.investor.twoFactorAuth?.confirmed) {
-      return generate2FAEntryResponse(
-        existedPhoneUser.investorId,
-        '',
-        existedPhoneUser.investor.twoFactorAuth.phoneNumber,
-      );
-    }
+    // if (isPasswordMatch && existedPhoneUser.investor.twoFactorAuth?.confirmed) {
+    //   return generate2FAEntryResponse(
+    //     existedPhoneUser.investorId,
+    //     '',
+    //     existedPhoneUser.investor.twoFactorAuth.phoneNumber,
+    //   );
+    // }
 
     if (isPasswordMatch) {
       return generateEntryResponse(existedPhoneUser.investorId, EntryFlowEnum.Login);

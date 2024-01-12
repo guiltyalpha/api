@@ -39,13 +39,13 @@ export const googleEntryService = async (googleEntryDto: GoogleEntryDto) => {
   }
 
   if (existedGoogleUser) {
-    if (existedGoogleUser.investor.twoFactorAuth?.confirmed) {
-      return generate2FAEntryResponse(
-        existedGoogleUser.investorId,
-        existedGoogleUser.googleUsername,
-        existedGoogleUser.investor.twoFactorAuth.phoneNumber,
-      );
-    }
+    // if (existedGoogleUser.investor.twoFactorAuth?.confirmed) {
+    //   return generate2FAEntryResponse(
+    //     existedGoogleUser.investorId,
+    //     existedGoogleUser.googleUsername,
+    //     existedGoogleUser.investor.twoFactorAuth.phoneNumber,
+    //   );
+    // }
     return generateEntryResponse(existedGoogleUser.investorId, EntryFlowEnum.Login, existedGoogleUser.googleUsername);
   }
 
