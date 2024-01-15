@@ -139,6 +139,8 @@ export const getQuestWinnersAnalytics = async ({ questLinkTitle, username }) => 
         }
       }
 
+      user.experienceLevelImage = user.experienceLevelImage ? user.experienceLevelImage : '9wEIKBIBT_.png';
+
       return {
         ...user,
         emailUserEmail: encrypt.from(user.emailUserEmail),
@@ -170,6 +172,7 @@ export const getQuestEligibleUsersAnalytics = async ({ questLinkTitle, username 
 
   const eligibleUsers: any = [];
   for (const elem of result) {
+    elem.experienceLevelImage = elem.experienceLevelImage ? elem.experienceLevelImage : '9wEIKBIBT_.png';
     if (
       (!quest || !quest.threshold ? 0 : quest.threshold) <= elem.earnedPoints &&
       (quest.projectType == QuestType.Guaranteed || quest.projectType == QuestType.LuckyDraw)
