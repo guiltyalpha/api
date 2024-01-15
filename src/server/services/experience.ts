@@ -390,10 +390,9 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
 };
 
 export const getCurrentExperienceLevel = async (investorId: number): Promise<ExperienceLevel | null> => {
-  const { sum } = await experienceProgressModel.getSumOfEarnedPointsByInvestorId(investorId);
-  const experienceLevel = await experienceLevelModel.findCurrentLevelByPoints(sum || 0);
+  const experienceLevel = await investorModel.getExpLevelById(investorId);
   if (!experienceLevel) {
-    return (await experienceLevelModel.getFirstLevel()) || null;
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Experiece level does not exist or not claimed');
   }
   return experienceLevel as unknown as ExperienceLevel;
 };
