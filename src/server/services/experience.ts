@@ -256,6 +256,7 @@ export const claimDailyVisitExperiece = async (investorId) => {
   const dailyVisitProgresses = await experienceProgressModel.findByParams({
     params: { type: 'dailyVisit', investorId },
   });
+  const experieceLevel = await investorModel.getExpLevelById(investorId);
   const concurentDailyVisitCount = await getConcurentVisitCount(investorId);
 
   if (!dailyVisitProgresses) {
@@ -271,7 +272,10 @@ export const claimDailyVisitExperiece = async (investorId) => {
   for (let i = 0; i < concurentDailyVisitCount; i++) {
     updatedDailyVisitProgresses.push({
       ...dailyVisitProgresses[concurentDailyVisitCount - i - 1],
-      earnedPoints: dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)],
+      earnedPoints:
+        dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)] +
+        (dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)] / 100) *
+          (experieceLevel?.bonusPointsPercentage || 0),
     });
   }
 
