@@ -602,6 +602,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   FIREBASE_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  PUREFI_AML_THRESHOLD: number;
 }
 
 export const getConfig = (): ConfigDto => {
