@@ -289,6 +289,7 @@ export enum LoyaltyTaskType {
   Bridge = 'allBridge',
   GitCoin = 'gitCoin',
   OnChainEvent = 'onChainEvent',
+  HoldProfile = 'holdProfile',
 }
 
 export type LoyaltyTaskBody =
