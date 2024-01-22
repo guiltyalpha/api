@@ -12,9 +12,20 @@ import { createNft } from '../../services/reward/nft';
 import { createWhitelistReward } from '../../services/reward/whitelist';
 import { LoyaltyReward } from '../../../db/entity';
 import { createTokenRewards } from '../../services/reward/token';
-import { deleteReward, updateVerified } from '../../services/reward/reward';
+import { amlCheck, deleteReward, updateVerified } from '../../services/reward/reward';
 
 export const reward = Router();
+
+reward.get('/admin/reward/aml-check', authMiddleware, async (req, res, next) => {
+  try {
+    await amlCheck(req['investorId'] as number);
+
+    res.send({ success: true });
+  } catch (error) {
+    console.log(error);
+    next(error);
+  }
+});
 
 reward.post('/admin/reward/nft', fileUpload('file').single('image'), async (req, res, next) => {
   const data: CreateNftRewardDto = JSON.parse(req.body.data);
