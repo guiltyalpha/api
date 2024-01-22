@@ -100,7 +100,7 @@ async function preparePayload(sendAddress) {
 
   const message = JSON.stringify(addresses);
 
-  const account = privateKeyToAccount(`${CONTRACT_PRIVATE_KEY}` as `0x${string}`);
+  const account = privateKeyToAccount(`0x${CONTRACT_PRIVATE_KEY}`);
   const signature = await account.signMessage({ message });
 
   const payload = {
