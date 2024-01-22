@@ -18,9 +18,9 @@ export const reward = Router();
 
 reward.get('/admin/reward/aml-check', authMiddleware, async (req, res, next) => {
   try {
-    await amlCheck(req['investorId'] as number);
+    const amlCheckStatus: boolean = await amlCheck(req['investorId'] as number);
 
-    res.send({ success: true });
+    res.send({ success: amlCheckStatus });
   } catch (error) {
     console.log(error);
     next(error);
