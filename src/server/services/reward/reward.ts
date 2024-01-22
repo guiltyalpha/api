@@ -1,8 +1,13 @@
+import { walletUserModel } from '../../../db/models';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { TokenType } from '../../../db/types/interfaces/loyalty';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getRewardVerified } from '../blockchain/reward/alphaTreasury';
+import { privateKeyToAccount } from 'viem/accounts';
+import { getConfig } from '../../config';
+const { CONTRACT_PRIVATE_KEY, PUREFI_AML_THRESHOLD, ENV } = getConfig();
+import { PureFI } from '@purefi/verifier-sdk';
 
 export const updateVerified = async (questId: number) => {
   const rewards = await loyaltyRewardModel.getAllByProjectId(questId);
@@ -68,3 +73,40 @@ export const deleteReward = async (investorId: number, rewardId: number) => {
 
   await loyaltyRewardModel.deleteById(rewardId);
 };
+
+export const amlCheck = async (investorId: number): Promise<boolean> => {
+  const walletUser = await walletUserModel.getByInvestorId(investorId);
+  if (!walletUser) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'User does not have wallet user');
+  }
+
+  const payload = await preparePayload(walletUser.address);
+  const response = await PureFI.checkRisk(payload);
+  const riskScore = response[0].riskScore as number;
+
+  if (riskScore < PUREFI_AML_THRESHOLD) {
+    return true;
+  }
+
+  return false;
+};
+
+async function preparePayload(sendAddress) {
+  const addresses = [
+    {
+      address: sendAddress,
+    },
+  ];
+
+  const message = JSON.stringify(addresses);
+
+  const account = privateKeyToAccount(`${CONTRACT_PRIVATE_KEY}` as `0x${string}`);
+  const signature = await account.signMessage({ message });
+
+  const payload = {
+    message,
+    signature,
+  };
+
+  return payload;
+}
