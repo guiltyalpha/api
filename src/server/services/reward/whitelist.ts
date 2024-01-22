@@ -13,8 +13,7 @@ export const createWhitelistReward = async (investorId: number, data: CreateWhit
   if (data.id) {
     const oldReward = await loyaltyRewardModel.getById(data.id, ['contract']);
 
-    if (oldReward?.contract?.investorId !== investorId)
-      throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
+    if (!oldReward) throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided);
 
     const contract = await contractModel.update({ ...oldReward.contract, name: data.name });
 

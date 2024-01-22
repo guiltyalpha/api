@@ -15,8 +15,7 @@ const { CONTRACT_PRIVATE_KEY } = getConfig();
 
 export const createTokenRewards = async (investorId: number, data: CreateTokenRewardDto) => {
   const contract = await contractModel.getById(data.contractId);
-  if ((contract?.investorId && contract?.investorId !== investorId) || !contract || !contract.address)
-    throw new NotFoundError(NotFoundErrorKeys.NotFound, "Contract doesn't exist");
+  if (!contract || !contract.address) throw new NotFoundError(NotFoundErrorKeys.NotFound, "Contract doesn't exist");
   await checkLoyaltyProjectOwnership({ investorId, loyaltyProjectId: data.loyaltyProjectId });
 
   let totalAmount = 0;
