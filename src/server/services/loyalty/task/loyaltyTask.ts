@@ -247,6 +247,8 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         conditions: data.conditions,
         eventsQuantity: data.eventsQuantity || null,
       };
+    case LoyaltyTaskType.HoldProfile:
+      return {};
   }
 };
 
