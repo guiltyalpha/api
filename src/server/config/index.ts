@@ -607,6 +607,11 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   PUREFI_AML_THRESHOLD: number;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  PUREFI_PRIVATE_KEY: string;
 }
 
 export const getConfig = (): ConfigDto => {
