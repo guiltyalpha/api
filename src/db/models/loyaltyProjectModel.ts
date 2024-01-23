@@ -1,4 +1,4 @@
-import { FindConditions, ObjectLiteral, getManager, getRepository } from 'typeorm';
+import { FindConditions, ObjectLiteral, Repository, getManager, getRepository } from 'typeorm';
 import { LoyaltyProject } from '../../db/entity';
 import {
   createBaseRequest,
@@ -102,6 +102,7 @@ class LoyaltyProjectModel {
             LoyaltyTaskType.LikeTweetTwitter,
             LoyaltyTaskType.CommentTweetTwitter,
             LoyaltyTaskType.GitCoin,
+            LoyaltyTaskType.CompleteAnotherQuest,
           ]
         : [
             linkTitle,
@@ -134,6 +135,7 @@ class LoyaltyProjectModel {
             LoyaltyTaskType.LikeTweetTwitter,
             LoyaltyTaskType.CommentTweetTwitter,
             LoyaltyTaskType.GitCoin,
+            LoyaltyTaskType.CompleteAnotherQuest,
           ];
 
     const query =
@@ -321,6 +323,10 @@ class LoyaltyProjectModel {
       generateGetQuests(rewardTypes, `'expired','participating','win'`, search, visible, questType),
       [investorId],
     );
+  }
+
+  get repository(): Repository<LoyaltyProject> {
+    return getRepository(LoyaltyProject);
   }
 }
 

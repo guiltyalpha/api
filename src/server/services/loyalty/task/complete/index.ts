@@ -155,6 +155,9 @@ export const isTaskCompleted = async (
     case LoyaltyTaskType.HoldProfile:
       result = { status: await verifyExperienceLevel(investorId) };
       break;
+    case LoyaltyTaskType.CompleteAnotherQuest:
+      result = { status: true };
+      break;
   }
 
   return result;
