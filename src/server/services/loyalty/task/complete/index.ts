@@ -25,6 +25,7 @@ import { isLikeTweetLoyaltyTask } from './isLikeTweetLoyaltyTask';
 import { isReTweetLoyaltyTask } from './isReTweetLoyaltyTask';
 import { isMentionLoyaltyTask } from './isMentionLoyaltyTask';
 import { isReTweetQuoteLoyaltyTask } from './isQuoteReTweetLoyaltyTask';
+import { verifyExperienceLevel } from '../../../experience';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -35,7 +36,7 @@ export const isTaskCompleted = async (
   let result: {
     status: boolean;
     json?: any;
-  };
+  } = { status: false };
 
   switch (loyaltyTask.type) {
     case LoyaltyTaskType.Token: {
@@ -152,6 +153,9 @@ export const isTaskCompleted = async (
       break;
     case LoyaltyTaskType.CompleteAnotherQuest:
       result = { status: true };
+      break;
+    case LoyaltyTaskType.HoldProfile:
+      result = { status: await verifyExperienceLevel(investorId) };
       break;
   }
 

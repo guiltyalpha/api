@@ -34,6 +34,7 @@ import {
   GitCoinTaskBody,
   OnChainEventLoyaltyTaskBody,
   CompleteAnotherQuestTaskBody,
+  HoldProfileLoyaltyTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -291,6 +292,7 @@ export enum LoyaltyTaskType {
   GitCoin = 'gitCoin',
   OnChainEvent = 'onChainEvent',
   CompleteAnotherQuest = 'completeAnotherQuest',
+  HoldProfile = 'holdProfile',
 }
 
 export type LoyaltyTaskBody =
@@ -326,7 +328,8 @@ export type LoyaltyTaskBody =
   | InviteTaskBody
   | GitCoinTaskBody
   | OnChainEventLoyaltyTaskBody
-  | CompleteAnotherQuestTaskBody;
+  | CompleteAnotherQuestTaskBody
+  | HoldProfileLoyaltyTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;

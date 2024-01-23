@@ -7,6 +7,8 @@ export interface VisitLinkLoyaltyTaskBody {
   description: string | null;
 }
 
+export type HoldProfileLoyaltyTaskBody = Record<string, any>;
+
 export interface OnChainEventLoyaltyTaskBody {
   description: string;
   contractAddress: string;

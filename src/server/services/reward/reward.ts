@@ -49,11 +49,7 @@ export const updateVerified = async (questId: number) => {
 export const deleteReward = async (investorId: number, rewardId: number) => {
   const reward = await loyaltyRewardModel.getById(rewardId, ['contract']);
 
-  if (
-    !reward ||
-    (!reward.contract.chainId && reward.contract.type !== TokenType.Whitelist) ||
-    reward.investorId !== investorId
-  ) {
+  if (!reward || (!reward.contract.chainId && reward.contract.type !== TokenType.Whitelist)) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Quest reward not found');
   }
 
