@@ -6,7 +6,7 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getRewardVerified } from '../blockchain/reward/alphaTreasury';
 import { privateKeyToAccount } from 'viem/accounts';
 import { getConfig } from '../../config';
-const { CONTRACT_PRIVATE_KEY, PUREFI_AML_THRESHOLD, ENV } = getConfig();
+const { PUREFI_PRIVATE_KEY, PUREFI_AML_THRESHOLD } = getConfig();
 import { PureFI } from '@purefi/verifier-sdk';
 
 export const updateVerified = async (questId: number) => {
@@ -100,7 +100,7 @@ async function preparePayload(sendAddress) {
 
   const message = JSON.stringify(addresses);
 
-  const account = privateKeyToAccount(`0x${CONTRACT_PRIVATE_KEY}`);
+  const account = privateKeyToAccount(`0x${PUREFI_PRIVATE_KEY}`);
   const signature = await account.signMessage({ message });
 
   const payload = {
