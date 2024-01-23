@@ -268,12 +268,10 @@ export const getLoyaltyProject = async (
 
     const loyaltyTasks = loyaltyProject.loyaltyTasks || [];
     const completeAnotherQuestTasks = loyaltyTasks.filter((task) => task.type === LoyaltyTaskType.CompleteAnotherQuest);
-
-    const questIds = completeAnotherQuestTasks.map((loyaltyTask) => loyaltyTask.id);
+    const questIds = completeAnotherQuestTasks.map((loyaltyTask) => loyaltyTask.body.questId);
 
     const quests = await loyaltyProjectModel.repository.find({ where: { id: In(questIds) } });
-
-    for (const loyaltyTask of completeAnotherQuestTasks) {
+    for (const loyaltyTask of loyaltyProject.loyaltyTasks || []) {
       const matchingQuest = quests.find((quest) => quest.id === loyaltyTask.body.questId);
 
       if (matchingQuest) {
