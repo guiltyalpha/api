@@ -18,6 +18,8 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { ClaimConfirmDto, ClaimDto } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { claimReward, confirmRewardClaiming } from '../../services/loyalty/loyaltyProjectClaim';
 import { claimAQTokens } from '../../services/loyalty/claimAqTokens';
+import { isCompletedAllTasksInQuest } from '../../services/loyalty/taskProgress';
+import { loyaltyProjectModel } from '../../../db/models';
 
 const logger = new RequestLogger();
 export const loyaltyProject = Router();
@@ -47,6 +49,21 @@ loyaltyProject.get('/loyalty-project/:link', async (req, res, next) => {
     const loyaltyProject = await getLoyaltyProject(projectLinkTitle, investorId, language);
     logger.info(req, { response: { loyaltyProject } });
     res.send(loyaltyProject);
+  } catch (err) {
+    next(err);
+  }
+});
+
+loyaltyProject.get('/loyalty-project/:link/iscompleted', authMiddleware, async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
+
+    const loyaltyProject = await loyaltyProjectModel.getByParams({ linkTitle: projectLinkTitle })[0];
+    const isQuestCompleted = isCompletedAllTasksInQuest(req['investorId'], loyaltyProject.id);
+    res.send({
+      status: isQuestCompleted,
+    });
   } catch (err) {
     next(err);
   }
