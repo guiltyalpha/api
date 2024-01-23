@@ -22,10 +22,39 @@ export const connectWallet = async (walletEntryDto: WalletEntryDto, investorId: 
     throw new UnauthorizedError(UnauthorizedErrorKeys.InvalidSignature, walletEntryDto.address);
   }
 
-  const existedWalletUser = await walletUserModel.getByWallet(walletEntryDto.address.toLowerCase());
+  const existedWalletUserByAddress = await walletUserModel.getByWallet(walletEntryDto.address.toLowerCase());
 
-  if (existedWalletUser) {
+  if (existedWalletUserByAddress) {
     throw new ConflictError(ConflictErrorKeys.AccountAlreadyExists, 'wallet is currently in use by another user');
+  }
+
+  const existedWalletUserByInvestor = await walletUserModel.getByInvestorId(investorId);
+
+  if (existedWalletUserByInvestor) {
+    const taskProgresses = await taskProgressModel.getByConditionsWithRelations(
+      {
+        investorId,
+        loyaltyTask: {
+          type: In([
+            LoyaltyTaskType.BlockchainUser,
+            LoyaltyTaskType.Bridge,
+            LoyaltyTaskType.DEXLiquidityProvider,
+            LoyaltyTaskType.GitCoin,
+            LoyaltyTaskType.NFT,
+            LoyaltyTaskType.NativeHolder,
+            LoyaltyTaskType.Token,
+            LoyaltyTaskType.ValueHolder,
+          ]),
+        },
+        loyaltyProject: {
+          endAt: Raw((alias) => `(${alias} > NOW() OR ${alias} IS NULL)`),
+        },
+      },
+      ['loyaltyTask', 'loyaltyProject'],
+    );
+
+    await taskProgressModel.removeTaskProgresses(taskProgresses);
+    await walletUserModel.deleteByInvestorId(investorId);
   }
 
   return await walletUserModel.create({
