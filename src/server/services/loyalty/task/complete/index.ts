@@ -150,6 +150,9 @@ export const isTaskCompleted = async (
     case LoyaltyTaskType.CompletedOnboarding:
       result = { status: true };
       break;
+    case LoyaltyTaskType.CompleteAnotherQuest:
+      result = { status: true };
+      break;
   }
 
   return result;

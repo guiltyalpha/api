@@ -247,6 +247,11 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         conditions: data.conditions,
         eventsQuantity: data.eventsQuantity || null,
       };
+    case LoyaltyTaskType.CompleteAnotherQuest:
+      return {
+        description: data.description,
+        questId: data.questId,
+      };
   }
 };
 
