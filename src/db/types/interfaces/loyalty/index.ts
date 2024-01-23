@@ -33,6 +33,7 @@ import {
   BridgeTaskBody,
   GitCoinTaskBody,
   OnChainEventLoyaltyTaskBody,
+  CompleteAnotherQuestTaskBody,
   HoldProfileLoyaltyTaskBody,
 } from './tasks';
 
@@ -290,6 +291,7 @@ export enum LoyaltyTaskType {
   Bridge = 'allBridge',
   GitCoin = 'gitCoin',
   OnChainEvent = 'onChainEvent',
+  CompleteAnotherQuest = 'completeAnotherQuest',
   HoldProfile = 'holdProfile',
 }
 
@@ -326,6 +328,7 @@ export type LoyaltyTaskBody =
   | InviteTaskBody
   | GitCoinTaskBody
   | OnChainEventLoyaltyTaskBody
+  | CompleteAnotherQuestTaskBody
   | HoldProfileLoyaltyTaskBody;
 
 export type AdditionalProgram = {

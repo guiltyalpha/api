@@ -31,7 +31,7 @@ import {
 } from '../../../db/types/interfaces/loyalty/LoyaltyProjectDto';
 import { getConfig } from '../../config';
 import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz.types';
-import { MoreThan } from 'typeorm';
+import { In, MoreThan } from 'typeorm';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { luckyDrawProgressModel } from '../../../db/models/luckyDrawProgress.model';
@@ -42,6 +42,7 @@ import { TokenStandardDto } from '../../../db/types/interfaces/contractDto';
 import { nftModel } from '../../../db/models/nftModel';
 import { onChainTransactionsHistoryModel } from '../../../db/models/onChainTransactionsHistoryModel';
 import { isClaimed } from './claimAqTokens';
+import { quest } from '../../routes/admin/quest';
 
 const log = new Logger();
 
@@ -264,6 +265,19 @@ export const getLoyaltyProject = async (
     loyaltyProject.fullRewards = {
       rewards: fullRewards,
     };
+
+    const loyaltyTasks = loyaltyProject.loyaltyTasks || [];
+    const completeAnotherQuestTasks = loyaltyTasks.filter((task) => task.type === LoyaltyTaskType.CompleteAnotherQuest);
+    const questIds = completeAnotherQuestTasks.map((loyaltyTask) => loyaltyTask.body.questId);
+
+    const quests = await loyaltyProjectModel.repository.find({ where: { id: In(questIds) } });
+    for (const loyaltyTask of loyaltyProject.loyaltyTasks || []) {
+      const matchingQuest = quests.find((quest) => quest.id === loyaltyTask.body.questId);
+
+      if (matchingQuest) {
+        loyaltyTask.body = { ...matchingQuest, questId: matchingQuest.id };
+      }
+    }
     return loyaltyProject;
   } catch (e) {
     log.error(`ERROR: ${e}`);

@@ -275,3 +275,8 @@ export interface CompletedTaskResponse {
   body: Record<string, string | number | boolean>;
   loyaltyTask?: LoyaltyTask;
 }
+
+export interface CompleteAnotherQuestTaskBody {
+  questId: number;
+  description: string | null;
+}
