@@ -1,7 +1,12 @@
 import { FindConditions, getRepository, In, ObjectLiteral } from 'typeorm';
 import { LoyaltyProject, PartnerProject } from '../../db/entity';
+import { BaseRepositoryService } from './BaseRepository';
 
-class PartnerProjectModel {
+class PartnerProjectModel extends BaseRepositoryService<PartnerProject> {
+  constructor() {
+    super(PartnerProject);
+  }
+
   getAll() {
     return getRepository(PartnerProject).find();
   }
@@ -46,16 +51,6 @@ class PartnerProjectModel {
 
   create(partnerProject: PartnerProject) {
     return getRepository(PartnerProject).save(partnerProject);
-  }
-
-  update(partnerProject: PartnerProject) {
-    return getRepository(PartnerProject).save(partnerProject);
-  }
-
-  delete(id: number) {
-    return getRepository(PartnerProject).delete({
-      id,
-    });
   }
 
   async getByParams(

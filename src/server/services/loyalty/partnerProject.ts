@@ -17,6 +17,7 @@ import { InvitesToPartnerProjectTypes } from '../../../db/types/interfaces/invit
 import { InvitesToPartnerProject } from '../../../db/entity/InvitesToPartnerProject';
 import { getUserByEmail } from '../profiles';
 import { sendGridApiService } from '../apis/sendGridApiService';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 
 const log = new Logger();
 
@@ -103,7 +104,14 @@ export const updatePartnerProject = async (
   updatedData.projectDescription = data.projectDescription || updatedData.projectDescription || '';
   updatedData.socialDescription = data.socialDescription || updatedData.socialDescription || ':abbr[]';
 
-  const updatedProject = await partnerProjectModel.update(updatedData);
+  const updatedProject = await partnerProjectModel.update(updatedData.id, updatedData);
+
+  if (!updatedProject) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `Can not update partnerProject, ${updatedData}`,
+    );
+  }
 
   const newPartnerProject = await partnerProjectModel.getByLinkTitle(updatedProject.linkTitle);
 

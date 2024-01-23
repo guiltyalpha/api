@@ -1,7 +1,7 @@
 import express from 'express';
 
 import { RequestLogger } from '../services/logger';
-import { contractModel } from '../../db/models';
+import { contractModel, partnerProjectModel } from '../../db/models';
 import { getCreatorCollections } from '../services/blockchain/reward/alphaDeployer';
 import { constants } from '../config/constants';
 import { createNftContract, insertTokenContract } from '../services/contracts';
@@ -11,6 +11,9 @@ import { CreateContractDto, CreateTokenContractDto } from '../../db/types/interf
 import { TokenType } from '../../db/types/interfaces/loyalty';
 import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
 import { authMiddleware } from '../middlewares/authValidating';
+import { invitesToPartnerProjectModel } from '../../db/models/invitesToPartnerProject.model';
+import { In } from 'typeorm';
+import { Contract } from '../../db/entity';
 const logger = new RequestLogger();
 
 export const contract = express.Router();
@@ -19,8 +22,31 @@ contract.get('/contracts', async (req, res, next) => {
   try {
     const standards = req.query.standard ? req.query.standard.toString().split(',') : ['erc20', 'erc721', 'erc1155'];
     const contracts = await contractModel.getAllWithStandards(standards, req['investorId']);
-    logger.info(req, { contracts });
-    res.send(contracts);
+
+    const partnerProjectInvites = await invitesToPartnerProjectModel.repository.find({
+      where: { investorId: req['investorId'], status: 'accepted' },
+    });
+
+    const invitedPartnerProjects = await partnerProjectModel.repository.find({
+      where: { id: In(partnerProjectInvites.map((invite) => invite.partnerProjectId)) },
+    });
+
+    const promises = invitedPartnerProjects.map(async (partnerProject) => {
+      const data = await contractModel.getAllWithStandards(standards, partnerProject.investorId as number);
+      return data;
+    });
+
+    const contractsArray = await Promise.all(promises);
+    const partnerProjectOwnerContracts = contractsArray.flat();
+
+    const result = [...contracts, ...partnerProjectOwnerContracts];
+
+    const uniqueContracts = Array.from(new Set(result.map((item) => item.id))).map((id) =>
+      result.find((item) => item.id === id),
+    );
+
+    logger.info(req, { contracts: uniqueContracts });
+    res.send([...uniqueContracts]);
   } catch (err) {
     next(err);
   }
