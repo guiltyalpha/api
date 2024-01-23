@@ -26,6 +26,8 @@ import { isReTweetLoyaltyTask } from './isReTweetLoyaltyTask';
 import { isMentionLoyaltyTask } from './isMentionLoyaltyTask';
 import { isReTweetQuoteLoyaltyTask } from './isQuoteReTweetLoyaltyTask';
 import { verifyExperienceLevel } from '../../../experience';
+import { isCompletedAllTasksInQuest } from '../../taskProgress';
+import { CompleteAnotherQuestTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -151,12 +153,16 @@ export const isTaskCompleted = async (
     case LoyaltyTaskType.CompletedOnboarding:
       result = { status: true };
       break;
-
+    case LoyaltyTaskType.CompleteAnotherQuest:
+      result = {
+        status: await isCompletedAllTasksInQuest(
+          investorId,
+          (loyaltyTask.body as CompleteAnotherQuestTaskBody).questId,
+        ),
+      };
+      break;
     case LoyaltyTaskType.HoldProfile:
       result = { status: await verifyExperienceLevel(investorId) };
-      break;
-    case LoyaltyTaskType.CompleteAnotherQuest:
-      result = { status: true };
       break;
   }
 
