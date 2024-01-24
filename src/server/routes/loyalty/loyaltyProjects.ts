@@ -59,8 +59,8 @@ loyaltyProject.get('/loyalty-project/:link/iscompleted', authMiddleware, async (
     const projectLinkTitle = req.params.link;
     if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
 
-    const loyaltyProject = await loyaltyProjectModel.getByParams({ linkTitle: projectLinkTitle })[0];
-    const isQuestCompleted = isCompletedAllTasksInQuest(req['investorId'], loyaltyProject.id);
+    const loyaltyProject = await loyaltyProjectModel.getByParams({ linkTitle: projectLinkTitle });
+    const isQuestCompleted = await isCompletedAllTasksInQuest(req['investorId'], loyaltyProject[0].id);
     res.send({
       status: isQuestCompleted,
     });
