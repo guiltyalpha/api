@@ -6,7 +6,7 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { getRewardVerified } from '../blockchain/reward/alphaTreasury';
 import { privateKeyToAccount } from 'viem/accounts';
 import { getConfig } from '../../config';
-const { PUREFI_PRIVATE_KEY, PUREFI_AML_THRESHOLD } = getConfig();
+const { PUREFI_PRIVATE_KEY, PUREFI_AML_THRESHOLD, ENV } = getConfig();
 import { PureFI } from '@purefi/verifier-sdk';
 
 export const updateVerified = async (questId: number) => {
@@ -74,6 +74,10 @@ export const amlCheck = async (investorId: number): Promise<boolean> => {
   const walletUser = await walletUserModel.getByInvestorId(investorId);
   if (!walletUser) {
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'User does not have wallet user');
+  }
+
+  if (ENV != 'PROD') {
+    await PureFI.setIssuerUrl('https://stage.issuer.app.purefi.io');
   }
 
   const payload = await preparePayload(walletUser.address);
