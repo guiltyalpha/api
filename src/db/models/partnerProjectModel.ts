@@ -1,4 +1,4 @@
-import { FindConditions, getRepository, In, ObjectLiteral } from 'typeorm';
+import { FindConditions, getManager, getRepository, In, ObjectLiteral } from 'typeorm';
 import { LoyaltyProject, PartnerProject } from '../../db/entity';
 
 class PartnerProjectModel {
@@ -64,6 +64,20 @@ class PartnerProjectModel {
     return await getRepository(PartnerProject).find({
       where: criteria,
     });
+  }
+
+  async getOneByQuestId(loyaltyProjectId: number): Promise<PartnerProject> {
+    const entityManager = getManager();
+
+    const query = `
+    SELECT *
+    FROM loyalty_project_partner_projects_partner_project
+    WHERE "loyaltyProjectId" = $1
+  `;
+
+    const result = await entityManager.query(query, [loyaltyProjectId]);
+    const partnerProject = await getRepository(PartnerProject).find({ where: { id: result[0].partnerProjectId } });
+    return partnerProject[0];
   }
 }
 
