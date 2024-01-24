@@ -275,7 +275,8 @@ export const getLoyaltyProject = async (
       const matchingQuest = quests.find((quest) => quest.id === loyaltyTask.body.questId);
 
       if (matchingQuest) {
-        loyaltyTask.body = { ...matchingQuest, questId: matchingQuest.id };
+        const partnerProject = await partnerProjectModel.getOneByQuestId(matchingQuest.id);
+        loyaltyTask.body = { ...matchingQuest, questId: matchingQuest.id, partnerProject };
       }
     }
     return loyaltyProject;
