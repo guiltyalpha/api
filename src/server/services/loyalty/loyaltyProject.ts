@@ -122,7 +122,7 @@ export const updateLoyaltyProject = async (data: UpdateLoyaltyProjectDto, linkTi
   const updatedProject = {
     ...loyaltyProject,
     ...data,
-    eligibleUsersCount: loyaltyProject.eligibleUsersCount || data.eligibleUsersCount || 0,
+    eligibleUsersCount: data.eligibleUsersCount || loyaltyProject.eligibleUsersCount || 0,
     claimingStartAt: claimingDates.start,
     claimingEndAt: claimingDates.end,
     title: data.projectName || loyaltyProject.title || loyaltyProject.projectName,
