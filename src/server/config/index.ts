@@ -612,6 +612,16 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X753_RPC_URL: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X753_DEPLOYER: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X753_TREASURY: string;
 }
 
 export const getConfig = (): ConfigDto => {

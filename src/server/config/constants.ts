@@ -143,8 +143,8 @@ export const constants = {
       scanLink: null,
       apiKey: null,
       rpcUrl: getConfig().X753_RPC_URL,
-      alphaDeployerContract: '',
-      treasuryContract: '',
+      alphaDeployerContract: getConfig().X753_DEPLOYER,
+      treasuryContract: getConfig().X753_TREASURY,
     },
   } as unknown as Record<
     Networks,
