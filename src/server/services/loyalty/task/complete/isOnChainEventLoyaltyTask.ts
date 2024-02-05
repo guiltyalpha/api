@@ -5,6 +5,7 @@ import { OnChainEventLoyaltyTaskBody } from '../../../../../db/types/interfaces/
 import { Interface, ethers } from 'ethers';
 import { constants } from '../../../../config/constants';
 import { OnChainTaskProgressBody } from '../../../../../db/types/interfaces/taskProgress/onChainTask.type';
+import { decodeEventLog, erc20Abi } from 'viem';
 
 export const isOnChainEventLoyaltyTask = async (
   wallet: string,
@@ -14,6 +15,7 @@ export const isOnChainEventLoyaltyTask = async (
   const chainId = (loyaltyTask.body as OnChainEventLoyaltyTaskBody).chainId as Networks;
   const contractAbi = (loyaltyTask.body as OnChainEventLoyaltyTaskBody).abi;
   const eventName = (loyaltyTask.body as OnChainEventLoyaltyTaskBody).eventName;
+  const contractAddress = (loyaltyTask.body as OnChainEventLoyaltyTaskBody).contractAddress;
 
   const network = constants.blockchain[chainId];
   const provider = new ethers.JsonRpcProvider(network.rpcUrl);
@@ -24,7 +26,13 @@ export const isOnChainEventLoyaltyTask = async (
   const completedTransactionHashes: string[] = [];
   for (const transaction of transactions) {
     const receipt: any = await provider.getTransactionReceipt(transaction.hash);
-    for (const log of receipt.logs) {
+    let logs = receipt.logs;
+
+    if (chainId == Networks.WhiteBit) {
+      logs = await blockchainService.getEventLogs(contractAddress, wallet, chainId);
+    }
+
+    for (const log of logs) {
       const parsed = contractInterface.parseLog({ data: log.data, topics: log.topics });
 
       if (parsed && parsed.name.toLocaleLowerCase() == eventName.toLocaleLowerCase()) {

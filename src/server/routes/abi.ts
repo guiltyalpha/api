@@ -11,9 +11,9 @@ abiFunctions.get('/abi-of-contract/:address', async (req, res, next) => {
   try {
     const address = req.params.address;
     const chainId = (req.query.chainId as unknown as Networks) || Networks.Ethereum;
-    const abi = await blockchainService.getABIOfContract(address, chainId);
-    logger.info(req, { response: { abi } });
-    res.send({ abi });
+    const isContractValid = await blockchainService.isContractValid(address, chainId);
+    logger.info(req, { response: { isContractValid } });
+    res.send({ isContractValid });
   } catch (err) {
     next(err);
   }
