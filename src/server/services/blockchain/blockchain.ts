@@ -121,21 +121,6 @@ export class BlockchainService {
     return response.result.filter((tx: IEtherscanTx) => tx.functionName.includes(functionName));
   }
 
-  getABIOfContract(contractAddress: string, chainId: Networks) {
-    const network = constants.blockchain[chainId];
-    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-
-    const { scanLink, apiKey } = network;
-    const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
-    return axios.get(url).then((res) => {
-      if (res.data.result) {
-        const parsed = JSON.parse(res.data.result);
-        return parsed.filter((item) => item.type === 'event');
-      }
-      return res.data.result;
-    });
-  }
-
   async getTokenInfo(
     contractAddress: string,
     chainId: Networks,
@@ -278,6 +263,55 @@ export class BlockchainService {
       throw new InternalServerError(InternalServerErrorKeys.Default, error.message);
     }
   };
+
+  // get logs for last ~7 days
+  getEventLogs = async (contractAddress: string, walletAddress: string, chainId: string) => {
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+    const currentBlockNumber = await parseInt(await provider.send('eth_blockNumber', []), 16);
+
+    const filter = {
+      address: contractAddress,
+      fromBlock: ethers.toBeHex(currentBlockNumber - 50000),
+      toBlock: ethers.toBeHex(currentBlockNumber),
+    };
+
+    const result: Record<string, any> = [];
+    const logs = await provider.send('eth_getLogs', [filter]);
+    for (const log of logs) {
+      const topic = log.topics[log.topics.length - 1];
+      const walletInTopic = topic.slice(0, 2) + topic.slice(26);
+      if (ethers.getAddress(walletAddress) == ethers.getAddress(walletInTopic)) {
+        result.push(log);
+      }
+    }
+    try {
+      return result;
+    } catch (error) {
+      log.error(`BlockchainService => getEventLogs(${chainId}) | ${error}`);
+      throw error;
+    }
+  };
+
+  async isContractValid(contractAddress: string, chainId: Networks): Promise<boolean> {
+    const network = constants.blockchain[chainId];
+    if (!network || !network.rpcUrl)
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    try {
+      const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+      const code = await provider.send('eth_getCode', [contractAddress, 'latest']);
+
+      if (code != '0x') {
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      log.error(`BlockchainService => isContractValid(${chainId}) | ${error}`);
+      throw error;
+    }
+  }
 }
 
 export const blockchainService = new BlockchainService(getConfig().MORALIS_WEB3_API_KEY);
