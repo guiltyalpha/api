@@ -137,6 +137,14 @@ export const constants = {
       alphaDeployerContract: '',
       treasuryContract: '',
     },
+    [Networks.WhiteBit]: {
+      isCustom: false,
+      scanLink: null,
+      apiKey: null,
+      rpcUrl: getConfig().X753_RPC_URL,
+      alphaDeployerContract: '',
+      treasuryContract: '',
+    },
   } as unknown as Record<
     Networks,
     {

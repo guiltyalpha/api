@@ -11,6 +11,7 @@ export enum Networks {
   ZetaTestnet = '0x1b59',
   GoerliArbitrum = '0x66eed',
   Aurora = '0x4e454152',
+  WhiteBit = '0x753',
 }
 
 export type NFTTypes = 'ERC721' | 'ERC1155';
