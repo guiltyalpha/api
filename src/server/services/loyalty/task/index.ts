@@ -267,13 +267,11 @@ export const isTaskActive = async (loyaltyTask: LoyaltyTask) => {
     where: { id: loyaltyTask.loyaltyProjectId },
   });
   const isProjectActive = new Date(loyaltyProject.startAt) < dateNow && dateNow < new Date(loyaltyProject.endAt);
-  console.log('isProjectActive', isProjectActive);
+
   if (!isProjectActive) return false;
 
   loyaltyTask.startAt = loyaltyTask.startAt || loyaltyProject.startAt;
   loyaltyTask.endAt = loyaltyTask.endAt || loyaltyProject.endAt;
-  console.log('loyaltyTask.startAt', loyaltyTask.startAt);
-  console.log('loyaltyTask.endAt', loyaltyTask.endAt);
 
   return new Date(loyaltyTask.startAt) < dateNow && dateNow < new Date(loyaltyTask.endAt);
 };
