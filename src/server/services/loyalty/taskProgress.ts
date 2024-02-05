@@ -218,6 +218,7 @@ export const isFirstCompletedTaskInQuest = async (investorId: number, loyaltyPor
 
 export const isCompletedAllTasksInQuest = async (investorId: number, loyaltyPorjectId: number): Promise<boolean> => {
   const allTaskProgress = await taskProgressModel.getCountByInvestorAndProjectId(investorId, loyaltyPorjectId);
-  const allTasksCount = await loyaltyTaskModel.getCount(loyaltyPorjectId);
-  return allTaskProgress === allTasksCount;
+  const tasks = await loyaltyTaskModel.getByLoyaltyProjectId(loyaltyPorjectId);
+  const tasksWithPoints = tasks.filter((task) => task.points > 0);
+  return allTaskProgress === tasksWithPoints.length;
 };
