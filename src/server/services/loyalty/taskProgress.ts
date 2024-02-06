@@ -12,6 +12,7 @@ import { QuizProgressBody } from '../../../db/types/interfaces/taskProgress/quiz
 import { getTasksBody } from './task';
 import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
+import { task } from '../../routes/admin/task';
 
 export const isTaskAlreadyInDone = async ({
   investorId,
@@ -217,8 +218,10 @@ export const isFirstCompletedTaskInQuest = async (investorId: number, loyaltyPor
 };
 
 export const isCompletedAllTasksInQuest = async (investorId: number, loyaltyPorjectId: number): Promise<boolean> => {
-  const allTaskProgress = await taskProgressModel.getCountByInvestorAndProjectId(investorId, loyaltyPorjectId);
-  const tasks = await loyaltyTaskModel.getByLoyaltyProjectId(loyaltyPorjectId);
-  const tasksWithPoints = tasks.filter((task) => task.points > 0);
-  return allTaskProgress === tasksWithPoints.length;
+  const countTaskProgress = await taskProgressModel.getCountByInvestorAndProjectId(investorId, loyaltyPorjectId);
+  const taskProgress = await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyPorjectId);
+
+  const tasksWithPoints = (taskProgress || []).filter((task) => task.earnedPoints > 0);
+  console.log(tasksWithPoints, countTaskProgress);
+  return countTaskProgress === tasksWithPoints.length && countTaskProgress > 0;
 };
