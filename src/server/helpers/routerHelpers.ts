@@ -18,6 +18,7 @@ interface IGetFilterOptionsQuery {
   full?: string;
   search?: string;
   page?: string;
+  suggested?: string;
 }
 
 interface IGetProfileFilterOptionsQuery {
@@ -90,6 +91,7 @@ export const getFilterOptions = (query: IGetFilterOptionsQuery): LoyaltyProjectF
     full: query.full === 'true',
     page: 1,
     search: query.search || '',
+    suggested: query.suggested === 'true',
   };
 
   const stringPage = query.page;

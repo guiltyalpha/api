@@ -104,6 +104,7 @@ export interface LoyaltyProjectFilterOptions {
   full: boolean;
   page: number;
   search: string;
+  suggested: boolean;
 }
 
 export interface ProfileLoyaltyProjectFilterOptions {
