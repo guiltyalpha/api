@@ -28,6 +28,7 @@ import { isReTweetQuoteLoyaltyTask } from './isQuoteReTweetLoyaltyTask';
 import { verifyExperienceLevel } from '../../../experience';
 import { isCompletedAllTasksInQuest } from '../../taskProgress';
 import { CompleteAnotherQuestTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
+import { isByBitLoyaltyTask } from './byBitLoyaltyTask';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -163,6 +164,9 @@ export const isTaskCompleted = async (
       break;
     case LoyaltyTaskType.HoldProfile:
       result = { status: await verifyExperienceLevel(investorId) };
+      break;
+    case LoyaltyTaskType.ByBit:
+      result = await isByBitLoyaltyTask(requestBody, loyaltyTask);
       break;
   }
 
