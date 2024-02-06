@@ -9,7 +9,7 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { TokenType } from '../../../db/types/interfaces/loyalty';
 import { TransactionReceipt } from '@ethersproject/abstract-provider';
 import { ethers } from 'ethers';
-import { InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
+import { BadRequestError, BadRequestErrorKeys, InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
 import { erc20Abi } from '../../config/abiConstants';
 
 const log = new Logger();
@@ -303,7 +303,7 @@ export class BlockchainService {
       const code = await provider.send('eth_getCode', [contractAddress, 'latest']);
 
       if (code != '0x') {
-        return false;
+        throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'contract is not valid');
       }
 
       return true;
