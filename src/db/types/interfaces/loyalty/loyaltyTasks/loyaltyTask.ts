@@ -272,7 +272,7 @@ export class CreateInviteTaskDTO extends CreatingLoyaltyTaskDto {
   title!: string;
   description: string;
   type!: LoyaltyTaskType.Invite;
-  typeItem?: string; 
+  typeItem?: string;
   scorePercentage: number;
   languages?: Array<string>;
   username?: string;
@@ -328,4 +328,19 @@ export class UpdateOnChainEventTaskDTO extends CreatingLoyaltyTaskDto {
     gt: number;
     lt: number;
   }[];
+}
+
+export class CreateByBitTaskDTO extends CreatingLoyaltyTaskDto {
+  title: string;
+  type!: LoyaltyTaskType.ByBit;
+  typeItem?: string;
+  description!: string;
+  affiliateId!: number;
+}
+
+export class UpdateByBitTaskDTO extends CreatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.ByBit;
+  typeItem?: string;
+  description?: string;
+  affiliateId?: number;
 }

@@ -254,6 +254,11 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       };
     case LoyaltyTaskType.HoldProfile:
       return {};
+    case LoyaltyTaskType.ByBit:
+      return {
+        description: data.description,
+        affiliateId: data.affiliateId,
+      };
   }
 };
 
