@@ -259,6 +259,7 @@ export const FILTER_BY_PARTICIPATING = `
 export const FILTER_BY_SOON = `
     (rlp."status"= $1)
 `;
+export const SORT_BY_CUSTOM_SORT_RANDOM = `ORDER BY RANDOM()`
 
 export const SORT_BY_CUSTOM_SORT_ORDER = `
     ORDER BY (

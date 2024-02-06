@@ -6,6 +6,7 @@ import {
   QuestType,
 } from '../types/interfaces/loyalty';
 import {
+  SORT_BY_CUSTOM_SORT_RANDOM,
   FILTER_BY_ACTIVE,
   FILTER_BY_EXPIRED,
   FILTER_BY_FEATURED,
@@ -138,7 +139,8 @@ export const filterStatus = ({ query, status }: { query: string; status: Loyalty
   return query;
 };
 
-export const sort = ({ query }: { query: string }) => `${query} ${SORT_BY_CUSTOM_SORT_ORDER}`;
+export const sort = ({ query, isSuggested }: { query: string; isSuggested: boolean }) =>
+  `${query} ${isSuggested ? SORT_BY_CUSTOM_SORT_RANDOM : SORT_BY_CUSTOM_SORT_ORDER}`;
 
 export const paginate = ({ query, paginate }: { query: string; paginate?: boolean }) => {
   if (!paginate) return query;
@@ -156,6 +158,7 @@ export const getResult = async ({
   page,
   reward,
   paginate,
+  perPage,
 }: {
   baseQuery: string;
   filterBaseQuery: string;
@@ -166,8 +169,9 @@ export const getResult = async ({
   page: number;
   reward: LoyaltyProjectRewards[];
   paginate?: boolean;
+  perPage?: number;
 }) => {
-  const PER_PAGE = 9;
+  const PER_PAGE = perPage || 9;
   const skip = (page - 1) * PER_PAGE;
 
   const baseParameters = paginate
