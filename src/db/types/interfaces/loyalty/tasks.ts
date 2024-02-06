@@ -280,3 +280,8 @@ export interface CompleteAnotherQuestTaskBody {
   questId: number;
   description: string | null;
 }
+
+export interface ByBitTaskBody {
+  description: string;
+  affiliateId: number;
+}
