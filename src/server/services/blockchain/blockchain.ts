@@ -302,7 +302,7 @@ export class BlockchainService {
       const provider = new ethers.JsonRpcProvider(network.rpcUrl);
       const code = await provider.send('eth_getCode', [contractAddress, 'latest']);
 
-      if (code != '0x') {
+      if (code.length <= 2) {
         throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'contract is not valid');
       }
 
