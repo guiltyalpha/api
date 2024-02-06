@@ -23,10 +23,10 @@ abiFunctions.get('/abi-of-contract/token/:address', async (req, res, next) => {
   try {
     const address = req.params.address;
     const chainId = (req.query.chainId as unknown as Networks) || Networks.Ethereum;
-    const tokenType = (req.query.tokenType as unknown as TokenType.Nft | TokenType.Token) || TokenType.Token;
-    const tokenInfo = await blockchainService.getTokenInfo(address, chainId, tokenType);
-    logger.info(req, { response: { name: tokenInfo.name, tokenType: tokenInfo.tokenType } });
-    res.send({ name: tokenInfo.name });
+    // const tokenType = (req.query.tokenType as unknown as TokenType.Nft | TokenType.Token) || TokenType.Token;
+    const isContractValid = await blockchainService.isContractValid(address, chainId);
+    logger.info(req, { response: { isContractValid } });
+    res.send({ isContractValid });
   } catch (e) {
     next(e);
   }
