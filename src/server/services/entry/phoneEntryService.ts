@@ -51,7 +51,7 @@ export const registrationPhoneEntryService = async (phoneEntryDto: PhoneRegistra
       investorId: phoneUser.investorId,
     };
   } catch (error) {
-    log.error(`ERROR with sending verification code, phoneUserId: ${phoneUser.id}: ${error}`);
+    log.warn(`ERROR with sending verification code, phoneUserId: ${phoneUser.id}: ${error}`);
   }
 };
 
@@ -82,7 +82,7 @@ export const verifyPhoneEntryService = async (phoneVerificationDto: PhoneVerific
   }
 
   if (!phoneUser) {
-    log.error(`phone user with id ${phoneUserId} not found`);
+    log.warn(`phone user with id ${phoneUserId} not found`);
   }
   return { success: false };
 };

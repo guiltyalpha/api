@@ -33,7 +33,7 @@ class TwitterApiService {
         return { username: aUser.username };
       });
     } catch (error) {
-      log.error(`Error twitter api get friends: ${error}`);
+      log.warn(`Error twitter api get friends: ${error}`);
       throw error;
     }
   }
@@ -44,7 +44,7 @@ class TwitterApiService {
       const result = await twitterApiRequests.fetchFollowers(oauthAccessToken, oauthAccessTokenSecret, twitterId);
       return result.data.map((aUser) => aUser.id);
     } catch (error) {
-      log.error(`Error twitter api get Followers Ids: ${error}`);
+      log.warn(`Error twitter api get Followers Ids: ${error}`);
       throw error;
     }
   }
@@ -64,7 +64,7 @@ class TwitterApiService {
           mentionTwitterUserIds: aTweet.user_mentions.map((anUser) => anUser.user_id),
         }));
     } catch (error) {
-      log.error(`Error twitter api get mentions: ${error}`);
+      log.warn(`Error twitter api get mentions: ${error}`);
       throw error;
     }
   }
@@ -85,7 +85,7 @@ class TwitterApiService {
           };
         });
     } catch (error) {
-      log.error(`Error twitter api get quote re tweets: ${error}`);
+      log.warn(`Error twitter api get quote re tweets: ${error}`);
       throw error;
     }
   }
@@ -118,7 +118,6 @@ class TwitterApiService {
 
       return data.data.id;
     } catch (error) {
-      console.error(error);
       throw new InternalServerError(InternalServerErrorKeys.Default, `Error fetching Twitter user ID, error: ${error}`);
     }
   }

@@ -78,7 +78,7 @@ export namespace NotificationsServerService {
       return notifyBySocket(notifications.filter(Boolean));
     } catch (e) {
       console.log('Error on sending notification by socket', e);
-      log.error(`Error on notifyGuaranteedWinners ${e}`);
+      log.warn(`Error on notifyGuaranteedWinners ${e}`);
     }
   };
 
@@ -89,8 +89,7 @@ export namespace NotificationsServerService {
         notifications,
       });
     } catch (e) {
-      console.log('Error on sending notification by socket', e);
-      log.error(`Error on sending notification by socket ${e}`);
+      log.warn(`Error on sending notification by socket ${e}`);
     }
   };
 
@@ -144,8 +143,7 @@ export namespace NotificationsServerService {
         await notificationModel.update(notification.id, { viewed: true });
       }
     } catch (e) {
-      log.error(`Failed NotificationsServerService.findAndReadOnBoardingNotification => ${e.message || e}`);
-      console.log(`Failed NotificationsServerService.findAndReadOnBoardingNotification => ${e.message || e}`);
+      log.warn(`Failed NotificationsServerService.findAndReadOnBoardingNotification => ${e.message || e}`);
     }
   };
 

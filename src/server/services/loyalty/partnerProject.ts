@@ -245,8 +245,7 @@ export const inviteToPartnerProjectByEmail = async (
       await sendInvite(email, partnerProject.name, invite.id);
       return invite;
     } catch (e) {
-      console.log('Error on inviteToPartnerProjectByEmail: ', e);
-      log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
+      log.warn(`Error on inviteToPartnerProjectByEmail: ${e}`);
       return invite;
     }
   }
@@ -383,7 +382,7 @@ const sendInvite = async (email: string, partnerProjectName: string, id: number)
   try {
     await sendGridApiService.sendInviteToPartnerProject(email, partnerProjectName, id);
   } catch (e) {
-    log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
+    log.warn(`Error on inviteToPartnerProjectByEmail: ${e}`);
   }
 };
 
