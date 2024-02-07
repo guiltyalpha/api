@@ -340,7 +340,83 @@ export const mintExperienceLevel = async (investorId: number) => {
       contractAddress: EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
     };
   } catch (error) {
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNativeTokenBalance');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching mintExperienceLevel');
+  }
+};
+
+export const getLevelUpHashFromContract = async (investorId: number) => {
+  try {
+    const abi = [
+      {
+        inputs: [
+          {
+            internalType: 'address',
+            name: 'sender',
+            type: 'address',
+          },
+          {
+            internalType: 'uint256',
+            name: 'userId',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'levelId',
+            type: 'uint256',
+          },
+        ],
+        name: 'getLevelUpHash',
+        outputs: [
+          {
+            internalType: 'bytes32',
+            name: '',
+            type: 'bytes32',
+          },
+        ],
+        stateMutability: 'view',
+        type: 'function',
+      },
+    ];
+
+    const investor = await investorModel.getByInvestorId(investorId);
+    if (!investor) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor: ${investorId} does not exist`);
+    }
+
+    const earnedPoints = await experienceProgressModel.getSumOfEarnedPointsByInvestorId(investor.id);
+    const currentExperieceLevel = await experienceLevelModel.findCurrentLevelByPoints(earnedPoints.sum);
+
+    const walletAddress = investor?.walletUser?.address;
+    if (!walletAddress) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `investor: ${investorId} does not have wallet user`,
+      );
+    }
+
+    if (!currentExperieceLevel) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `investor: ${investorId} does not have experience level`,
+      );
+    }
+
+    const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
+
+    const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
+    const mintHash = await contract.getLevelUpHash(walletAddress, investorId, currentExperieceLevel.id);
+    const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
+    const { signature } = signer.sign(mintHash);
+
+    return {
+      signature,
+      investorId,
+      currentExperieceLevelId: currentExperieceLevel.id,
+      chainId: EXPERIENCE_LEVEL_CHAIN_ID,
+      contractAddress: EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
+    };
+  } catch (error) {
+    throw new InternalServerError(InternalServerErrorKeys.Default, `Error fetching getExperienceLevelUpHash, ${error}`);
   }
 };
 

@@ -4,6 +4,7 @@ import { authMiddleware } from '../middlewares/authValidating';
 import {
   addExperience,
   claimDailyVisitExperiece,
+  getLevelUpHashFromContract,
   mintExperienceLevel,
   verifyExperienceLevel,
 } from '../services/experience';
@@ -27,6 +28,18 @@ experience.post('/experience/level/mint', authMiddleware, async (req, res, next)
     const result = await mintExperienceLevel(investorId);
     res.send(result);
   } catch (err) {
+    next(err);
+  }
+});
+
+experience.get('/experience/level/hash', authMiddleware, async (req, res, next) => {
+  try {
+    console.log('xxx');
+    const investorId = req['investorId'] as number;
+    const result = await getLevelUpHashFromContract(investorId);
+    res.send(result);
+  } catch (err) {
+    console.log(err);
     next(err);
   }
 });
