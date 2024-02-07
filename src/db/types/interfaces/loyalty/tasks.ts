@@ -294,5 +294,6 @@ export interface MintNFTTaskBody {
 }
 
 export interface AddNetworkLoyaltyTaskBody {
+  description: string;
   chainId: Networks;
 }
