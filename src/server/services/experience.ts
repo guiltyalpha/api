@@ -441,6 +441,25 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
       stateMutability: 'view',
       type: 'function',
     },
+    {
+      inputs: [
+        {
+          internalType: 'uint256',
+          name: 'userId',
+          type: 'uint256',
+        },
+      ],
+      name: 'getLevel',
+      outputs: [
+        {
+          internalType: 'uint256',
+          name: '',
+          type: 'uint256',
+        },
+      ],
+      stateMutability: 'view',
+      type: 'function',
+    },
   ];
 
   const investor = await investorModel.getByInvestorId(investorId);
@@ -461,7 +480,9 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
   const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
   const isProfileMinted = await contract.isProfileMinted(investorId);
   if (isProfileMinted) {
-    const experienceLevelOne = await experienceLevelModel.getOneByParams({ level: 1 });
+    const levelId = contract.getLevel(investorId);
+
+    const experienceLevelOne = await experienceLevelModel.getOneByParams({ id: levelId });
     investor.experienceLevelId = experienceLevelOne?.id;
     await investorModel.update(investor);
   }
