@@ -259,6 +259,13 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         affiliateId: data.affiliateId,
       };
+    case LoyaltyTaskType.MintNFT:
+      return {
+        description: data.description,
+        chainId: data.chainId,
+        contractAddress: data.contractAddress,
+        functionName: data.functionName,
+      };
   }
 };
 

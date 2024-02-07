@@ -29,6 +29,7 @@ import { verifyExperienceLevel } from '../../../experience';
 import { isCompletedAllTasksInQuest } from '../../taskProgress';
 import { CompleteAnotherQuestTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { isByBitLoyaltyTask } from './byBitLoyaltyTask';
+import { isMintNftLoyaltyTask } from './isMintNftLoyaltyTask';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -168,6 +169,11 @@ export const isTaskCompleted = async (
     case LoyaltyTaskType.ByBit:
       result = await isByBitLoyaltyTask(requestBody, loyaltyTask);
       break;
+    case LoyaltyTaskType.MintNFT: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      result = await isMintNftLoyaltyTask(wallet?.address as string, loyaltyTask);
+      break;
+    }
   }
 
   return result;
