@@ -32,7 +32,7 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { isTelegramBotInvited } from '../../services/auth/telegram';
 import { customAlphabet } from 'nanoid';
-import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
+import { LoyaltyTaskType, QuestType } from '../../../db/types/interfaces/loyalty';
 const generateShortID = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 8);
 
 const logger = new RequestLogger();
@@ -138,6 +138,7 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
     const investorId = req['investorId'];
 
     const data = req.body as CreateLoyaltyProjectDto;
+
     data.projectName += ' Quest';
     data.linkTitle += '-quest';
 
@@ -151,19 +152,6 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
     const partnerProject = await checkPartnerProjectOwnership(data.partnerLinkTitle, investorId, true);
     const loyaltyProject = await createLoyaltyProject(data, partnerProject.id);
 
-    const inviteTaskDto: CreateLoyaltyTaskDto = {
-      type: LoyaltyTaskType.Invite,
-      typeItem: 'invite',
-      startAt: null,
-      endAt: null,
-      title: 'Refer a friend',
-      description: '<p>Get Points for each friend who completes this quest</p>',
-      scorePercentage: 3,
-      points: 0,
-    };
-
-    await createLoyaltyTask(loyaltyProject.linkTitle, inviteTaskDto, investorId);
-    
     logger.info(req, { response: { loyaltyProject } });
     res.send(loyaltyProject);
   } catch (err) {
@@ -187,6 +175,21 @@ quest.put(
         investorId,
         loyaltyProjectLinkTitle: projectLinkTitle,
       });
+
+      const inviteTaskDto: CreateLoyaltyTaskDto = {
+        type: LoyaltyTaskType.Invite,
+        typeItem: 'invite',
+        startAt: null,
+        endAt: null,
+        title: 'Refer a friend',
+        description: '<p>Get Points for each friend who completes this quest</p>',
+        scorePercentage: 3,
+        points: 0,
+      };
+
+      if (data.projectType === QuestType.Scoreboard) {
+        await createLoyaltyTask(loyaltyProject.linkTitle, inviteTaskDto, investorId);
+      }
 
       const newLoyaltyProject = await updateLoyaltyProject(data, loyaltyProject.linkTitle);
 
