@@ -266,6 +266,11 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         contractAddress: data.contractAddress,
         functionName: data.functionName,
       };
+    case LoyaltyTaskType.AddNetwork:
+      return {
+        description: data.description,
+        chainId: data.chainId,
+      };
   }
 };
 
