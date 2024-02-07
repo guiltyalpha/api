@@ -338,8 +338,8 @@ export type LoyaltyTaskBody =
   | CompleteAnotherQuestTaskBody
   | HoldProfileLoyaltyTaskBody
   | ByBitTaskBody
-  | AddNetworkLoyaltyTaskBody
-  | MintNFTTaskBody;
+  | MintNFTTaskBody
+  | AddNetworkLoyaltyTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;
