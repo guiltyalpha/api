@@ -285,3 +285,7 @@ export interface ByBitTaskBody {
   description: string;
   affiliateId: number;
 }
+
+export interface AddNetworkLoyaltyTaskBody {
+  chainId: Networks;
+}
