@@ -24,7 +24,7 @@ class TelegramApiService {
       } as any);
       return data;
     } catch (error) {
-      log.error(`Error telegram custom api get membership ${error.response?.data}`);
+      log.warn(`Error telegram custom api get membership ${error.response?.data}`);
       throw new InternalServerError(InternalServerErrorKeys.Default, 'Error telegram custom api get membership');
     }
   }

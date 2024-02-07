@@ -36,7 +36,6 @@ profile.get('/profiles/quests', authMiddleware, async (req, res, next) => {
     logger.info(req, { response: { quests } });
     res.send(quests);
   } catch (err) {
-    console.log(err);
     next(err);
   }
 });

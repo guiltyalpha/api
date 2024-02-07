@@ -27,7 +27,7 @@ class DiscordApiService {
       });
       return data;
     } catch (error) {
-      log.error(error.response?.data, 'Error discord api get userInfo');
+      log.warn(error.response?.data, 'Error discord api get userInfo');
       throw new Error('Error discord api get userInfo');
     }
   }
@@ -64,7 +64,7 @@ class DiscordApiService {
         expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
       };
     } catch (error) {
-      log.error(error.response?.data, 'Error discord api get oauth token');
+      log.warn(error.response?.data, 'Error discord api get oauth token');
       throw new Error('Error discord api get oauth token');
     }
   }
@@ -89,7 +89,7 @@ class DiscordApiService {
         expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
       };
     } catch (error) {
-      log.error(error.response?.data, 'Error discord api refresh auth token');
+      log.warn(error.response?.data, 'Error discord api refresh auth token');
       throw new SocialAuthError();
     }
   }
@@ -106,7 +106,7 @@ class DiscordApiService {
 
       return data;
     } catch (error) {
-      log.error(error.response?.data, 'Error discord api get guilds');
+      log.warn(error.response?.data, 'Error discord api get guilds');
       throw new Error('Error discord api get guilds');
     }
   }
@@ -121,7 +121,7 @@ class DiscordApiService {
       });
       return data.roles;
     } catch (error) {
-      log.error(error.response?.data, 'Error discord api get guild member info');
+      log.warn(error.response?.data, 'Error discord api get guild member info');
       throw new Error('Error discord api get guild member info');
     }
   }

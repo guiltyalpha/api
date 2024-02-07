@@ -95,8 +95,7 @@ export const isTelegramBotInvited = (group: string) => {
   try {
     return telegramAuthService.isBotInvited(group);
   } catch (e) {
-    log.error(`Error telegram custom api get membership: ${e}`);
-    console.log('Error telegram custom api get membership: ', e);
+    log.warn(`Error telegram custom api get membership: ${e}`);
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Internal server error');
   }
 };
