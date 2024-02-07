@@ -286,6 +286,13 @@ export interface ByBitTaskBody {
   affiliateId: number;
 }
 
+export interface MintNFTTaskBody {
+  description: string;
+  chainId: Networks;
+  contractAddress: string;
+  functionName: any;
+}
+
 export interface AddNetworkLoyaltyTaskBody {
   chainId: Networks;
 }

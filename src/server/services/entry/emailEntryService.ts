@@ -74,7 +74,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
       investorId: emailUser.investorId,
     };
   } catch (error) {
-    log.error(`ERROR with sending verification email, investor: ${emailUser.id}: ${error}`);
+    log.warn(`ERROR with sending verification email, investor: ${emailUser.id}: ${error}`);
   }
 };
 
@@ -123,7 +123,7 @@ export const registrationEmailConfirmEntryService = async (emailVerificationDto:
 
     return generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create);
   } else {
-    log.error(`email user with id ${emailUserId} not found`);
+    log.warn(`email user with id ${emailUserId} not found`);
     return { success: false };
   }
 };

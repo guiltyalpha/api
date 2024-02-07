@@ -80,11 +80,11 @@ export const getClaimHash = async (
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     const contract = new ethers.Contract(network.treasuryContract, alphaTreasuryAbi, provider);
-    logger.error('claimHash data', { sender, questId, rewardId, investorId, rewardHash });
+    logger.warn('claimHash data', { sender, questId, rewardId, investorId, rewardHash });
     const messageHash = await contract.getClaimHash(sender, questId, rewardId, investorId, rewardHash);
     return messageHash;
   } catch (error) {
-    logger.error('claimHash error', error);
+    logger.warn('claimHash error', error);
 
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getClaimHash');
   }
@@ -157,6 +157,7 @@ export const getClaimingStatus = async (
   userId: number,
 ): Promise<boolean> => {
   const network = constants.blockchain[chainId];
+
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);

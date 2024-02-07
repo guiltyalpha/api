@@ -37,7 +37,6 @@ export const getRewardsByInvestor = async (
   const investorQuests = (await getQuestsByInvestor(investorId, filterOptions)).filter(
     (quest) => quest.isWinner,
   ) as LoyaltyProject[];
-
   let rewards: IGetQuestsByInvestor[] = [];
   for (let i = 0; i < investorQuests.length; i++) {
     const projectRewards = await loyaltyRewardModel.getAllByProjectId(investorQuests[i].id, true);
