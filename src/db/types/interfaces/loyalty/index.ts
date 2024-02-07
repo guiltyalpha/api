@@ -36,6 +36,7 @@ import {
   HoldProfileLoyaltyTaskBody,
   CompleteAnotherQuestTaskBody,
   ByBitTaskBody,
+  AddNetworkLoyaltyTaskBody,
   MintNFTTaskBody,
 } from './tasks';
 
@@ -297,6 +298,7 @@ export enum LoyaltyTaskType {
   HoldProfile = 'holdProfile',
   CompleteAnotherQuest = 'completeAnotherQuest',
   ByBit = 'byBit',
+  AddNetwork = 'addNetwork',
   MintNFT = 'mintNFT',
 }
 
@@ -336,6 +338,7 @@ export type LoyaltyTaskBody =
   | CompleteAnotherQuestTaskBody
   | HoldProfileLoyaltyTaskBody
   | ByBitTaskBody
+  | AddNetworkLoyaltyTaskBody
   | MintNFTTaskBody;
 
 export type AdditionalProgram = {
