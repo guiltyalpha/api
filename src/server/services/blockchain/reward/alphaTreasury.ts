@@ -157,7 +157,7 @@ export const getClaimingStatus = async (
   userId: number,
 ): Promise<boolean> => {
   const network = constants.blockchain[chainId];
-  // console.log('chainId:', chainId);
+
   if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);

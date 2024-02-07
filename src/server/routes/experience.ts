@@ -34,12 +34,10 @@ experience.post('/experience/level/mint', authMiddleware, async (req, res, next)
 
 experience.get('/experience/level/hash', authMiddleware, async (req, res, next) => {
   try {
-    console.log('xxx');
     const investorId = req['investorId'] as number;
     const result = await getLevelUpHashFromContract(investorId);
     res.send(result);
   } catch (err) {
-    console.log(err);
     next(err);
   }
 });

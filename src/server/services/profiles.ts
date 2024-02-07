@@ -17,8 +17,7 @@ import { UserModalSettingsTypes } from '../../db/types/interfaces/UserModalSetti
 import { userModalSettingsModel } from '../../db/models/UserModalSettings.model';
 const { EXPERIENCE_LEVEL_CHAIN_ID, EXPERIENCE_LEVEL_CONTRACT_ADDRESS } = getConfig();
 const logger = new RequestLogger();
-import { Logger } from './logger';
-const log = new Logger();
+
 interface IGetQuestsByInvestor extends LoyaltyReward {
   isClaimed: boolean;
   loyaltyProject: LoyaltyProject;
@@ -38,11 +37,11 @@ export const getRewardsByInvestor = async (
   const investorQuests = (await getQuestsByInvestor(investorId, filterOptions)).filter(
     (quest) => quest.isWinner,
   ) as LoyaltyProject[];
-  log.warn('test');
   let rewards: IGetQuestsByInvestor[] = [];
   for (let i = 0; i < investorQuests.length; i++) {
     const projectRewards = await loyaltyRewardModel.getAllByProjectId(investorQuests[i].id, true);
     const investorProgress = await getInvestorProgress(investorQuests[i].id, investorId);
+
     const currentPrizePool = await getCurrentPrizePool({
       rewards: projectRewards,
       investorPlace: investorProgress.place,
