@@ -291,3 +291,7 @@ export interface MintNFTTaskBody {
   contractAddress: string;
   functionName: any;
 }
+
+export interface AddNetworkLoyaltyTaskBody {
+  chainId: Networks;
+}
