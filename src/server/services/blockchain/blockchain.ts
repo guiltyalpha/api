@@ -11,6 +11,7 @@ import { TransactionReceipt } from '@ethersproject/abstract-provider';
 import { ethers } from 'ethers';
 import { BadRequestError, BadRequestErrorKeys, InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
 import { erc20Abi } from '../../config/abiConstants';
+import { whatsabi } from '@shazow/whatsabi';
 
 const log = new Logger();
 
@@ -311,6 +312,32 @@ export class BlockchainService {
       log.error(`BlockchainService => isContractValid(${chainId}) | ${error}`);
       throw error;
     }
+  }
+
+  async getABIOfContractRpc(contractAddress: string, chainId: Networks) {
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+
+    const bytecode = await provider.getCode(contractAddress);
+    const abi = whatsabi.abiFromBytecode(bytecode);
+    return abi;
+  }
+
+  getABIOfContract(contractAddress: string, chainId: Networks) {
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+    const { scanLink, apiKey } = network;
+    const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
+    return axios.get(url).then((res) => {
+      if (res.data.result) {
+        const parsed = JSON.parse(res.data.result);
+        return parsed.filter((item) => item.type === 'event');
+      }
+      return res.data.result;
+    });
   }
 }
 
