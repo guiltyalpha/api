@@ -30,6 +30,7 @@ import { isCompletedAllTasksInQuest } from '../../taskProgress';
 import { CompleteAnotherQuestTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { isByBitLoyaltyTask } from './byBitLoyaltyTask';
 import { isMintNftLoyaltyTask } from './isMintNftLoyaltyTask';
+import { isTransferNftLoyaltyTask } from './isTransferNftLoyaltyTask';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -172,6 +173,11 @@ export const isTaskCompleted = async (
     case LoyaltyTaskType.MintNFT: {
       const wallet = await walletUserModel.getByInvestorId(investorId);
       result = await isMintNftLoyaltyTask(wallet?.address as string, loyaltyTask);
+      break;
+    }
+    case LoyaltyTaskType.TRANSFER_NFT: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      result = await isTransferNftLoyaltyTask(wallet?.address as string, loyaltyTask, requestBody);
       break;
     }
     case LoyaltyTaskType.AddNetwork: {
