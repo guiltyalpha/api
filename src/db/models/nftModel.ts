@@ -2,8 +2,12 @@ import { getRepository } from 'typeorm';
 import { Nft } from '../../db/entity';
 
 class NftModel {
-  create(nft) {
+  save(nft: Partial<Nft>) {
     return getRepository(Nft).save(nft);
+  }
+
+  saveMany(nfts: Partial<Nft>[]) {
+    return getRepository(Nft).save(nfts);
   }
 
   async getAll() {
