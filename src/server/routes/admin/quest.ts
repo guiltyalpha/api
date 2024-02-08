@@ -32,7 +32,9 @@ import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { isTelegramBotInvited } from '../../services/auth/telegram';
 import { customAlphabet } from 'nanoid';
-import { LoyaltyTaskType } from '../../../db/types/interfaces/loyalty';
+import { LoyaltyTaskType, QuestType } from '../../../db/types/interfaces/loyalty';
+import { loyaltyTaskModel } from '../../../db/models/loyaltyTaskModel';
+
 const generateShortID = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 8);
 
 const logger = new RequestLogger();
@@ -138,6 +140,7 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
     const investorId = req['investorId'];
 
     const data = req.body as CreateLoyaltyProjectDto;
+
     data.projectName += ' Quest';
     data.linkTitle += '-quest';
 
@@ -163,7 +166,7 @@ quest.post('/admin/quest', authMiddleware, dtoValidationMiddleware(CreateLoyalty
     };
 
     await createLoyaltyTask(loyaltyProject.linkTitle, inviteTaskDto, investorId);
-    
+
     logger.info(req, { response: { loyaltyProject } });
     res.send(loyaltyProject);
   } catch (err) {
@@ -190,6 +193,31 @@ quest.put(
 
       const newLoyaltyProject = await updateLoyaltyProject(data, loyaltyProject.linkTitle);
 
+      if (newLoyaltyProject.projectType === QuestType.LuckyDraw) {
+        await loyaltyTaskModel.deleteByLoyaltyProjectIdAndTaskType(newLoyaltyProject.id, LoyaltyTaskType.Invite);
+        newLoyaltyProject.loyaltyTasks = newLoyaltyProject?.loyaltyTasks?.filter(
+          (item) => item.type !== LoyaltyTaskType.Invite,
+        );
+      }
+
+      if (newLoyaltyProject.projectType === QuestType.Scoreboard) {
+        const loyaltyTasks = newLoyaltyProject?.loyaltyTasks?.filter((item) => item.type === LoyaltyTaskType.Invite);
+
+        if (!loyaltyTasks?.length) {
+          const inviteTaskDto: CreateLoyaltyTaskDto = {
+            type: LoyaltyTaskType.Invite,
+            typeItem: 'invite',
+            startAt: null,
+            endAt: null,
+            title: 'Refer a friend',
+            description: '<p>Get Points for each friend who completes this quest</p>',
+            scorePercentage: 3,
+            points: 0,
+          };
+          const newLoyaltyTask = await createLoyaltyTask(loyaltyProject.linkTitle, inviteTaskDto, investorId);
+          newLoyaltyProject?.loyaltyTasks?.push(newLoyaltyTask)
+        }
+      }
       logger.info(req, { response: { newLoyaltyProject } });
       res.send(newLoyaltyProject);
     } catch (error) {
