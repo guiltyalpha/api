@@ -46,7 +46,7 @@ export interface DBConfig {
 
 export const getConnectionOptions = async (dbConfig: DBConfig, host?: string): Promise<ConnectionOptions> => {
   const config = dbConfig;
-  // const migrations: ConnectionOptions['migrations'] = [indexMigrations(resolve(__dirname, './migration/'))];
+  const migrations: ConnectionOptions['migrations'] = [indexMigrations(resolve(__dirname, './migration/'))];
 
   const connectionOptions: ConnectionOptions = {
     type: 'postgres',
@@ -59,7 +59,7 @@ export const getConnectionOptions = async (dbConfig: DBConfig, host?: string): P
     synchronize: false,
     migrationsRun: false,
     entities,
-    // migrations,
+    migrations,
     cli: {
       entitiesDir: 'src/db/entity',
       migrationsDir: 'src/db/migration',
