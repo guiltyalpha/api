@@ -174,6 +174,10 @@ export const isTaskCompleted = async (
       result = await isMintNftLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
     }
+    case LoyaltyTaskType.AddNetwork: {
+      result = { status: true };
+      break;
+    }
   }
 
   return result;

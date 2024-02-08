@@ -37,6 +37,7 @@ import {
   HoldProfileLoyaltyTaskBody,
   ByBitTaskBody,
   MintNFTTaskBody,
+  AddNetworkLoyaltyTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -298,6 +299,7 @@ export enum LoyaltyTaskType {
   HoldProfile = 'holdProfile',
   ByBit = 'byBit',
   MintNFT = 'mintNFT',
+  AddNetwork = 'addNetwork',
 }
 
 export type LoyaltyTaskBody =
@@ -336,7 +338,8 @@ export type LoyaltyTaskBody =
   | CompleteAnotherQuestTaskBody
   | HoldProfileLoyaltyTaskBody
   | ByBitTaskBody
-  | MintNFTTaskBody;
+  | MintNFTTaskBody
+  | AddNetworkLoyaltyTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;
