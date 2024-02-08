@@ -61,6 +61,10 @@ export class LoyaltyTaskModel {
     return getRepository(LoyaltyTask).delete({ id });
   }
 
+  async deleteByLoyaltyProjectIdAndTaskType(loyaltyProjectId: number, type: LoyaltyTaskType) {
+    return getRepository(LoyaltyTask).delete({ loyaltyProjectId, type });
+  }
+
   async getCount(loyaltyProjectId: number) {
     return getRepository(LoyaltyTask).count({ where: { loyaltyProjectId } });
   }
