@@ -13,30 +13,32 @@ export const isReTweetQuoteLoyaltyTask = async (investorId: number, loyaltyTask:
     );
   }
 
+  return { status: true };
+
   // TODO: should be refactored once we have enougth twitter request limit
-  try {
-    const userTweets = await twitterApiRequests.fetchUserTweets(
-      twitterUser.oauthAccessToken,
-      twitterUser.oauthAccessTokenSecret,
-      twitterUser.twitterId,
-    );
+  // try {
+  //   const userTweets = await twitterApiRequests.fetchUserTweets(
+  //     twitterUser.oauthAccessToken,
+  //     twitterUser.oauthAccessTokenSecret,
+  //     twitterUser.twitterId,
+  //   );
 
-    const status = userTweets.some(
-      (elem) =>
-        elem.referenced_tweets[0].type === 'quoted' &&
-        elem.referenced_tweets[0].id === (loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody).tweetId,
-    );
+  //   const status = userTweets.some(
+  //     (elem) =>
+  //       elem.referenced_tweets[0].type === 'quoted' &&
+  //       elem.referenced_tweets[0].id === (loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody).tweetId,
+  //   );
 
-    return {
-      status: status,
-    };
-  } catch (err) {
-    if (err.body.statusCode === 429) {
-      return {
-        status: true,
-      };
-    } else {
-      throw err;
-    }
-  }
+  //   return {
+  //     status: status,
+  //   };
+  // } catch (err) {
+  //   if (err.body.statusCode === 429) {
+  //     return {
+  //       status: true,
+  //     };
+  //   } else {
+  //     throw err;
+  //   }
+  // }
 };
