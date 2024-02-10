@@ -14,26 +14,28 @@ export const isLikeTweetLoyaltyTask = async (investorId: number, loyaltyTask: Lo
     );
   }
 
+  return { status: true };
+
   // TODO: should be refactored once we have enougth twitter request limit
-  try {
-    const likingTweets = await twitterApiRequests.fetchUserLikingTweets(
-      twitterUser.oauthAccessToken,
-      twitterUser.oauthAccessTokenSecret,
-      twitterUser.twitterId,
-    );
+  // try {
+  //   const likingTweets = await twitterApiRequests.fetchUserLikingTweets(
+  //     twitterUser.oauthAccessToken,
+  //     twitterUser.oauthAccessTokenSecret,
+  //     twitterUser.twitterId,
+  //   );
 
-    const status = likingTweets.some((elem) => elem.id === (loyaltyTask.body as LikeTwitterLoyaltyTaskBody).tweetId);
+  //   const status = likingTweets.some((elem) => elem.id === (loyaltyTask.body as LikeTwitterLoyaltyTaskBody).tweetId);
 
-    return {
-      status: status,
-    };
-  } catch (err) {
-    if (err.body.statusCode === 429) {
-      return {
-        status: true,
-      };
-    } else {
-      throw err;
-    }
-  }
+  //   return {
+  //     status: status,
+  //   };
+  // } catch (err) {
+  //   if (err.body.statusCode === 429) {
+  //     return {
+  //       status: true,
+  //     };
+  //   } else {
+  //     throw err;
+  //   }
+  // }
 };
