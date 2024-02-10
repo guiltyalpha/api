@@ -322,14 +322,14 @@ export const createLoyaltyTask = async (
 
   switch (createTaskDto.type) {
     case LoyaltyTaskType.MentionTwitter:
-      createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(
-        createTaskDto.mentionUserName,
-        investorId,
-      );
+      // createTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(
+      //   createTaskDto.mentionUserName,
+      //   investorId,
+      // );
       break;
 
     case LoyaltyTaskType.FollowTwitter:
-      createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username, investorId);
+      // createTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(createTaskDto.username, investorId);
       break;
 
     case LoyaltyTaskType.Invite:
@@ -381,16 +381,16 @@ export const updateLoyaltyTask = async (
   switch (updateTaskDto.type) {
     case LoyaltyTaskType.MentionTwitter:
       if (updateTaskDto.mentionUserName) {
-        updateTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(
-          updateTaskDto.mentionUserName,
-          investorId,
-        );
+        // updateTaskDto.mentionUserId = await twitterApiService.fetchTwitterIdByUsername(
+        //   updateTaskDto.mentionUserName,
+        //   investorId,
+        // );
       }
       break;
 
     case LoyaltyTaskType.FollowTwitter:
       if (updateTaskDto.username) {
-        updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username, investorId);
+        // updateTaskDto.userId = await twitterApiService.fetchTwitterIdByUsername(updateTaskDto.username, investorId);
       }
       break;
 
