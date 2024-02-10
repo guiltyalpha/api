@@ -80,11 +80,11 @@ export const getClaimHash = async (
   try {
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
     const contract = new ethers.Contract(network.treasuryContract, alphaTreasuryAbi, provider);
-    logger.warn('claimHash data', { sender, questId, rewardId, investorId, rewardHash });
+    logger.info({ originalUrl: 'claimHash data' }, { sender, questId, rewardId, investorId, rewardHash });
     const messageHash = await contract.getClaimHash(sender, questId, rewardId, investorId, rewardHash);
     return messageHash;
   } catch (error) {
-    logger.warn('claimHash error', error);
+    logger.warn({ originalUrl: 'claimHash error' }, error);
 
     throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getClaimHash');
   }
