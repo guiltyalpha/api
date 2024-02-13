@@ -1,5 +1,6 @@
 import { getConfig } from './index';
 import { Networks } from '../../db/types/interfaces/blockchain.types';
+import { whitebit } from './customViemChains';
 
 export const constants = {
   jwt: {
@@ -137,9 +138,19 @@ export const constants = {
       alphaDeployerContract: '',
       treasuryContract: '',
     },
+    [Networks.WhiteBit]: {
+      viemNetwork: whitebit,
+      isCustom: false,
+      scanLink: null,
+      apiKey: null,
+      rpcUrl: getConfig().X753_RPC_URL,
+      alphaDeployerContract: getConfig().X753_DEPLOYER,
+      treasuryContract: getConfig().X753_TREASURY,
+    },
   } as unknown as Record<
     Networks,
     {
+      viemChains?: Record<string, string>;
       scanLink: string;
       apiKey: string;
       apiKeyV2?: string;

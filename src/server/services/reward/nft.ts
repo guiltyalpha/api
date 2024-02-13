@@ -14,6 +14,7 @@ import { loyaltyRewardModel } from '../../../db/models/loyaltyRewardModel';
 import { getMessageHash as getCollectionMessageHash } from '../blockchain/reward/alphaCollection';
 import { getRewardVerified, getAdditionHash as getTreasuryAdditionHash } from '../blockchain/reward/alphaTreasury';
 import { InternalServerError, InternalServerErrorKeys } from '../../errors';
+import { Nft } from '../../../db/entity';
 const { CONTRACT_PRIVATE_KEY } = getConfig();
 
 export const createNft = async (investorId: number, file: any, data: CreateNftRewardDto) => {
@@ -60,6 +61,8 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
     totalAmount += (reward.endPlace - reward.startPlace + 1) * reward.amount;
   }
 
+  const nftsToSave: Partial<Nft>[] = [];
+
   for (let i = totalSupply + 1; i <= totalSupply + totalAmount; i++) {
     nftIds.push(i);
 
@@ -70,22 +73,13 @@ export const createNft = async (investorId: number, file: any, data: CreateNftRe
 
     // update nft if such nft already exists
     if (existingNft) {
-      await nftModel.create({
-        id: existingNft.id,
-        nftId: i,
-        name: data.name,
-        contractId: data.contractId,
-        image: imageUrl,
-      });
+      nftsToSave.push({ id: existingNft.id, nftId: i, name: data.name, contractId: data.contractId, image: imageUrl });
     } else {
-      await nftModel.create({
-        nftId: i,
-        name: data.name,
-        contractId: data.contractId,
-        image: imageUrl,
-      });
+      nftsToSave.push({ nftId: i, name: data.name, contractId: data.contractId, image: imageUrl });
     }
   }
+
+  await nftModel.saveMany(nftsToSave);
 
   let lastNftIndex = 0;
 

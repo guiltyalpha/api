@@ -5,6 +5,7 @@ import {
   createCountQuery,
   filterBySearchTitle,
   filterCampaign,
+  filterCurrent,
   filterFeatured,
   filterPartner,
   filterReward,
@@ -218,23 +219,27 @@ class LoyaltyProjectModel {
 
     const filteredByStatus = filterStatus({
       query: filteredByReward,
-      status: filterOptions.status,
+      status: filterOptions.suggested ? [LoyaltyProjectStatuses.Active] : filterOptions.status,
     });
 
-    const sorted = sort({ query: filteredByStatus });
+    const filteredByCurrent = filterCurrent({ query: filteredByStatus });
 
-    const paginated = paginate({ query: sorted, paginate: filterOptions.paginate });
+    const sorted = sort({ query: filteredByCurrent, isSuggested: filterOptions.suggested });
+
+    const paginated = paginate({ query: sorted, paginate: filterOptions.paginate || filterOptions.suggested });
 
     const result = await getResult({
       baseQuery: baseQuery,
       filterBaseQuery: paginated,
       countQuery: countQuery,
-      filterCountQuery: filteredByStatus,
+      filterCountQuery: filteredByCurrent,
       investorId,
       searchTitle: filterOptions.search || '',
-      page: filterOptions.page,
+      page: filterOptions.suggested ? 1 : filterOptions.page,
       reward: filterOptions.reward,
       paginate: filterOptions.paginate,
+      perPage: filterOptions.suggested ? 3 : 9,
+      current: filterOptions.current,
     });
 
     return { result: result.projects, total: result.total };

@@ -9,8 +9,10 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { TokenType } from '../../../db/types/interfaces/loyalty';
 import { TransactionReceipt } from '@ethersproject/abstract-provider';
 import { ethers } from 'ethers';
-import { InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
+import { BadRequestError, BadRequestErrorKeys, InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
 import { erc20Abi } from '../../config/abiConstants';
+import { whatsabi } from '@shazow/whatsabi';
+import { createPublicClient, http, parseAbiItem } from 'viem';
 
 const log = new Logger();
 
@@ -119,21 +121,6 @@ export class BlockchainService {
       .then((res) => res.data);
 
     return response.result.filter((tx: IEtherscanTx) => tx.functionName.includes(functionName));
-  }
-
-  getABIOfContract(contractAddress: string, chainId: Networks) {
-    const network = constants.blockchain[chainId];
-    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
-
-    const { scanLink, apiKey } = network;
-    const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
-    return axios.get(url).then((res) => {
-      if (res.data.result) {
-        const parsed = JSON.parse(res.data.result);
-        return parsed.filter((item) => item.type === 'event');
-      }
-      return res.data.result;
-    });
   }
 
   async getTokenInfo(
@@ -278,6 +265,104 @@ export class BlockchainService {
       throw new InternalServerError(InternalServerErrorKeys.Default, error.message);
     }
   };
+
+  // get logs for last ~9 days for eth
+  // get logs for last ~1,5 day for whitechain
+  getEvents = async (
+    contractAddress: string,
+    chainId: string,
+    contractAbi: any,
+    searchParams: {
+      args: Record<string, string>;
+      eventName: string;
+    },
+  ) => {
+    const network = constants.blockchain[chainId];
+    if (chainId != '0x753' || !network.viemNetwork) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidParameter,
+        'Method getEvents avalable only for WhiteBit chain',
+      );
+    }
+
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+    let currentBlockNumber = await parseInt(await provider.send('eth_blockNumber', []), 16);
+    const events: Record<any, any>[] = [];
+    const publicClient = createPublicClient({
+      chain: network.viemNetwork,
+      transport: http(),
+    });
+
+    // can get only verified contracts
+    // const contractAbi = await this.getABIOfContractRpc(contractAddress, chainId as Networks);
+    for (let i = 0; i < 20; i++) {
+      currentBlockNumber = Number(currentBlockNumber) - 3000 * i;
+      const blockRangeEvents = await publicClient.getContractEvents({
+        address: contractAddress as `0x${string}`,
+        abi: contractAbi,
+        eventName: searchParams.eventName,
+        args: searchParams.args,
+        fromBlock: BigInt(Number(currentBlockNumber) - 3000),
+        toBlock: BigInt(Number(currentBlockNumber)),
+      });
+      events.push(...blockRangeEvents);
+    }
+    try {
+      return events as Record<any, any>[];
+    } catch (error) {
+      log.error(`BlockchainService => getEventLogs(${chainId}) | ${error}`);
+      throw error;
+    }
+  };
+
+  async isContractValid(contractAddress: string, chainId: Networks): Promise<boolean> {
+    const network = constants.blockchain[chainId];
+    if (!network || !network.rpcUrl)
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+    try {
+      const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+      const code = await provider.send('eth_getCode', [contractAddress, 'latest']);
+
+      if (code.length <= 2) {
+        throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'contract is not valid');
+      }
+
+      return true;
+    } catch (error) {
+      log.error(`BlockchainService => isContractValid(${chainId}) | ${error}`);
+      throw error;
+    }
+  }
+
+  async getABIOfContractRpc(contractAddress: string, chainId: Networks) {
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+    const provider = new ethers.JsonRpcProvider(network.rpcUrl);
+
+    const { abi } = await whatsabi.autoload(contractAddress, {
+      provider,
+      followProxies: true,
+    });
+
+    return abi;
+  }
+
+  getABIOfContract(contractAddress: string, chainId: Networks) {
+    const network = constants.blockchain[chainId];
+    if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
+
+    const { scanLink, apiKey } = network;
+    const url = `${scanLink}/api?module=contract&action=getabi&address=${contractAddress}&apikey=${apiKey}`;
+    return axios.get(url).then((res) => {
+      if (res.data.result) {
+        const parsed = JSON.parse(res.data.result);
+        return parsed.filter((item) => item.type === 'event');
+      }
+      return res.data.result;
+    });
+  }
 }
 
 export const blockchainService = new BlockchainService(getConfig().MORALIS_WEB3_API_KEY);
