@@ -348,8 +348,11 @@ export class BlockchainService {
 
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
 
-    const bytecode = await provider.getCode(contractAddress);
-    const abi = whatsabi.abiFromBytecode(bytecode);
+    const { abi } = await whatsabi.autoload(contractAddress, {
+      provider,
+      followProxies: true,
+    });
+
     return abi;
   }
 
