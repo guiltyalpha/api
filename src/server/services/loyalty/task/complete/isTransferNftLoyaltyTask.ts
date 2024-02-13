@@ -7,16 +7,11 @@ import { blockchainService } from '../../../blockchain/blockchain';
 export const isTransferNftLoyaltyTask = async (
   wallet: string,
   loyaltyTask: LoyaltyTask,
-  requestBody,
 ): Promise<{ status: boolean }> => {
-  //!!
-  console.log(requestBody);
-  //!!
   const body = loyaltyTask.body as TransferNFTTaskBody;
   const chainId = body.chainId as Networks.WhiteBit;
-  //TODO: contractAbi from constants
-  const contractAbi = [];
-  const eventName = 'minted';
+  const contractAbi = body.abi;
+  const eventName = body.eventName;
   const contractAddress = body.contractAddress;
 
   const contractInterface = new Interface(contractAbi);

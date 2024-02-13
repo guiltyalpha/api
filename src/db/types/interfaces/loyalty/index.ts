@@ -300,7 +300,7 @@ export enum LoyaltyTaskType {
   HoldProfile = 'holdProfile',
   ByBit = 'byBit',
   MintNFT = 'mintNFT',
-  TRANSFER_NFT = 'transferNFT',
+  TransferNFT = 'transferNFT',
   AddNetwork = 'addNetwork',
 }
 
