@@ -108,6 +108,7 @@ export interface LoyaltyProjectFilterOptions {
   page: number;
   search: string;
   suggested: boolean;
+  current: string;
 }
 
 export interface ProfileLoyaltyProjectFilterOptions {
@@ -300,7 +301,7 @@ export enum LoyaltyTaskType {
   HoldProfile = 'holdProfile',
   ByBit = 'byBit',
   MintNFT = 'mintNFT',
-  TRANSFER_NFT = 'transferNFT',
+  TransferNFT = 'transferNFT',
   AddNetwork = 'addNetwork',
 }
 
