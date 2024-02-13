@@ -259,6 +259,17 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         affiliateId: data.affiliateId,
       };
+    case LoyaltyTaskType.ByBitKYC:
+      return {
+        description: data.description,
+        levelId: data.levelId,
+      };
+    case LoyaltyTaskType.ByBitDeposit:
+      return {
+        description: data.description,
+        coin: data.coin,
+        amount: data.amount,
+      };
     case LoyaltyTaskType.MintNFT:
       return {
         description: data.description,

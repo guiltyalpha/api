@@ -286,6 +286,17 @@ export interface ByBitTaskBody {
   affiliateId: number;
 }
 
+export interface ByBitKYCTaskBody {
+  description: string;
+  levelId: string;
+}
+
+export interface ByBitDepositTaskBody {
+  description: string;
+  coin: string;
+  amount: number;
+}
+
 export interface MintNFTTaskBody {
   description: string;
   chainId: Networks;

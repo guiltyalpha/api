@@ -10,6 +10,19 @@ export const isByBitLoyaltyTask = async (
   const { apiKey, apiSecret } = requestBody;
   const loyaltyTaskBody = loyaltyTask.body as ByBitTaskBody;
 
+  const data = await requestByBitUserData(apiKey, apiSecret);
+
+  const affiliateId = data?.result?.affiliateID;
+
+  if (!affiliateId || affiliateId !== loyaltyTaskBody.affiliateId) return { status: false };
+
+  return {
+    status: true,
+    json: { apiKey, apiSecret, affiliateId: loyaltyTaskBody.affiliateId },
+  };
+};
+
+export const requestByBitUserData = async (apiKey: string, apiSecret: string) => {
   const { sign, timestamp } = await signMessage(apiKey, apiSecret);
 
   try {
@@ -22,18 +35,13 @@ export const isByBitLoyaltyTask = async (
       },
     });
 
-    const affiliateId = data.result.affiliateID;
-
-    return {
-      status: affiliateId === loyaltyTaskBody.affiliateId,
-      json: { apiKey, apiSecret, affiliateId: loyaltyTaskBody.affiliateId },
-    };
+    return data;
   } catch (error) {
-    return { status: false };
+    return null;
   }
 };
 
-const fetchTimeOffset = async () => {
+export const fetchTimeOffset = async () => {
   try {
     const start = Date.now();
     const serverTime = Date.now() / 1000;
@@ -53,7 +61,7 @@ const fetchTimeOffset = async () => {
   }
 };
 
-const signMessage = async (apiKey: string, apiSecret: string) => {
+export const signMessage = async (apiKey: string, apiSecret: string) => {
   const timestamp = Date.now() + (await fetchTimeOffset());
   const recvWindow = '5000';
 
