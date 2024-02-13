@@ -14,14 +14,12 @@ export const isTransferNftLoyaltyTask = async (
   const eventName = body.eventName;
   const contractAddress = body.contractAddress;
 
-  const contractInterface = new Interface(contractAbi);
-
-  const logs = await blockchainService.getEventLogs(contractAddress, wallet, chainId);
-
-  const status = logs.some((log) => {
-    const parsed = contractInterface.parseLog({ data: log.data, topics: log.topics });
-    return parsed && parsed.name.toLocaleLowerCase() == eventName.toLocaleLowerCase();
+  const events = await blockchainService.getEvents(contractAddress, chainId, {} as any, {
+    eventName,
+    args: { from: wallet },
   });
+
+  const status = events.length > 0 ? true : false;
 
   return {
     status,

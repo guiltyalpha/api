@@ -19,6 +19,7 @@ import {
 } from '../../errors';
 import { erc20Abi } from '../../config/abiConstants';
 import { whatsabi } from '@shazow/whatsabi';
+import { createPublicClient, http, parseAbiItem } from 'viem';
 
 const log = new Logger();
 
@@ -272,30 +273,50 @@ export class BlockchainService {
     }
   };
 
-  // get logs for last ~7 days
-  getEventLogs = async (contractAddress: string, walletAddress: string, chainId: string) => {
+  // get logs for last ~9 days for eth
+  // get logs for last ~1,5 day for whitechain
+  getEvents = async (
+    contractAddress: string,
+    chainId: string,
+    contractAbi: any,
+    searchParams: {
+      args: Record<string, string>;
+      eventName: string;
+    },
+  ) => {
     const network = constants.blockchain[chainId];
+    if (chainId != '0x753' || !network.viemNetwork) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidParameter,
+        'Method getEvents avalable only for WhiteBit chain',
+      );
+    }
+
     if (!network) throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${chainId} not implemented`);
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
-    const currentBlockNumber = await parseInt(await provider.send('eth_blockNumber', []), 16);
+    let currentBlockNumber = await parseInt(await provider.send('eth_blockNumber', []), 16);
+    const events: Record<any, any>[] = [];
+    const publicClient = createPublicClient({
+      chain: network.viemNetwork,
+      transport: http(),
+    });
 
-    const filter = {
-      address: contractAddress,
-      fromBlock: ethers.toBeHex(currentBlockNumber - 50000),
-      toBlock: ethers.toBeHex(currentBlockNumber),
-    };
-
-    const result: Record<string, any> = [];
-    const logs = await provider.send('eth_getLogs', [filter]);
-    for (const log of logs) {
-      const topic = log.topics[log.topics.length - 1];
-      const walletInTopic = topic.slice(0, 2) + topic.slice(26);
-      if (ethers.getAddress(walletAddress) == ethers.getAddress(walletInTopic)) {
-        result.push(log);
-      }
+    // can get only verified contracts
+    // const contractAbi = await this.getABIOfContractRpc(contractAddress, chainId as Networks);
+    for (let i = 0; i < 20; i++) {
+      currentBlockNumber = Number(currentBlockNumber) - 3000 * i;
+      const blockRangeEvents = await publicClient.getContractEvents({
+        address: contractAddress as `0x${string}`,
+        abi: contractAbi,
+        eventName: searchParams.eventName,
+        args: searchParams.args,
+        fromBlock: BigInt(Number(currentBlockNumber) - 3000),
+        toBlock: BigInt(Number(currentBlockNumber)),
+      });
+      events.push(...blockRangeEvents);
     }
     try {
-      return result;
+      return events as Record<any, any>[];
     } catch (error) {
       log.warn(`BlockchainService => getEventLogs(${chainId}) | ${error}`);
       throw error;
@@ -327,8 +348,11 @@ export class BlockchainService {
 
     const provider = new ethers.JsonRpcProvider(network.rpcUrl);
 
-    const bytecode = await provider.getCode(contractAddress);
-    const abi = whatsabi.abiFromBytecode(bytecode);
+    const { abi } = await whatsabi.autoload(contractAddress, {
+      provider,
+      followProxies: true,
+    });
+
     return abi;
   }
 

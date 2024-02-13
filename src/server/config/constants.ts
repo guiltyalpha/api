@@ -1,5 +1,6 @@
 import { getConfig } from './index';
 import { Networks } from '../../db/types/interfaces/blockchain.types';
+import { whitebit } from './customViemChains';
 
 export const constants = {
   jwt: {
@@ -139,6 +140,7 @@ export const constants = {
       treasuryContract: '',
     },
     [Networks.WhiteBit]: {
+      viemNetwork: whitebit,
       isCustom: false,
       scanLink: null,
       apiKey: null,
@@ -149,6 +151,7 @@ export const constants = {
   } as unknown as Record<
     Networks,
     {
+      viemChains?: Record<string, string>;
       scanLink: string;
       apiKey: string;
       apiKeyV2?: string;
