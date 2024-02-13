@@ -9,12 +9,15 @@ export const isMintNftLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyT
   const chainId = body.chainId as Networks.WhiteBit;
   //TODO: contractAbi from constants
   const contractAbi = [];
-  const eventName = 'minted';
+  const eventName = 'NFTMinted';
   const contractAddress = body.contractAddress;
 
   const contractInterface = new Interface(contractAbi);
 
-  const logs = await blockchainService.getEventLogs(contractAddress, wallet, chainId);
+  const logs = await blockchainService.getEvents(contractAddress, chainId, {} as any, {
+    eventName,
+    args: { owner: wallet },
+  });
 
   const status = logs.some((log) => {
     const parsed = contractInterface.parseLog({ data: log.data, topics: log.topics });
