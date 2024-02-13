@@ -31,6 +31,8 @@ import { CompleteAnotherQuestTaskBody } from '../../../../../db/types/interfaces
 import { isByBitLoyaltyTask } from './byBitLoyaltyTask';
 import { isMintNftLoyaltyTask } from './isMintNftLoyaltyTask';
 import { isTransferNftLoyaltyTask } from './isTransferNftLoyaltyTask';
+import { isByBitKYCLoyaltyTask } from './byBitKYCLoyaltyTask';
+import { isByBitDepositLoyaltyTask } from './byBitDepositLoyaltyTask';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -169,6 +171,12 @@ export const isTaskCompleted = async (
       break;
     case LoyaltyTaskType.ByBit:
       result = await isByBitLoyaltyTask(requestBody, loyaltyTask);
+      break;
+    case LoyaltyTaskType.ByBitKYC:
+      result = await isByBitKYCLoyaltyTask(requestBody, loyaltyTask);
+      break;
+    case LoyaltyTaskType.ByBitDeposit:
+      result = await isByBitDepositLoyaltyTask(requestBody, loyaltyTask);
       break;
     case LoyaltyTaskType.MintNFT: {
       const wallet = await walletUserModel.getByInvestorId(investorId);
