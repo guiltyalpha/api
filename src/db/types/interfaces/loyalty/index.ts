@@ -38,6 +38,7 @@ import {
   ByBitTaskBody,
   AddNetworkLoyaltyTaskBody,
   TransferNFTTaskBody,
+  MintNFTTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
