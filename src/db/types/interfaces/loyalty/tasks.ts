@@ -290,14 +290,17 @@ export interface MintNFTTaskBody {
   description: string;
   chainId: Networks;
   contractAddress: string;
-  functionName: any;
+  functionName: string;
+  eventName: string;
+  abi: string;
 }
 export interface TransferNFTTaskBody {
   description: string;
-  address: string;
   chainId: Networks;
   contractAddress: string;
-  functionName: any;
+  functionName: string;
+  eventName: string;
+  abi: string;
 }
 
 export interface AddNetworkLoyaltyTaskBody {
