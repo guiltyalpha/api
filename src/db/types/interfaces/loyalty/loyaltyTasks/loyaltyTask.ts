@@ -344,3 +344,35 @@ export class UpdateByBitTaskDTO extends CreatingLoyaltyTaskDto {
   description?: string;
   affiliateId?: number;
 }
+
+export class CreateByBitKYCTaskDTO extends CreatingLoyaltyTaskDto {
+  title: string;
+  type!: LoyaltyTaskType.ByBitKYC;
+  typeItem?: string;
+  description!: string;
+  levelId!: string;
+}
+
+export class UpdateByBitKYCTaskDTO extends CreatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.ByBit;
+  typeItem?: string;
+  description?: string;
+  levelId!: string;
+}
+
+export class CreateByBitDepositTaskDTO extends CreatingLoyaltyTaskDto {
+  title: string;
+  type!: LoyaltyTaskType.ByBitKYC;
+  typeItem?: string;
+  description!: string;
+  coin!: string;
+  amount!: number;
+}
+
+export class UpdateByBitDepositTaskDTO extends CreatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.ByBit;
+  typeItem?: string;
+  description?: string;
+  coin!: string;
+  amount!: number;
+}
