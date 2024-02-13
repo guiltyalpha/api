@@ -27,7 +27,7 @@ export const isByBitDepositLoyaltyTask = async (
 };
 
 export const requestByBitDeposit = async (apiKey: string, apiSecret: string, coin: string) => {
-  const { sign, timestamp } = await signMessage(apiKey, apiSecret);
+  const { sign, timestamp } = await signMessage(apiKey, apiSecret, { coin });
 
   try {
     const { data } = await axios.get(`https://api.bybit.com/v5/asset/deposit/query-record?coin=${coin}`, {
