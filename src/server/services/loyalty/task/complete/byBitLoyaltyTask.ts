@@ -61,11 +61,15 @@ export const fetchTimeOffset = async () => {
   }
 };
 
-export const signMessage = async (apiKey: string, apiSecret: string) => {
+export const signMessage = async (apiKey: string, apiSecret: string, params?: Record<string, any>) => {
   const timestamp = Date.now() + (await fetchTimeOffset());
   const recvWindow = '5000';
 
-  const data = timestamp + apiKey + recvWindow;
+  const data =
+    timestamp +
+    apiKey +
+    recvWindow +
+    (params ? Object.keys(params).reduce((acc, key) => acc + `${key}=${params[key]}`, '') : '');
 
   const stringToSign = data;
 
