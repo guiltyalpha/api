@@ -36,6 +36,8 @@ import {
   HoldProfileLoyaltyTaskBody,
   CompleteAnotherQuestTaskBody,
   ByBitTaskBody,
+  AddNetworkLoyaltyTaskBody,
+  TransferNFTTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -104,6 +106,8 @@ export interface LoyaltyProjectFilterOptions {
   full: boolean;
   page: number;
   search: string;
+  suggested: boolean;
+  current: string;
 }
 
 export interface ProfileLoyaltyProjectFilterOptions {
@@ -295,6 +299,9 @@ export enum LoyaltyTaskType {
   HoldProfile = 'holdProfile',
   CompleteAnotherQuest = 'completeAnotherQuest',
   ByBit = 'byBit',
+  MintNFT = 'mintNFT',
+  TransferNFT = 'transferNFT',
+  AddNetwork = 'addNetwork',
 }
 
 export type LoyaltyTaskBody =
@@ -332,7 +339,10 @@ export type LoyaltyTaskBody =
   | OnChainEventLoyaltyTaskBody
   | CompleteAnotherQuestTaskBody
   | HoldProfileLoyaltyTaskBody
-  | ByBitTaskBody;
+  | ByBitTaskBody
+  | MintNFTTaskBody
+  | AddNetworkLoyaltyTaskBody
+  | TransferNFTTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;

@@ -260,6 +260,12 @@ export const FILTER_BY_SOON = `
     (rlp."status"= $1)
 `;
 
+export const FILTER_CURRENT = `
+	(rlp."linkTitle" != $9)
+`;
+
+export const SORT_BY_CUSTOM_SORT_RANDOM = `ORDER BY RANDOM()`;
+
 export const SORT_BY_CUSTOM_SORT_ORDER = `
     ORDER BY (
       CASE
@@ -274,7 +280,7 @@ export const SORT_BY_CUSTOM_SORT_ORDER = `
 `;
 
 export const PAGINATE = `
-    LIMIT $9 OFFSET $10
+    LIMIT $10 OFFSET $11
 `;
 
 export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `

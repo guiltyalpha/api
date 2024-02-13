@@ -6,6 +6,7 @@ import {
   QuestType,
 } from '../types/interfaces/loyalty';
 import {
+  SORT_BY_CUSTOM_SORT_RANDOM,
   FILTER_BY_ACTIVE,
   FILTER_BY_EXPIRED,
   FILTER_BY_FEATURED,
@@ -24,6 +25,7 @@ import {
   filterByTrendingQuery,
   GET_LOYALTY_PROJECTS_COUNT,
   COMPILE_REWARDS,
+  FILTER_CURRENT,
 } from '../queries/loyaltyProjectQueries';
 import { getManager } from 'typeorm';
 
@@ -138,7 +140,12 @@ export const filterStatus = ({ query, status }: { query: string; status: Loyalty
   return query;
 };
 
-export const sort = ({ query }: { query: string }) => `${query} ${SORT_BY_CUSTOM_SORT_ORDER}`;
+export const filterCurrent = ({ query }: { query: string }) => {
+  return `${query} AND ${FILTER_CURRENT}`;
+};
+
+export const sort = ({ query, isSuggested }: { query: string; isSuggested: boolean }) =>
+  `${query} ${isSuggested ? SORT_BY_CUSTOM_SORT_RANDOM : SORT_BY_CUSTOM_SORT_ORDER}`;
 
 export const paginate = ({ query, paginate }: { query: string; paginate?: boolean }) => {
   if (!paginate) return query;
@@ -154,8 +161,9 @@ export const getResult = async ({
   investorId,
   searchTitle,
   page,
-  reward,
   paginate,
+  perPage,
+  current,
 }: {
   baseQuery: string;
   filterBaseQuery: string;
@@ -166,8 +174,10 @@ export const getResult = async ({
   page: number;
   reward: LoyaltyProjectRewards[];
   paginate?: boolean;
+  perPage?: number;
+  current: string;
 }) => {
-  const PER_PAGE = 9;
+  const PER_PAGE = perPage || 9;
   const skip = (page - 1) * PER_PAGE;
 
   const baseParameters = paginate
@@ -180,6 +190,7 @@ export const getResult = async ({
         searchTitle || '',
         QuestType.Scoreboard,
         QuestType.LuckyDraw,
+        current,
         PER_PAGE,
         skip,
       ]
@@ -192,6 +203,7 @@ export const getResult = async ({
         searchTitle || '',
         QuestType.Scoreboard,
         QuestType.LuckyDraw,
+        current,
       ];
 
   const countParameters = [
@@ -203,6 +215,7 @@ export const getResult = async ({
     searchTitle || '',
     QuestType.Scoreboard,
     QuestType.LuckyDraw,
+    current,
   ];
 
   const manager = getManager();

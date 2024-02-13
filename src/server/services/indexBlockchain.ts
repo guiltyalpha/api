@@ -25,6 +25,7 @@ export const getTransactions = async (walletAddress, chainId) => {
   }
 };
 
+// NOTE: not used anymore
 export const getNativeTokenPriceInUSD = async (chainId) => {
   const coinIds = {
     '0x1': 'ethereum',
@@ -37,6 +38,9 @@ export const getNativeTokenPriceInUSD = async (chainId) => {
     '0x42': 'okexchain',
     '0x5': 'ethereum',
     '0x7f08': 'bitrise-token',
+    '0x4e454152': 'aurora-near',
+    '0x1b58': 'zetachain',
+    '0x753': 'whitebit',
   };
 
   const coinId = coinIds[chainId];
