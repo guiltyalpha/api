@@ -36,6 +36,8 @@ import {
   CompleteAnotherQuestTaskBody,
   HoldProfileLoyaltyTaskBody,
   ByBitTaskBody,
+  ByBitKYCTaskBody,
+  ByBitDepositTaskBody,
   MintNFTTaskBody,
   AddNetworkLoyaltyTaskBody,
   TransferNFTTaskBody,
@@ -300,6 +302,8 @@ export enum LoyaltyTaskType {
   CompleteAnotherQuest = 'completeAnotherQuest',
   HoldProfile = 'holdProfile',
   ByBit = 'byBit',
+  ByBitKYC = 'byBitKYC',
+  ByBitDeposit = 'byBitDeposit',
   MintNFT = 'mintNFT',
   TransferNFT = 'transferNFT',
   AddNetwork = 'addNetwork',
@@ -341,6 +345,8 @@ export type LoyaltyTaskBody =
   | CompleteAnotherQuestTaskBody
   | HoldProfileLoyaltyTaskBody
   | ByBitTaskBody
+  | ByBitKYCTaskBody
+  | ByBitDepositTaskBody
   | MintNFTTaskBody
   | AddNetworkLoyaltyTaskBody
   | TransferNFTTaskBody;
