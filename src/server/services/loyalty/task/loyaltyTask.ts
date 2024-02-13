@@ -266,7 +266,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         contractAddress: data.contractAddress,
         functionName: data.functionName,
       };
-    case LoyaltyTaskType.TRANSFER_NFT:
+    case LoyaltyTaskType.TransferNFT:
       return {
         description: data.description,
         address: data.address,

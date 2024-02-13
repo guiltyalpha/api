@@ -175,9 +175,9 @@ export const isTaskCompleted = async (
       result = await isMintNftLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
     }
-    case LoyaltyTaskType.TRANSFER_NFT: {
+    case LoyaltyTaskType.TransferNFT: {
       const wallet = await walletUserModel.getByInvestorId(investorId);
-      result = await isTransferNftLoyaltyTask(wallet?.address as string, loyaltyTask, requestBody);
+      result = await isTransferNftLoyaltyTask(wallet?.address as string, loyaltyTask);
       break;
     }
     case LoyaltyTaskType.AddNetwork: {
