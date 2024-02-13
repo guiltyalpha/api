@@ -299,7 +299,7 @@ export enum LoyaltyTaskType {
   CompleteAnotherQuest = 'completeAnotherQuest',
   ByBit = 'byBit',
   MintNFT = 'mintNFT',
-  TRANSFER_NFT = 'transferNFT',
+  TransferNFT = 'transferNFT',
   AddNetwork = 'addNetwork',
 }
 
