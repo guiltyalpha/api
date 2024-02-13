@@ -108,6 +108,7 @@ export interface LoyaltyProjectFilterOptions {
   page: number;
   search: string;
   suggested: boolean;
+  current: string;
 }
 
 export interface ProfileLoyaltyProjectFilterOptions {
