@@ -25,6 +25,7 @@ import {
   filterByTrendingQuery,
   GET_LOYALTY_PROJECTS_COUNT,
   COMPILE_REWARDS,
+  FILTER_CURRENT,
 } from '../queries/loyaltyProjectQueries';
 import { getManager } from 'typeorm';
 
@@ -139,6 +140,10 @@ export const filterStatus = ({ query, status }: { query: string; status: Loyalty
   return query;
 };
 
+export const filterCurrent = ({ query }: { query: string }) => {
+  return `${query} AND ${FILTER_CURRENT}`;
+};
+
 export const sort = ({ query, isSuggested }: { query: string; isSuggested: boolean }) =>
   `${query} ${isSuggested ? SORT_BY_CUSTOM_SORT_RANDOM : SORT_BY_CUSTOM_SORT_ORDER}`;
 
@@ -156,9 +161,9 @@ export const getResult = async ({
   investorId,
   searchTitle,
   page,
-  reward,
   paginate,
   perPage,
+  current,
 }: {
   baseQuery: string;
   filterBaseQuery: string;
@@ -170,6 +175,7 @@ export const getResult = async ({
   reward: LoyaltyProjectRewards[];
   paginate?: boolean;
   perPage?: number;
+  current: string;
 }) => {
   const PER_PAGE = perPage || 9;
   const skip = (page - 1) * PER_PAGE;
@@ -184,6 +190,7 @@ export const getResult = async ({
         searchTitle || '',
         QuestType.Scoreboard,
         QuestType.LuckyDraw,
+        current,
         PER_PAGE,
         skip,
       ]
@@ -196,6 +203,7 @@ export const getResult = async ({
         searchTitle || '',
         QuestType.Scoreboard,
         QuestType.LuckyDraw,
+        current,
       ];
 
   const countParameters = [
@@ -207,6 +215,7 @@ export const getResult = async ({
     searchTitle || '',
     QuestType.Scoreboard,
     QuestType.LuckyDraw,
+    current,
   ];
 
   const manager = getManager();
