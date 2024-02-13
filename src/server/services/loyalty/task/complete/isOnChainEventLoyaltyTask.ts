@@ -29,7 +29,10 @@ export const isOnChainEventLoyaltyTask = async (
     const logs = receipt.logs;
 
     if (chainId == Networks.WhiteBit) {
-      const events = await blockchainService.getEvents(contractAddress, chainId, {} as any, {} as any);
+      const events = await blockchainService.getEvents(contractAddress, chainId as Networks, contractAbi, {
+        eventName,
+        args: {},
+      });
       return {
         status: true,
       };
