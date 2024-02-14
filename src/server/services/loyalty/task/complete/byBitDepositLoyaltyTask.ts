@@ -1,7 +1,10 @@
 import axios from 'axios';
-import { LoyaltyTask } from '../../../../../db/entity';
+import { LoyaltyTask, TaskProgress } from '../../../../../db/entity';
 import { ByBitDepositTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
-import { signMessage } from './byBitLoyaltyTask';
+import { isByBitAffiliated, signMessage } from './byBitLoyaltyTask';
+import { taskProgressModel } from '../../../../../db/models';
+import { ILike, Raw, getRepository } from 'typeorm';
+import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 
 export const isByBitDepositLoyaltyTask = async (
   requestBody: { apiKey: string; apiSecret: string },
@@ -9,6 +12,22 @@ export const isByBitDepositLoyaltyTask = async (
 ) => {
   const { apiKey, apiSecret } = requestBody;
   const loyaltyTaskBody = loyaltyTask.body as ByBitDepositTaskBody;
+
+  const taskProgress = await getRepository(TaskProgress)
+    .createQueryBuilder('taskProgress')
+    .where('"taskProgress".json->>\'apiSecret\' = :apiSecret', { apiSecret })
+    .andWhere('"taskProgress".json->>\'apiKey\' = :apiKey', { apiKey })
+    .where('"taskProgress"."loyaltyTaskId" = :loyaltyTaskId', { loyaltyTaskId: loyaltyTask.id })
+    .getOne();
+
+  if (taskProgress) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidParameter,
+      'ByBit apiKey and apiSecret combination already used',
+    );
+  }
+
+  await isByBitAffiliated(apiKey, apiSecret, loyaltyTaskBody);
 
   const data = await requestByBitDeposit(apiKey, apiSecret, loyaltyTaskBody.coin);
 
