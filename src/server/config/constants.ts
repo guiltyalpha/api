@@ -148,6 +148,14 @@ export const constants = {
       alphaDeployerContract: getConfig().X753_DEPLOYER,
       treasuryContract: getConfig().X753_TREASURY,
     },
+    [Networks.Core]: {
+      isCustom: false,
+      scanLink: getConfig().X45C_SCAN,
+      apiKey: getConfig().X45C_SCAN_API_KEY,
+      rpcUrl: getConfig().X45C_RPC_URL,
+      alphaDeployerContract: getConfig().X45C_DEPLOYER,
+      treasuryContract: getConfig().X45C_TREASURY,
+    },
   } as unknown as Record<
     Networks,
     {
