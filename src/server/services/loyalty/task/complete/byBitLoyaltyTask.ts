@@ -1,7 +1,9 @@
 import axios from 'axios';
-import { LoyaltyTask } from '../../../../../db/entity';
+import { LoyaltyTask, TaskProgress } from '../../../../../db/entity';
 import { ByBitTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import crypto from 'crypto';
+import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
+import { getRepository } from 'typeorm';
 
 export const isByBitLoyaltyTask = async (
   requestBody: { apiKey: string; apiSecret: string },
@@ -10,16 +12,34 @@ export const isByBitLoyaltyTask = async (
   const { apiKey, apiSecret } = requestBody;
   const loyaltyTaskBody = loyaltyTask.body as ByBitTaskBody;
 
-  const data = await requestByBitUserData(apiKey, apiSecret);
+  const taskProgress = await getRepository(TaskProgress)
+    .createQueryBuilder('taskProgress')
+    .where('"taskProgress".json->>\'apiSecret\' = :apiSecret', { apiSecret })
+    .andWhere('"taskProgress".json->>\'apiKey\' = :apiKey', { apiKey })
+    .where('"taskProgress"."loyaltyTaskId" = :loyaltyTaskId', { loyaltyTaskId: loyaltyTask.id })
+    .getOne();
 
-  const affiliateId = data?.result?.affiliateID;
+  if (taskProgress) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidParameter,
+      'ByBit apiKey and apiSecret combination already used',
+    );
+  }
 
-  if (!affiliateId || affiliateId !== loyaltyTaskBody.affiliateId) return { status: false };
+  await isByBitAffiliated(apiKey, apiSecret, loyaltyTaskBody);
 
   return {
     status: true,
     json: { apiKey, apiSecret, affiliateId: loyaltyTaskBody.affiliateId },
   };
+};
+
+export const isByBitAffiliated = async (apiKey, apiSecret, loyaltyTaskBody) => {
+  const data = await requestByBitUserData(apiKey, apiSecret);
+
+  const affiliateId = data?.result?.affiliateID;
+
+  if (!affiliateId || affiliateId !== loyaltyTaskBody.affiliateId) return { status: false };
 };
 
 export const requestByBitUserData = async (apiKey: string, apiSecret: string) => {
