@@ -218,9 +218,17 @@ export const isFirstCompletedTaskInQuest = async (investorId: number, loyaltyPor
 };
 
 export const isCompletedAllTasksInQuest = async (investorId: number, loyaltyPorjectId: number): Promise<boolean> => {
-  const countTasks = await loyaltyTaskModel.getCount(loyaltyPorjectId);
+  let countTasks = await loyaltyTaskModel.getCount(loyaltyPorjectId);
+  const referralTask = await loyaltyTaskModel.getByParams({
+    type: LoyaltyTaskType.Invite,
+    loyaltyProjectId: loyaltyPorjectId,
+  });
+
+  if (referralTask.length) {
+    countTasks -= 1;
+  }
   const taskProgress = await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyPorjectId);
 
   const tasksWithPoints = (taskProgress || []).filter((task) => task.earnedPoints > 0);
-  return countTasks === tasksWithPoints.length && countTasks > 0;
+  return countTasks <= tasksWithPoints.length && countTasks > 0;
 };
