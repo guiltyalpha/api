@@ -10,7 +10,7 @@ import { RequestLogger } from '../../../logger';
 import { getRepository } from 'typeorm';
 const logger = new RequestLogger();
 
-export const isGetWtbLoyaltyTask = async (
+export const isGetWBTLoyaltyTask = async (
   investorId: number,
   requestBody: { amount: number; privateKey: string },
   loyaltyTask: LoyaltyTask,
@@ -30,7 +30,7 @@ export const isGetWtbLoyaltyTask = async (
     .getOne();
 
   if (taskProgress) {
-    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'User already claimed WTB tokens');
+    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'User already claimed WBT tokens');
   }
 
   const provider = new ethers.JsonRpcProvider('https://rpc.whitebit.network');
@@ -42,7 +42,7 @@ export const isGetWtbLoyaltyTask = async (
   };
 
   const transactionResponse = await wallet.sendTransaction(tx);
-  logger.info({ originalUrl: 'GetWtb transactionResponse' }, { ...transactionResponse, signature: null });
+  logger.info({ originalUrl: 'GetWBT transactionResponse' }, { ...transactionResponse, signature: null });
   return {
     status: true,
     json: { transactionResponse: { ...transactionResponse, signature: null }, walletAddress: walletUser.address },

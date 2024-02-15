@@ -297,7 +297,7 @@ export interface ByBitDepositTaskBody {
   amount: number;
 }
 
-export interface getWbtTaskBody {
+export interface GetWbtTaskBody {
   amount: number;
   privateKey: string;
   description: string;

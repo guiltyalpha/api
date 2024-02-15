@@ -308,7 +308,7 @@ export enum LoyaltyTaskType {
   MintNFT = 'mintNFT',
   TransferNFT = 'transferNFT',
   AddNetwork = 'addNetwork',
-  GetWtb = 'getWtb',
+  GetWBT = 'getWBT',
 }
 
 export type LoyaltyTaskBody =

@@ -290,7 +290,7 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         chainId: data.chainId,
       };
-    case LoyaltyTaskType.GetWtb:
+    case LoyaltyTaskType.GetWBT:
       return {
         amount: data.amount,
         privateKey: data.privateKey,
