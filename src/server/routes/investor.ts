@@ -3,7 +3,6 @@ import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { sendVerificationCode } from '../services/2fa';
 import {
-  claimReferralProfit,
   deleteInvestor,
   deletingInvestorWith2FA,
   getInvestorAnalyticsInfo,
@@ -12,7 +11,6 @@ import {
 } from '../services/investor';
 import { Confirm2FADto } from '../../db/types/interfaces/2fa/ConfirmDto';
 import { DeleteInvestorDto, UpdateInvestorDto } from '../../db/types/interfaces/InvestorDto';
-import { getReferralStats } from '../services/referralProfile';
 import { getInvestorPartnerProjects } from '../services/loyalty/partnerProject';
 import { subtractExperiencePoints } from '../services/experience';
 import { RequestLogger } from '../services/logger';
@@ -39,26 +37,6 @@ investor.get('/investor/profile', authMiddleware, async (req, res, next) => {
     res.send(result);
   } catch (error) {
     next(error);
-  }
-});
-
-investor.get('/investor/referral', authMiddleware, async (req, res, next) => {
-  try {
-    const result = await getReferralStats(req['investorId']);
-    logger.info(req, { response: { result } });
-    res.send(result);
-  } catch (error) {
-    next(error);
-  }
-});
-
-investor.post('/investor/referral/claim', authMiddleware, async (req, res, next) => {
-  try {
-    const response = await claimReferralProfit(req['investorId']);
-    logger.info(req, { response });
-    res.send(response);
-  } catch (err) {
-    next(err);
   }
 });
 

@@ -47,6 +47,12 @@ export class LoyaltyProject {
   })
   description!: string;
 
+  @Column('jsonb', {
+    unique: false,
+    default: {},
+  })
+  metadata!: Record<string, string>;
+
   @Column('varchar', {
     unique: false,
     default: '',

@@ -33,14 +33,15 @@ import {
   BridgeTaskBody,
   GitCoinTaskBody,
   OnChainEventLoyaltyTaskBody,
-  HoldProfileLoyaltyTaskBody,
   CompleteAnotherQuestTaskBody,
-  ByBitTaskBody,
+  HoldProfileLoyaltyTaskBody,
+  BybitRegistrationTaskBody,
+  BybitKYCTaskBody,
+  BybitDepositTaskBody,
+  MintNFTTaskBody,
   AddNetworkLoyaltyTaskBody,
   TransferNFTTaskBody,
-  MintNFTTaskBody,
-  ByBitKYCTaskBody,
-  ByBitDepositTaskBody,
+  GetWbtTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -255,6 +256,7 @@ export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
   Guaranteed = 'guaranteed',
+  WhitebitGuaranteed = 'whitebitGuaranteed',
 }
 
 export enum TokenType {
@@ -299,14 +301,15 @@ export enum LoyaltyTaskType {
   Bridge = 'allBridge',
   GitCoin = 'gitCoin',
   OnChainEvent = 'onChainEvent',
-  HoldProfile = 'holdProfile',
   CompleteAnotherQuest = 'completeAnotherQuest',
-  ByBit = 'byBit',
-  ByBitKYC = 'byBitKYC',
-  ByBitDeposit = 'byBitDeposit',
+  HoldProfile = 'holdProfile',
+  BybitRegistration = 'bybitRegistration',
+  BybitKYC = 'bybitKYC',
+  BybitDeposit = 'bybitDeposit',
   MintNFT = 'mintNFT',
   TransferNFT = 'transferNFT',
   AddNetwork = 'addNetwork',
+  GetWBT = 'getWBT',
 }
 
 export type LoyaltyTaskBody =
@@ -344,12 +347,13 @@ export type LoyaltyTaskBody =
   | OnChainEventLoyaltyTaskBody
   | CompleteAnotherQuestTaskBody
   | HoldProfileLoyaltyTaskBody
-  | ByBitTaskBody
-  | ByBitKYCTaskBody
-  | ByBitDepositTaskBody
+  | BybitRegistrationTaskBody
+  | BybitKYCTaskBody
+  | BybitDepositTaskBody
   | MintNFTTaskBody
   | AddNetworkLoyaltyTaskBody
-  | TransferNFTTaskBody;
+  | TransferNFTTaskBody
+  | GetWbtTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;

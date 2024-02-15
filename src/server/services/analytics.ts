@@ -2,7 +2,7 @@ import axios from 'axios';
 import { loyaltyProjectModel } from '../../db/models';
 import { getConfig } from '../config';
 import { taskProgressModel } from '../../db/models/taskProgressModel';
-import { NotFoundError, NotFoundErrorKeys } from '../errors';
+import { BadRequestError, BadRequestErrorKeys, NotFoundError, NotFoundErrorKeys } from '../errors';
 import { getManager } from 'typeorm';
 import {
   getLuckyDrawWinnersByQuestId,
@@ -12,11 +12,17 @@ import {
 import { getClaimingStatus } from './blockchain/reward/alphaTreasury';
 import { encrypt } from '../../db/helpers';
 import { QuestType } from '../../db/types/interfaces/loyalty';
+import { getPartnerProjectByLinkTitleAndInvestorId } from './loyalty/partnerProject';
+import { LoyaltyProject } from '../../db/entity';
 const config = getConfig();
 
 export const getQuestAnalytics = async ({ questLinkTitle, investorId }) => {
   const quest = await loyaltyProjectModel.getByLinkTitle(questLinkTitle);
 
+  const accessToQuest = await getAccessToQuestAnalytics(quest, investorId);
+
+  if (!accessToQuest)
+    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, `You don't have access to this quest`);
   const countryVisits = await axios.get(
     `${config.ANALYTICS_DOMAIN}/api/events/countries?page_path=/quest/${questLinkTitle}`,
   );
@@ -133,6 +139,8 @@ export const getQuestWinnersAnalytics = async ({ questLinkTitle, username }) => 
         }
       }
 
+      user.experienceLevelImage = user.experienceLevelImage ? user.experienceLevelImage : '9wEIKBIBT_.png';
+
       return {
         ...user,
         emailUserEmail: encrypt.from(user.emailUserEmail),
@@ -164,6 +172,7 @@ export const getQuestEligibleUsersAnalytics = async ({ questLinkTitle, username 
 
   const eligibleUsers: any = [];
   for (const elem of result) {
+    elem.experienceLevelImage = elem.experienceLevelImage ? elem.experienceLevelImage : '9wEIKBIBT_.png';
     if (
       (!quest || !quest.threshold ? 0 : quest.threshold) <= elem.earnedPoints &&
       (quest.projectType == QuestType.Guaranteed || quest.projectType == QuestType.LuckyDraw)
@@ -199,4 +208,21 @@ export const getQuestEligibleUsersAnalytics = async ({ questLinkTitle, username 
   );
 
   return filteredEligibleUsers;
+};
+
+const getAccessToQuestAnalytics = async (quest: LoyaltyProject, investorId: number) => {
+  let access = false;
+  await Promise.all(
+    quest.partnerProjects.map(async (partnerProject) => {
+      if (partnerProject) {
+        if (access) return;
+        try {
+          access = await getPartnerProjectByLinkTitleAndInvestorId(partnerProject.linkTitle, investorId);
+        } catch (e) {
+          access = false;
+        }
+      }
+    }),
+  );
+  return access;
 };

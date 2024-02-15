@@ -239,11 +239,6 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
-  REFERRAL_SERVICE_HOST: string;
-
-  @Expose()
-  @IsString()
-  @IsNotEmpty()
   DATADOG_API_KEY: string;
 
   @Expose()
@@ -627,6 +622,31 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X753_TREASURY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X45C_SCAN: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X45C_SCAN_API_KEY: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X45C_RPC_URL: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X45C_DEPLOYER: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  X45C_TREASURY: string;
 }
 
 export const getConfig = (): ConfigDto => {

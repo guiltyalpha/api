@@ -247,28 +247,30 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         conditions: data.conditions,
         eventsQuantity: data.eventsQuantity || null,
       };
-    case LoyaltyTaskType.HoldProfile:
-      return {};
     case LoyaltyTaskType.CompleteAnotherQuest:
       return {
         description: data.description,
         questId: data.questId,
       };
-    case LoyaltyTaskType.ByBit:
+    case LoyaltyTaskType.HoldProfile:
+      return {};
+    case LoyaltyTaskType.BybitRegistration:
       return {
         description: data.description,
         affiliateId: data.affiliateId,
       };
-    case LoyaltyTaskType.ByBitKYC:
+    case LoyaltyTaskType.BybitKYC:
       return {
         description: data.description,
         levelId: data.levelId,
+        bybitRegistrationTaskId: data.bybitRegistrationTaskId,
       };
-    case LoyaltyTaskType.ByBitDeposit:
+    case LoyaltyTaskType.BybitDeposit:
       return {
         description: data.description,
         coin: data.coin,
         amount: data.amount,
+        bybitRegistrationTaskId: data.bybitRegistrationTaskId,
       };
     case LoyaltyTaskType.MintNFT:
       return {
@@ -289,6 +291,12 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       return {
         description: data.description,
         chainId: data.chainId,
+      };
+    case LoyaltyTaskType.GetWBT:
+      return {
+        amount: data.amount,
+        privateKey: data.privateKey,
+        description: data.description,
       };
   }
 };

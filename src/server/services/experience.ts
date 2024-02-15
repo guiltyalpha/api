@@ -256,6 +256,7 @@ export const claimDailyVisitExperiece = async (investorId) => {
   const dailyVisitProgresses = await experienceProgressModel.findByParams({
     params: { type: 'dailyVisit', investorId },
   });
+  const experieceLevel = await investorModel.getExpLevelById(investorId);
   const concurentDailyVisitCount = await getConcurentVisitCount(investorId);
 
   if (!dailyVisitProgresses) {
@@ -271,7 +272,10 @@ export const claimDailyVisitExperiece = async (investorId) => {
   for (let i = 0; i < concurentDailyVisitCount; i++) {
     updatedDailyVisitProgresses.push({
       ...dailyVisitProgresses[concurentDailyVisitCount - i - 1],
-      earnedPoints: dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)],
+      earnedPoints:
+        dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)] +
+        (dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)] / 100) *
+          (experieceLevel?.bonusPointsPercentage || 0),
     });
   }
 
@@ -336,7 +340,83 @@ export const mintExperienceLevel = async (investorId: number) => {
       contractAddress: EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
     };
   } catch (error) {
-    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching getNativeTokenBalance');
+    throw new InternalServerError(InternalServerErrorKeys.Default, 'Error fetching mintExperienceLevel');
+  }
+};
+
+export const getLevelUpHashFromContract = async (investorId: number) => {
+  try {
+    const abi = [
+      {
+        inputs: [
+          {
+            internalType: 'address',
+            name: 'sender',
+            type: 'address',
+          },
+          {
+            internalType: 'uint256',
+            name: 'userId',
+            type: 'uint256',
+          },
+          {
+            internalType: 'uint256',
+            name: 'levelId',
+            type: 'uint256',
+          },
+        ],
+        name: 'getLevelUpHash',
+        outputs: [
+          {
+            internalType: 'bytes32',
+            name: '',
+            type: 'bytes32',
+          },
+        ],
+        stateMutability: 'view',
+        type: 'function',
+      },
+    ];
+
+    const investor = await investorModel.getByInvestorId(investorId);
+    if (!investor) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor: ${investorId} does not exist`);
+    }
+
+    const earnedPoints = await experienceProgressModel.getSumOfEarnedPointsByInvestorId(investor.id);
+    const currentExperieceLevel = await experienceLevelModel.findCurrentLevelByPoints(earnedPoints.sum);
+
+    const walletAddress = investor?.walletUser?.address;
+    if (!walletAddress) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `investor: ${investorId} does not have wallet user`,
+      );
+    }
+
+    if (!currentExperieceLevel) {
+      throw new BadRequestError(
+        BadRequestErrorKeys.NotValidDataProvided,
+        `investor: ${investorId} does not have experience level`,
+      );
+    }
+
+    const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
+
+    const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
+    const mintHash = await contract.getLevelUpHash(walletAddress, investorId, currentExperieceLevel.id);
+    const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
+    const { signature } = signer.sign(mintHash);
+
+    return {
+      signature,
+      investorId,
+      currentExperieceLevelId: currentExperieceLevel.id,
+      chainId: EXPERIENCE_LEVEL_CHAIN_ID,
+      contractAddress: EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
+    };
+  } catch (error) {
+    throw new InternalServerError(InternalServerErrorKeys.Default, `Error fetching getExperienceLevelUpHash, ${error}`);
   }
 };
 
@@ -361,6 +441,25 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
       stateMutability: 'view',
       type: 'function',
     },
+    {
+      inputs: [
+        {
+          internalType: 'uint256',
+          name: 'userId',
+          type: 'uint256',
+        },
+      ],
+      name: 'getLevel',
+      outputs: [
+        {
+          internalType: 'uint256',
+          name: '',
+          type: 'uint256',
+        },
+      ],
+      stateMutability: 'view',
+      type: 'function',
+    },
   ];
 
   const investor = await investorModel.getByInvestorId(investorId);
@@ -380,20 +479,24 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
 
   const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
   const isProfileMinted = await contract.isProfileMinted(investorId);
+
   if (isProfileMinted) {
-    const experienceLevelOne = await experienceLevelModel.getOneByParams({ level: 1 });
-    investor.experienceLevelId = experienceLevelOne?.id;
+    const levelId = Number(await contract.getLevel(investorId));
+
+    const experienceLevelOne = await experienceLevelModel.getOneByParams({ id: levelId });
+
+    investor.experienceLevelId = levelId;
+    investor.experienceLevel = experienceLevelOne;
+
     await investorModel.update(investor);
   }
-
   return isProfileMinted;
 };
 
 export const getCurrentExperienceLevel = async (investorId: number): Promise<ExperienceLevel | null> => {
-  const { sum } = await experienceProgressModel.getSumOfEarnedPointsByInvestorId(investorId);
-  const experienceLevel = await experienceLevelModel.findCurrentLevelByPoints(sum || 0);
+  const experienceLevel = await investorModel.getExpLevelById(investorId);
   if (!experienceLevel) {
-    return (await experienceLevelModel.getFirstLevel()) || null;
+    null;
   }
   return experienceLevel as unknown as ExperienceLevel;
 };
