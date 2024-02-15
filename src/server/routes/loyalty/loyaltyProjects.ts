@@ -177,7 +177,7 @@ loyaltyProject.post('/loyalty-project/:link/claim/aq', async (req, res, next) =>
   }
 });
 
-loyaltyProject.post('/loyalty-project/:link/isclaimed/whitebit-guaranteed', async (req, res, next) => {
+loyaltyProject.get('/loyalty-project/:link/isminted/whitebit-guaranteed', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
     if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
@@ -193,7 +193,7 @@ loyaltyProject.post('/loyalty-project/:link/isclaimed/whitebit-guaranteed', asyn
   }
 });
 
-loyaltyProject.post('/loyalty-project/:link/mint/whitebit-guaranteed', async (req, res, next) => {
+loyaltyProject.get('/loyalty-project/:link/mint/whitebit-guaranteed', async (req, res, next) => {
   try {
     const projectLinkTitle = req.params.link;
     if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
@@ -205,6 +205,7 @@ loyaltyProject.post('/loyalty-project/:link/mint/whitebit-guaranteed', async (re
     logger.info(req, { response: { success: data } });
     res.send({ success: data });
   } catch (err) {
+    console.log(err);
     next(err);
   }
 });
