@@ -23,7 +23,7 @@ export const isBybitKYCLoyaltyTask = async (investorId: number, loyaltyTask: Loy
   const kycLevel = data?.result?.kycLevel;
 
   if (!kycLevel || kycLevel !== loyaltyTaskBody.levelId)
-    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Bybit kycLevel is not valid');
+    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'KYC verification has not been completed yet');
 
   return {
     status: true,
