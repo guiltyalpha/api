@@ -256,6 +256,7 @@ export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
   Guaranteed = 'guaranteed',
+  WhitebitGuaranteed = 'whitebitGuaranteed',
 }
 
 export enum TokenType {

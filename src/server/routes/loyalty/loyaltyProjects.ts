@@ -20,6 +20,7 @@ import { claimReward, confirmRewardClaiming } from '../../services/loyalty/loyal
 import { claimAQTokens } from '../../services/loyalty/claimAqTokens';
 import { isCompletedAllTasksInQuest } from '../../services/loyalty/taskProgress';
 import { loyaltyProjectModel } from '../../../db/models';
+import { isWhitebitGuaranteedClaimed, mintWhitebitGuaranteed } from '../../services/loyalty/whitebitGuaranteed';
 
 const logger = new RequestLogger();
 export const loyaltyProject = Router();
@@ -171,6 +172,38 @@ loyaltyProject.post('/loyalty-project/:link/claim/aq', async (req, res, next) =>
     const claimed = await claimAQTokens(projectLinkTitle, investorId);
     logger.info(req, { response: { success: claimed } });
     res.send({ success: claimed });
+  } catch (err) {
+    next(err);
+  }
+});
+
+loyaltyProject.post('/loyalty-project/:link/isclaimed/whitebit-guaranteed', async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
+
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    if (!investorId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no investor');
+
+    const isClaimed = await isWhitebitGuaranteedClaimed(projectLinkTitle, investorId);
+    logger.info(req, { response: { success: isClaimed } });
+    res.send({ success: isClaimed });
+  } catch (err) {
+    next(err);
+  }
+});
+
+loyaltyProject.post('/loyalty-project/:link/mint/whitebit-guaranteed', async (req, res, next) => {
+  try {
+    const projectLinkTitle = req.params.link;
+    if (!projectLinkTitle) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no link');
+
+    const { investorId } = parseAuthToken(req.headers.authorization, APP_SECRET) as { investorId: number | undefined };
+    if (!investorId) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'no investor');
+
+    const data = await mintWhitebitGuaranteed(projectLinkTitle, investorId);
+    logger.info(req, { response: { success: data } });
+    res.send({ success: data });
   } catch (err) {
     next(err);
   }

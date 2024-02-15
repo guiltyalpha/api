@@ -1,13 +1,12 @@
-import axios from 'axios';
 import { LoyaltyTask, TaskProgress } from '../../../../../db/entity';
-import { ByBitDepositTaskBody, GetWbtTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
-import { isByBitAffiliated, signMessage } from './byBitLoyaltyTask';
+import { GetWbtTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 import { ethers } from 'ethers';
 import { walletUserModel } from '../../../../../db/models';
-import { investor } from '../../../../routes/investor';
 import { RequestLogger } from '../../../logger';
 import { getRepository } from 'typeorm';
+import { constants } from '../../../../config/constants';
+import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
 const logger = new RequestLogger();
 
 export const isGetWBTLoyaltyTask = async (
@@ -15,7 +14,6 @@ export const isGetWBTLoyaltyTask = async (
   requestBody: { amount: number; privateKey: string },
   loyaltyTask: LoyaltyTask,
 ) => {
-  const loyaltyTaskBody = loyaltyTask.body as GetWbtTaskBody;
   const { amount, privateKey } = requestBody;
   const walletUser = await walletUserModel.getByInvestorId(investorId);
 
@@ -33,7 +31,7 @@ export const isGetWBTLoyaltyTask = async (
     throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'User already claimed WBT tokens');
   }
 
-  const provider = new ethers.JsonRpcProvider('https://rpc.whitebit.network');
+  const provider = new ethers.JsonRpcProvider(constants.blockchain[Networks.WhiteBit].rpcUrl);
   const wallet = new ethers.Wallet(privateKey, provider);
 
   const tx = {
