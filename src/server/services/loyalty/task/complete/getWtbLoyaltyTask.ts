@@ -1,5 +1,5 @@
 import { LoyaltyTask, TaskProgress } from '../../../../../db/entity';
-import { getWbtTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
+import { GetWbtTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 import { ethers } from 'ethers';
 import { walletUserModel } from '../../../../../db/models';
@@ -12,7 +12,7 @@ export const isGetWBTLoyaltyTask = async (
   requestBody: { amount: number; privateKey: string },
   loyaltyTask: LoyaltyTask,
 ) => {
-  const loyaltyTaskBody = loyaltyTask.body as getWbtTaskBody;
+  const loyaltyTaskBody = loyaltyTask.body as GetWbtTaskBody;
   const { amount, privateKey } = loyaltyTaskBody;
   const walletUser = await walletUserModel.getByInvestorId(investorId);
 
