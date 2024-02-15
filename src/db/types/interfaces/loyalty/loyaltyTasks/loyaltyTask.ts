@@ -376,3 +376,14 @@ export class UpdateByBitDepositTaskDTO extends CreatingLoyaltyTaskDto {
   coin!: string;
   amount!: number;
 }
+
+export class CreateGetWtbTaskDTO extends CreatingLoyaltyTaskDto {
+  title: string;
+  type!: LoyaltyTaskType.GetWtb;
+  typeItem?: string;
+  description!: string;
+  amount!: number;
+  privateKey!: string;
+}
+
+export class UpdateGetWtbTaskDTO extends CreateGetWtbTaskDTO {}
