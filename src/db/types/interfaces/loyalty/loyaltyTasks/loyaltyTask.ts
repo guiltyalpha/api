@@ -381,13 +381,13 @@ export class UpdateBybitDepositTaskDTO extends CreatingLoyaltyTaskDto {
   bybitRegistrationTaskId?: number;
 }
 
-export class CreateGetWtbTaskDTO extends CreatingLoyaltyTaskDto {
+export class CreateGetWBTTaskDTO extends CreatingLoyaltyTaskDto {
   title: string;
-  type!: LoyaltyTaskType.GetWtb;
+  type!: LoyaltyTaskType.GetWBT;
   typeItem?: string;
   description!: string;
   amount!: number;
   privateKey!: string;
 }
 
-export class UpdateGetWtbTaskDTO extends CreateGetWtbTaskDTO {}
+export class UpdateGetWBTTaskDTO extends CreateGetWBTTaskDTO {}

@@ -299,7 +299,7 @@ export interface BybitDepositTaskBody {
   bybitRegistrationTaskId: number;
 }
 
-export interface getWbtTaskBody {
+export interface GetWbtTaskBody {
   amount: number;
   privateKey: string;
   description: string;
