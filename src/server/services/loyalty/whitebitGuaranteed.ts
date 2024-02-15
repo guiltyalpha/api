@@ -45,20 +45,21 @@ export const mintWhitebitGuaranteed = async (loyaltyProjectsLinkTitle: string, i
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'User does not have a wallet');
   }
 
-  // const isCompletedAllTasks = await isCompletedAllTasksInQuest(investorId, loyaltyProject.id);
+  const isCompletedAllTasks = await isCompletedAllTasksInQuest(investorId, loyaltyProject.id);
 
-  // if (!isCompletedAllTasks) {
-  //   throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'All tasks are not completed');
-  // }
+  if (!isCompletedAllTasks) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'All tasks are not completed');
+  }
 
-  const walletClient = createWalletClient({
-    account: await privateKeyToAccount(`0x${CONTRACT_PRIVATE_KEY}`),
-    transport: http(),
-  });
-
-  const signature = await walletClient.signMessage({
+  const account = await privateKeyToAccount(`0x${CONTRACT_PRIVATE_KEY}`);
+  const signature = await account.signMessage({
     message: `\x19Ethereum Signed Message:\n40${loyaltyProject.metadata.contractAddress}${walletUser.address}`,
   });
 
-  return await hexToSignature(signature);
+  const data = await hexToSignature(signature);
+  return {
+    r: data.r,
+    s: data.s,
+    v: Number(data.v),
+  };
 };

@@ -187,7 +187,7 @@ loyaltyProject.get('/loyalty-project/:link/isminted/whitebit-guaranteed', async 
 
     const isClaimed = await isWhitebitGuaranteedClaimed(projectLinkTitle, investorId);
     logger.info(req, { response: { success: isClaimed } });
-    res.send({ success: isClaimed });
+    res.send({ success: true, data: { isClaimed } });
   } catch (err) {
     next(err);
   }
@@ -203,9 +203,8 @@ loyaltyProject.get('/loyalty-project/:link/mint/whitebit-guaranteed', async (req
 
     const data = await mintWhitebitGuaranteed(projectLinkTitle, investorId);
     logger.info(req, { response: { success: data } });
-    res.send({ success: data });
+    res.send({ success: true, data });
   } catch (err) {
-    console.log(err);
     next(err);
   }
 });
