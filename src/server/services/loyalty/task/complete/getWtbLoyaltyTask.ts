@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { LoyaltyTask, TaskProgress } from '../../../../../db/entity';
-import { ByBitDepositTaskBody, getWbtTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
+import { ByBitDepositTaskBody, GetWbtTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { isByBitAffiliated, signMessage } from './byBitLoyaltyTask';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 import { ethers } from 'ethers';
@@ -15,7 +15,7 @@ export const isGetWBTLoyaltyTask = async (
   requestBody: { amount: number; privateKey: string },
   loyaltyTask: LoyaltyTask,
 ) => {
-  const loyaltyTaskBody = loyaltyTask.body as getWbtTaskBody;
+  const loyaltyTaskBody = loyaltyTask.body as GetWbtTaskBody;
   const { amount, privateKey } = requestBody;
   const walletUser = await walletUserModel.getByInvestorId(investorId);
 
