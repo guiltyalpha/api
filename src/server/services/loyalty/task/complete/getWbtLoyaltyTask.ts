@@ -14,7 +14,8 @@ export const isGetWBTLoyaltyTask = async (
   requestBody: { amount: number; privateKey: string },
   loyaltyTask: LoyaltyTask,
 ) => {
-  const { amount, privateKey } = requestBody;
+  const loyaltyTaskBody = loyaltyTask.body as GetWbtTaskBody;
+  const { amount, privateKey } = loyaltyTaskBody;
   const walletUser = await walletUserModel.getByInvestorId(investorId);
 
   if (!walletUser) {

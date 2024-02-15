@@ -35,9 +35,9 @@ import {
   OnChainEventLoyaltyTaskBody,
   CompleteAnotherQuestTaskBody,
   HoldProfileLoyaltyTaskBody,
-  ByBitTaskBody,
-  ByBitKYCTaskBody,
-  ByBitDepositTaskBody,
+  BybitRegistrationTaskBody,
+  BybitKYCTaskBody,
+  BybitDepositTaskBody,
   MintNFTTaskBody,
   AddNetworkLoyaltyTaskBody,
   TransferNFTTaskBody,
@@ -303,9 +303,9 @@ export enum LoyaltyTaskType {
   OnChainEvent = 'onChainEvent',
   CompleteAnotherQuest = 'completeAnotherQuest',
   HoldProfile = 'holdProfile',
-  ByBit = 'byBit',
-  ByBitKYC = 'byBitKYC',
-  ByBitDeposit = 'byBitDeposit',
+  BybitRegistration = 'bybitRegistration',
+  BybitKYC = 'bybitKYC',
+  BybitDeposit = 'bybitDeposit',
   MintNFT = 'mintNFT',
   TransferNFT = 'transferNFT',
   AddNetwork = 'addNetwork',
@@ -347,9 +347,9 @@ export type LoyaltyTaskBody =
   | OnChainEventLoyaltyTaskBody
   | CompleteAnotherQuestTaskBody
   | HoldProfileLoyaltyTaskBody
-  | ByBitTaskBody
-  | ByBitKYCTaskBody
-  | ByBitDepositTaskBody
+  | BybitRegistrationTaskBody
+  | BybitKYCTaskBody
+  | BybitDepositTaskBody
   | MintNFTTaskBody
   | AddNetworkLoyaltyTaskBody
   | TransferNFTTaskBody

@@ -254,21 +254,23 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
       };
     case LoyaltyTaskType.HoldProfile:
       return {};
-    case LoyaltyTaskType.ByBit:
+    case LoyaltyTaskType.BybitRegistration:
       return {
         description: data.description,
         affiliateId: data.affiliateId,
       };
-    case LoyaltyTaskType.ByBitKYC:
+    case LoyaltyTaskType.BybitKYC:
       return {
         description: data.description,
         levelId: data.levelId,
+        bybitRegistrationTaskId: data.bybitRegistrationTaskId,
       };
-    case LoyaltyTaskType.ByBitDeposit:
+    case LoyaltyTaskType.BybitDeposit:
       return {
         description: data.description,
         coin: data.coin,
         amount: data.amount,
+        bybitRegistrationTaskId: data.bybitRegistrationTaskId,
       };
     case LoyaltyTaskType.MintNFT:
       return {
