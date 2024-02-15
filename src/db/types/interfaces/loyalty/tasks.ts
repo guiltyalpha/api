@@ -281,20 +281,22 @@ export interface CompleteAnotherQuestTaskBody {
   description: string | null;
 }
 
-export interface ByBitTaskBody {
+export interface BybitRegistrationTaskBody {
   description: string;
   affiliateId: number;
 }
 
-export interface ByBitKYCTaskBody {
+export interface BybitKYCTaskBody {
   description: string;
   levelId: string;
+  bybitRegistrationTaskId: number;
 }
 
-export interface ByBitDepositTaskBody {
+export interface BybitDepositTaskBody {
   description: string;
   coin: string;
   amount: number;
+  bybitRegistrationTaskId: number;
 }
 
 export interface getWbtTaskBody {

@@ -330,51 +330,55 @@ export class UpdateOnChainEventTaskDTO extends CreatingLoyaltyTaskDto {
   }[];
 }
 
-export class CreateByBitTaskDTO extends CreatingLoyaltyTaskDto {
+export class CreateBybitRegistrationTaskDTO extends CreatingLoyaltyTaskDto {
   title: string;
-  type!: LoyaltyTaskType.ByBit;
+  type!: LoyaltyTaskType.BybitRegistration;
   typeItem?: string;
   description!: string;
   affiliateId!: number;
 }
 
-export class UpdateByBitTaskDTO extends CreatingLoyaltyTaskDto {
-  type?: LoyaltyTaskType.ByBit;
+export class UpdateBybitRegistrationTaskDTO extends CreatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.BybitRegistration;
   typeItem?: string;
   description?: string;
   affiliateId?: number;
 }
 
-export class CreateByBitKYCTaskDTO extends CreatingLoyaltyTaskDto {
+export class CreateBybitKYCTaskDTO extends CreatingLoyaltyTaskDto {
   title: string;
-  type!: LoyaltyTaskType.ByBitKYC;
+  type!: LoyaltyTaskType.BybitKYC;
   typeItem?: string;
   description!: string;
   levelId!: string;
+  bybitRegistrationTaskId!: number;
 }
 
-export class UpdateByBitKYCTaskDTO extends CreatingLoyaltyTaskDto {
-  type?: LoyaltyTaskType.ByBit;
+export class UpdateBybitKYCTaskDTO extends CreatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.BybitKYC;
   typeItem?: string;
   description?: string;
-  levelId!: string;
+  levelId?: string;
+  bybitRegistrationTaskId?: number;
 }
 
-export class CreateByBitDepositTaskDTO extends CreatingLoyaltyTaskDto {
+export class CreateBybitDepositTaskDTO extends CreatingLoyaltyTaskDto {
   title: string;
-  type!: LoyaltyTaskType.ByBitKYC;
+  type!: LoyaltyTaskType.BybitDeposit;
   typeItem?: string;
   description!: string;
   coin!: string;
   amount!: number;
+  bybitRegistrationTaskId!: number;
 }
 
-export class UpdateByBitDepositTaskDTO extends CreatingLoyaltyTaskDto {
-  type?: LoyaltyTaskType.ByBit;
+export class UpdateBybitDepositTaskDTO extends CreatingLoyaltyTaskDto {
+  type?: LoyaltyTaskType.BybitDeposit;
   typeItem?: string;
   description?: string;
-  coin!: string;
-  amount!: number;
+  coin?: string;
+  amoun?: number;
+  bybitRegistrationTaskId?: number;
 }
 
 export class CreateGetWtbTaskDTO extends CreatingLoyaltyTaskDto {
