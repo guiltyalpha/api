@@ -41,7 +41,7 @@ import {
   MintNFTTaskBody,
   AddNetworkLoyaltyTaskBody,
   TransferNFTTaskBody,
-  getWbtTaskBody,
+  GetWbtTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -352,7 +352,7 @@ export type LoyaltyTaskBody =
   | MintNFTTaskBody
   | AddNetworkLoyaltyTaskBody
   | TransferNFTTaskBody
-  | getWbtTaskBody;
+  | GetWbtTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;
