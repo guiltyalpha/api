@@ -5,6 +5,8 @@ import { ethers } from 'ethers';
 import { walletUserModel } from '../../../../../db/models';
 import { RequestLogger } from '../../../logger';
 import { getRepository } from 'typeorm';
+import { constants } from '../../../../config/constants';
+import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
 const logger = new RequestLogger();
 
 export const isGetWBTLoyaltyTask = async (
@@ -30,7 +32,7 @@ export const isGetWBTLoyaltyTask = async (
     throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'User already claimed WBT tokens');
   }
 
-  const provider = new ethers.JsonRpcProvider('https://rpc.whitebit.network');
+  const provider = new ethers.JsonRpcProvider(constants.blockchain[Networks.WhiteBit].rpcUrl);
   const wallet = new ethers.Wallet(privateKey, provider);
 
   const tx = {
