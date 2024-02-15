@@ -17,7 +17,7 @@ export const isByBitDepositLoyaltyTask = async (
     .createQueryBuilder('taskProgress')
     .where('"taskProgress".json->>\'apiSecret\' = :apiSecret', { apiSecret })
     .andWhere('"taskProgress".json->>\'apiKey\' = :apiKey', { apiKey })
-    .where('"taskProgress"."loyaltyTaskId" = :loyaltyTaskId', { loyaltyTaskId: loyaltyTask.id })
+    .andWhere('"taskProgress"."loyaltyTaskId" = :loyaltyTaskId', { loyaltyTaskId: loyaltyTask.id })
     .getOne();
 
   if (taskProgress) {
