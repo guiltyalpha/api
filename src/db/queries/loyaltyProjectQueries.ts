@@ -820,6 +820,7 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 				lp."threshold" AS "threshold",
 		        lp."visible" AS "visible",
 				lp."featured" AS "featured",
+				lp."metadata" AS "metadata",
 				(SELECT COUNT(DISTINCT tp."investorId")::int FROM "task_progress" AS tp WHERE tp."loyaltyProjectId"=lp."id") AS "participants",
 				"loyaltyTasks"."loyaltyTasks" AS "loyaltyTasks"
 		    FROM "loyalty_project" AS lp
@@ -849,7 +850,8 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 			rlp."eligibleUsersCount",
 			rlp."threshold",
 			rlp."participants",
-			rlp."questStatus"
+			rlp."questStatus",
+			rlp."metadata"
 		FROM "resultLoyaltyProject" AS rlp
 `;
 
@@ -1451,6 +1453,7 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 			lp."threshold" AS "threshold",
 	        lp."visible" AS "visible",
 			lp."featured" AS "featured",
+			lp."metadata" AS "metadata",
 			(SELECT COUNT(DISTINCT tp."investorId")::int FROM "task_progress" AS tp WHERE tp."loyaltyProjectId"=lp."id") AS "participants",
 			"loyaltyTasks"."loyaltyTasks" AS "loyaltyTasks"
 	    FROM "loyalty_project" AS lp
@@ -1480,6 +1483,7 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 		rlp."eligibleUsersCount",
 		rlp."threshold",
 		rlp."participants",
-		rlp."questStatus"
+		rlp."questStatus",
+		rlp."metadata"
 	FROM "resultLoyaltyProject" AS rlp
 `;
