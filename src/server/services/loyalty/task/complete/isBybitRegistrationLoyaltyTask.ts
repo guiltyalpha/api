@@ -35,12 +35,19 @@ export const isBybitRegistrationLoyaltyTask = async (
 };
 
 export const isBybitAffiliated = async (apiKey, apiSecret, loyaltyTaskBody) => {
+  if (apiKey.length < 5 || apiSecret.length < 5) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Your API key or API secret are incorrect');
+  }
+
   const data = await requestBybitUserData(apiKey, apiSecret);
 
   const affiliateId = data?.result?.affiliateID;
 
   if (!affiliateId || affiliateId !== loyaltyTaskBody.affiliateId)
-    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Bybit affiliateId is not valid');
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidParameter,
+      'You have registered with another affiliate link, contact us in our Discord/Telegram to get information',
+    );
 };
 
 export const requestBybitUserData = async (apiKey: string, apiSecret: string) => {
