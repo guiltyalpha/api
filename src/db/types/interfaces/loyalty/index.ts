@@ -33,14 +33,14 @@ import {
   BridgeTaskBody,
   GitCoinTaskBody,
   OnChainEventLoyaltyTaskBody,
-  HoldProfileLoyaltyTaskBody,
   CompleteAnotherQuestTaskBody,
-  ByBitTaskBody,
+  HoldProfileLoyaltyTaskBody,
+  BybitRegistrationTaskBody,
+  BybitKYCTaskBody,
+  BybitDepositTaskBody,
+  MintNFTTaskBody,
   AddNetworkLoyaltyTaskBody,
   TransferNFTTaskBody,
-  MintNFTTaskBody,
-  ByBitKYCTaskBody,
-  ByBitDepositTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -299,11 +299,11 @@ export enum LoyaltyTaskType {
   Bridge = 'allBridge',
   GitCoin = 'gitCoin',
   OnChainEvent = 'onChainEvent',
-  HoldProfile = 'holdProfile',
   CompleteAnotherQuest = 'completeAnotherQuest',
-  ByBit = 'byBit',
-  ByBitKYC = 'byBitKYC',
-  ByBitDeposit = 'byBitDeposit',
+  HoldProfile = 'holdProfile',
+  BybitRegistration = 'bybitRegistration',
+  BybitKYC = 'bybitKYC',
+  BybitDeposit = 'bybitDeposit',
   MintNFT = 'mintNFT',
   TransferNFT = 'transferNFT',
   AddNetwork = 'addNetwork',
@@ -344,9 +344,9 @@ export type LoyaltyTaskBody =
   | OnChainEventLoyaltyTaskBody
   | CompleteAnotherQuestTaskBody
   | HoldProfileLoyaltyTaskBody
-  | ByBitTaskBody
-  | ByBitKYCTaskBody
-  | ByBitDepositTaskBody
+  | BybitRegistrationTaskBody
+  | BybitKYCTaskBody
+  | BybitDepositTaskBody
   | MintNFTTaskBody
   | AddNetworkLoyaltyTaskBody
   | TransferNFTTaskBody;

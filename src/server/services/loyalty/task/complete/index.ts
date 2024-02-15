@@ -28,11 +28,11 @@ import { isReTweetQuoteLoyaltyTask } from './isQuoteReTweetLoyaltyTask';
 import { verifyExperienceLevel } from '../../../experience';
 import { isCompletedAllTasksInQuest } from '../../taskProgress';
 import { CompleteAnotherQuestTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
-import { isByBitLoyaltyTask } from './byBitLoyaltyTask';
+import { isBybitRegistrationLoyaltyTask } from './isBybitRegistrationLoyaltyTask';
 import { isMintNftLoyaltyTask } from './isMintNftLoyaltyTask';
 import { isTransferNftLoyaltyTask } from './isTransferNftLoyaltyTask';
-import { isByBitKYCLoyaltyTask } from './byBitKYCLoyaltyTask';
-import { isByBitDepositLoyaltyTask } from './byBitDepositLoyaltyTask';
+import { isBybitKYCLoyaltyTask } from './isBybitKYCLoyaltyTask';
+import { isBybitDepositLoyaltyTask } from './isBybitDepositLoyaltyTask';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -169,14 +169,14 @@ export const isTaskCompleted = async (
     case LoyaltyTaskType.HoldProfile:
       result = { status: await verifyExperienceLevel(investorId) };
       break;
-    case LoyaltyTaskType.ByBit:
-      result = await isByBitLoyaltyTask(requestBody, loyaltyTask);
+    case LoyaltyTaskType.BybitRegistration:
+      result = await isBybitRegistrationLoyaltyTask(requestBody, loyaltyTask);
       break;
-    case LoyaltyTaskType.ByBitKYC:
-      result = await isByBitKYCLoyaltyTask(requestBody, loyaltyTask);
+    case LoyaltyTaskType.BybitKYC:
+      result = await isBybitKYCLoyaltyTask(investorId, loyaltyTask);
       break;
-    case LoyaltyTaskType.ByBitDeposit:
-      result = await isByBitDepositLoyaltyTask(requestBody, loyaltyTask);
+    case LoyaltyTaskType.BybitDeposit:
+      result = await isBybitDepositLoyaltyTask(investorId, loyaltyTask);
       break;
     case LoyaltyTaskType.MintNFT: {
       const wallet = await walletUserModel.getByInvestorId(investorId);

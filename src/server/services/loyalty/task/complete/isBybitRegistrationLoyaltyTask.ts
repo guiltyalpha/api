@@ -1,16 +1,16 @@
 import axios from 'axios';
 import { LoyaltyTask, TaskProgress } from '../../../../../db/entity';
-import { ByBitTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
+import { BybitRegistrationTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import crypto from 'crypto';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 import { getRepository } from 'typeorm';
 
-export const isByBitLoyaltyTask = async (
+export const isBybitRegistrationLoyaltyTask = async (
   requestBody: { apiKey: string; apiSecret: string },
   loyaltyTask: LoyaltyTask,
 ) => {
   const { apiKey, apiSecret } = requestBody;
-  const loyaltyTaskBody = loyaltyTask.body as ByBitTaskBody;
+  const loyaltyTaskBody = loyaltyTask.body as BybitRegistrationTaskBody;
 
   const taskProgress = await getRepository(TaskProgress)
     .createQueryBuilder('taskProgress')
@@ -22,11 +22,11 @@ export const isByBitLoyaltyTask = async (
   if (taskProgress) {
     throw new BadRequestError(
       BadRequestErrorKeys.NotValidParameter,
-      'ByBit apiKey and apiSecret combination already used',
+      'Bybit apiKey and apiSecret combination already used',
     );
   }
 
-  await isByBitAffiliated(apiKey, apiSecret, loyaltyTaskBody);
+  await isBybitAffiliated(apiKey, apiSecret, loyaltyTaskBody);
 
   return {
     status: true,
@@ -34,15 +34,16 @@ export const isByBitLoyaltyTask = async (
   };
 };
 
-export const isByBitAffiliated = async (apiKey, apiSecret, loyaltyTaskBody) => {
-  const data = await requestByBitUserData(apiKey, apiSecret);
+export const isBybitAffiliated = async (apiKey, apiSecret, loyaltyTaskBody) => {
+  const data = await requestBybitUserData(apiKey, apiSecret);
 
   const affiliateId = data?.result?.affiliateID;
 
-  if (!affiliateId || affiliateId !== loyaltyTaskBody.affiliateId) return { status: false };
+  if (!affiliateId || affiliateId !== loyaltyTaskBody.affiliateId)
+    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Bybit affiliateId is not valid');
 };
 
-export const requestByBitUserData = async (apiKey: string, apiSecret: string) => {
+export const requestBybitUserData = async (apiKey: string, apiSecret: string) => {
   const { sign, timestamp } = await signMessage(apiKey, apiSecret);
 
   try {
@@ -57,7 +58,10 @@ export const requestByBitUserData = async (apiKey: string, apiSecret: string) =>
 
     return data;
   } catch (error) {
-    return null;
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidParameter,
+      'Bybit apiKey and apiSecret combination is not valid',
+    );
   }
 };
 
