@@ -12,11 +12,18 @@ export const isWhitebitGuaranteedClaimed = async (
   loyaltyProjectsLinkTitle: string,
   investorId: number,
 ): Promise<boolean> => {
-  const loyaltyProject = (await loyaltyProjectModel.getByLinkTitle(loyaltyProjectsLinkTitle))[0];
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectsLinkTitle);
   const walletUser = await walletUserModel.getByInvestorId(investorId);
 
   if (!walletUser) {
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'User does not have a wallet');
+  }
+
+  if (!loyaltyProject) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `loyaltyProject questLinkTitle: ${loyaltyProjectsLinkTitle} is not found`,
+    );
   }
 
   const provider = new ethers.JsonRpcProvider(constants.blockchain[Networks.WhiteBit].rpcUrl);
@@ -31,16 +38,21 @@ export const isWhitebitGuaranteedClaimed = async (
 };
 
 export const mintWhitebitGuaranteed = async (loyaltyProjectsLinkTitle: string, investorId: number): Promise<any> => {
-  const loyaltyProject = (await loyaltyProjectModel.getByLinkTitle(loyaltyProjectsLinkTitle))[0];
+  const loyaltyProject = await loyaltyProjectModel.getByLinkTitle(loyaltyProjectsLinkTitle);
   const walletUser = await walletUserModel.getByInvestorId(investorId);
 
   if (!walletUser) {
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'User does not have a wallet');
   }
 
-  await isCompletedAllTasksInQuest(investorId, loyaltyProject.id);
+  // const isCompletedAllTasks = await isCompletedAllTasksInQuest(investorId, loyaltyProject.id);
+
+  // if (!isCompletedAllTasks) {
+  //   throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'All tasks are not completed');
+  // }
+
   const walletClient = createWalletClient({
-    account: privateKeyToAccount(`0x${CONTRACT_PRIVATE_KEY}`),
+    account: await privateKeyToAccount(`0x${CONTRACT_PRIVATE_KEY}`),
     transport: http(),
   });
 
