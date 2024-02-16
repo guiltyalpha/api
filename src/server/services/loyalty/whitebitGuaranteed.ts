@@ -53,7 +53,7 @@ export const mintWhitebitGuaranteed = async (loyaltyProjectsLinkTitle: string, i
 
   const account = await privateKeyToAccount(`0x${CONTRACT_PRIVATE_KEY}`);
   const signature = await account.signMessage({
-    message: `\x19Ethereum Signed Message:\n40${loyaltyProject.metadata.contractAddress}${walletUser.address}`,
+    message: `${loyaltyProject.metadata.contractAddress}${walletUser.address}`,
   });
 
   const data = await hexToSignature(signature);
