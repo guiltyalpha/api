@@ -225,8 +225,9 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     });
   }
   const currentLevel = await getCurrentExperienceLevel(investorId);
-  const sortedLevels = levels.sort((a, b) => a.level - b.level);
-  const nextLevel = sortedLevels.reverse().filter((level) => level.pointsFrom >= (currentLevel?.pointsTo as number))[0];
+  const nextLevel = levels
+    .filter((level) => level.pointsFrom <= totalExpPoints)
+    .reduce((maxLevel, currentLevel) => (currentLevel.pointsFrom > maxLevel.pointsFrom ? currentLevel : maxLevel));
 
   return {
     notCompletedExpTasks,
