@@ -41,6 +41,6 @@ export const isGetWBTLoyaltyTask = async (investorId: number, loyaltyTask: Loyal
   logger.info({ originalUrl: 'GetWBT transactionResponse' }, { ...transactionResponse, signature: null });
   return {
     status: true,
-    json: { transactionResponse: { ...transactionResponse, signature: null }, walletAddress: walletUser.address },
+    json: { walletAddress: walletUser.address },
   };
 };
