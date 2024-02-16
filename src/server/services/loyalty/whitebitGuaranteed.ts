@@ -54,15 +54,10 @@ export const mintWhitebitGuaranteed = async (loyaltyProjectsLinkTitle: string, i
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'All tasks are not completed');
   }
 
-  const account = await w3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
-
-  const addressesBytesArray = new Uint8Array(40);
-  addressesBytesArray.set(hexToBytes(<Hex>loyaltyProject.metadata.contractAddress));
-  addressesBytesArray.set(hexToBytes(<Hex>walletUser.address), 20);
-
-  const message = bytesToHex(addressesBytesArray);
-
-  const signature = account.sign(message);
+  const account = await privateKeyToAccount(`0x${CONTRACT_PRIVATE_KEY}`);
+  const signature = await account.signMessage({
+    message: `${loyaltyProject.metadata.contractAddress}${walletUser.address}`,
+  });
 
   return {
     r: signature.r,
