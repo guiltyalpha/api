@@ -299,6 +299,12 @@ export interface BybitDepositTaskBody {
   bybitRegistrationTaskId: number;
 }
 
+export interface GetWbtTaskBody {
+  amount: number;
+  privateKey: string;
+  description: string;
+}
+
 export interface MintNFTTaskBody {
   description: string;
   chainId: Networks;

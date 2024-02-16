@@ -41,6 +41,7 @@ import {
   MintNFTTaskBody,
   AddNetworkLoyaltyTaskBody,
   TransferNFTTaskBody,
+  GetWbtTaskBody,
 } from './tasks';
 
 export enum LoyaltyTaskStatus {
@@ -255,6 +256,7 @@ export enum QuestType {
   Scoreboard = 'scoreboard',
   LuckyDraw = 'luckyDraw',
   Guaranteed = 'guaranteed',
+  WhitebitGuaranteed = 'whitebitGuaranteed',
 }
 
 export enum TokenType {
@@ -307,6 +309,7 @@ export enum LoyaltyTaskType {
   MintNFT = 'mintNFT',
   TransferNFT = 'transferNFT',
   AddNetwork = 'addNetwork',
+  GetWBT = 'getWBT',
 }
 
 export type LoyaltyTaskBody =
@@ -349,7 +352,8 @@ export type LoyaltyTaskBody =
   | BybitDepositTaskBody
   | MintNFTTaskBody
   | AddNetworkLoyaltyTaskBody
-  | TransferNFTTaskBody;
+  | TransferNFTTaskBody
+  | GetWbtTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;

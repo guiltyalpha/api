@@ -294,6 +294,12 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         chainId: data.chainId,
       };
+    case LoyaltyTaskType.GetWBT:
+      return {
+        amount: data.amount,
+        privateKey: data.privateKey,
+        description: data.description,
+      };
   }
 };
 

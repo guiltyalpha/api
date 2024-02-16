@@ -227,6 +227,7 @@ export const isCompletedAllTasksInQuest = async (investorId: number, loyaltyPorj
   if (referralTask.length) {
     countTasks -= 1;
   }
+
   const taskProgress = await taskProgressModel.getByInvestorAndProjectId(investorId, loyaltyPorjectId);
 
   const tasksWithPoints = (taskProgress || []).filter((task) => task.earnedPoints > 0);
