@@ -1,20 +1,32 @@
 import axios from 'axios';
-import { LoyaltyTask } from '../../../../../db/entity';
-import { ByBitTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
+import { LoyaltyTask, TaskProgress } from '../../../../../db/entity';
+import { BybitRegistrationTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import crypto from 'crypto';
+import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
+import { getRepository } from 'typeorm';
 
-export const isByBitLoyaltyTask = async (
+export const isBybitRegistrationLoyaltyTask = async (
   requestBody: { apiKey: string; apiSecret: string },
   loyaltyTask: LoyaltyTask,
 ) => {
   const { apiKey, apiSecret } = requestBody;
-  const loyaltyTaskBody = loyaltyTask.body as ByBitTaskBody;
+  const loyaltyTaskBody = loyaltyTask.body as BybitRegistrationTaskBody;
 
-  const data = await requestByBitUserData(apiKey, apiSecret);
+  const taskProgress = await getRepository(TaskProgress)
+    .createQueryBuilder('taskProgress')
+    .where('"taskProgress".json->>\'apiSecret\' = :apiSecret', { apiSecret })
+    .andWhere('"taskProgress".json->>\'apiKey\' = :apiKey', { apiKey })
+    .where('"taskProgress"."loyaltyTaskId" = :loyaltyTaskId', { loyaltyTaskId: loyaltyTask.id })
+    .getOne();
 
-  const affiliateId = data?.result?.affiliateID;
+  if (taskProgress) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidParameter,
+      'Bybit apiKey and apiSecret combination already used',
+    );
+  }
 
-  if (!affiliateId || affiliateId !== loyaltyTaskBody.affiliateId) return { status: false };
+  await isBybitAffiliated(apiKey, apiSecret, loyaltyTaskBody);
 
   return {
     status: true,
@@ -22,7 +34,23 @@ export const isByBitLoyaltyTask = async (
   };
 };
 
-export const requestByBitUserData = async (apiKey: string, apiSecret: string) => {
+export const isBybitAffiliated = async (apiKey, apiSecret, loyaltyTaskBody) => {
+  if (apiKey.length < 5 || apiSecret.length < 5) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Your API key or API secret are incorrect');
+  }
+
+  const data = await requestBybitUserData(apiKey, apiSecret);
+
+  const affiliateId = data?.result?.affiliateID;
+
+  if (!affiliateId || affiliateId !== loyaltyTaskBody.affiliateId)
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidParameter,
+      'You have registered with another affiliate link, contact us in our Discord/Telegram to get information',
+    );
+};
+
+export const requestBybitUserData = async (apiKey: string, apiSecret: string) => {
   const { sign, timestamp } = await signMessage(apiKey, apiSecret);
 
   try {
@@ -37,7 +65,10 @@ export const requestByBitUserData = async (apiKey: string, apiSecret: string) =>
 
     return data;
   } catch (error) {
-    return null;
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidParameter,
+      'Bybit apiKey and apiSecret combination is not valid',
+    );
   }
 };
 
