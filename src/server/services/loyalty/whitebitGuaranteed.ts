@@ -4,12 +4,10 @@ import { Networks } from '../../../db/types/interfaces/blockchain.types';
 import { loyaltyProjectModel, walletUserModel } from '../../../db/models';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { isCompletedAllTasksInQuest } from './taskProgress';
-import { Hex, hexToBytes, bytesToHex } from 'viem';
+import { Hex, hexToBytes, bytesToHex, hexToSignature } from 'viem';
 import { getConfig } from '../../config';
 import Web3 from 'web3';
 const { CONTRACT_PRIVATE_KEY } = getConfig();
-
-const w3 = new Web3();
 
 export const isWhitebitGuaranteedClaimed = async (
   loyaltyProjectsLinkTitle: string,
@@ -55,8 +53,15 @@ export const mintWhitebitGuaranteed = async (loyaltyProjectsLinkTitle: string, i
   }
 
   const account = await privateKeyToAccount(`0x${CONTRACT_PRIVATE_KEY}`);
+
+  let addressesBytesArray = new Uint8Array(40);
+  addressesBytesArray.set(hexToBytes(<Hex>loyaltyProject.metadata.contractAddress));
+  addressesBytesArray.set(hexToBytes(<Hex>walletUser.address), 20);
+
+  const message = bytesToHex(addressesBytesArray);
+
   const signature = await account.signMessage({
-    message: `${loyaltyProject.metadata.contractAddress}${walletUser.address}`,
+    message: message,
   });
 
   return {
