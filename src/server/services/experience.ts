@@ -405,8 +405,12 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
 
     const experienceLevelOne = await experienceLevelModel.getOneByParams({ id: levelId });
 
-    investor.experienceLevelId = levelId;
+    if (!experienceLevelOne) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Experience level was not found for levelId ${levelId}`);
+    }
+
     investor.experienceLevel = experienceLevelOne;
+    investor.experienceLevelId = experienceLevelOne?.id;
 
     await investorModel.update(investor);
   }
