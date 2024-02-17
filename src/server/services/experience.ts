@@ -482,18 +482,18 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
 
   if (isProfileMinted) {
     const levelId = Number(await contract.getLevel(investorId));
-  
+
     const experienceLevelOne = await experienceLevelModel.getOneByParams({ id: levelId });
-    
+
     if (!experienceLevelOne) {
       throw new InternalServerError(InternalServerErrorKeys.Default, `Level ${levelId} is not found in database`);
     }
-    
+
     investor.experienceLevelId = levelId;
-    
+
     delete investor.experienceLevel;
     delete investor.walletUser;
-    
+
     await investorModel.update(investor);
   }
   return isProfileMinted;
