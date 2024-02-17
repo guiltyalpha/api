@@ -361,6 +361,25 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
       stateMutability: 'view',
       type: 'function',
     },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "userId",
+          "type": "uint256"
+        }
+      ],
+      "name": "getLevel",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
   ];
 
   const investor = await investorModel.getByInvestorId(investorId);
