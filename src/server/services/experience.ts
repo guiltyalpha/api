@@ -479,10 +479,10 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
   if (isProfileMinted) {
     const levelId = Number(await contract.getLevel(investorId));
 
-    const experienceLevelOne = await experienceLevelModel.getOneByParams({ id: levelId });
+    const experienceLevelOne = await experienceLevelModel.getOneByParams({ level: levelId });
 
     if (!experienceLevelOne) {
-      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Experience level was not found for levelId ${levelId}`);
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Experience level was not found for level ${levelId}`);
     }
 
     investor.experienceLevel = experienceLevelOne;
