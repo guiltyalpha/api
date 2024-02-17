@@ -4,10 +4,12 @@ import { Networks } from '../../../db/types/interfaces/blockchain.types';
 import { loyaltyProjectModel, walletUserModel } from '../../../db/models';
 import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import { isCompletedAllTasksInQuest } from './taskProgress';
-import { Hex, hexToBytes, bytesToHex, hexToSignature } from 'viem';
+import { Hex, hexToBytes, bytesToHex } from 'viem';
 import { getConfig } from '../../config';
-import { privateKeyToAccount } from 'viem/accounts';
+import Web3 from 'web3';
 const { CONTRACT_PRIVATE_KEY } = getConfig();
+
+const w3 = new Web3();
 
 export const isWhitebitGuaranteedClaimed = async (
   loyaltyProjectsLinkTitle: string,
@@ -52,7 +54,7 @@ export const mintWhitebitGuaranteed = async (loyaltyProjectsLinkTitle: string, i
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'All tasks are not completed');
   }
 
-  const account = await privateKeyToAccount(`0x${CONTRACT_PRIVATE_KEY}`);
+  const account = await w3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
 
   let addressesBytesArray = new Uint8Array(40);
   addressesBytesArray.set(hexToBytes(<Hex>loyaltyProject.metadata.contractAddress));
@@ -60,14 +62,11 @@ export const mintWhitebitGuaranteed = async (loyaltyProjectsLinkTitle: string, i
 
   const message = bytesToHex(addressesBytesArray);
 
-  const signature = await account.signMessage({
-    message: message,
-  });
+  const signature = account.sign(message);
 
-  const data = await hexToSignature(signature);
   return {
-    r: data.r,
-    s: data.s,
-    v: Number(data.v),
+    r: signature.r,
+    s: signature.s,
+    v: Number(signature.v),
   };
 };
