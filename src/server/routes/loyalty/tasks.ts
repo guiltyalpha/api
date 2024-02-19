@@ -58,6 +58,7 @@ loyaltyTasks.post(
       logger.info(req, { success });
       res.send({ success });
     } catch (error) {
+      console.log(error);
       next(error);
     }
   },
