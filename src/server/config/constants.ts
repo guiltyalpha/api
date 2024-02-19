@@ -108,6 +108,7 @@ export const constants = {
       treasuryContract: '',
     },
     [Networks.Goerli]: {
+      viemNetwork: goerli,
       scanLink: 'https://api-goerli.etherscan.io',
       apiKey: getConfig().X1_SCAN_API_KEY,
       apiKeyV2: getConfig().X1_SCAN_API_KEY_V2,
@@ -131,7 +132,6 @@ export const constants = {
       treasuryContract: '',
     },
     [Networks.GoerliArbitrum]: {
-      viemNetwork: goerli,
       isCustom: false,
       scanLink: 'https://api-goerli.arbiscan.io',
       apiKey: getConfig().XA4B1_SCAN_API_KEY,

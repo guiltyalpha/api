@@ -315,6 +315,7 @@ export class BlockchainService {
       });
       events.push(...blockRangeEvents);
     }
+
     try {
       return events as Record<any, any>[];
     } catch (error) {

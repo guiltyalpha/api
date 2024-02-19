@@ -13,7 +13,6 @@ export const isTransferNftLoyaltyTask = async (
   const body = loyaltyTask.body as TransferNFTTaskBody;
   const chainId = body.chainId as Networks.WhiteBit;
   const contractAbi = body.abi;
-  const eventName = body.eventName;
   const contractAddress = body.contractAddress;
   const to = requestBody.to;
   const tokenId = requestBody.tokenId;
@@ -22,8 +21,8 @@ export const isTransferNftLoyaltyTask = async (
     throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'to and tokenId requestBody keys are required');
   }
 
-  const events = await blockchainService.getEvents(contractAddress, chainId, {} as any, {
-    eventName,
+  const events = await blockchainService.getEvents(contractAddress, chainId, contractAbi as any, {
+    eventName: 'Transfer',
     args: { from: wallet, to, tokenId },
   });
 
