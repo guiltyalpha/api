@@ -13,7 +13,6 @@ import { dtoValidationMiddleware } from '../middlewares/dtoValidating';
 import { authMiddleware } from '../middlewares/authValidating';
 import { invitesToPartnerProjectModel } from '../../db/models/invitesToPartnerProject.model';
 import { In } from 'typeorm';
-import { Contract } from '../../db/entity';
 const logger = new RequestLogger();
 
 export const contract = express.Router();

@@ -1,6 +1,7 @@
 import { getConfig } from './index';
 import { Networks } from '../../db/types/interfaces/blockchain.types';
 import { whitebit } from './customViemChains';
+import { goerli, mainnet } from 'viem/chains';
 
 export const constants = {
   jwt: {
@@ -51,6 +52,7 @@ export const constants = {
   allowedImageUploadTaskFormats: ['image/jpeg', 'image/png', 'image/jpg', 'image/gif', 'image/svg', 'image/webp'],
   blockchain: {
     [Networks.Ethereum]: {
+      viemNetwork: mainnet,
       scanLink: 'https://api.etherscan.io',
       apiKey: getConfig().X1_SCAN_API_KEY,
       rpcUrl: getConfig().X1_RPC_URL,
@@ -124,6 +126,7 @@ export const constants = {
       treasuryContract: '',
     },
     [Networks.GoerliArbitrum]: {
+      viemNetwork: goerli,
       isCustom: false,
       scanLink: 'https://api-goerli.arbiscan.io',
       apiKey: getConfig().XA4B1_SCAN_API_KEY,
