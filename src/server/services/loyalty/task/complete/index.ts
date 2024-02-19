@@ -193,6 +193,10 @@ export const isTaskCompleted = async (
       result = await isGetWBTLoyaltyTask(investorId, loyaltyTask);
       break;
     }
+    case LoyaltyTaskType.NativeTokenTransfer: {
+      result = await isNativeTokenTransferLoyaltyTask(investorId, loyaltyTask);
+      break;
+    }
     case LoyaltyTaskType.AddNetwork: {
       result = { status: true };
       break;
