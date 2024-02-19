@@ -1,7 +1,7 @@
 import { getConfig } from './index';
 import { Networks } from '../../db/types/interfaces/blockchain.types';
 import { whitebit } from './customViemChains';
-import { goerli, mainnet } from 'viem/chains';
+import { goerli, mainnet, polygon, bsc, avalanche, coreDao, aurora, arbitrum, optimism } from 'viem/chains';
 
 export const constants = {
   jwt: {
@@ -60,6 +60,7 @@ export const constants = {
       treasuryContract: '',
     },
     [Networks.Polygon]: {
+      viemNetwork: polygon,
       scanLink: 'https://api.polygonscan.com',
       apiKey: getConfig().X89_SCAN_API_KEY,
       rpcUrl: getConfig().X89_RPC_URL,
@@ -67,6 +68,7 @@ export const constants = {
       treasuryContract: getConfig().X89_TREASURY,
     },
     [Networks.BNB]: {
+      viemNetwork: bsc,
       scanLink: 'https://api.bscscan.com',
       apiKey: getConfig().X38_SCAN_API_KEY,
       rpcUrl: getConfig().X38_RPC_URL,
@@ -74,6 +76,7 @@ export const constants = {
       treasuryContract: getConfig().X38_TREASURY,
     },
     [Networks.Avalanche]: {
+      viemNetwork: avalanche,
       scanLink: 'https://api.explorer.avax.network',
       apiKey: getConfig().XA86A_SCAN_API_KEY,
       rpcUrl: getConfig().XA86A_RPC_URL,
@@ -81,6 +84,7 @@ export const constants = {
       treasuryContract: getConfig().XA86A_TREASURY,
     },
     [Networks.Arbitrum]: {
+      viemNetwork: arbitrum,
       scanLink: 'https://api.arbiscan.io',
       apiKey: getConfig().XA4B1_SCAN_API_KEY,
       rpcUrl: getConfig().XA4B1_RPC_URL,
@@ -88,6 +92,7 @@ export const constants = {
       treasuryContract: getConfig().XA4B1_TREASURY,
     },
     [Networks.Optimism]: {
+      viemNetwork: optimism,
       scanLink: 'https://api-optimistic.etherscan.io',
       apiKey: getConfig().XA_SCAN_API_KEY,
       rpcUrl: getConfig().XA_RPC_URL,
@@ -134,6 +139,7 @@ export const constants = {
       treasuryContract: '',
     },
     [Networks.Aurora]: {
+      viemNetwork: aurora,
       isCustom: false,
       scanLink: 'https://old.explorer.aurora.dev',
       apiKey: getConfig().X4E454152_SCAN_API_KEY,
