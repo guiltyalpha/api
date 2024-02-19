@@ -34,6 +34,7 @@ import { isTransferNftLoyaltyTask } from './isTransferNftLoyaltyTask';
 import { isBybitKYCLoyaltyTask } from './isBybitKYCLoyaltyTask';
 import { isBybitDepositLoyaltyTask } from './isBybitDepositLoyaltyTask';
 import { isGetWBTLoyaltyTask } from './getWbtLoyaltyTask';
+import { isNativeTokenTransferLoyaltyTask } from './isNativeTokenTransferLoyaltyTask';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -194,7 +195,8 @@ export const isTaskCompleted = async (
       break;
     }
     case LoyaltyTaskType.NativeTokenTransfer: {
-      result = await isNativeTokenTransferLoyaltyTask(investorId, loyaltyTask);
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      result = await isNativeTokenTransferLoyaltyTask(wallet?.address as string, loyaltyTask, requestBody);
       break;
     }
     case LoyaltyTaskType.AddNetwork: {

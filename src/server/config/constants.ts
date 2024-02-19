@@ -159,7 +159,7 @@ export const constants = {
   } as unknown as Record<
     Networks,
     {
-      viemChains?: Record<string, string>;
+      viemNetwork?: any;
       scanLink: string;
       apiKey: string;
       apiKeyV2?: string;

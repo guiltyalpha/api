@@ -300,6 +300,12 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         privateKey: data.privateKey,
         description: data.description,
       };
+    case LoyaltyTaskType.NativeTokenTransfer:
+      return {
+        addressTo: data.addressTo,
+        amount: data.amount,
+        description: data.description,
+      };
   }
 };
 

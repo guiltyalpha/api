@@ -1,23 +1,46 @@
 import { LoyaltyTask } from '../../../../../db/entity';
 import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
-import { TransferNFTTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
+import { NativeTokenTransferTaskBody, TransferNFTTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { blockchainService } from '../../../blockchain/blockchain';
-import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
+import { BadRequestError, BadRequestErrorKeys, NotFoundError, NotFoundErrorKeys } from '../../../../errors';
+import { constants } from '../../../../config/constants';
+import { ethers } from 'ethers';
+import { createPublicClient, createWalletClient, erc20Abi, http, transactionType } from 'viem';
 
 export const isNativeTokenTransferLoyaltyTask = async (
-  wallet: string,
+  walletFrom: string,
   loyaltyTask: LoyaltyTask,
-  requestBody: Record<string, any>,
+  requestBody: Record<string, string>,
 ): Promise<{ status: boolean }> => {
-  const body = loyaltyTask.body as any;
-  const chainId = body.chainId as Networks.WhiteBit;
-  const contractAbi = body.abi;
-  const contractAddress = body.contractAddress;
+  const metadata = loyaltyTask.body as NativeTokenTransferTaskBody;
+  const network = constants.blockchain[metadata.chainId];
+  if (!network.viemNetwork) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Method getEvents is not avalable for this chain');
+  }
 
+  if (!network) {
+    throw new NotFoundError(NotFoundErrorKeys.NotFound, `Network with id ${metadata.chainId} not implemented`);
+  }
+  const publicClient = createPublicClient({
+    chain: network.viemNetwork,
+    transport: http(network.rpcUrl),
+  });
 
-  const status = events.length > 0 ? true : false;
+  const transaction = await publicClient.getTransaction({
+    hash: requestBody.transactionHash as `0x${string}`,
+  });
+
+  if (
+    transaction.from.toLowerCase() == walletFrom.toLowerCase() &&
+    transaction.to.toLowerCase() == metadata.addressTo.toLowerCase() &&
+    Number(transaction.value) >= metadata.amount
+  ) {
+    return {
+      status: true,
+    };
+  }
 
   return {
-    status,
+    status: false,
   };
 };
