@@ -305,6 +305,13 @@ export interface GetWbtTaskBody {
   description: string;
 }
 
+export interface NativeTokenTransferTaskBody {
+  chainId: Networks;
+  addressTo: string;
+  amount: number;
+  description: string;
+}
+
 export interface MintNFTTaskBody {
   description: string;
   chainId: Networks;
