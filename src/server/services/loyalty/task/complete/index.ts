@@ -186,7 +186,7 @@ export const isTaskCompleted = async (
     }
     case LoyaltyTaskType.TransferNFT: {
       const wallet = await walletUserModel.getByInvestorId(investorId);
-      result = await isTransferNftLoyaltyTask(wallet?.address as string, loyaltyTask);
+      result = await isTransferNftLoyaltyTask(wallet?.address as string, loyaltyTask, requestBody);
       break;
     }
     case LoyaltyTaskType.GetWBT: {

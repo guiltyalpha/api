@@ -1,6 +1,7 @@
 import { getConfig } from './index';
 import { Networks } from '../../db/types/interfaces/blockchain.types';
 import { whitebit } from './customViemChains';
+import { goerli, mainnet, polygon, bsc, avalanche, coreDao, aurora, arbitrum, optimism } from 'viem/chains';
 
 export const constants = {
   jwt: {
@@ -51,6 +52,7 @@ export const constants = {
   allowedImageUploadTaskFormats: ['image/jpeg', 'image/png', 'image/jpg', 'image/gif', 'image/svg', 'image/webp'],
   blockchain: {
     [Networks.Ethereum]: {
+      viemNetwork: mainnet,
       scanLink: 'https://api.etherscan.io',
       apiKey: getConfig().X1_SCAN_API_KEY,
       rpcUrl: getConfig().X1_RPC_URL,
@@ -59,6 +61,7 @@ export const constants = {
       treasuryContract: '',
     },
     [Networks.Polygon]: {
+      viemNetwork: polygon,
       scanLink: 'https://api.polygonscan.com',
       apiKey: getConfig().X89_SCAN_API_KEY,
       rpcUrl: getConfig().X89_RPC_URL,
@@ -66,6 +69,7 @@ export const constants = {
       treasuryContract: getConfig().X89_TREASURY,
     },
     [Networks.BNB]: {
+      viemNetwork: bsc,
       scanLink: 'https://api.bscscan.com',
       apiKey: getConfig().X38_SCAN_API_KEY,
       rpcUrl: getConfig().X38_RPC_URL,
@@ -73,6 +77,7 @@ export const constants = {
       treasuryContract: getConfig().X38_TREASURY,
     },
     [Networks.Avalanche]: {
+      viemNetwork: avalanche,
       scanLink: 'https://api.explorer.avax.network',
       apiKey: getConfig().XA86A_SCAN_API_KEY,
       rpcUrl: getConfig().XA86A_RPC_URL,
@@ -80,6 +85,7 @@ export const constants = {
       treasuryContract: getConfig().XA86A_TREASURY,
     },
     [Networks.Arbitrum]: {
+      viemNetwork: arbitrum,
       scanLink: 'https://api.arbiscan.io',
       apiKey: getConfig().XA4B1_SCAN_API_KEY,
       rpcUrl: getConfig().XA4B1_RPC_URL,
@@ -87,6 +93,7 @@ export const constants = {
       treasuryContract: getConfig().XA4B1_TREASURY,
     },
     [Networks.Optimism]: {
+      viemNetwork: optimism,
       scanLink: 'https://api-optimistic.etherscan.io',
       apiKey: getConfig().XA_SCAN_API_KEY,
       rpcUrl: getConfig().XA_RPC_URL,
@@ -124,6 +131,7 @@ export const constants = {
       treasuryContract: '',
     },
     [Networks.GoerliArbitrum]: {
+      viemNetwork: goerli,
       isCustom: false,
       scanLink: 'https://api-goerli.arbiscan.io',
       apiKey: getConfig().XA4B1_SCAN_API_KEY,
@@ -132,6 +140,7 @@ export const constants = {
       treasuryContract: '',
     },
     [Networks.Aurora]: {
+      viemNetwork: aurora,
       isCustom: false,
       scanLink: 'https://old.explorer.aurora.dev',
       apiKey: getConfig().X4E454152_SCAN_API_KEY,
@@ -149,6 +158,7 @@ export const constants = {
       treasuryContract: getConfig().X753_TREASURY,
     },
     [Networks.Core]: {
+      viemNetwork: coreDao,
       isCustom: false,
       scanLink: getConfig().X45C_SCAN,
       apiKey: getConfig().X45C_SCAN_API_KEY,
