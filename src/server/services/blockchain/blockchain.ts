@@ -308,8 +308,6 @@ export class BlockchainService {
       const blockRangeEvents = await publicClient.getContractEvents({
         address: contractAddress as `0x${string}`,
         abi: contractAbi,
-        eventName: searchParams.eventName,
-        args: searchParams.args,
         fromBlock: BigInt(Number(currentBlockNumber) - 3000),
         toBlock: BigInt(Number(currentBlockNumber)),
       });
@@ -317,7 +315,16 @@ export class BlockchainService {
     }
 
     try {
-      return events as Record<any, any>[];
+      const result = events.filter((event) => {
+        return (
+          event.eventName == searchParams.eventName &&
+          event.args.from == searchParams.args.from &&
+          event.args.to == searchParams.args.to &&
+          Number(event.args.tokenId) == Number(searchParams.args.tokenId)
+        );
+      });
+
+      return result;
     } catch (error) {
       log.warn(`BlockchainService => getEventLogs(${chainId}) | ${error}`);
       throw error;
