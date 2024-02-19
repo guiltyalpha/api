@@ -17,7 +17,7 @@ export const isTransferNftLoyaltyTask = async (
   const to = requestBody.to;
   const tokenId = requestBody.tokenId;
 
-  if (!requestBody || !to || !tokenId) {
+  if (!requestBody || !to || isNaN(Number(tokenId))) {
     throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'to and tokenId requestBody keys are required');
   }
 
