@@ -308,6 +308,7 @@ export class BlockchainService {
       });
       events.push(...blockRangeEvents);
     }
+    console.log(events);
     try {
       return events as Record<any, any>[];
     } catch (error) {
