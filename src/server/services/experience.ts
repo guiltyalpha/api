@@ -400,14 +400,14 @@ export const getLevelUpHashFromContract = async (investorId: number) => {
     const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
 
     const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
-    const mintHash = await contract.getLevelUpHash(walletAddress, investorId, currentExperieceLevel.id);
+    const mintHash = await contract.getLevelUpHash(walletAddress, investorId, currentExperieceLevel.level);
     const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
     const { signature } = signer.sign(mintHash);
 
     return {
       signature,
       investorId,
-      currentExperieceLevelId: currentExperieceLevel.id,
+      currentExperieceLevelId: currentExperieceLevel.level,
       chainId: EXPERIENCE_LEVEL_CHAIN_ID,
       contractAddress: EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
     };
