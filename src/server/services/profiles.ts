@@ -8,7 +8,7 @@ import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { emailUserModel, googleUserModel, investorModel, loyaltyProjectModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
-import { getConcurentVisitCount, getCurrentExperienceLevel } from './experience';
+import { getConcurrentVisitCount, getCurrentExperienceLevel } from './experience';
 import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
 import { getCurrentPrizePool, getInvestorProgress } from './loyalty/loyaltyProject';
 import { getConfig } from '../config';
@@ -208,7 +208,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     throw new NotFoundError(NotFoundErrorKeys.NotFound);
   }
 
-  const consecutiveDays = await getConcurentVisitCount(investorId);
+  const consecutiveDays = await getConcurrentVisitCount(investorId);
   const dailyVisitData: { points: number; completed: boolean; isClaimed: boolean }[] = [];
 
   for (let i = 0; i < Math.max(consecutiveDays, 7); i++) {

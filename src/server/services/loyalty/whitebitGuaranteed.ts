@@ -56,7 +56,7 @@ export const mintWhitebitGuaranteed = async (loyaltyProjectsLinkTitle: string, i
 
   const account = await w3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
 
-  let addressesBytesArray = new Uint8Array(40);
+  const addressesBytesArray = new Uint8Array(40);
   addressesBytesArray.set(hexToBytes(<Hex>loyaltyProject.metadata.contractAddress));
   addressesBytesArray.set(hexToBytes(<Hex>walletUser.address), 20);
 
