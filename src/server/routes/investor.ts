@@ -3,7 +3,6 @@ import { bodyValidator } from '../helpers';
 import { authMiddleware } from '../middlewares/authValidating';
 import { sendVerificationCode } from '../services/2fa';
 import {
-  claimReferralProfit,
   deleteInvestor,
   deletingInvestorWith2FA,
   getInvestorAnalyticsInfo,
@@ -49,16 +48,6 @@ investor.get('/investor/referral', authMiddleware, async (req, res, next) => {
     res.send(result);
   } catch (error) {
     next(error);
-  }
-});
-
-investor.post('/investor/referral/claim', authMiddleware, async (req, res, next) => {
-  try {
-    const response = await claimReferralProfit(req['investorId']);
-    logger.info(req, { response });
-    res.send(response);
-  } catch (err) {
-    next(err);
   }
 });
 

@@ -254,8 +254,6 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         description: data.description,
         questId: data.questId,
       };
-    case LoyaltyTaskType.HoldProfile:
-      return {};
     case LoyaltyTaskType.BybitRegistration:
       return {
         description: data.description,
