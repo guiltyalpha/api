@@ -8,7 +8,7 @@ import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { emailUserModel, googleUserModel, investorModel, loyaltyProjectModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
-import { getConcurrentVisitCount } from './experience';
+import { getConcurrentVisitCount, getCurrentExperienceLevel } from './experience';
 import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
 import { getCurrentPrizePool, getInvestorProgress } from './loyalty/loyaltyProject';
 import { getConfig } from '../config';

@@ -4,6 +4,7 @@ import { authMiddleware } from '../middlewares/authValidating';
 import {
   addExperience,
   claimDailyVisitExperience,
+  getLevelUpHashFromContract,
   mintExperienceLevel,
   verifyExperienceLevel,
 } from '../services/experience';
