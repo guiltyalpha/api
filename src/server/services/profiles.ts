@@ -224,13 +224,18 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
           : false,
     });
   }
-  const currentLevel = await getCurrentExperienceLevel(investorId);
-  const nextLevel = levels.filter((level) => level.pointsFrom <= totalExpPoints);
-  let maxNextLevel: null | ExperienceLevel = null;
-  if (nextLevel.length > 0) {
-    maxNextLevel = nextLevel.reduce((maxLevel, currentLevel) =>
-      currentLevel.pointsFrom >= maxLevel.pointsFrom ? currentLevel : maxLevel,
-    );
+
+  const currentLevel = (await getCurrentExperienceLevel(investorId)) ?? levels[0];
+  const currentLevelIndex = levels.findIndex((level) => {
+    return level.id == currentLevel.id;
+  });
+
+  let nextLevel = levels.reverse().find((level) => level.pointsFrom <= totalExpPoints);
+  if (!nextLevel) {
+    nextLevel = levels[currentLevelIndex + 1];
+  }
+  if (currentLevelIndex == levels.length - 1) {
+    nextLevel = undefined;
   }
 
   return {
@@ -239,7 +244,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     totalExpPoints,
     levels,
     currentLevel,
-    nextLevel: maxNextLevel,
+    nextLevel,
   };
 };
 
