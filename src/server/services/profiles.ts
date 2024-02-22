@@ -235,6 +235,9 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
 
   let nextLevel = levels.reverse().find((level) => level.pointsFrom <= totalExpPoints);
   levels.reverse();
+  if (!nextLevel) {
+    nextLevel = levels[0];
+  }
 
   if (currentLevel && nextLevel && nextLevel.id == currentLevel.id) {
     nextLevel = levels[currentLevelIndex + 1];
