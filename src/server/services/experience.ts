@@ -486,6 +486,7 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
     }
 
     investor.experienceLevelId = experienceLevelOne?.id;
+    delete investor.experienceLevel;
 
     await investorModel.update(investor);
   }
