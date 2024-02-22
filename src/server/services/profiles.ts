@@ -231,6 +231,8 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
   });
 
   let nextLevel = levels.reverse().find((level) => level.pointsFrom <= totalExpPoints);
+  levels.reverse();
+
   if (!nextLevel) {
     nextLevel = levels[currentLevelIndex + 1];
   }
@@ -242,7 +244,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     notCompletedExpTasks,
     dailyVisitData,
     totalExpPoints,
-    levels: levels.reverse(),
+    levels,
     currentLevel,
     nextLevel,
   };
