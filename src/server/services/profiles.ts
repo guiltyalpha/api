@@ -8,7 +8,7 @@ import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { emailUserModel, googleUserModel, investorModel, loyaltyProjectModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
-import { getConcurentVisitCount, getCurrentExperienceLevel } from './experience';
+import { getConcurrentVisitCount, getCurrentExperienceLevel } from './experience';
 import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
 import { getCurrentPrizePool, getInvestorProgress } from './loyalty/loyaltyProject';
 import { getConfig } from '../config';
@@ -208,7 +208,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     throw new NotFoundError(NotFoundErrorKeys.NotFound);
   }
 
-  const consecutiveDays = await getConcurentVisitCount(investorId);
+  const consecutiveDays = await getConcurrentVisitCount(investorId);
   const dailyVisitData: { points: number; completed: boolean; isClaimed: boolean }[] = [];
 
   for (let i = 0; i < Math.max(consecutiveDays, 7); i++) {
@@ -224,8 +224,36 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
           : false,
     });
   }
-  const currentLevel = await getCurrentExperienceLevel(investorId);
-  const nextLevel = levels.filter((level) => level.pointsFrom >= (currentLevel?.pointsTo as number))[0];
+
+  let currentLevel = (await getCurrentExperienceLevel(investorId)) ?? null;
+  let currentLevelIndex = 0;
+  if (!currentLevel) {
+    currentLevel = levels[0] as ExperienceLevel;
+  }
+
+  if (currentLevel) {
+    currentLevelIndex = levels.findIndex((level) => {
+      return level.id == currentLevel!.id;
+    });
+  }
+
+  let nextLevel = levels.reverse().find((level) => level.pointsFrom <= totalExpPoints);
+  levels.reverse();
+  if (!nextLevel) {
+    nextLevel = levels[0];
+  }
+
+  if (currentLevel && nextLevel && nextLevel.id == currentLevel.id) {
+    nextLevel = levels[currentLevelIndex + 1];
+  }
+
+  if (currentLevelIndex == levels.length - 1) {
+    nextLevel = undefined;
+  }
+
+  for (let i = currentLevelIndex; i >= 0; i--) {
+    levels[i].isClaimed = true;
+  }
 
   return {
     notCompletedExpTasks,
@@ -233,7 +261,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     totalExpPoints,
     levels,
     currentLevel,
-    nextLevel,
+    nextLevel: nextLevel ? nextLevel : null,
   };
 };
 

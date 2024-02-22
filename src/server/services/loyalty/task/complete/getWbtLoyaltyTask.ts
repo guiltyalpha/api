@@ -9,11 +9,7 @@ import { constants } from '../../../../config/constants';
 import { Networks } from '../../../../../db/types/interfaces/blockchain.types';
 const logger = new RequestLogger();
 
-export const isGetWBTLoyaltyTask = async (
-  investorId: number,
-  requestBody: { amount: number; privateKey: string },
-  loyaltyTask: LoyaltyTask,
-) => {
+export const isGetWBTLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const loyaltyTaskBody = loyaltyTask.body as GetWbtTaskBody;
   const { amount, privateKey } = loyaltyTaskBody;
   const walletUser = await walletUserModel.getByInvestorId(investorId);
@@ -41,9 +37,10 @@ export const isGetWBTLoyaltyTask = async (
   };
 
   const transactionResponse = await wallet.sendTransaction(tx);
+
   logger.info({ originalUrl: 'GetWBT transactionResponse' }, { ...transactionResponse, signature: null });
   return {
     status: true,
-    json: { transactionResponse: { ...transactionResponse, signature: null }, walletAddress: walletUser.address },
+    json: { walletAddress: walletUser.address },
   };
 };

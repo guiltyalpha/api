@@ -2,7 +2,7 @@ import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { experienceProgressModel } from '../../db/models/experienceProgress.model';
 import { ExperienceBodyType, ExperienceTaskType } from '../../db/types/interfaces/ExperienceDto';
 import dateFormat from 'dateformat';
-import { Logger } from '../services/logger';
+import { Logger } from './logger';
 import { isCompletedAllTasksInQuest, isFirstCompletedTaskInQuest } from './loyalty/taskProgress';
 import { investorModel, taskProgressModel } from '../../db/models';
 import { ExperienceLevel, ExperienceProgress } from '../../db/entity';
@@ -42,9 +42,9 @@ export const addExperience = async (
       ? await experienceTaskModel.findOneById(data.experienceId)
       : await experienceTaskModel.findOneByType(data.experienceType);
   const experienceProgress = await experienceProgressModel.findOneByParams({ investorId, type: data.experienceType });
-  const experieceLevel: ExperienceLevel | undefined = await investorModel.getExpLevelById(investorId);
+  const experienceLevel: ExperienceLevel | undefined = await investorModel.getExpLevelById(investorId);
 
-  if (!experieceLevel) {
+  if (!experienceLevel) {
     log.info(`Investor: ${investorId} does not have experience. Experience points do not count.`);
     return;
   }
@@ -73,7 +73,7 @@ export const addExperience = async (
   ];
 
   const uniqueQuestIds = await taskProgressModel.getUniqueQuestIdsSortedByDate(investorId);
-  const allowedQuests = uniqueQuestIds.slice(0, Number(experieceLevel?.questLimit));
+  const allowedQuests = uniqueQuestIds.slice(0, Number(experienceLevel?.questLimit));
 
   if (!experienceTask) {
     log.info(`experienceTask with type ${data.experienceType} not found`);
@@ -93,8 +93,8 @@ export const addExperience = async (
   if (experienceTask.type == 'inviteReferral' && experienceProgress && experienceTask.body) {
     experienceTask.points = experienceTask.body.concurrentReferralPoints
       ? (experienceTask.body.concurrentReferralPoints as number) +
-        calculateBonusPoints(experienceTask.body.concurrentReferralPoints as number, experieceLevel)
-      : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
+        calculateBonusPoints(experienceTask.body.concurrentReferralPoints as number, experienceLevel)
+      : experienceTask.points + calculateBonusPoints(experienceTask.points, experienceLevel);
   }
 
   if (experienceTask.type == 'dailyVisit' && experienceTask.body && experienceTask.body.concurrentDailyVisitPoints) {
@@ -103,9 +103,9 @@ export const addExperience = async (
       params: { investorId, type: data.experienceType },
     });
 
-    for (const progres of experienceProgresses) {
+    for (const progress of experienceProgresses) {
       if (
-        `${progres.createdAt.getDate()}-${progres.createdAt.getMonth()}-${progres.createdAt.getFullYear()}` ===
+        `${progress.createdAt.getDate()}-${progress.createdAt.getMonth()}-${progress.createdAt.getFullYear()}` ===
         `${new Date().getDate()}-${new Date().getMonth()}-${new Date().getFullYear()}`
       ) {
         console.log('duplicateDailyVisit');
@@ -138,9 +138,9 @@ export const addExperience = async (
     //   ? experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1] +
     //     calculateBonusPoints(
     //       experienceTask.body.concurrentDailyLoginPoints[concurentDailyLoginCount - 1],
-    //       experieceLevel,
+    //       experienceLevel,
     //     )
-    //   : experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel);
+    //   : experienceTask.points + calculateBonusPoints(experienceTask.points, experienceLevel);
     // body.concurentDailyLoginCount = concurentDailyLoginCount;
   }
 
@@ -148,7 +148,7 @@ export const addExperience = async (
     experienceTaskId: experienceTask.id,
     investorId,
     type: data.experienceType,
-    earnedPoints: experienceTask.points + calculateBonusPoints(experienceTask.points, experieceLevel),
+    earnedPoints: experienceTask.points + calculateBonusPoints(experienceTask.points, experienceLevel),
     body,
   });
 
@@ -211,20 +211,20 @@ export const subtractExperiencePoints = async (
   }
 };
 
-export async function getConcurentVisitCount(investorId: number): Promise<number> {
+export async function getConcurrentVisitCount(investorId: number): Promise<number> {
   const loginDates: ExperienceProgress[] = (
     await experienceProgressModel.findByParams({ params: { investorId, type: 'dailyVisit' } })
   ).map((experience) => dateFormat(experience.createdAt, 'yyyy-mm-dd'));
 
-  let concurentDailyLoginCount = 0;
+  let concurrentDailyLoginCount = 0;
   const currentDate = new Date();
 
   while (loginDates.includes(dateFormat(currentDate, 'yyyy-mm-dd'))) {
     currentDate.setDate(currentDate.getDate() - 1);
-    concurentDailyLoginCount++;
+    concurrentDailyLoginCount++;
   }
 
-  return concurentDailyLoginCount;
+  return concurrentDailyLoginCount;
 }
 
 export const getExperienceHistory = async ({
@@ -251,13 +251,12 @@ export const getExperienceHistory = async ({
   };
 };
 
-export const claimDailyVisitExperiece = async (investorId) => {
+export const claimDailyVisitExperience = async (investorId) => {
   const dailyVisitTask: any = (await experienceTaskModel.findByParams({ type: 'dailyVisit' }))[0];
   const dailyVisitProgresses = await experienceProgressModel.findByParams({
     params: { type: 'dailyVisit', investorId },
   });
-  const experieceLevel = await investorModel.getExpLevelById(investorId);
-  const concurentDailyVisitCount = await getConcurentVisitCount(investorId);
+  const concurrentDailyVisitCount = await getConcurrentVisitCount(investorId);
 
   if (!dailyVisitProgresses) {
     throw new NotFoundError(NotFoundErrorKeys.NotFound, 'dailyVisitProgresses is not found');
@@ -269,13 +268,10 @@ export const claimDailyVisitExperiece = async (investorId) => {
 
   const updatedDailyVisitProgresses: ExperienceProgress[] = [];
 
-  for (let i = 0; i < concurentDailyVisitCount; i++) {
+  for (let i = 0; i < concurrentDailyVisitCount; i++) {
     updatedDailyVisitProgresses.push({
-      ...dailyVisitProgresses[concurentDailyVisitCount - i - 1],
-      earnedPoints:
-        dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)] +
-        (dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)] / 100) *
-          (experieceLevel?.bonusPointsPercentage || 0),
+      ...dailyVisitProgresses[concurrentDailyVisitCount - i - 1],
+      earnedPoints: dailyVisitTask.body.concurrentDailyVisitPoints[Math.min(i, 6)],
     });
   }
 
@@ -404,14 +400,14 @@ export const getLevelUpHashFromContract = async (investorId: number) => {
     const provider = new ethers.JsonRpcProvider(EXPERIENCE_LEVEL_RPC_NODE);
 
     const contract = new ethers.Contract(EXPERIENCE_LEVEL_CONTRACT_ADDRESS, abi, provider);
-    const mintHash = await contract.getLevelUpHash(walletAddress, investorId, currentExperieceLevel.id);
+    const mintHash = await contract.getLevelUpHash(walletAddress, investorId, currentExperieceLevel.level);
     const signer = web3.eth.accounts.privateKeyToAccount(CONTRACT_PRIVATE_KEY);
     const { signature } = signer.sign(mintHash);
 
     return {
       signature,
       investorId,
-      currentExperieceLevelId: currentExperieceLevel.id,
+      currentExperieceLevelId: currentExperieceLevel.level,
       chainId: EXPERIENCE_LEVEL_CHAIN_ID,
       contractAddress: EXPERIENCE_LEVEL_CONTRACT_ADDRESS,
     };
@@ -483,10 +479,14 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
   if (isProfileMinted) {
     const levelId = Number(await contract.getLevel(investorId));
 
-    const experienceLevelOne = await experienceLevelModel.getOneByParams({ id: levelId });
+    const experienceLevelOne = await experienceLevelModel.getOneByParams({ level: levelId });
 
-    investor.experienceLevelId = levelId;
-    investor.experienceLevel = experienceLevelOne;
+    if (!experienceLevelOne) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound, `Experience level was not found for level ${levelId}`);
+    }
+
+    investor.experienceLevelId = experienceLevelOne?.id;
+    delete investor.experienceLevel;
 
     await investorModel.update(investor);
   }

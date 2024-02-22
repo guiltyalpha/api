@@ -3,7 +3,7 @@ import { RequestLogger } from '../services/logger';
 import { authMiddleware } from '../middlewares/authValidating';
 import {
   addExperience,
-  claimDailyVisitExperiece,
+  claimDailyVisitExperience,
   getLevelUpHashFromContract,
   mintExperienceLevel,
   verifyExperienceLevel,
@@ -15,7 +15,7 @@ export const experience = express.Router();
 experience.post('/experience/claim-daily-visit', authMiddleware, async (req, res, next) => {
   try {
     const investorId = req['investorId'] as number;
-    const result = await claimDailyVisitExperiece(investorId);
+    const result = await claimDailyVisitExperience(investorId);
     res.send(result);
   } catch (err) {
     next(err);

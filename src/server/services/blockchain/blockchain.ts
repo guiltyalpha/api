@@ -285,10 +285,10 @@ export class BlockchainService {
     },
   ) => {
     const network = constants.blockchain[chainId];
-    if (chainId != '0x753' || !network.viemNetwork) {
+    if (!network.viemNetwork) {
       throw new BadRequestError(
         BadRequestErrorKeys.NotValidParameter,
-        'Method getEvents avalable only for WhiteBit chain',
+        'Method getEvents is not avalable for this chain',
       );
     }
 
@@ -298,7 +298,7 @@ export class BlockchainService {
     const events: Record<any, any>[] = [];
     const publicClient = createPublicClient({
       chain: network.viemNetwork,
-      transport: http(),
+      transport: http(network.rpcUrl),
     });
 
     // can get only verified contracts
@@ -315,6 +315,7 @@ export class BlockchainService {
       });
       events.push(...blockRangeEvents);
     }
+
     try {
       return events as Record<any, any>[];
     } catch (error) {
