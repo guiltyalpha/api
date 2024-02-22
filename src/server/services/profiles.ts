@@ -225,11 +225,15 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     });
   }
 
-  const currentLevel = (await getCurrentExperienceLevel(investorId)) ?? null;
+  let currentLevel = (await getCurrentExperienceLevel(investorId)) ?? null;
   let currentLevelIndex = 0;
+  if (!currentLevel) {
+    currentLevel = levels[0] as ExperienceLevel;
+  }
+
   if (currentLevel) {
     currentLevelIndex = levels.findIndex((level) => {
-      return level.id == currentLevel.id;
+      return level.id == currentLevel!.id;
     });
   }
 
