@@ -242,7 +242,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     notCompletedExpTasks,
     dailyVisitData,
     totalExpPoints,
-    levels,
+    levels: levels.reverse(),
     currentLevel,
     nextLevel,
   };
