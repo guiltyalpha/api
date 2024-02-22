@@ -229,7 +229,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
   let maxNextLevel: null | ExperienceLevel = null;
   if (nextLevel.length > 0) {
     maxNextLevel = nextLevel.reduce((maxLevel, currentLevel) =>
-      currentLevel.pointsFrom > maxLevel.pointsFrom ? currentLevel : maxLevel,
+      currentLevel.pointsFrom >= maxLevel.pointsFrom ? currentLevel : maxLevel,
     );
   }
 
