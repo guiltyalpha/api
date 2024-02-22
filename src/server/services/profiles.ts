@@ -225,17 +225,21 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     });
   }
 
-  const currentLevel = (await getCurrentExperienceLevel(investorId)) ?? levels[0];
-  const currentLevelIndex = levels.findIndex((level) => {
-    return level.id == currentLevel.id;
-  });
+  const currentLevel = (await getCurrentExperienceLevel(investorId)) ?? null;
+  let currentLevelIndex = 0;
+  if (currentLevel) {
+    currentLevelIndex = levels.findIndex((level) => {
+      return level.id == currentLevel.id;
+    });
+  }
 
   let nextLevel = levels.reverse().find((level) => level.pointsFrom <= totalExpPoints);
   levels.reverse();
 
-  if (!nextLevel) {
+  if (currentLevel) {
     nextLevel = levels[currentLevelIndex + 1];
   }
+
   if (currentLevelIndex == levels.length - 1) {
     nextLevel = undefined;
   }
