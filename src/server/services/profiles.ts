@@ -244,6 +244,10 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     nextLevel = undefined;
   }
 
+  for (let i = currentLevelIndex; i >= 0; i--) {
+    levels[i].isClaimed = true;
+  }
+
   return {
     notCompletedExpTasks,
     dailyVisitData,
