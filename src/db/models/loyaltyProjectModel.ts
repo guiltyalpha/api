@@ -27,6 +27,9 @@ import {
 } from '../types/interfaces/loyalty';
 import { getLoyaltyProjectLocalizedQuery, getLoyaltyProjectQuery } from '../queries/loyaltyProjectQueries';
 import { generateGetQuests } from '../queries/getAllQuestsByInvestor';
+import { getConfig } from '../../server/config';
+
+const { WHITEBIT_PARTNER_PROJECT_LINK_TITLE } = getConfig();
 
 class LoyaltyProjectModel {
   getNotCompleted() {
@@ -191,48 +194,54 @@ class LoyaltyProjectModel {
     trendingProjectIds: number[];
     investorId?: number;
   }) {
-    const baseQuery = createBaseRequest();
+    const query = createBaseRequest();
 
     const countQuery = createCountQuery();
 
-    const filteredBySearchTitle = filterBySearchTitle();
+    let filterQuery = filterBySearchTitle();
 
-    const filteredByVisible = filterVisible({ query: filteredBySearchTitle, visible: filterOptions.visible });
+    filterQuery = filterVisible({ query: filterQuery, visible: filterOptions.visible });
 
-    const filteredByFeatured = filterFeatured({ query: filteredByVisible, featured: filterOptions.featured });
+    filterQuery = filterFeatured({ query: filterQuery, featured: filterOptions.featured });
 
-    const filteredByPartner = filterPartner({ query: filteredByFeatured, partner: filterOptions.partner });
+    filterQuery = filterPartner({ query: filterQuery, partner: filterOptions.partner });
 
-    const filteredByTrending = filterTrending({
-      query: filteredByPartner,
+    filterQuery = filterTrending({
+      query: filterQuery,
       trendingProjectIds,
       trending: filterOptions.trending,
     });
 
-    const filteredByCampaign = filterCampaign({
-      query: filteredByTrending,
+    filterQuery = filterCampaign({
+      query: filterQuery,
       trendingProjectIds,
       campaign: filterOptions.campaign,
     });
 
-    const filteredByReward = filterReward({ query: filteredByCampaign, reward: filterOptions.reward });
+    filterQuery = filterReward({ query: filterQuery, reward: filterOptions.reward });
 
-    const filteredByStatus = filterStatus({
-      query: filteredByReward,
+    filterQuery = filterStatus({
+      query: filterQuery,
       status: filterOptions.suggested ? [LoyaltyProjectStatuses.Active] : filterOptions.status,
     });
 
-    const filteredByCurrent = filterCurrent({ query: filteredByStatus });
+    filterQuery = filterCurrent({ query: filterQuery });
 
-    const sorted = sort({ query: filteredByCurrent, isSuggested: filterOptions.suggested });
+    if (filterOptions.whitebit) {
+      filterQuery = filterPartner({ query: filterQuery, partner: WHITEBIT_PARTNER_PROJECT_LINK_TITLE });
+    }
 
-    const paginated = paginate({ query: sorted, paginate: filterOptions.paginate || filterOptions.suggested });
+    const filterCountQuery = filterQuery;
+
+    filterQuery = sort({ query: filterQuery, isSuggested: filterOptions.suggested });
+
+    filterQuery = paginate({ query: filterQuery, paginate: filterOptions.paginate || filterOptions.suggested });
 
     const result = await getResult({
-      baseQuery: baseQuery,
-      filterBaseQuery: paginated,
+      baseQuery: query,
+      filterBaseQuery: filterQuery,
       countQuery: countQuery,
-      filterCountQuery: filteredByCurrent,
+      filterCountQuery,
       investorId,
       searchTitle: filterOptions.search || '',
       page: filterOptions.suggested ? 1 : filterOptions.page,

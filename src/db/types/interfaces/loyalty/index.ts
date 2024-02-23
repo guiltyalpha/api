@@ -113,6 +113,7 @@ export interface LoyaltyProjectFilterOptions {
   search: string;
   suggested: boolean;
   current: string;
+  whitebit: boolean;
 }
 
 export interface ProfileLoyaltyProjectFilterOptions {
