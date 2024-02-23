@@ -81,6 +81,9 @@ export class LoyaltyProject {
   @Column('boolean', { default: true })
   featured: boolean;
 
+  @Column('boolean', { default: false })
+  isWhitebit: boolean;
+
   @Column('varchar', { nullable: true })
   preview_img: string | null;
 
