@@ -8,6 +8,7 @@ import {
   mintExperienceLevel,
   verifyExperienceLevel,
 } from '../services/experience';
+import { NotificationsServerService } from '../services/notifications.service';
 
 const logger = new RequestLogger();
 export const experience = express.Router();
@@ -26,6 +27,8 @@ experience.post('/experience/level/mint', authMiddleware, async (req, res, next)
   try {
     const investorId = req['investorId'] as number;
     const result = await mintExperienceLevel(investorId);
+    await NotificationsServerService.findAndReadOnBoardingNotification(investorId);
+
     res.send(result);
   } catch (err) {
     next(err);
