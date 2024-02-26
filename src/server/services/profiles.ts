@@ -225,7 +225,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     });
   }
 
-  let currentLevel = (await getCurrentExperienceLevel(investorId)) ?? null;
+  let currentLevel = await investorModel.getExpLevelById(investorId);
   let currentLevelIndex = 0;
   let axilaryIndex = 0;
   if (!currentLevel) {
