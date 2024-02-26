@@ -251,7 +251,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     nextLevel = undefined;
   }
 
-  for (let i = currentLevelIndex; i >= 0; i--) {
+  for (let i = currentLevelIndex - 1; i >= 0; i--) {
     levels[i].isClaimed = true;
   }
 
