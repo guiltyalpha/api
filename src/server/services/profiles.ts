@@ -225,9 +225,11 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     });
   }
 
-  let currentLevel = (await getCurrentExperienceLevel(investorId)) ?? null;
+  let currentLevel = await investorModel.getExpLevelById(investorId);
   let currentLevelIndex = 0;
+  let axilaryIndex = 0;
   if (!currentLevel) {
+    axilaryIndex = 1;
     currentLevel = levels[0] as ExperienceLevel;
   }
 
@@ -251,7 +253,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     nextLevel = undefined;
   }
 
-  for (let i = currentLevelIndex; i >= 0; i--) {
+  for (let i = currentLevelIndex - axilaryIndex; i >= 0; i--) {
     levels[i].isClaimed = true;
   }
 

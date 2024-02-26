@@ -493,10 +493,20 @@ export const verifyExperienceLevel = async (investorId: number): Promise<boolean
   return isProfileMinted;
 };
 
-export const getCurrentExperienceLevel = async (investorId: number): Promise<ExperienceLevel | null> => {
+export const getCurrentExperienceLevel = async (investorId: number): Promise<ExperienceLevel> => {
   const experienceLevel = await investorModel.getExpLevelById(investorId);
   if (!experienceLevel) {
-    null;
+    const initialexperienceLevel = await experienceLevelModel.findOne({
+      order: {
+        level: 'ASC',
+      },
+    });
+
+    if (!initialexperienceLevel) {
+      throw new BadRequestError(BadRequestErrorKeys.NotValidParameter, 'Initial experience does not exists');
+    }
+
+    return initialexperienceLevel;
   }
-  return experienceLevel as unknown as ExperienceLevel;
+  return experienceLevel as ExperienceLevel;
 };

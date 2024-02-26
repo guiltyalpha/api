@@ -821,6 +821,7 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 		        lp."visible" AS "visible",
 				lp."featured" AS "featured",
 				lp."metadata" AS "metadata",
+				lp."isWhitebit" AS "isWhitebit",
 				(SELECT COUNT(DISTINCT tp."investorId")::int FROM "task_progress" AS tp WHERE tp."loyaltyProjectId"=lp."id") AS "participants",
 				"loyaltyTasks"."loyaltyTasks" AS "loyaltyTasks"
 		    FROM "loyalty_project" AS lp
@@ -851,7 +852,8 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 			rlp."threshold",
 			rlp."participants",
 			rlp."questStatus",
-			rlp."metadata"
+			rlp."metadata",
+			rlp."isWhitebit"
 		FROM "resultLoyaltyProject" AS rlp
 `;
 
@@ -1454,6 +1456,7 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	        lp."visible" AS "visible",
 			lp."featured" AS "featured",
 			lp."metadata" AS "metadata",
+			lp."isWhitebit" AS "isWhitebit",
 			(SELECT COUNT(DISTINCT tp."investorId")::int FROM "task_progress" AS tp WHERE tp."loyaltyProjectId"=lp."id") AS "participants",
 			"loyaltyTasks"."loyaltyTasks" AS "loyaltyTasks"
 	    FROM "loyalty_project" AS lp
@@ -1484,6 +1487,7 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 		rlp."threshold",
 		rlp."participants",
 		rlp."questStatus",
-		rlp."metadata"
+		rlp."metadata",
+		rlp."isWhitebit"
 	FROM "resultLoyaltyProject" AS rlp
 `;

@@ -647,6 +647,10 @@ class ConfigDto {
   @IsString()
   @IsNotEmpty()
   X45C_TREASURY: string;
+
+  @Expose()
+  @IsString()
+  WHITEBIT_PARTNER_PROJECT_LINK_TITLE: string;
 }
 
 export const getConfig = (): ConfigDto => {
