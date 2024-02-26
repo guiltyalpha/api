@@ -286,7 +286,7 @@ export const getLoyaltyProject = async (
     }
     return loyaltyProject;
   } catch (e) {
-    log.error(`ERROR: ${e}`);
+    log.warn(`ERROR: ${e}`);
     return null;
   }
 };

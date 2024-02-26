@@ -9,7 +9,14 @@ import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 import { TokenType } from '../../../db/types/interfaces/loyalty';
 import { TransactionReceipt } from '@ethersproject/abstract-provider';
 import { ethers } from 'ethers';
-import { BadRequestError, BadRequestErrorKeys, InternalServerError, InternalServerErrorKeys, RateLimitError, RateLimitErrorKeys } from '../../errors';
+import {
+  BadRequestError,
+  BadRequestErrorKeys,
+  InternalServerError,
+  InternalServerErrorKeys,
+  RateLimitError,
+  RateLimitErrorKeys,
+} from '../../errors';
 import { erc20Abi } from '../../config/abiConstants';
 import { whatsabi } from '@shazow/whatsabi';
 import { createPublicClient, http, parseAbiItem } from 'viem';
@@ -54,7 +61,7 @@ export class BlockchainService {
         const tokenValueInUSD = this.fixNumber(tokenAddress.balance, tokenAddress.decimals) * tokenPrice.raw.usdPrice;
         totalValueInUSD += tokenValueInUSD;
       } catch (e) {
-        log.error('Token Price not found');
+        log.warn('Token Price not found');
       }
     }
 
@@ -84,7 +91,7 @@ export class BlockchainService {
             try {
               return await this.getTransactionsReceipts(item.hash, chainId);
             } catch (e) {
-              log.error(`Error when trying to get Transaction receipt ${e.message}`);
+              log.warn(`Error when trying to get Transaction receipt ${e.message}`);
               return null;
             }
           }),
@@ -237,7 +244,7 @@ export class BlockchainService {
       const provider = new ethers.JsonRpcProvider(network.rpcUrl);
       return provider.getTransactionReceipt(txHash);
     } catch (error) {
-      log.error(`BlockchainService => getTransactionsReceipts(${txHash}, ${chainId}) | ${error}`);
+      log.warn(`BlockchainService => getTransactionsReceipts(${txHash}, ${chainId}) | ${error}`);
       throw new RateLimitError(RateLimitErrorKeys.RpcNodeLimitIsUsed, 'Rate limit is used, try again later');
     }
   }
@@ -312,7 +319,7 @@ export class BlockchainService {
     try {
       return events as Record<any, any>[];
     } catch (error) {
-      log.error(`BlockchainService => getEventLogs(${chainId}) | ${error}`);
+      log.warn(`BlockchainService => getEventLogs(${chainId}) | ${error}`);
       throw error;
     }
   };
@@ -331,7 +338,7 @@ export class BlockchainService {
 
       return true;
     } catch (error) {
-      log.error(`BlockchainService => isContractValid(${chainId}) | ${error}`);
+      log.warn(`BlockchainService => isContractValid(${chainId}) | ${error}`);
       throw error;
     }
   }

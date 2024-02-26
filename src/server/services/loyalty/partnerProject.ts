@@ -17,6 +17,7 @@ import { InvitesToPartnerProjectTypes } from '../../../db/types/interfaces/invit
 import { InvitesToPartnerProject } from '../../../db/entity/InvitesToPartnerProject';
 import { getUserByEmail } from '../profiles';
 import { sendGridApiService } from '../apis/sendGridApiService';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 
 const log = new Logger();
 
@@ -103,7 +104,14 @@ export const updatePartnerProject = async (
   updatedData.projectDescription = data.projectDescription || updatedData.projectDescription || '';
   updatedData.socialDescription = data.socialDescription || updatedData.socialDescription || ':abbr[]';
 
-  const updatedProject = await partnerProjectModel.update(updatedData);
+  const updatedProject = await partnerProjectModel.update(updatedData.id, updatedData);
+
+  if (!updatedProject) {
+    throw new BadRequestError(
+      BadRequestErrorKeys.NotValidDataProvided,
+      `Can not update partnerProject, ${updatedData}`,
+    );
+  }
 
   const newPartnerProject = await partnerProjectModel.getByLinkTitle(updatedProject.linkTitle);
 
@@ -237,8 +245,7 @@ export const inviteToPartnerProjectByEmail = async (
       await sendInvite(email, partnerProject.name, invite.id);
       return invite;
     } catch (e) {
-      console.log('Error on inviteToPartnerProjectByEmail: ', e);
-      log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
+      log.warn(`Error on inviteToPartnerProjectByEmail: ${e}`);
       return invite;
     }
   }
@@ -375,11 +382,11 @@ const sendInvite = async (email: string, partnerProjectName: string, id: number)
   try {
     await sendGridApiService.sendInviteToPartnerProject(email, partnerProjectName, id);
   } catch (e) {
-    log.error(`Error on inviteToPartnerProjectByEmail: ${e}`);
+    log.warn(`Error on inviteToPartnerProjectByEmail: ${e}`);
   }
 };
 
-const getPartnerProjectByLinkTitleAndInvestorId = async (linkTitle: string, investorId: number) => {
+export const getPartnerProjectByLinkTitleAndInvestorId = async (linkTitle: string, investorId: number) => {
   let partnerProject: any = await partnerProjectModel.getByLinkTitleAndInvestorId(linkTitle, investorId);
   if (!partnerProject) {
     partnerProject = await invitesToPartnerProjectModel
@@ -392,10 +399,14 @@ const getPartnerProjectByLinkTitleAndInvestorId = async (linkTitle: string, inve
         },
         relations: ['partnerProject'],
       })
-      .then((invite) => ({
-        ...invite?.partnerProject,
-        isDelegated: true,
-      }));
+      .then((invite) =>
+        invite
+          ? {
+              ...invite?.partnerProject,
+              isDelegated: true,
+            }
+          : null,
+      );
   }
 
   if (!partnerProject) throw new NotFoundError(NotFoundErrorKeys.NotFound, 'Project not found');

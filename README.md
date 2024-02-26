@@ -137,3 +137,10 @@ glance
 'winScoreboardQuest',
 'winLuckyDrawQuest',
 'winGuaranteedQuest',
+
+
+## How to name pull requests
+We call PRs as follows:
+[AGT-{number}] {fix/feat}({module}): {short description}
+Example:
+[AGT-777] fix(admin) image crop update

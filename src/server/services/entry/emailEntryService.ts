@@ -14,7 +14,6 @@ import { signEmailToken, verifyEmailToken } from './jwt';
 import { generate2FAEntryResponse, generateEntryResponse } from './jwt';
 import { EntryFlowEnum } from '../../../db/types/interfaces/interface-index';
 import { googleUserModel } from '../../../db/models/googleUserModel';
-import { validateReferralCode } from '../referralProfile';
 import { taskProgressModel } from '../../../db/models';
 import { verifyReCaptcha } from '../recaptcha';
 import { addInvestorToInviteByEmail } from '../loyalty/partnerProject';
@@ -53,10 +52,9 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
 
   log.info(`create new account via email, emailUserId: ${emailUser.id}`);
 
-  const isValidReferralCode = await validateReferralCode(emailEntryDto.referralCode);
   const isValidInviteCode = await taskProgressModel.getByInviteCode(emailEntryDto.referralCode);
 
-  if (emailEntryDto.referralCode && !isValidReferralCode && !isValidInviteCode) {
+  if (emailEntryDto.referralCode && !isValidInviteCode) {
     logger.warn(`Wrong referral code ${emailEntryDto}`);
   }
 
@@ -69,7 +67,6 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
       FRONTEND_DOMAIN,
       emailEntryDto.referralCode,
       emailEntryDto.redirect,
-      isValidReferralCode,
     );
     return {
       flow: 'create',
@@ -77,7 +74,7 @@ export const registrationEmailEntryService = async (emailEntryDto: EmailRegistra
       investorId: emailUser.investorId,
     };
   } catch (error) {
-    log.error(`ERROR with sending verification email, investor: ${emailUser.id}: ${error}`);
+    log.warn(`ERROR with sending verification email, investor: ${emailUser.id}: ${error}`);
   }
 };
 
@@ -126,7 +123,7 @@ export const registrationEmailConfirmEntryService = async (emailVerificationDto:
 
     return generateEntryResponse(emailUser.investorId, EntryFlowEnum.Create);
   } else {
-    log.error(`email user with id ${emailUserId} not found`);
+    log.warn(`email user with id ${emailUserId} not found`);
     return { success: false };
   }
 };
@@ -149,10 +146,9 @@ export const registrationEmailWithConfirmEntryService = async (emailEntryDto: Em
   log.info(`create new account via email, emailUserId: ${emailUser.id}`);
 
   if (emailEntryDto.referralCode) {
-    const isValidReferralCode = await validateReferralCode(emailEntryDto.referralCode);
     const isValidInviteCode = await taskProgressModel.getByInviteCode(emailEntryDto.referralCode);
 
-    if (emailEntryDto.referralCode && !isValidReferralCode && !isValidInviteCode) {
+    if (emailEntryDto.referralCode && !isValidInviteCode) {
       logger.warn(`Wrong referral code ${emailEntryDto}`);
     }
   }

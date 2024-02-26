@@ -12,6 +12,7 @@ export enum Networks {
   GoerliArbitrum = '0x66eed',
   Aurora = '0x4e454152',
   WhiteBit = '0x753',
+  Core = '0x45c',
 }
 
 export type NFTTypes = 'ERC721' | 'ERC1155';

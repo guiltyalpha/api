@@ -11,17 +11,12 @@ export const isMintNftLoyaltyTask = async (wallet: string, loyaltyTask: LoyaltyT
   const eventName = body.eventName;
   const contractAddress = body.contractAddress;
 
-  const contractInterface = new Interface(contractAbi);
-
-  const logs = await blockchainService.getEvents(contractAddress, chainId, {} as any, {
+  const events = await blockchainService.getEvents(contractAddress, chainId, {} as any, {
     eventName,
     args: { owner: wallet },
   });
 
-  const status = logs.some((log) => {
-    const parsed = contractInterface.parseLog({ data: log.data, topics: log.topics });
-    return parsed && parsed.name.toLocaleLowerCase() == eventName.toLocaleLowerCase();
-  });
+  const status = events.length > 0 ? true : false;
 
   return {
     status,

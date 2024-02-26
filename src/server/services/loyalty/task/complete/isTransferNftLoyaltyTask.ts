@@ -26,7 +26,7 @@ export const isTransferNftLoyaltyTask = async (
     args: { from: wallet, to, tokenId },
   });
 
-  const status = events.length ? true : false;
+  const status = events.length > 0 ? true : false;
 
   return {
     status,

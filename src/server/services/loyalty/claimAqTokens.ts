@@ -1,6 +1,5 @@
 import { taskProgressModel, tokensStorageModel } from '../../../db/models';
 import { loyaltyProjectModel } from '../../../db/models';
-import { updateReferralProfile } from '../referralProfile';
 import { updateTokensStorage } from '../tokenStorage';
 import { tokensStorageHistoryModel } from '../../../db/models';
 import { TokensStorageHistoryTypes } from '../../../db/types/interfaces/interface-index';
@@ -46,16 +45,15 @@ const claimScoreBoard = async (loyaltyProject: LoyaltyProject, aqRewards: Loyalt
   if (!alreadyClaimed && aqRewards.length > 0) {
     for (const reward of aqRewards) {
       if (reward.startPlace <= investorProgress.place && reward.endPlace >= investorProgress.place) {
-        await updateReferralProfile(investorId, reward.amount)
-          .then(() => updateTokensStorage(investorId, reward.amount))
-          .then((tokenStorage) =>
-            tokensStorageHistoryModel.updateTokensHistory({
-              tokenAmount: reward.amount,
-              tokenStorageId: tokenStorage.id,
-              type: TokensStorageHistoryTypes.loyaltyProject,
-              loyaltyProjectId: loyaltyProject.id,
-            }),
-          );
+        const tokenStorage = await updateTokensStorage(investorId, reward.amount);
+
+        await tokensStorageHistoryModel.updateTokensHistory({
+          tokenAmount: reward.amount,
+          tokenStorageId: tokenStorage.id,
+          type: TokensStorageHistoryTypes.loyaltyProject,
+          loyaltyProjectId: loyaltyProject.id,
+        });
+
         return true;
       }
     }
@@ -78,16 +76,14 @@ const claimLuckyDrawRewards = async (
 
   await Promise.all(
     aqRewards.map(async (reward) => {
-      await updateReferralProfile(investorId, reward.amount)
-        .then(() => updateTokensStorage(investorId, reward.amount))
-        .then((tokenStorage) =>
-          tokensStorageHistoryModel.updateTokensHistory({
-            tokenAmount: reward.amount,
-            tokenStorageId: tokenStorage.id,
-            type: TokensStorageHistoryTypes.loyaltyProject,
-            loyaltyProjectId: loyaltyProject.id,
-          }),
-        );
+      const tokenStorage = await updateTokensStorage(investorId, reward.amount);
+
+      await tokensStorageHistoryModel.updateTokensHistory({
+        tokenAmount: reward.amount,
+        tokenStorageId: tokenStorage.id,
+        type: TokensStorageHistoryTypes.loyaltyProject,
+        loyaltyProjectId: loyaltyProject.id,
+      });
     }),
   );
   return true;

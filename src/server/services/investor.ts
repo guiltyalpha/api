@@ -1,5 +1,4 @@
 import { getConfig } from '../config';
-import { Logger } from './logger';
 import { isAddress } from 'web3-utils';
 import { sign, verify } from 'jsonwebtoken';
 
@@ -32,7 +31,6 @@ import { confirmingVerificationCode } from './2fa';
 
 import { TokensStorageHistoryTypes } from '../../db/types/interfaces/interface-index';
 import { calculateActiveQuests, calculateTotalQuests } from './loyalty/loyaltyProject';
-import { claimProfit, createReferralProfile, getReferralProfile, getReferrerCode } from './referralProfile';
 import { subtractInviteTaskPoints } from './loyalty/task/loyaltyTask';
 import { In, Raw } from 'typeorm';
 import { LoyaltyTaskType } from '../../db/types/interfaces/loyalty';
@@ -45,19 +43,9 @@ import { getPendingInvitesByInvestorId } from './loyalty/partnerProject';
 
 const { NEW_USER_DAYS_RANGE } = getConfig();
 
-const log = new Logger();
-
 export const getInvestorAnalyticsInfo = async (investorId: number): Promise<ResponseInvestorAnalyticsInfoDto> => {
   const investor = await investorModel.getInvestorAnalyticsInfo(investorId);
   const experienceLevel = await getCurrentExperienceLevel(investorId);
-
-  let referrerCode;
-  try {
-    referrerCode = await getReferrerCode(investor.id);
-  } catch (e) {
-    log.error(`Failed on getInvestorProfileInfo.getReferrerCode for investor ${investorId} => ${e}`);
-    referrerCode = 'NO-CODE';
-  }
 
   return {
     experienceLevel,
@@ -67,9 +55,7 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
     totalQuests: await calculateTotalQuests(investorId),
     investorCreatingTime: new Date(investor.createdAt).getTime(),
     investorId: investor.id,
-    isReferral: !!referrerCode,
     username: investor.username,
-    referrerCode: referrerCode || null,
     isNewNotificationsExist: await NotificationsServerService.isNewNotificationsExistByInvestorId(investorId),
     pendingInvitesToPartnerProject: await getPendingInvitesByInvestorId(investorId),
   };
@@ -78,18 +64,6 @@ export const getInvestorAnalyticsInfo = async (investorId: number): Promise<Resp
 // TODO: I guess we can optimize DB query here as well
 export const getInvestorProfileInfo = async (investorId: number): Promise<ResponseInvestorProfileDto> => {
   const investor = await investorModel.getInvestorProfileInfo(investorId);
-
-  let referralInfo;
-  try {
-    referralInfo = await getReferralProfile(investorId);
-  } catch (e) {
-    log.error(`Failed on getInvestorProfileInfo.getReferralProfile for investor ${investorId} => ${e}`);
-    referralInfo = {
-      referralProfit: 0,
-      claimableReferralProfit: 0,
-      referralCode: 'NO-CODE',
-    };
-  }
 
   let completedQuests: any[] = [];
   for (const tsh of investor.tokensStorage.tokensStorageHistory) {
@@ -113,7 +87,6 @@ export const getInvestorProfileInfo = async (investorId: number): Promise<Respon
       phone: investor.phoneUser?.phone || null,
       google: investor.googleUser?.email || null,
     },
-    referralInfo: referralInfo,
     questInfo: {
       questProfit: investor.tokensStorage.amount,
       completedQuests: completedQuests,
@@ -152,7 +125,6 @@ export const updateInvestor = async (investorId: number, updatedInvestorDto: Upd
 export const createInvestor = async () => {
   const username = await generateUniqueRandomUsername();
   const investor = await investorModel.create({ username });
-  await createReferralProfile(investor.id);
   await tokensStorageModel.create(investor.id);
 
   return investor;
@@ -211,12 +183,6 @@ export const deletingInvestorWith2FA = async (investorId: number, code: string) 
   return {
     deleteToken: sign({ investorId }, `remove_${investor.twoFactorAuth.phoneNumber}`, { expiresIn: '60m' }),
   };
-};
-
-export const claimReferralProfit = async (investorId: Investor['id']) => {
-  await claimProfit(investorId);
-  const referralProfile = await getReferralProfile(investorId);
-  return { referralProfit: referralProfile.referralProfit };
 };
 
 export const getCurrentLevelByInvestor = async (investor: Investor) => {

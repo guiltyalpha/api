@@ -24,11 +24,18 @@ export class ExperienceLevelModel extends BaseRepositoryService<ExperienceLevel>
   }
 
   async findCurrentLevelByPoints(points: number): Promise<ExperienceLevel | undefined> {
-    return this.repository
-      .createQueryBuilder('exp')
-      .where(':points BETWEEN exp.pointsFrom AND exp.pointsTo', { points })
-      .orderBy('exp.pointsFrom', 'ASC')
-      .getOne();
+    const experieceLevels = await getRepository(ExperienceLevel).find({});
+    for (const experieceLevel of experieceLevels) {
+      if (experieceLevel.pointsFrom <= points && points <= experieceLevel.pointsTo) {
+        return experieceLevel;
+      }
+    }
+
+    if (experieceLevels[experieceLevels.length] && experieceLevels[experieceLevels.length].pointsTo < points) {
+      return experieceLevels[experieceLevels.length];
+    }
+
+    return undefined;
   }
 }
 

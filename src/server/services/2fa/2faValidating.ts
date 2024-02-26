@@ -9,7 +9,7 @@ export const sendCodeToInvestor = async (investorId: number, phoneNumber: string
     log.info(`Send auth code to investor: ${investorId}`);
     await twilioApiService.sendCode(phoneNumber);
   } catch (error) {
-    log.error(`When try to send verify sms twilio ${error}`);
+    log.warn(`When try to send verify sms twilio ${error}`);
     return;
   }
   await twoFactorCodeSendHistoryModel.save(investorId);
@@ -21,7 +21,7 @@ export const codeValidating = async (phoneNumber: string, code: string) => {
     const result = await twilioApiService.fetchVerified(phoneNumber, code);
     return result.status === 'approved';
   } catch (error) {
-    log.error(`When try to verify sms twilio ${error}`);
+    log.warn(`When try to verify sms twilio ${error}`);
     return false;
   }
 };

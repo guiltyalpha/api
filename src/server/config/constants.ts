@@ -11,6 +11,7 @@ export const constants = {
   },
   maxImageSize: Math.floor(2 * 1024 * 1024),
   maxImageSizeUploadTask: Math.floor(5 * 1024 * 1024),
+  maxImageSizeUploadTaskInMB: 5,
   reflinkAlgorithm: 'aes-256-cbc',
   smsRequestsLimit: 10,
   authTokenBufferLength: 24,
@@ -155,6 +156,15 @@ export const constants = {
       rpcUrl: getConfig().X753_RPC_URL,
       alphaDeployerContract: getConfig().X753_DEPLOYER,
       treasuryContract: getConfig().X753_TREASURY,
+    },
+    [Networks.Core]: {
+      viemNetwork: coreDao,
+      isCustom: false,
+      scanLink: getConfig().X45C_SCAN,
+      apiKey: getConfig().X45C_SCAN_API_KEY,
+      rpcUrl: getConfig().X45C_RPC_URL,
+      alphaDeployerContract: getConfig().X45C_DEPLOYER,
+      treasuryContract: getConfig().X45C_TREASURY,
     },
   } as unknown as Record<
     Networks,

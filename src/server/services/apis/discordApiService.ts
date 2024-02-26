@@ -29,7 +29,7 @@ class DiscordApiService {
       });
       return data;
     } catch (error) {
-      log.error(`discordApiService.fetchUserInfo error: ${error.response?.data}`);
+      log.warn(`discordApiService.fetchUserInfo error: ${error.response?.data}`);
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.fetchUserInfo error');
     }
   }
@@ -66,7 +66,15 @@ class DiscordApiService {
         expiredIn: Math.round(Date.now() / 1000) - 10 + data.expires_in, // minus 10 second
       };
     } catch (error) {
-      log.error(`discordApiService.fetchAccessTokenAndUser error: ${error.response?.data}`);
+      log.warn(
+        `discordApiService.fetchAccessTokenAndUser error: ${
+          typeof error.response?.data === 'string'
+            ? error.response?.data
+            : error.response?.data
+            ? JSON.stringify(error.response?.data)
+            : error.response?.data
+        }`,
+      );
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.fetchAccessTokenAndUser error');
     }
   }
@@ -96,7 +104,7 @@ class DiscordApiService {
       };
     } catch (error) {
       await discordDisconnectUserService(investorId);
-      log.error(`discordApiService.refreshAccessTokenAndUser error: ${error.response?.data}`);
+      log.warn(`discordApiService.refreshAccessTokenAndUser error: ${error.response?.data}`);
       throw new BadRequestError(
         BadRequestErrorKeys.DiscordRefreshToken,
         'discordApiService.refreshAccessTokenAndUser error',
@@ -120,7 +128,15 @@ class DiscordApiService {
 
       return data;
     } catch (error) {
-      log.error(`discordApiService.fetchGuilds error: ${error.response?.data}`);
+      log.warn(
+        `discordApiService.fetchAccessTokenAndUser error: ${
+          typeof error.response?.data === 'string'
+            ? error.response?.data
+            : error.response?.data
+            ? JSON.stringify(error.response?.data)
+            : error.response?.data
+        }`,
+      );
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.fetchGuilds error');
     }
   }
@@ -135,7 +151,7 @@ class DiscordApiService {
       });
       return data.roles;
     } catch (error) {
-      log.error(`discordApiService.fetchGuildRoles error: ${error.response?.data}`);
+      log.warn(`discordApiService.fetchGuildRoles error: ${error.response?.data}`);
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.fetchGuildRoles error');
     }
   }
@@ -148,7 +164,7 @@ class DiscordApiService {
       log.info(`guildMeta: ${JSON.stringify(data)}`);
       return data.guild_id;
     } catch (error) {
-      log.error(`discordApiService.getServerIdByInviteLink error: ${error}`);
+      log.warn(`discordApiService.getServerIdByInviteLink error: ${error}`);
       throw new NotFoundError(NotFoundErrorKeys.NotFound, 'discordApiService.getServerIdByInviteLink error');
     }
   }

@@ -3,7 +3,8 @@ import { constants } from '../config/constants';
 import { BadRequestError, BadRequestErrorKeys } from '../errors';
 
 export const fileUpload = (type: 'file' | 'image') => {
-  if (type !== 'image') return multer({ limits: { fileSize: constants.maxImageSize } });
+  if (type !== 'image')
+    return multer({ limits: { fileSize: constants.maxImageSize, fieldSize: constants.maxImageSize } });
   return multer({
     fileFilter: function (req, file, cb: any) {
       if (!constants.allowedImageUploadTaskFormats.includes(file.mimetype)) {
@@ -11,6 +12,6 @@ export const fileUpload = (type: 'file' | 'image') => {
       }
       cb(null, true);
     },
-    limits: { fileSize: constants.maxImageSizeUploadTask },
+    limits: { fileSize: constants.maxImageSizeUploadTask, fieldSize: constants.maxImageSizeUploadTask },
   });
 };

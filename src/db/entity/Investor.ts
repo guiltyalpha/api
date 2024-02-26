@@ -76,7 +76,7 @@ export class Investor {
   phoneUser!: PhoneUser;
 
   @OneToOne(() => WalletUser, (wu) => wu.investor, { onDelete: 'CASCADE' })
-  walletUser!: WalletUser | null;
+  walletUser?: WalletUser | null;
 
   @OneToOne(() => TwoFactorAuth, (tfa) => tfa.investor, { onDelete: 'CASCADE' })
   twoFactorAuth!: TwoFactorAuth;

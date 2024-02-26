@@ -8,7 +8,7 @@ import { experienceTaskModel } from '../../db/models/experienceTask.model';
 import { NotFoundError, NotFoundErrorKeys } from '../errors';
 import { emailUserModel, googleUserModel, investorModel, loyaltyProjectModel } from '../../db/models';
 import { experienceLevelModel } from '../../db/models/experienceLevelModel';
-import { getConcurrentVisitCount } from './experience';
+import { getConcurrentVisitCount, getCurrentExperienceLevel } from './experience';
 import { LoyaltyProjectRewards } from '../../db/types/interfaces/loyalty';
 import { getCurrentPrizePool, getInvestorProgress } from './loyalty/loyaltyProject';
 import { getConfig } from '../config';
@@ -37,7 +37,6 @@ export const getRewardsByInvestor = async (
   const investorQuests = (await getQuestsByInvestor(investorId, filterOptions)).filter(
     (quest) => quest.isWinner,
   ) as LoyaltyProject[];
-
   let rewards: IGetQuestsByInvestor[] = [];
   for (let i = 0; i < investorQuests.length; i++) {
     const projectRewards = await loyaltyRewardModel.getAllByProjectId(investorQuests[i].id, true);
@@ -174,7 +173,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     throw new NotFoundError(NotFoundErrorKeys.NotFound, `investor ${investorId} do not have experienceLevel`);
   }
 
-  const levels: (ExperienceLevel & { isClaimed: boolean })[] = [];
+  let levels: (ExperienceLevel & { isClaimed: boolean })[] = [];
 
   for (const experienceLevel of experienceLevels) {
     levels.push({
@@ -182,6 +181,7 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
       isClaimed: investor.experienceLevelId === experienceLevel.id,
     });
   }
+  levels = levels.sort((a, b) => a.pointsFrom - b.pointsFrom);
 
   const experienceProgresses = await experienceProgressModel.findByParams({
     params: { investorId },
@@ -194,7 +194,6 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
   const totalExpPoints = experienceProgresses.reduce((total, progress) => total + progress.earnedPoints, 0);
   const dailyExperienceProgresses = experienceProgresses.filter((progress) => progress.type == 'dailyVisit');
 
-  experienceProgresses;
   const uniqueCompletedTypes: string[] = [
     ...new Set(experienceProgresses.map((progress) => progress.experienceTask.type)),
   ];
@@ -226,11 +225,45 @@ export const getProfileExperience = async (investorId: number): Promise<any> => 
     });
   }
 
+  let currentLevel = await investorModel.getExpLevelById(investorId);
+  let currentLevelIndex = 0;
+  let axilaryIndex = 0;
+  if (!currentLevel) {
+    axilaryIndex = 1;
+    currentLevel = levels[0] as ExperienceLevel;
+  }
+
+  if (currentLevel) {
+    currentLevelIndex = levels.findIndex((level) => {
+      return level.id == currentLevel!.id;
+    });
+  }
+
+  let nextLevel = levels.reverse().find((level) => level.pointsFrom <= totalExpPoints);
+  levels.reverse();
+  if (!nextLevel) {
+    nextLevel = levels[0];
+  }
+
+  if (currentLevel && nextLevel && nextLevel.id == currentLevel.id) {
+    nextLevel = levels[currentLevelIndex + 1];
+  }
+
+  if (currentLevelIndex == levels.length - 1) {
+    nextLevel = undefined;
+  }
+
+  for (let i = currentLevelIndex - axilaryIndex; i >= 0; i--) {
+    levels[i].isClaimed = true;
+  }
+
   return {
     notCompletedExpTasks,
     dailyVisitData,
     totalExpPoints,
     levels,
+    currentLevel,
+    nextLevel: nextLevel ? nextLevel : null,
   };
 };
 
