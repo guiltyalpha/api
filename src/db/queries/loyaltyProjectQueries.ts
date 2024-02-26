@@ -536,7 +536,7 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 									)
 								END
 							)
-          WHEN (lt."type" = $30) THEN
+          	WHEN (lt."type" = $30) THEN
               (
                 CASE
                   WHEN (tp IS NULL) THEN
@@ -600,6 +600,12 @@ export const getLoyaltyProjectQuery = ({ isOwner }: { isOwner: boolean }) => `
 										'totalEarned', tp."earnedPoints"
 									)
 								END
+							)
+						WHEN (lt."type" = $31) THEN
+							(
+								jsonb_build_object(
+										'description', lt."body" ->> 'description'
+								)
 							)
 						ELSE (
 							CASE
@@ -1202,6 +1208,12 @@ export const getLoyaltyProjectLocalizedQuery = ({ isOwner, language }: { isOwner
 	                                )
 							END
 						)
+					WHEN (lt."type" = $31) THEN
+							(
+								jsonb_build_object(
+										'description', lt."body" ->> 'description'
+								)
+							)
 					ELSE (
 						CASE
 							WHEN (NOT tp IS NULL) THEN
