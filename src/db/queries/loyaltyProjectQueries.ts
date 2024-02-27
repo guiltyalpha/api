@@ -122,6 +122,7 @@ export const GET_LOYALTY_PROJECTS = `
     		lp."sortOrder" AS "sortOrder",
             lp."visible" AS "visible",
             lp."featured" AS "featured",
+			lp."isWhitebit" AS "isWhitebit",
 			(
 				CASE
 					WHEN lp."projectType" = $7 THEN cqe."points" + se."points" + tt."expPoints"
@@ -154,7 +155,8 @@ export const GET_LOYALTY_PROJECTS = `
     	rlp."projectType",
     	rlp."preview_img",
     	rlp."questStatus",
-		rlp."totalExp"
+		rlp."totalExp",
+		rlp."isWhitebit"
     FROM "resultLoyaltyProject" AS rlp
 `;
 
