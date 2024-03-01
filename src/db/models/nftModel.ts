@@ -17,6 +17,7 @@ class NftModel {
   async getByParams(criteria: Partial<Nft>) {
     return await getRepository(Nft).findOne({
       where: criteria,
+      relations: ['contract'],
     });
   }
 }
