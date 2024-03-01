@@ -52,7 +52,7 @@ export const createNftContract = async (investorId: number, file: any, data: Cre
     collectionId: contract.id,
     name: data.name,
     symbol: data.symbol,
-    baseUri: `${APP_HOST}api/nft/opensea/${contract.id}`,
+    baseUri: `${APP_HOST}api/nft/opensea/${contract.id}/`,
     transferable: data.transferable,
   };
 
@@ -73,7 +73,7 @@ export const createNftContract = async (investorId: number, file: any, data: Cre
     collectionId_: contract.id,
     name_: data.name,
     symbol_: data.symbol,
-    baseUri_: `${APP_HOST}api/nft/opensea/${contract.id}`,
+    baseUri_: `${APP_HOST}api/nft/opensea/${contract.id}/`,
     transferable_: data.transferable,
     signature_: signature,
   };
