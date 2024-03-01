@@ -13,6 +13,11 @@ import { createWhitelistReward } from '../../services/reward/whitelist';
 import { LoyaltyReward } from '../../../db/entity';
 import { createTokenRewards } from '../../services/reward/token';
 import { amlCheck, deleteReward, updateVerified } from '../../services/reward/reward';
+import { NotFoundError, NotFoundErrorKeys } from '../../errors';
+import { getConfig } from '../../config';
+import { contractModel } from '../../../db/models';
+
+const config = getConfig();
 
 export const reward = Router();
 
@@ -87,6 +92,49 @@ reward.delete('/admin/reward/:id', authMiddleware, async (req, res, next) => {
     await deleteReward(investorId, Number(rewardId));
 
     res.send({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+reward.get('/nft/opensea/:contractId', async (req, res, next) => {
+  try {
+    const contract = await contractModel.getById(Number(req.params.contractId));
+
+    if (!contract) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound);
+    }
+
+    res.send({
+      name: contract.name,
+      description: contract.metadata.description || contract.name,
+      image: `https://${config.S3_BUCKET}.s3.amazonaws.com/${contract.logo}`,
+      external_link: `https://${config.S3_BUCKET}.s3.amazonaws.com/${contract.logo}`,
+      collaborators: [],
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+reward.get('/nft/opensea/:contractId/:nftId', async (req, res, next) => {
+  try {
+    const nft = await nftModel.getByParams({
+      contractId: Number(req.params.contractId),
+      nftId: Number(req.params.nftId),
+    });
+
+    if (!nft) {
+      throw new NotFoundError(NotFoundErrorKeys.NotFound);
+    }
+
+    res.send({
+      description: nft.contract?.metadata?.description || nft.name,
+      external_url: `https://${config.S3_BUCKET}.s3.amazonaws.com/${nft.image}`,
+      image: `https://${config.S3_BUCKET}.s3.amazonaws.com/${nft.image}`,
+      name: nft.name,
+      attributes: [],
+    });
   } catch (error) {
     next(error);
   }
