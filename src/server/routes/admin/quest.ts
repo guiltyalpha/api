@@ -215,7 +215,7 @@ quest.put(
             points: 0,
           };
           const newLoyaltyTask = await createLoyaltyTask(loyaltyProject.linkTitle, inviteTaskDto, investorId);
-          newLoyaltyProject?.loyaltyTasks?.push(newLoyaltyTask)
+          newLoyaltyProject?.loyaltyTasks?.push(newLoyaltyTask);
         }
       }
       logger.info(req, { response: { newLoyaltyProject } });
