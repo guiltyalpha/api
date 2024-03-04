@@ -71,26 +71,24 @@ export const deleteReward = async (investorId: number, rewardId: number) => {
 };
 
 export const amlCheck = async (investorId: number): Promise<boolean> => {
-  return true;
+  const walletUser = await walletUserModel.getByInvestorId(investorId);
+  if (!walletUser) {
+    throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'User does not have wallet user');
+  }
 
-  // const walletUser = await walletUserModel.getByInvestorId(investorId);
-  // if (!walletUser) {
-  //   throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'User does not have wallet user');
-  // }
+  if (ENV != 'PROD') {
+    await PureFI.setIssuerUrl('https://stage.issuer.app.purefi.io');
+  }
 
-  // if (ENV != 'PROD') {
-  //   await PureFI.setIssuerUrl('https://stage.issuer.app.purefi.io');
-  // }
+  const payload = await preparePayload(walletUser.address);
+  const response = await PureFI.checkRisk(payload);
+  const riskScore = response[0].riskScore as number;
 
-  // const payload = await preparePayload(walletUser.address);
-  // const response = await PureFI.checkRisk(payload);
-  // const riskScore = response[0].riskScore as number;
+  if (riskScore < PUREFI_AML_THRESHOLD) {
+    return true;
+  }
 
-  // if (riskScore < PUREFI_AML_THRESHOLD) {
-  //   return true;
-  // }
-
-  // return false;
+  return false;
 };
 
 async function preparePayload(sendAddress) {
