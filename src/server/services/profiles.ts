@@ -53,29 +53,31 @@ export const getRewardsByInvestor = async (
       ...rewards,
       ...(
         await Promise.all(
-          currentPrizePool.rewards.map(async (reward) => {
-            try {
-              const isClaimed = !!(await getClaimingStatus(
-                reward.contract.chainId,
-                reward.loyaltyProjectId || 0,
-                reward.id,
-                investorId,
-              ));
+          currentPrizePool.rewards
+            .filter((reward) => reward.contract.chainId !== null)
+            .map(async (reward) => {
+              try {
+                const isClaimed = !!(await getClaimingStatus(
+                  reward.contract.chainId,
+                  reward.loyaltyProjectId || 0,
+                  reward.id,
+                  investorId,
+                ));
 
-              return {
-                ...reward,
-                loyaltyProject: investorQuests[i],
-                isClaimed,
-              };
-            } catch (error) {
-              logger.error(error);
-              return {
-                ...reward,
-                loyaltyProject: investorQuests[i],
-                isClaimed: false,
-              };
-            }
-          }),
+                return {
+                  ...reward,
+                  loyaltyProject: investorQuests[i],
+                  isClaimed,
+                };
+              } catch (error) {
+                logger.error(error);
+                return {
+                  ...reward,
+                  loyaltyProject: investorQuests[i],
+                  isClaimed: false,
+                };
+              }
+            }),
         )
       ).filter((item) => item.contract.name.toLowerCase().includes(filterOptions.search.toLowerCase())),
     ];
