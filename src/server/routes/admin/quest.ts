@@ -193,14 +193,20 @@ quest.put(
 
       const newLoyaltyProject = await updateLoyaltyProject(data, loyaltyProject.linkTitle);
 
-      if (newLoyaltyProject.projectType === QuestType.LuckyDraw) {
+      if (
+        newLoyaltyProject.projectType !== QuestType.LuckyDraw &&
+        newLoyaltyProject.projectType !== QuestType.Scoreboard
+      ) {
         await loyaltyTaskModel.deleteByLoyaltyProjectIdAndTaskType(newLoyaltyProject.id, LoyaltyTaskType.Invite);
         newLoyaltyProject.loyaltyTasks = newLoyaltyProject?.loyaltyTasks?.filter(
           (item) => item.type !== LoyaltyTaskType.Invite,
         );
       }
 
-      if (newLoyaltyProject.projectType === QuestType.Scoreboard) {
+      if (
+        newLoyaltyProject.projectType === QuestType.Scoreboard ||
+        newLoyaltyProject.projectType === QuestType.LuckyDraw
+      ) {
         const loyaltyTasks = newLoyaltyProject?.loyaltyTasks?.filter((item) => item.type === LoyaltyTaskType.Invite);
 
         if (!loyaltyTasks?.length) {
