@@ -1,7 +1,7 @@
 import { getConfig } from './index';
 import { Networks } from '../../db/types/interfaces/blockchain.types';
 import { whitebit } from './customViemChains';
-import { goerli, mainnet, polygon, bsc, avalanche, coreDao, aurora, arbitrum, optimism } from 'viem/chains';
+import { goerli, mainnet, polygon, bsc, avalanche, coreDao, aurora, arbitrum, optimism, sepolia } from 'viem/chains';
 
 export const constants = {
   jwt: {
@@ -165,6 +165,13 @@ export const constants = {
       rpcUrl: getConfig().X45C_RPC_URL,
       alphaDeployerContract: getConfig().X45C_DEPLOYER,
       treasuryContract: getConfig().X45C_TREASURY,
+    },
+    [Networks.Sepolia]: {
+      viemNetwork: sepolia,
+      isCustom: false,
+      rpcUrl: getConfig().XAA36A7_RPC_URL,
+      alphaDeployerContract: getConfig().XAA36A7_DEPLOYER,
+      treasuryContract: getConfig().XAA36A7_TREASURY,
     },
   } as unknown as Record<
     Networks,
