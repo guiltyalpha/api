@@ -271,8 +271,8 @@ export const SORT_BY_CUSTOM_SORT_RANDOM = `ORDER BY RANDOM()`;
 export const SORT_BY_CUSTOM_SORT_ORDER = `
     ORDER BY (
       CASE
-		WHEN (rlp."status"= $4 OR "rlp"."status"= $3) THEN 10000000000 + (CASE WHEN (rlp."endAt" IS NULL) THEN 0 ELSE (SELECT EXTRACT(EPOCH FROM rlp."endAt")) END) - (SELECT EXTRACT(EPOCH FROM NOW()))
-        WHEN (rlp."sortOrder" IS NOT NULL) THEN 20000000000 + rlp."sortOrder"
+        WHEN (rlp."sortOrder" IS NOT NULL) THEN 10000000000 + rlp."sortOrder"
+        WHEN (rlp."status"= $4 OR "rlp"."status"= $3) THEN 20000000000 + (CASE WHEN (rlp."endAt" IS NULL) THEN 0 ELSE (SELECT EXTRACT(EPOCH FROM rlp."endAt")) END) - (SELECT EXTRACT(EPOCH FROM NOW()))
         WHEN (rlp."status"= $1 AND rlp."startAt" IS NOT NULL) THEN 30000000000 + (SELECT EXTRACT(EPOCH FROM rlp."startAt"))
         WHEN (rlp."status"= $1 AND rlp."startAt" IS NULL) THEN 40000000000 + rlp."id"
         WHEN (rlp."status"= $2) THEN 50000000000 - (SELECT EXTRACT(EPOCH FROM rlp."endAt"))
