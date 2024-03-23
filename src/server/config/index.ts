@@ -533,6 +533,22 @@ class ConfigDto {
   @IsOptional()
   X4E454152_RPC_URL: string;
 
+  // Sepolia
+  @Expose()
+  @IsString()
+  @IsOptional()
+  XAA36A7_RPC_URL: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  XAA36A7_DEPLOYER: string;
+
+  @Expose()
+  @IsString()
+  @IsOptional()
+  XAA36A7_TREASURY: string;
+
   @Expose()
   @IsString()
   @IsNotEmpty()
