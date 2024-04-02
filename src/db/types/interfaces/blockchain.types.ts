@@ -13,6 +13,7 @@ export enum Networks {
   Aurora = '0x4e454152',
   WhiteBit = '0x753',
   Core = '0x45c',
+  Sepolia = '0xaa36a7',
 }
 
 export type NFTTypes = 'ERC721' | 'ERC1155';
