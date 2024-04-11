@@ -57,6 +57,7 @@ contract.get('/contracts/verify', async (req, res, next) => {
     const result = {};
     for (const chainId of Object.keys(constants.blockchain)) {
       const alphaDeployer = constants.blockchain[chainId].alphaDeployerContract;
+
       if (!alphaDeployer) {
         continue;
       }
@@ -91,6 +92,8 @@ contract.post(
 contract.post('/contracts/nft', fileUpload('file').single('logo'), authMiddleware, async (req, res, next) => {
   const data: CreateContractDto = JSON.parse(req.body.data);
   const image = req.file;
+
+  console.log(data.transferable);
 
   data.type = TokenType.Nft;
   const validatedDtoData = await bodyValidator(CreateContractDto, data);
