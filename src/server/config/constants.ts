@@ -107,15 +107,6 @@ export const constants = {
       alphaDeployerContract: '',
       treasuryContract: '',
     },
-    [Networks.Goerli]: {
-      viemNetwork: goerli,
-      scanLink: 'https://api-goerli.etherscan.io',
-      apiKey: getConfig().X1_SCAN_API_KEY,
-      apiKeyV2: getConfig().X1_SCAN_API_KEY_V2,
-      rpcUrl: getConfig().X5_RPC_URL,
-      alphaDeployerContract: getConfig().X5_DEPLOYER,
-      treasuryContract: getConfig().X5_TREASURY,
-    },
     [Networks.Bitgert]: {
       scanLink: 'https://brisescan.com',
       apiKey: getConfig().X7F08_SCAN_API_KEY,
