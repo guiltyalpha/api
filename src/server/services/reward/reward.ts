@@ -76,7 +76,7 @@ export const amlCheck = async (investorId: number): Promise<boolean> => {
     throw new BadRequestError(BadRequestErrorKeys.NotValidDataProvided, 'User does not have wallet user');
   }
 
-  if (ENV != 'PROD') {
+  if (ENV.toLocaleLowerCase() != 'prod') {
     await PureFI.setIssuerUrl('https://stage.issuer.app.purefi.io');
   }
 
