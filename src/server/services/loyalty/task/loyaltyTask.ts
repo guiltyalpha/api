@@ -311,6 +311,14 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         routerAddress: data.routerAddress,
         amount: data.amount,
       };
+    case LoyaltyTaskType.Erc20TokenTransfer:
+      return {
+        description: data.description,
+        addressTo: data.addressTo,
+        amount: data.amount,
+        chainId: data.chainId,
+        tokenAddress: data.tokenAddress,
+      };
   }
 };
 
