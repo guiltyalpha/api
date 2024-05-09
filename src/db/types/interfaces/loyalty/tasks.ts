@@ -1,5 +1,6 @@
 import { AdditionalProgram, PartnerTask } from './index';
-import { Networks, NFTTypes } from '../blockchain.types';
+import { NFTTypes, Networks } from '../blockchain.types';
+
 import { LoyaltyTask } from '../../../entity';
 
 export interface VisitLinkLoyaltyTaskBody {
@@ -332,4 +333,19 @@ export interface TransferNFTTaskBody {
 export interface AddNetworkLoyaltyTaskBody {
   description: string;
   chainId: Networks;
+}
+
+export interface SwapWhitebitLoyaltyTaskBody {
+  description: string;
+  pairAddress: string;
+  routerAddress: string;
+  amount: number;
+}
+
+export interface Erc20TokenTransferLoyaltyTaskBody {
+  description: string;
+  chainId: Networks;
+  addressTo: string;
+  amount: number;
+  tokenAddress: string;
 }

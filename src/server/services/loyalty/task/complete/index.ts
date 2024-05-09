@@ -1,40 +1,42 @@
+import { CompleteAnotherQuestTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { LoyaltyTask } from '../../../../../db/entity';
 import { LoyaltyTaskType } from '../../../../../db/types/interfaces/loyalty';
-import { walletUserModel } from '../../../../../db/models';
-import { isTokenLoyaltyTask } from './tokenLoyaltyTask';
-import { isNftLoyaltyTask } from './nftLoyaltyTask';
 import { isBlockchainUserLoyaltyTask } from './blockchainUserLoyaltyTask';
-import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';
-import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
-import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
 import { isBridgeLoyaltyTask } from './isBridgeLoyaltyTask';
-import { isGitCoinLoyaltyTask } from './isGitCoinLoyaltyTask';
-import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
-import { isEmailLoyaltyTask } from './emailLoyaltyTask';
-import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
+import { isBybitDepositLoyaltyTask } from './isBybitDepositLoyaltyTask';
+import { isBybitKYCLoyaltyTask } from './isBybitKYCLoyaltyTask';
+import { isBybitRegistrationLoyaltyTask } from './isBybitRegistrationLoyaltyTask';
+import { isCompletedAllTasksInQuest } from '../../taskProgress';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
-import { isQuizLoyaltyTask } from './quizLoyaltyTask';
+import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
+import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
+import { isERC20TokenTransfer } from './isERC20TokenTranfer';
+import { isEmailLoyaltyTask } from './emailLoyaltyTask';
+import { isGetWBTLoyaltyTask } from './getWbtLoyaltyTask';
+import { isGitCoinLoyaltyTask } from './isGitCoinLoyaltyTask';
 import { isImageLoyaltyTask } from './isImageLoyaltyTask';
 import { isInviteLoyaltyTask } from './isInviteLoyaltyTask';
 import { isJoinDiscordLoyaltyTask } from './joinDiscordLoyaltyTask';
-import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
 import { isJoinTelegramLoyaltyTask } from './joinTelegramLoyaltyTask';
-import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
-import { isOnChainEventLoyaltyTask } from './isOnChainEventLoyaltyTask';
 import { isLikeTweetLoyaltyTask } from './isLikeTweetLoyaltyTask';
-import { isReTweetLoyaltyTask } from './isReTweetLoyaltyTask';
 import { isMentionLoyaltyTask } from './isMentionLoyaltyTask';
-import { isReTweetQuoteLoyaltyTask } from './isQuoteReTweetLoyaltyTask';
-import { verifyExperienceLevel } from '../../../experience';
-import { isCompletedAllTasksInQuest } from '../../taskProgress';
-import { CompleteAnotherQuestTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
-import { isBybitRegistrationLoyaltyTask } from './isBybitRegistrationLoyaltyTask';
 import { isMintNftLoyaltyTask } from './isMintNftLoyaltyTask';
-import { isTransferNftLoyaltyTask } from './isTransferNftLoyaltyTask';
-import { isBybitKYCLoyaltyTask } from './isBybitKYCLoyaltyTask';
-import { isBybitDepositLoyaltyTask } from './isBybitDepositLoyaltyTask';
-import { isGetWBTLoyaltyTask } from './getWbtLoyaltyTask';
+import { isNativeHolderLoyaltyTask } from './nativeHolderLoyaltyTask';
 import { isNativeTokenTransferLoyaltyTask } from './isNativeTokenTransferLoyaltyTask';
+import { isNftLoyaltyTask } from './nftLoyaltyTask';
+import { isOnChainEventLoyaltyTask } from './isOnChainEventLoyaltyTask';
+import { isPartnerLoyaltyTask } from './partnerLoyaltyTask';
+import { isQuizLoyaltyTask } from './quizLoyaltyTask';
+import { isReTweetLoyaltyTask } from './isReTweetLoyaltyTask';
+import { isReTweetQuoteLoyaltyTask } from './isQuoteReTweetLoyaltyTask';
+import { isRoleDiscordLoyaltyTask } from './roleDiscordLoyaltyTask';
+import { isSuggestionLoyaltyTask } from './suggestionLoyaltyTask';
+import { isSwapWhitebitLoyaltyTask } from './isSwapWhitebitLoyaltyTask';
+import { isTokenLoyaltyTask } from './tokenLoyaltyTask';
+import { isTransferNftLoyaltyTask } from './isTransferNftLoyaltyTask';
+import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';
+import { verifyExperienceLevel } from '../../../experience';
+import { walletUserModel } from '../../../../../db/models';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -201,6 +203,16 @@ export const isTaskCompleted = async (
     }
     case LoyaltyTaskType.AddNetwork: {
       result = { status: true };
+      break;
+    }
+    case LoyaltyTaskType.SwapWhitebit: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      result = await isSwapWhitebitLoyaltyTask(wallet?.address as string, loyaltyTask);
+      break;
+    }
+    case LoyaltyTaskType.Erc20TokenTransfer: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      result = await isERC20TokenTransfer(wallet?.address as string, loyaltyTask);
       break;
     }
   }

@@ -1,15 +1,15 @@
-import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
-import { loyaltyProjectModel, taskProgressModel } from '../../../../db/models';
-import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 import { BadRequestError, BadRequestErrorKeys } from '../../../errors';
-import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
-import { twitterApiService } from '../../apis/twitterApiService';
-import { discordApiService } from '../../apis/discordApiService';
 import { CreateLoyaltyTaskDto, UpdateLoyaltyTaskDto } from '../../../../db/types/interfaces/loyalty/LoyaltyTaskDto';
+import { LoyaltyProject, LoyaltyTask } from '../../../../db/entity';
 import { LoyaltyTaskBody, LoyaltyTaskType } from '../../../../db/types/interfaces/loyalty';
+import { NotFoundError, NotFoundErrorKeys } from '../../../errors/NotFoundError';
+import { loyaltyProjectModel, taskProgressModel } from '../../../../db/models';
+
 import { InviteTaskBody } from '../../../../db/types/interfaces/loyalty/tasks';
 import { Logger } from '../../logger';
+import { discordApiService } from '../../apis/discordApiService';
 import { getDecimals } from '../../blockchain/erc20';
+import { loyaltyTaskModel } from '../../../../db/models/loyaltyTaskModel';
 
 const log = new Logger();
 
@@ -303,6 +303,21 @@ const bodyMapping = (type: LoyaltyTaskType, data): LoyaltyTaskBody => {
         addressTo: data.addressTo,
         amount: data.amount,
         description: data.description,
+      };
+    case LoyaltyTaskType.SwapWhitebit:
+      return {
+        description: data.description,
+        pairAddress: data.pairAddress,
+        routerAddress: data.routerAddress,
+        amount: data.amount,
+      };
+    case LoyaltyTaskType.Erc20TokenTransfer:
+      return {
+        description: data.description,
+        addressTo: data.addressTo,
+        amount: data.amount,
+        chainId: data.chainId,
+        tokenAddress: data.tokenAddress,
       };
   }
 };
