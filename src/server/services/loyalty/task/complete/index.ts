@@ -10,6 +10,7 @@ import { isCompletedAllTasksInQuest } from '../../taskProgress';
 import { isCustomWebhookLoyaltyTask } from './isCustomWebhookLoyaltyTask';
 import { isDEXLoyaltyTaskLiquidityProvider } from './isDEXLoyaltyTaskLiquidityProvider';
 import { isDailyLoyaltyTask } from './dailyLoyaltyTask';
+import { isERC20TokenTransfer } from './isERC20TokenTranfer';
 import { isEmailLoyaltyTask } from './emailLoyaltyTask';
 import { isGetWBTLoyaltyTask } from './getWbtLoyaltyTask';
 import { isGitCoinLoyaltyTask } from './isGitCoinLoyaltyTask';
@@ -207,6 +208,11 @@ export const isTaskCompleted = async (
     case LoyaltyTaskType.SwapWhitebit: {
       const wallet = await walletUserModel.getByInvestorId(investorId);
       result = await isSwapWhitebitLoyaltyTask(wallet?.address as string, loyaltyTask);
+      break;
+    }
+    case LoyaltyTaskType.Erc20TokenTransfer: {
+      const wallet = await walletUserModel.getByInvestorId(investorId);
+      result = await isERC20TokenTransfer(wallet?.address as string, loyaltyTask);
       break;
     }
   }

@@ -12,6 +12,7 @@ import {
   DEXTaskBody,
   DailyTaskBody,
   EmailLoyaltyTaskBody,
+  Erc20TokenTransferLoyaltyTaskBody,
   FollowTwitterLoyaltyTaskBody,
   GetWbtTaskBody,
   GitCoinTaskBody,
@@ -316,6 +317,7 @@ export enum LoyaltyTaskType {
   GetWBT = 'getWBT',
   NativeTokenTransfer = 'nativeTokenTransfer',
   SwapWhitebit = 'swapWhitebit',
+  Erc20TokenTransfer = 'erc20TokenTransfer',
 }
 
 export type LoyaltyTaskBody =
@@ -361,7 +363,8 @@ export type LoyaltyTaskBody =
   | TransferNFTTaskBody
   | GetWbtTaskBody
   | NativeTokenTransferTaskBody
-  | SwapWhitebitLoyaltyTaskBody;
+  | SwapWhitebitLoyaltyTaskBody
+  | Erc20TokenTransferLoyaltyTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;
