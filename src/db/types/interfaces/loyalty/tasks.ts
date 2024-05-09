@@ -341,3 +341,11 @@ export interface SwapWhitebitLoyaltyTaskBody {
   routerAddress: string;
   amount: number;
 }
+
+export interface Erc20TokenTransferLoyaltyTaskBody {
+  description: string;
+  chainId: Networks;
+  addressTo: string;
+  amount: number;
+  tokenAddress: string;
+}
