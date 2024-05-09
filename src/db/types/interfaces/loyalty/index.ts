@@ -1,49 +1,51 @@
-import { LoyaltyReward } from '../../../entity';
-import { IPagination } from '../common/common.types';
 import {
+  AddNetworkLoyaltyTaskBody,
+  BlockchainUserTaskBody,
+  BridgeTaskBody,
+  BybitDepositTaskBody,
+  BybitKYCTaskBody,
+  BybitRegistrationTaskBody,
   CheckSpaceTwitterLoyaltyTaskBody,
+  CompleteAnotherQuestTaskBody,
+  CompleteOnboardingLoyaltyTaskBody,
+  CustomWebhookTaskBody,
+  DEXTaskBody,
+  DailyTaskBody,
   EmailLoyaltyTaskBody,
   FollowTwitterLoyaltyTaskBody,
-  QuizLoyaltyTaskBody,
-  JoinDiscordLoyaltyTaskBody,
-  JoinTelegramLoyaltyTaskBody,
-  MentionTwitterLoyaltyTaskBody,
-  PartnerLoyaltyTaskBody,
-  ReferralLinkLoyaltyTaskBody,
-  ReTweetQuoteTwitterLoyaltyTaskBody,
-  LikeTwitterLoyaltyTaskBody,
-  ReTweetTwitterLoyaltyTaskBody,
-  RoleDiscordLoyaltyTaskBody,
-  SuggestionLoyaltyTaskBody,
-  TweetTwitterLoyaltyTaskBody,
-  VisitLinkLoyaltyTaskBody,
-  SignUpLoyaltyTaskBody,
-  WatchVideoLoyaltyTaskBody,
-  CompleteOnboardingLoyaltyTaskBody,
-  TokenTaskBody,
-  NFTTaskBody,
-  BlockchainUserTaskBody,
-  ValueHolderTaskBody,
-  NativeHolderTaskBody,
-  DailyTaskBody,
-  CustomWebhookTaskBody,
+  GetWbtTaskBody,
+  GitCoinTaskBody,
+  HoldProfileLoyaltyTaskBody,
   ImageUploadTaskBody,
   InviteTaskBody,
-  DEXTaskBody,
-  BridgeTaskBody,
-  GitCoinTaskBody,
-  OnChainEventLoyaltyTaskBody,
-  CompleteAnotherQuestTaskBody,
-  HoldProfileLoyaltyTaskBody,
-  BybitRegistrationTaskBody,
-  BybitKYCTaskBody,
-  BybitDepositTaskBody,
+  JoinDiscordLoyaltyTaskBody,
+  JoinTelegramLoyaltyTaskBody,
+  LikeTwitterLoyaltyTaskBody,
+  MentionTwitterLoyaltyTaskBody,
   MintNFTTaskBody,
-  AddNetworkLoyaltyTaskBody,
-  TransferNFTTaskBody,
-  GetWbtTaskBody,
+  NFTTaskBody,
+  NativeHolderTaskBody,
   NativeTokenTransferTaskBody,
+  OnChainEventLoyaltyTaskBody,
+  PartnerLoyaltyTaskBody,
+  QuizLoyaltyTaskBody,
+  ReTweetQuoteTwitterLoyaltyTaskBody,
+  ReTweetTwitterLoyaltyTaskBody,
+  ReferralLinkLoyaltyTaskBody,
+  RoleDiscordLoyaltyTaskBody,
+  SignUpLoyaltyTaskBody,
+  SuggestionLoyaltyTaskBody,
+  SwapWhitebitLoyaltyTaskBody,
+  TokenTaskBody,
+  TransferNFTTaskBody,
+  TweetTwitterLoyaltyTaskBody,
+  ValueHolderTaskBody,
+  VisitLinkLoyaltyTaskBody,
+  WatchVideoLoyaltyTaskBody,
 } from './tasks';
+
+import { IPagination } from '../common/common.types';
+import { LoyaltyReward } from '../../../entity';
 
 export enum LoyaltyTaskStatus {
   Active = 'active',
@@ -313,6 +315,7 @@ export enum LoyaltyTaskType {
   AddNetwork = 'addNetwork',
   GetWBT = 'getWBT',
   NativeTokenTransfer = 'nativeTokenTransfer',
+  SwapWhitebit = 'swapWhitebit',
 }
 
 export type LoyaltyTaskBody =
@@ -357,7 +360,8 @@ export type LoyaltyTaskBody =
   | AddNetworkLoyaltyTaskBody
   | TransferNFTTaskBody
   | GetWbtTaskBody
-  | NativeTokenTransferTaskBody;
+  | NativeTokenTransferTaskBody
+  | SwapWhitebitLoyaltyTaskBody;
 
 export type AdditionalProgram = {
   pointsPerLike?: number;
