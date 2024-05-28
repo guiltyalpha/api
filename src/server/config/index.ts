@@ -667,6 +667,10 @@ class ConfigDto {
   @Expose()
   @IsString()
   WHITEBIT_PARTNER_PROJECT_LINK_TITLE: string;
+
+  @Expose()
+  @IsString()
+  SOCIALDATA_API_KEY: string;
 }
 
 export const getConfig = (): ConfigDto => {

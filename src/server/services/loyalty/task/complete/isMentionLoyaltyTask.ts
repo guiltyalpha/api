@@ -2,7 +2,7 @@ import { LoyaltyTask } from '../../../../../db/entity';
 import { twitterUserModel } from '../../../../../db/models';
 import { MentionTwitterLoyaltyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
-import { twitterApiRequests } from '../../../apis/twitterApiRequests';
+import { twitterApiService } from '../../../apis/twitterApiService';
 
 export const isMentionLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const twitterUser = await twitterUserModel.getByInvestorId(investorId);
@@ -13,7 +13,11 @@ export const isMentionLoyaltyTask = async (investorId: number, loyaltyTask: Loya
     );
   }
 
-  return { status: true };
+  const tweets = await twitterApiService.getTweetsByUsername(twitterUser.twitterUsername);
+  const isMentioned = tweets.some((tweet) =>
+    tweet.full_text.includes(`${(loyaltyTask.body as MentionTwitterLoyaltyTaskBody).mentionUserName}`),
+  );
+  return { status: isMentioned };
 
   // TODO: should be refactored once we have enougth twitter request limit
   // try {

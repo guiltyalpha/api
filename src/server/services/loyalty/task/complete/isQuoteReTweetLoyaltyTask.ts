@@ -3,6 +3,7 @@ import { twitterUserModel } from '../../../../../db/models';
 import { ReTweetQuoteTwitterLoyaltyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 import { twitterApiRequests } from '../../../apis/twitterApiRequests';
+import { twitterApiService } from '../../../apis/twitterApiService';
 
 export const isReTweetQuoteLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const twitterUser = await twitterUserModel.getByInvestorId(investorId);
@@ -13,7 +14,12 @@ export const isReTweetQuoteLoyaltyTask = async (investorId: number, loyaltyTask:
     );
   }
 
-  return { status: true };
+  const tweets = await twitterApiService.getTweetsByUsername(twitterUser.twitterUsername);
+  const isQuoteReTweeted = tweets.some((tweet) =>
+    tweet.quoted_status_id_str.includes((loyaltyTask.body as ReTweetQuoteTwitterLoyaltyTaskBody).tweetId),
+  );
+
+  return { status: isQuoteReTweeted };
 
   // TODO: should be refactored once we have enougth twitter request limit
   // try {

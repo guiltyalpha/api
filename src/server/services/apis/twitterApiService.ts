@@ -8,7 +8,7 @@ import { InternalServerError, InternalServerErrorKeys } from '../../errors';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
 
 const log = new Logger();
-const { TWITTER_APP_BEARER_TOKEN, SCRAPERAPI_KEY } = getConfig();
+const { TWITTER_APP_BEARER_TOKEN, SCRAPERAPI_KEY, SOCIALDATA_API_KEY } = getConfig();
 
 class TwitterApiService {
   async fetchAuthUrl() {
@@ -120,6 +120,42 @@ class TwitterApiService {
     } catch (error) {
       throw new InternalServerError(InternalServerErrorKeys.Default, `Error fetching Twitter user ID, error: ${error}`);
     }
+  }
+
+  async getTweetsByUsername(twitterUsername: string): Promise<Record<string, any>[]> {
+    const response = await axios.get(
+      `https://api.socialdata.tools/twitter/search?query=from%3A${twitterUsername}&type=Latest`,
+      {
+        headers: {
+          Authorization: `Bearer ${SOCIALDATA_API_KEY}`,
+        },
+      },
+    );
+
+    return response.data.tweets;
+  }
+
+  async isTweetLikedByUser(tweetId: string, userId: number): Promise<boolean> {
+    const response = await axios.get(`https://api.socialdata.tools/twitter/tweets/${tweetId}/liked_by/${userId}`, {
+      headers: {
+        Authorization: `Bearer ${SOCIALDATA_API_KEY}`,
+      },
+    });
+
+    return response.data.is_liked;
+  }
+
+  async isTweetRetweetedByUser(tweetId: string, userId: number): Promise<boolean> {
+    const response = await axios.get(
+      `https://api.socialdata.tools/twitter/tweets/${tweetId}/retweeted_by/${userId}?max_count=20`,
+      {
+        headers: {
+          Authorization: `Bearer ${SOCIALDATA_API_KEY}`,
+        },
+      },
+    );
+
+    return response.data.is_retweeted;
   }
 }
 

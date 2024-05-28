@@ -4,6 +4,7 @@ import { twitterUserModel } from '../../../../../db/models';
 import { LikeTwitterLoyaltyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 import { twitterApiRequests } from '../../../apis/twitterApiRequests';
+import { twitterApiService } from '../../../apis/twitterApiService';
 
 export const isLikeTweetLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const twitterUser = await twitterUserModel.getByInvestorId(investorId);
@@ -14,7 +15,12 @@ export const isLikeTweetLoyaltyTask = async (investorId: number, loyaltyTask: Lo
     );
   }
 
-  return { status: true };
+  const result = await twitterApiService.isTweetLikedByUser(
+    (loyaltyTask.body as LikeTwitterLoyaltyTaskBody).tweetId,
+    investorId,
+  );
+
+  return { status: result };
 
   // TODO: should be refactored once we have enougth twitter request limit
   // try {

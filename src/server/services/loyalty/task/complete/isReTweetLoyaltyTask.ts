@@ -2,7 +2,7 @@ import { LoyaltyTask } from '../../../../../db/entity';
 import { twitterUserModel } from '../../../../../db/models';
 import { ReTweetTwitterLoyaltyTaskBody } from '../../../../../db/types/interfaces/loyalty/tasks';
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
-import { twitterApiRequests } from '../../../apis/twitterApiRequests';
+import { twitterApiService } from '../../../apis/twitterApiService';
 
 export const isReTweetLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const twitterUser = await twitterUserModel.getByInvestorId(investorId);
@@ -13,7 +13,12 @@ export const isReTweetLoyaltyTask = async (investorId: number, loyaltyTask: Loya
     );
   }
 
-  return { status: true };
+  const isRetweeted = await twitterApiService.isTweetRetweetedByUser(
+    (loyaltyTask.body as ReTweetTwitterLoyaltyTaskBody).tweetId,
+    investorId,
+  );
+
+  return { status: isRetweeted };
 
   // TODO: should be refactored once we have enougth twitter request limit
   // try {

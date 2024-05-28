@@ -37,6 +37,7 @@ import { isTransferNftLoyaltyTask } from './isTransferNftLoyaltyTask';
 import { isValueHolderLoyaltyTask } from './valueHolderLoyaltyTask';
 import { verifyExperienceLevel } from '../../../experience';
 import { walletUserModel } from '../../../../../db/models';
+import { isTweetTweetLoyaltyTask } from './isTweetTweetLoyaltyTask';
 
 export const isTaskCompleted = async (
   investorId: number,
@@ -136,9 +137,11 @@ export const isTaskCompleted = async (
     case LoyaltyTaskType.MentionTwitter:
       result = await isMentionLoyaltyTask(investorId, loyaltyTask);
       break;
+    case LoyaltyTaskType.TweetTwitter:
+      result = await isTweetTweetLoyaltyTask(investorId, loyaltyTask);
+      break;
     case LoyaltyTaskType.CommentTweetTwitter:
     case LoyaltyTaskType.FollowTwitter:
-    case LoyaltyTaskType.TweetTwitter:
     case LoyaltyTaskType.CheckSpaceTwitter:
       result = { status: true };
       break;
