@@ -4,7 +4,7 @@ import { TweetTwitterLoyaltyTaskBody } from '../../../../../db/types/interfaces/
 import { BadRequestError, BadRequestErrorKeys } from '../../../../errors';
 import { twitterApiService } from '../../../apis/twitterApiService';
 
-export const isTweetTweetLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
+export const isTweetedLoyaltyTask = async (investorId: number, loyaltyTask: LoyaltyTask) => {
   const twitterUser = await twitterUserModel.getByInvestorId(investorId);
   if (!twitterUser) {
     throw new BadRequestError(
