@@ -1,13 +1,12 @@
-import { addExperience, subtractExperiencePoints } from '../services/experience';
-import { confirmSocials, connectSocials, disconnectSocials, socialsBodyValidator } from '../services/auth';
-import { telegramAccessTokenService, verifyTelegram } from '../services/auth/telegram';
-
-import { RequestLogger } from '../services/logger';
-import { SocialTypesEnum } from '../../db/types/interfaces/socials';
-import { authMiddleware } from '../middlewares/authValidating';
 import express from 'express';
-import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
 
+import { SocialTypesEnum } from '../../db/types/interfaces/socials';
+import { confirmSocials, disconnectSocials, socialsBodyValidator, connectSocials } from '../services/auth';
+import { authMiddleware } from '../middlewares/authValidating';
+import { RequestLogger } from '../services/logger';
+import { addExperience, subtractExperiencePoints } from '../services/experience';
+import { subtractInviteTaskPoints } from '../services/loyalty/task/loyaltyTask';
+import { verifyTelegram } from '../services/auth/telegram';
 const logger = new RequestLogger();
 
 export const socials = express.Router();
@@ -16,28 +15,6 @@ socials.get('/socials/:socialsType/connect', authMiddleware, async (req, res, ne
   try {
     const loginObject = await connectSocials(req.params.socialsType as SocialTypesEnum, req['investorId']);
     res.send(loginObject);
-  } catch (error) {
-    next(error);
-  }
-});
-
-socials.post('/auth/connect/telegram', async (req, res, next) => {
-  try {
-    const results = await telegramAccessTokenService(req.body, req.query['bot_access_token'] as string | undefined);
-
-    logger.info(req, { response: { results } });
-
-    if (results && results.id && results.username && (req.params as any).socialsType == SocialTypesEnum.Telegram) {
-      await addExperience(req['investorId'] as number, { experienceType: 'connectTelegram' });
-    } else if (
-      results &&
-      results.id &&
-      results.username &&
-      (req.params as any).socialsType == SocialTypesEnum.Discord
-    ) {
-      await addExperience(req['investorId'] as number, { experienceType: 'connectDiscord' });
-    }
-    res.send(results);
   } catch (error) {
     next(error);
   }
