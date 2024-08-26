@@ -617,6 +617,31 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  FIREBASE_BUCKET_URL: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  FIREBASE_PROJECT_ID: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  FIREBASE_CLIENT_ID: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  FIREBASE_AUTH_URI: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  FIREBASE_GOOGLE_CLIENT_ID: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   PUREFI_AML_THRESHOLD: number;
 
   @Expose()

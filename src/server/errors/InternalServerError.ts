@@ -1,11 +1,16 @@
 export const InternalServerErrorKeys = Object.freeze({
   Default: 'Default',
+  ImageUploadFileTooFireBase: 'ImageUploadFileTooFireBase',
 });
 
 const InternalServerErrorData = {
   Default: {
     errorCode: 6000,
     message: 'Internal server error',
+  },
+  ImageUploadFileTooFireBase: {
+    errorCode: 500,
+    message: 'Image upload to fire base failed',
   },
 };
 
