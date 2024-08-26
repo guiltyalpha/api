@@ -4,7 +4,7 @@ import { getConfig } from '../config';
 import { ImageDto } from '../../db/types/interfaces/ImageDto';
 import sharp from 'sharp';
 import { initializeApp } from '@firebase/app';
-import { getDownloadURL, getStorage, ref, uploadBytesResumable } from 'firebase/storage';
+import { getMetadata, getStorage, ref, uploadBytesResumable } from 'firebase/storage';
 import { BadRequestError, BadRequestErrorKeys, InternalServerError } from '../errors';
 
 const { FIREBASE_BUCKET_URL, FIREBASE_PROJECT_ID, FIREBASE_AUTH_URI, FIREBASE_GOOGLE_CLIENT_ID } = getConfig();
@@ -37,7 +37,7 @@ export const saveImage = async (saveImageDto: ImageDto, imageUrl?: string) => {
   const imageName = imageNameWithExtension?.substring(0, imageNameWithExtension.lastIndexOf('.'));
 
   try {
-    const uniqueName = imageUrl ? imageName : `${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
+    const uniqueName = imageUrl ? imageName : `fireBase_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
 
     const fileExtension = saveImageDto.name.split('.').pop();
     const storageRef = ref(storage, uniqueName + '.' + fileExtension);
@@ -45,7 +45,9 @@ export const saveImage = async (saveImageDto: ImageDto, imageUrl?: string) => {
       contentDisposition: 'inline',
       contentType: `image/${fileExtension}`,
     });
-    return await getDownloadURL(storageRef);
+    const metadata = await getMetadata(storageRef);
+
+    return metadata.fullPath;
   } catch (error) {
     throw new InternalServerError('ImageUploadFileTooFireBase', `uploadImage to fire base error:${error}`);
   }
