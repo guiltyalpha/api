@@ -10,6 +10,8 @@ RUN npm i typescript -g
 
 COPY . .
 
+RUN npm run typeorm -- migration:run
+
 RUN tsc
 
 CMD ["node", "dist/server/index.js"]
