@@ -1,23 +1,24 @@
-import { PartnerProject } from '../../../db/entity';
-import { Logger } from '../logger';
-import { investorModel, partnerProjectModel, taskProgressModel } from '../../../db/models';
-import { PartnerProjectBaseInfo } from '../../../db/types/interfaces/partnerProject';
-import { getLocalization } from '../localization';
-import { getConfig } from '../../config';
+import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 import {
   CreatePartnerProjectDto,
   UpdatePartnerProjectDto,
 } from '../../../db/types/interfaces/loyalty/PartnerProjectDto';
 import { NotFoundError, NotFoundErrorKeys } from '../../errors/NotFoundError';
-import { saveImage } from '../image';
-import { plainToClass } from 'class-transformer';
+import { investorModel, partnerProjectModel, taskProgressModel } from '../../../db/models';
+
 import { ImageDto } from '../../../db/types/interfaces/ImageDto';
-import { invitesToPartnerProjectModel } from '../../../db/models/invitesToPartnerProject.model';
-import { InvitesToPartnerProjectTypes } from '../../../db/types/interfaces/invitesToPartnerProject.types';
 import { InvitesToPartnerProject } from '../../../db/entity/InvitesToPartnerProject';
+import { InvitesToPartnerProjectTypes } from '../../../db/types/interfaces/invitesToPartnerProject.types';
+import { Logger } from '../logger';
+import { PartnerProject } from '../../../db/entity';
+import { PartnerProjectBaseInfo } from '../../../db/types/interfaces/partnerProject';
+import { getConfig } from '../../config';
+import { getLocalization } from '../localization';
 import { getUserByEmail } from '../profiles';
+import { invitesToPartnerProjectModel } from '../../../db/models/invitesToPartnerProject.model';
+import { plainToClass } from 'class-transformer';
+import { saveImage } from '../image';
 import { sendGridApiService } from '../apis/sendGridApiService';
-import { BadRequestError, BadRequestErrorKeys } from '../../errors';
 
 const log = new Logger();
 
@@ -44,28 +45,32 @@ export const getPartnerProject = async (linkTitle: PartnerProject['linkTitle'], 
 };
 
 export const createPartnerProject = async (data: CreatePartnerProjectDto, logo: any, investorId: number) => {
-  log.info(`createPartnerProject: ${{ data, investorId }}`);
+  try {
+    log.info(`createPartnerProject: ${{ data, investorId }}`);
 
-  let imageUrl = data.logo;
+    let imageUrl = data.logo;
 
-  if (!imageUrl && logo) {
-    const saveImageDto = plainToClass(
-      ImageDto,
-      { ...logo, name: logo.originalname, data: logo.buffer, mimeType: logo.mimetype },
-      {
-        enableImplicitConversion: true,
-        excludeExtraneousValues: true,
-      },
-    );
-    imageUrl = (await saveImage(saveImageDto)) || '';
+    if (!imageUrl && logo) {
+      const saveImageDto = plainToClass(
+        ImageDto,
+        { ...logo, name: logo.originalname, data: logo.buffer, mimeType: logo.mimetype },
+        {
+          enableImplicitConversion: true,
+          excludeExtraneousValues: true,
+        },
+      );
+      imageUrl = (await saveImage(saveImageDto)) || '';
+    }
+
+    const partnerProject = dataToPartnerProject({ ...data, logo: imageUrl }, investorId);
+    const savedProject = await partnerProjectModel.create(partnerProject);
+
+    const newPartnerProject = await partnerProjectModel.getByLinkTitle(savedProject.linkTitle);
+
+    return getPartnerProjectBaseInfo(newPartnerProject);
+  } catch (error) {
+    console.log('create partner project error', error);
   }
-
-  const partnerProject = dataToPartnerProject({ ...data, logo: imageUrl }, investorId);
-  const savedProject = await partnerProjectModel.create(partnerProject);
-
-  const newPartnerProject = await partnerProjectModel.getByLinkTitle(savedProject.linkTitle);
-
-  return getPartnerProjectBaseInfo(newPartnerProject);
 };
 
 export const updatePartnerProject = async (
