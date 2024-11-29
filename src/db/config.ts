@@ -1,8 +1,9 @@
-import * as dotenv from 'dotenv';
 import 'reflect-metadata';
 
-import { IsInt, IsNotEmpty, IsOptional, IsString, validate } from 'class-validator';
+import * as dotenv from 'dotenv';
+
 import { Expose, plainToClass } from 'class-transformer';
+import { IsInt, IsNotEmpty, IsOptional, IsString, validate } from 'class-validator';
 
 dotenv.config();
 
@@ -278,7 +279,7 @@ type MergedConfig = MainConfigDto;
 let mergedConfig: MergedConfig;
 
 export const getConfig = (): MergedConfig => {
-  if (mergedConfig) return mergedConfig;
+  // if (mergedConfig) return mergedConfig;
 
   const config = plainToClass(MainConfigDto, process.env, {
     enableImplicitConversion: true,
