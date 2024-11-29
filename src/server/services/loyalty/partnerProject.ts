@@ -45,32 +45,28 @@ export const getPartnerProject = async (linkTitle: PartnerProject['linkTitle'], 
 };
 
 export const createPartnerProject = async (data: CreatePartnerProjectDto, logo: any, investorId: number) => {
-  try {
-    log.info(`createPartnerProject: ${{ data, investorId }}`);
+  log.info(`createPartnerProject: ${{ data, investorId }}`);
 
-    let imageUrl = data.logo;
+  let imageUrl = data.logo;
 
-    if (!imageUrl && logo) {
-      const saveImageDto = plainToClass(
-        ImageDto,
-        { ...logo, name: logo.originalname, data: logo.buffer, mimeType: logo.mimetype },
-        {
-          enableImplicitConversion: true,
-          excludeExtraneousValues: true,
-        },
-      );
-      imageUrl = (await saveImage(saveImageDto)) || '';
-    }
-
-    const partnerProject = dataToPartnerProject({ ...data, logo: imageUrl }, investorId);
-    const savedProject = await partnerProjectModel.create(partnerProject);
-
-    const newPartnerProject = await partnerProjectModel.getByLinkTitle(savedProject.linkTitle);
-
-    return getPartnerProjectBaseInfo(newPartnerProject);
-  } catch (error) {
-    console.log('create partner project error', error);
+  if (!imageUrl && logo) {
+    const saveImageDto = plainToClass(
+      ImageDto,
+      { ...logo, name: logo.originalname, data: logo.buffer, mimeType: logo.mimetype },
+      {
+        enableImplicitConversion: true,
+        excludeExtraneousValues: true,
+      },
+    );
+    imageUrl = (await saveImage(saveImageDto)) || '';
   }
+
+  const partnerProject = dataToPartnerProject({ ...data, logo: imageUrl }, investorId);
+  const savedProject = await partnerProjectModel.create(partnerProject);
+
+  const newPartnerProject = await partnerProjectModel.getByLinkTitle(savedProject.linkTitle);
+
+  return getPartnerProjectBaseInfo(newPartnerProject);
 };
 
 export const updatePartnerProject = async (
