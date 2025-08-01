@@ -10,7 +10,7 @@ RUN npm i typescript -g
 
 COPY . .
 
-RUN npm run typeorm -- migration:run
+# RUN npm run typeorm -- migration:run
 
 RUN tsc
 
