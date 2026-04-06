@@ -1,2 +1,9 @@
 node_modules/
 dist/
+.git/
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yaml
+*.dockerfile
+*.docker-compose.yaml

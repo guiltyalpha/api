@@ -1,4 +1,39 @@
-# AlphaGuilty
+# AlphaGuilty API
+
+Web3 loyalty platform backend. Users complete quests/tasks within partner projects to earn on-chain rewards (tokens, NFTs) across multiple EVM chains.
+
+## Tech Stack
+
+- **Runtime:** Node.js + TypeScript
+- **Framework:** Express.js
+- **ORM:** TypeORM + PostgreSQL
+- **Queues:** RabbitMQ, AWS SQS/SNS
+- **Storage:** AWS S3
+- **Blockchain:** ethers.js, web3, viem
+
+## Docker
+
+Requires `shared_network` to exist:
+```bash
+docker network create shared_network
+```
+
+```bash
+docker compose up -d             # starts api + admin-api
+docker compose up -d api         # server only
+docker compose up -d admin-api   # admin only
+```
+
+Migrations run automatically before the server starts.
+
+## PR Naming
+
+```
+[AGT-{number}] {fix/feat}({module}): {short description}
+```
+Example: `[AGT-777] fix(admin) image crop update`
+
+---
 
 ### Migrations:
 
