@@ -109,8 +109,8 @@ reward.get('/nft/opensea/:contractId', async (req, res, next) => {
     res.send({
       name: contract.name,
       description: contract.metadata.description || contract.name,
-      image: generateS3Path(contract.logo),
-      external_link: generateS3Path(contract.logo),
+      image: generateS3Path(contract.logo || ''),
+      external_link: generateS3Path(contract.logo || ''),
       collaborators: [],
     });
   } catch (error) {
@@ -131,8 +131,8 @@ reward.get('/nft/opensea/:contractId/:nftId', async (req, res, next) => {
 
     res.send({
       description: nft.contract?.metadata?.description || nft.name,
-      external_url: generateS3Path(nft.image),
-      image: generateS3Path(nft.image),
+      external_url: generateS3Path(nft.image || ''),
+      image: generateS3Path(nft.image || ''),
       name: nft.name,
       attributes: [],
     });
