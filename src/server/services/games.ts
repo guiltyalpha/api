@@ -9,8 +9,9 @@ import { TokensStorageHistoryTypes } from '../../db/types/interfaces/interface-i
 import { v4 as uuidv4 } from 'uuid';
 import { hideWallet } from '../helpers';
 import { UnauthorizedError, UnauthorizedErrorKeys } from '../errors';
+import { generateS3Path } from './generateS3Path';
 
-const { ONLYPLAY_SECRET_KEY, ONLYPLAY_PROJECT_ID, ONLYPLAY_API_URL, APP_HOST, S3_BUCKET } = getConfig();
+const { ONLYPLAY_SECRET_KEY, ONLYPLAY_PROJECT_ID, ONLYPLAY_API_URL, APP_HOST } = getConfig();
 
 export const getIframeResponse = async (investorId: number, gameBundle: string, language?: string) => {
   const investor = await investorModel.getInvestorProfileInfo(investorId);
@@ -27,7 +28,7 @@ export const getIframeResponse = async (investorId: number, gameBundle: string, 
     decimals: 2,
     lang: language || 'en',
     nickname: investor.username || (investor.walletUser?.address ? hideWallet(investor.walletUser.address) : ''),
-    avatar: `http://${S3_BUCKET}.s3.amazonaws.com/${currentLevel.avatar}`,
+    avatar: generateS3Path(currentLevel.avatar),
     token,
     callback_url: `${APP_HOST}api/games`,
   };

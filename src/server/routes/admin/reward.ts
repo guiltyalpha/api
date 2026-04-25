@@ -15,10 +15,8 @@ import { createNft } from '../../services/reward/nft';
 import { createTokenRewards } from '../../services/reward/token';
 import { createWhitelistReward } from '../../services/reward/whitelist';
 import { fileUpload } from '../../middlewares/fileUpload';
-import { getConfig } from '../../config';
+import { generateS3Path } from '../../services/generateS3Path';
 import { nftModel } from '../../../db/models/nftModel';
-
-const config = getConfig();
 
 export const reward = Router();
 
@@ -111,8 +109,8 @@ reward.get('/nft/opensea/:contractId', async (req, res, next) => {
     res.send({
       name: contract.name,
       description: contract.metadata.description || contract.name,
-      image: `https://${config.S3_BUCKET}.s3.amazonaws.com/${contract.logo}`,
-      external_link: `https://${config.S3_BUCKET}.s3.amazonaws.com/${contract.logo}`,
+      image: generateS3Path(contract.logo),
+      external_link: generateS3Path(contract.logo),
       collaborators: [],
     });
   } catch (error) {
@@ -133,8 +131,8 @@ reward.get('/nft/opensea/:contractId/:nftId', async (req, res, next) => {
 
     res.send({
       description: nft.contract?.metadata?.description || nft.name,
-      external_url: `https://${config.S3_BUCKET}.s3.amazonaws.com/${nft.image}`,
-      image: `https://${config.S3_BUCKET}.s3.amazonaws.com/${nft.image}`,
+      external_url: generateS3Path(nft.image),
+      image: generateS3Path(nft.image),
       name: nft.name,
       attributes: [],
     });

@@ -99,6 +99,16 @@ class ConfigDto {
   @Expose()
   @IsString()
   @IsNotEmpty()
+  S3_ENDPOINT!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  S3_PUBLIC_URL!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
   RECAPTCHA_BASE_URL!: string;
 
   @Expose()
