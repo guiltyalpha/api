@@ -3,7 +3,7 @@ import axios from 'axios';
 
 import { constants } from '../../constants';
 import { logger } from '../logger';
-import { getConfig } from '../../config';
+import { getConfig } from '../../../server/config';
 import { SocialAuthError } from '../../errors';
 import { discordTokenModel } from '../../../db/models/discordTokenModel';
 

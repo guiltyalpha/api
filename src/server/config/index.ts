@@ -51,6 +51,16 @@ class ConfigDto {
   REFLINK_ENCRYPTION_KEY!: string;
 
   @Expose()
+  @IsString()
+  @IsNotEmpty()
+  IV!: string;
+
+  @Expose()
+  @IsString()
+  @IsNotEmpty()
+  ENCRYPTION_KEY!: string;
+
+  @Expose()
   @IsNumber()
   @IsOptional()
   NEW_USER_DAYS_RANGE!: number;

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 
-import { getConfig } from '../config';
+import { getConfig } from '../../server/config';
 import { constants } from '../constants';
 
 const config = getConfig();
