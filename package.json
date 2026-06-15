@@ -119,7 +119,7 @@
     "typeorm": "^0.2.41",
     "unique-names-generator": "^4.7.1",
     "viem": "^2.4.1",
-    "web3": "^1.8.0",
+    "web3": "^4.16.0",
     "winston": "^3.9.0"
   }
 }
