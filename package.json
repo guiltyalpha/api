@@ -97,7 +97,7 @@
     "csvjson": "^5.1.0",
     "currency.js": "^2.0.4",
     "dotenv": "^10.0.0",
-    "ethers": "^6.7.1",
+    "ethers": "^6.17.0",
     "express": "^4.17.2",
     "express-async-errors": "^3.1.1",
     "json-2-csv": "^3.17.2",
@@ -112,14 +112,14 @@
     "pino": "^7.6.4",
     "reflect-metadata": "^0.1.10",
     "sharp": "^0.32.1",
-    "socket.io": "^4.7.2",
+    "socket.io": "^4.8.3",
     "swagger-ui-express": "^4.4.0",
     "tsoa": "^4.1.0",
     "twilio": "^4.7.2",
     "typeorm": "^0.2.41",
     "unique-names-generator": "^4.7.1",
-    "viem": "^2.4.1",
-    "web3": "^1.8.0",
+    "viem": "^2.55.8",
+    "web3": "^4.16.0",
     "winston": "^3.9.0"
   }
 }
